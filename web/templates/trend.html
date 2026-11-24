@@ -4,6 +4,7 @@
 {% import "_rda_definition_footer.html" as _rda_note %}
 {% import "_rda_legend.html" as _rda_legend %}
 {% import "_dcp_footnote.html" as _dcp_note %}
+{% import "_top_contributors.html" as _contrib %}
 {% if mode == "range" %}{% set page_title = "Nutrient averages for chosen meals" if by_meals else "Nutrient averages for a date range" %}{% else %}{% set page_title = "Nutrient averages across " ~ days ~ " days" %}{% endif %}
 {% block title %}NutriMagnus — {{ page_title }}{% endblock %}
 {% block layout_class %}container{% endblock %}
@@ -191,6 +192,20 @@
 {{ _dcp_note.note(dcp_missing_names) }}
 {% if has_profile %}{{ _rda_note.note(has_optimal) }}{% endif %}
 {% if has_ul %}{{ _ul.note() }}{% endif %}
+
+{# Which foods make up each average (_multi_day_context's "contributors"). #}
+{% if contributors %}
+{% set c = contributors %}
+{% set _hidden %}{% if mode == "range" %}{% if by_meals %}<input type="hidden" name="meal_ids" value="{{ form_meal_ids }}">{% else %}<input type="hidden" name="start" value="{{ start }}"><input type="hidden" name="end" value="{{ end }}">{% endif %}{% else %}<input type="hidden" name="days" value="{{ days }}">{% endif %}{% endset %}
+<section id="sec-contributors" class="mt-4 mb-3">
+  <p class="muted mb-1"><small>Which foods make up the average above: pick a nutrient under <strong>Rank by</strong>.
+    Each food&rsquo;s amount is its average per logged day over these {{ num_days }} day{{ "s" if num_days != 1 }}, so the amounts add up to the average, and <strong>% of total</strong> is its share of it.</small></p>
+  {{ _contrib.render(request.url.path, c.options, c.rank, c["items"], c.total, c.count, c.unit,
+                     c.top_n, c.top_n_options, is_dcp=c.is_dcp, gl=c.gl, missing=c.missing,
+                     always_food_level=True, extra_hidden=_hidden, amount_label="average per day",
+                     food_level_note="Recipes are broken down into their foods, and a food eaten in several meals is one row, with all of it counted.") }}
+</section>
+{% endif %}
 
 {% endif %}
 {% endblock %}

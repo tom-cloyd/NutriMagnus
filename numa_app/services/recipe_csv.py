@@ -44,30 +44,37 @@ def recipes_to_csv(recipes: list[dict]) -> str:
     writer = csv.DictWriter(buf, fieldnames=RECIPE_COLUMNS, extrasaction="ignore")
     writer.writeheader()
     for entry in recipes:
-        row = entry["row"]
-        base = {
-            "recipe_name":        row["name"],
-            "recipe_description": row["description"] or "",
-            "servings":           row["servings"],
-            "total_weight":       row["total_weight"] if row["total_weight"] is not None else "",
-            "total_weight_unit":  row["total_weight_unit"] or "",
-            "instructions":       row["instructions"] or "",
-            "recipe_notes":       row["notes"] or "",
-        }
-        ingredients = entry["ingredients"]
-        if not ingredients:
-            writer.writerow(base)
-            continue
-        for ing in ingredients:
-            writer.writerow({
-                **base,
-                "ingredient_food_name":    ing["food_name"],
-                "ingredient_amount":       ing["amount"],
-                "ingredient_unit":         ing["unit"] or "",
-                "ingredient_notes":        ing["notes"] or "",
-                "ingredient_is_subrecipe": "1" if ing["ref_recipe_id"] else "",
-            })
+        for record in recipe_records(entry):
+            writer.writerow(record)
     return buf.getvalue()
+
+
+def recipe_records(entry: dict, ingredient_name=None) -> list[dict]:
+    """One recipe ({"row", "ingredients"}) as its CSV records in
+    RECIPE_COLUMNS' shape: one per ingredient, or a single metadata-only
+    record for a recipe with none. ingredient_name(ing), when given, names
+    each ingredient instead of its stored food_name. Shared with the
+    single-file share export (share_bundle.py)."""
+    row = entry["row"]
+    base = {
+        "recipe_name":        row["name"],
+        "recipe_description": row["description"] or "",
+        "servings":           row["servings"],
+        "total_weight":       row["total_weight"] if row["total_weight"] is not None else "",
+        "total_weight_unit":  row["total_weight_unit"] or "",
+        "instructions":       row["instructions"] or "",
+        "recipe_notes":       row["notes"] or "",
+    }
+    if not entry["ingredients"]:
+        return [base]
+    return [{
+        **base,
+        "ingredient_food_name":    ingredient_name(ing) if ingredient_name else ing["food_name"],
+        "ingredient_amount":       ing["amount"],
+        "ingredient_unit":         ing["unit"] or "",
+        "ingredient_notes":        ing["notes"] or "",
+        "ingredient_is_subrecipe": "1" if ing["ref_recipe_id"] else "",
+    } for ing in entry["ingredients"]]
 
 
 def collect_recipe_bundle(conn, recipe_ids: list[int]) -> tuple[list[dict], list]:
@@ -129,9 +136,16 @@ def parse_recipes_csv(content: str) -> tuple[list[dict], list[str]]:
         warnings.append("CSV has no 'recipe_name' column — nothing to import.")
         return [], warnings
 
+    return group_recipe_rows(enumerate(reader, 1), warnings), warnings
+
+
+def group_recipe_rows(rows, warnings: list[str]) -> list[dict]:
+    """(row number, row) pairs in recipes.csv's shape -> recipe dicts, as
+    parse_recipes_csv() describes. Shared with the single-file share import
+    (share_bundle.py), whose recipe rows use the same columns."""
     order: list[str] = []
     by_name: dict[str, dict] = {}
-    for i, row in enumerate(reader, 1):
+    for i, row in rows:
         name = (row.get("recipe_name") or "").strip()
         if not name:
             warnings.append(f"Row {i}: missing 'recipe_name' — skipped.")
@@ -189,7 +203,7 @@ def parse_recipes_csv(content: str) -> tuple[list[dict], list[str]]:
             "is_subrecipe": (row.get("ingredient_is_subrecipe") or "").strip() not in ("", "0"),
         })
 
-    return [by_name[n] for n in order], warnings
+    return [by_name[n] for n in order]
 
 
 def import_recipe_bundle(conn, recipes: list[dict], food_rows_valid: list[dict]) -> dict:

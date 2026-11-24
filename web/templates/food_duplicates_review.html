@@ -85,7 +85,7 @@ won&rsquo;t replace it without asking. Values all copies share aren&rsquo;t list
   {% endif %}
 
   <button type="submit" class="btn btn-primary"
-          onclick="return confirm('Copy the chosen values into the kept food, switch everything using the other {{ others|length }} to it, and delete {{ 'it' if others|length == 1 else 'them' }}? This cannot be undone.')">Keep these values and merge</button>
+          data-confirm="Copy the chosen values into the kept food, switch everything using the other {{ others|length }} to it, and delete {{ 'it' if others|length == 1 else 'them' }}? This cannot be undone.">Keep these values and merge</button>
   <a href="/food/cache/duplicates" class="btn btn-outline-secondary">Cancel</a>
 </form>
 {% endblock %}

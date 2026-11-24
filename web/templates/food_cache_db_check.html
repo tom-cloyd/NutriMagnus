@@ -130,7 +130,7 @@
 <form method="post" action="/food/cache/db-check/repair" class="mb-2">
   <input type="hidden" name="category" value="orphaned_pantry">
   <button type="submit" class="btn btn-outline-danger btn-sm"
-          onclick="return confirm('Remove {{ issues.orphaned_pantry|length }} pantry entr{{ "y" if issues.orphaned_pantry|length == 1 else "ies" }} pointing at a food that no longer exists? This only removes them from My Pantry. Cannot be undone.')">
+          data-confirm="Remove {{ issues.orphaned_pantry|length }} pantry entr{{ "y" if issues.orphaned_pantry|length == 1 else "ies" }} pointing at a food that no longer exists? This only removes them from My Pantry. Cannot be undone.">
     Remove {{ issues.orphaned_pantry|length }} pantry entr{% if issues.orphaned_pantry|length == 1 %}y{% else %}ies{% endif %}
   </button>
 </form>
@@ -154,7 +154,7 @@
 <form method="post" action="/food/cache/db-check/repair" class="mb-2">
   <input type="hidden" name="category" value="orphaned_recipe_ingredients">
   <button type="submit" class="btn btn-outline-danger btn-sm"
-          onclick="return confirm('Remove {{ issues.orphaned_recipe_ingredients|length }} recipe ingredient(s) pointing at a food that no longer exists? This deletes those lines from their recipes and recalculates recipe totals without them. Cannot be undone.')">
+          data-confirm="Remove {{ issues.orphaned_recipe_ingredients|length }} recipe ingredient(s) pointing at a food that no longer exists? This deletes those lines from their recipes and recalculates recipe totals without them. Cannot be undone.">
     Remove {{ issues.orphaned_recipe_ingredients|length }} recipe ingredient{% if issues.orphaned_recipe_ingredients|length != 1 %}s{% endif %}
   </button>
 </form>
@@ -179,7 +179,7 @@
 <form method="post" action="/food/cache/db-check/repair" class="mb-2">
   <input type="hidden" name="category" value="orphaned_meal_items">
   <button type="submit" class="btn btn-outline-danger btn-sm"
-          onclick="return confirm('Remove {{ issues.orphaned_meal_items|length }} logged meal item(s) pointing at a food/recipe that no longer exists? This deletes those entries from your meal history and recalculates that day\'s totals without them. Cannot be undone.')">
+          data-confirm="Remove {{ issues.orphaned_meal_items|length }} logged meal item(s) pointing at a food/recipe that no longer exists? This deletes those entries from your meal history and recalculates that day's totals without them. Cannot be undone.">
     Remove {{ issues.orphaned_meal_items|length }} meal item{% if issues.orphaned_meal_items|length != 1 %}s{% endif %}
   </button>
 </form>
@@ -203,7 +203,7 @@
 <form method="post" action="/food/cache/db-check/repair" class="mb-2">
   <input type="hidden" name="category" value="orphaned_recipe_refs">
   <button type="submit" class="btn btn-outline-secondary btn-sm"
-          onclick="return confirm('Flag {{ issues.orphaned_recipe_refs|length }} sub-recipe reference(s) as \'recipe (deleted)\'? Nothing is deleted — this only fixes the display.')">
+          data-confirm="Flag {{ issues.orphaned_recipe_refs|length }} sub-recipe reference(s) as 'recipe (deleted)'? Nothing is deleted — this only fixes the display.">
     Flag {{ issues.orphaned_recipe_refs|length }} reference{% if issues.orphaned_recipe_refs|length != 1 %}s{% endif %} as deleted
   </button>
 </form>
@@ -243,7 +243,7 @@
           {% if r.fdc_id > 0 %}
           <form method="post" action="/food/cache/{{ r.fdc_id }}/refresh" style="display:inline">
             <button type="submit" class="btn btn-sm btn-outline-secondary me-1"
-                    onclick="return confirm('Re-fetch nutrients from USDA for {{ r.name | replace("'", "\\'") }}? This replaces its nutrient data.')">
+                    data-confirm="Re-fetch nutrients from USDA for {{ r.name }}? This replaces its nutrient data.">
               Refresh
             </button>
           </form>
@@ -251,7 +251,7 @@
           <form method="post" action="/food/cache/delete" style="display:inline" class="js-row-remove">
             <input type="hidden" name="fdc_id" value="{{ r.fdc_id }}">
             <button type="submit" class="btn btn-sm btn-outline-danger"
-                    onclick="return confirm('Delete {{ r.name | replace("'", "\\'") }} from cache? Refused if still in use.')">
+                    data-confirm="Delete {{ r.name }} from cache? Refused if still in use.">
               Delete
             </button>
           </form>
@@ -415,7 +415,7 @@ each of the group&rsquo;s missing values, so the food counts, as 0, everywhere. 
 <form method="post" action="/food/cache/claude-fetch" id="gap-fetch-form"></form>
 {# A GET submit always reloads, even when the URL already ends #completeness
    (a plain link there would only scroll). Groups/show_ignored come from prefs. #}
-<form method="get" action="/food/cache/db-check#completeness" id="gap-refresh-form" onsubmit="return confirmGapRefresh()"></form>
+<form method="get" action="/food/cache/db-check#completeness" id="gap-refresh-form" onsubmit="return confirmGapRefresh(event)"></form>
 <div class="d-flex flex-wrap gap-2 mb-2">
   <button type="submit" form="ignore-form" class="btn btn-sm btn-primary"
           title="Saves every &ldquo;not needed&rdquo; and &ldquo;has none (0)&rdquo; box in the table below as it is now. &ldquo;Not needed&rdquo; stops listing that gap; &ldquo;has none&rdquo; writes 0 for the gap&rsquo;s missing values (you&rsquo;re asked to confirm first). Unticking a saved &ldquo;not needed&rdquo; box lists that gap again.">Save &ldquo;not needed&rdquo; and &ldquo;has none&rdquo; choices</button>
@@ -474,17 +474,15 @@ function setAskAI(group, on) {
   });
 }
 // Refreshing drops "not needed" / "has none" ticks that haven't been saved — say so first.
-function confirmGapRefresh() {
+function confirmGapRefresh(e) {
   var unsaved = Array.prototype.some.call(document.querySelectorAll('.gap-ignore-cb, .gap-none-cb'),
     function (b) { return b.checked !== b.defaultChecked; });
-  return !unsaved || confirm('You have "not needed" or "has none" changes that are not saved yet. Refreshing the list will lose them. Refresh anyway?');
+  return !unsaved || numaConfirmSubmit(e, 'You have "not needed" or "has none" changes that are not saved yet. Refreshing the list will lose them. Refresh anyway?', {ok: 'Refresh anyway'});
 }
 // "has none" writes values into foods, so say how many before saving.
 document.getElementById('ignore-form').addEventListener('submit', function (e) {
   var n = document.querySelectorAll('.gap-none-cb:checked').length;
-  if (n && !confirm('Record 0 for every missing value in ' + n + ' gap' + (n === 1 ? '' : 's') + ' ticked "has none"? This writes the 0s into those foods (you can change them later on each food\'s Edit page).')) {
-    e.preventDefault();
-  }
+  if (n) numaConfirmSubmit(e, 'Record 0 for every missing value in ' + n + ' gap' + (n === 1 ? '' : 's') + ' ticked "has none"? This writes the 0s into those foods (you can change them later on each food\'s Edit page).');
 });
 // "Mark column not needed" / "Mark column has none" tick every such box in
 // their column (nothing is saved until Save); once all are ticked the button
@@ -669,16 +667,18 @@ listed here for information, not as a problem. A food whose macronutrients you&r
   toggle.addEventListener('submit', function (e) {
     if (!changedBoxes(form).length) { markClean(form); return; }
     e.preventDefault();
-    if (confirm('You have \u201cnot needed\u201d changes in this list that are not saved yet.\n\n' +
-                'OK = save them, then change the list. Cancel = stay here without changing the list.')) {
-      fetch(form.action, {method: 'POST', body: new FormData(form)})
-        .then(function (res) {
-          if (!res.ok) throw new Error(res.status);
-          markClean(form);
-          HTMLFormElement.prototype.submit.call(toggle);
-        })
-        .catch(function () { alert('Could not save those changes, so the list was not changed. Please try again.'); });
-    }
+    numaConfirm('You have \u201cnot needed\u201d changes in this list that are not saved yet.',
+                {ok: 'Save them, then change the list', cancel: 'Stay here without changing the list'})
+      .then(function (ok) {
+        if (!ok) return;
+        fetch(form.action, {method: 'POST', body: new FormData(form)})
+          .then(function (res) {
+            if (!res.ok) throw new Error(res.status);
+            markClean(form);
+            HTMLFormElement.prototype.submit.call(toggle);
+          })
+          .catch(function () { numaAlert('Could not save those changes, so the list was not changed. Please try again.'); });
+      });
   });
 })();
 </script>

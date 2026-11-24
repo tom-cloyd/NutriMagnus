@@ -29,6 +29,7 @@ import uuid
 import db as _db
 import platform_utils as _platform_utils
 from numa_app.services import data_quality as _data_quality
+from numa_app.services import incoming_decisions as _decisions
 from numa_app.services import recipe_dcp as _recipe_dcp
 
 _MARKER_FILE = _platform_utils.get_data_dir() / "demo_data.json"
@@ -448,6 +449,58 @@ def _unchanged_since_load(conn, kind: str, local_id: int, fingerprints: dict | N
     return state in bundled
 
 
+def edited_since_load(conn, kind: str, local_id: int) -> bool:
+    """True if the user has changed their copy of a starter food ("foods") or
+    recipe ("recipes") since NuMa loaded or last updated it. Used by the
+    shared-file import (share_bundle.py) to decide its default."""
+    fps = None
+    if is_loaded():
+        try:
+            fps = json.loads(_MARKER_FILE.read_text()).get("fingerprints")
+        except (OSError, ValueError):
+            fps = None
+    return not _unchanged_since_load(conn, kind, local_id, fps)
+
+
+# ── One memory with shared files (incoming_decisions.py) ──────────────────
+# An improved starter item the user answered about here, or in a shared
+# file, at this same version, is not offered again by either route.
+
+def starter_food_memory_key(food: dict) -> str:
+    sid = food["fdc_id"]
+    return (_decisions.food_key(starter_id=sid) if _is_local_only(sid)
+            else _decisions.food_key(fdc_id=sid))
+
+
+def starter_recipe_memory_key(recipe: dict) -> str:
+    return _decisions.recipe_key(uid=recipe.get("uid"), name=recipe["name"])
+
+
+def starter_food_hash(food: dict) -> str:
+    return _decisions.food_hash(food["nutrients"], food["portions"])
+
+
+def starter_recipe_hash(recipe: dict) -> str:
+    return _decisions.recipe_hash(recipe["description"], recipe["servings"], recipe["instructions"],
+                                  [_ingredient_parts(e) for e in recipe["ingredients"]])
+
+
+def _record_starter_answers(conn, food_ids: list[int], recipe_keys: list[str]) -> None:
+    """Remember the user's answer about these starter foods (starter ids)
+    and recipes (manifest keys) at this version."""
+    foods = {f["fdc_id"]: f for f in DEMO_FOODS}
+    recipes = {_recipe_key(r): r for r in DEMO_RECIPES}
+    for sid in food_ids:
+        if sid in foods:
+            f = foods[sid]
+            _decisions.record(conn, starter_food_memory_key(f), f["name"], starter_food_hash(f),
+                              seen=f["nutrients"])
+    for k in recipe_keys:
+        if k in recipes:
+            r = recipes[k]
+            _decisions.record(conn, starter_recipe_memory_key(r), r["name"], starter_recipe_hash(r))
+
+
 def refresh_fingerprints(conn, fdc_ids: list[int], recipe_ids: list[int]) -> None:
     """Re-record items NuMa itself just replaced with a newer starter version
     (apply_improvements()), so they still count as unedited."""
@@ -823,11 +876,24 @@ def _relevant(conn, changes: dict, manifest: dict) -> dict:
     def _recipe(k: str) -> str:
         return recipes.get(k, {}).get("name", k)
 
+    bundled_foods = {str(f["fdc_id"]): f for f in DEMO_FOODS}
+    bundled_recipes = {_recipe_key(r): r for r in DEMO_RECIPES}
+
+    def _answered(kind: str, k: str) -> bool:
+        """Already answered at this version, here or in a shared file."""
+        if kind == "foods":
+            f = bundled_foods.get(k)
+            return bool(f) and _decisions.is_settled(conn, starter_food_memory_key(f), starter_food_hash(f))
+        r = bundled_recipes.get(k)
+        return bool(r) and _decisions.is_settled(conn, starter_recipe_memory_key(r), starter_recipe_hash(r))
+
     return {
         "new_foods": [_food(k) for k in changes.get("new_foods", []) if k not in food_keys],
-        "improved_foods": [_food(k) for k in changes.get("improved_foods", []) if k in food_keys],
+        "improved_foods": [_food(k) for k in changes.get("improved_foods", [])
+                           if k in food_keys and not _answered("foods", k)],
         "new_recipes": [_recipe(k) for k in changes.get("new_recipes", []) if k not in recipe_keys],
-        "improved_recipes": [_recipe(k) for k in changes.get("improved_recipes", []) if k in recipe_keys],
+        "improved_recipes": [_recipe(k) for k in changes.get("improved_recipes", [])
+                             if k in recipe_keys and not _answered("recipes", k)],
         # name -> the user's copy's recipe id, so each listed recipe can show its code.
         "recipe_ids": _recipe_locations(conn),
     }
@@ -1058,18 +1124,25 @@ def apply_improvements(conn, food_fdc_ids: list[int], recipe_names: list[str]) -
         updated_recipes += 1
 
     _forget_improvements(food_fdc_ids, recipe_names)
+    _record_starter_answers(conn, [i for i in food_fdc_ids if i in food_ids],
+                            [_recipe_key(recipes_by_name[n]) for n in wanted if n in rid_by_name])
     refresh_fingerprints(conn, [food_ids[i] for i in food_fdc_ids if i in food_ids],
                          [rid_by_name[n] for n in wanted if n in rid_by_name])
     return {"foods": updated_foods, "recipes": updated_recipes}
 
 
-def decline_improvements() -> None:
+def decline_improvements(conn=None) -> None:
     """Keep the user's current copies: stop offering every pending
-    improvement. New items are unaffected (they stay restorable)."""
+    improvement. New items are unaffected (they stay restorable). With a
+    connection, each answer is also remembered (incoming_decisions), so a
+    shared file holding the same versions doesn't ask either."""
     state = _read_versions()
     if state is None:
         return
     changes = state.setdefault("changes", _empty_changes())
+    if conn is not None:
+        _record_starter_answers(conn, [int(k) for k in changes.get("improved_foods", [])],
+                                list(changes.get("improved_recipes", [])))
     changes["improved_foods"], changes["improved_recipes"] = [], []
     _write_versions(state)
 

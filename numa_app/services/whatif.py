@@ -38,7 +38,7 @@ from numa_app.services.recipe_nutrients import expand_recipe_ingredients, recipe
 
 Item = tuple[str, int]          # ("food", fdc_id) | ("recipe", recipe_id)
 
-OPS = ("remove", "add", "replace", "scale")
+OPS = ("remove", "add", "replace", "scale", "split")
 REPLACE_BASES = ("grams", "factor", "servings", "stated")
 
 # An added recipe ingredient this share of the recipe's weight or more, with
@@ -64,6 +64,11 @@ class Edit:
              "stated" uses `amount` in `unit` at each place.
     add:     item, `amount` in `unit`, once on every logged day (meals), or
              into each recipe (recipes): per "batch" or per "serving".
+    split:   a recipe logged whole on a meal, as its individual ingredients
+             instead (What-if: Meals only). The numbers don't change, since
+             a logged recipe already counts as its ingredients; it is there
+             for Apply for real, so a food inside the recipe can then be
+             changed meal by meal.
     unit is "g" or "servings" (servings only for a recipe).
     """
     op: str
@@ -157,6 +162,13 @@ class _Ctx:
             return [(new_kind, new_id, new_qty)]
         return [(kind, item_id, qty)]
 
+    def note_logged(self, item: Item) -> None:
+        """A recipe logged whole on the current meal: the split edits on it
+        reach this meal (they change no numbers, so rewrite() never sees them)."""
+        for i, e in enumerate(self.edits):
+            if e.op == "split" and e.item == item:
+                self._hit(i)
+
     def _hit(self, i: int) -> None:
         if self.current is not None:
             self.hits.setdefault(i, set()).add(self.current)
@@ -218,6 +230,8 @@ def meal_breakdown(meal_id: int, conn, ctx: _Ctx | None = None) -> tuple[dict[st
         else:
             continue
         logged = entries[0][:2]
+        if logged[0] == "recipe":
+            ctx.note_logged(logged)
         if rewrite:
             entries = rewrite(*entries[0])
         for kind, item_id, qty in entries:
@@ -413,6 +427,9 @@ def validate(edits: list[Edit], conn) -> list[str]:
         if e.op == "replace" and e.replacement is None:
             problems.append(f"{where}: choose what to replace it with.")
             continue
+        if e.op == "split" and e.item[0] != "recipe":
+            problems.append(f"{where}: only a recipe can be broken into its ingredients; "
+                            f"{item_name(conn, e.item)} is a food.")
         if e.op == "replace" and e.replacement == e.item:
             problems.append(f"{where}: an item can't replace itself.")
         if e.op == "scale" and (e.amount is None or e.amount < 0):
@@ -901,6 +918,8 @@ def describe(report_row: dict, page: str = "meals") -> str:
         return f"Remove {name}"
     if e.op == "scale":
         return f"Change {name} to {e.amount * 100:g}% of the amount {'eaten' if page == 'meals' else 'used'}"
+    if e.op == "split":
+        return f"Break {name} into its individual ingredients"
     if e.op == "replace":
         if e.basis in ("grams", "servings"):
             how = "same weight" if e.basis == "grams" else "same servings"
@@ -928,6 +947,7 @@ def meals_csv(result: dict) -> str:
                 f"{dates[0]} to {dates[-1]}" if dates else ""])
     for r in result["edits"]:
         reach = (f"added on {r['days']} day(s)" if r["edit"].op == "add" else
+                 f"logged whole in {r['meals']} meal(s) on {r['days']} day(s)" if r["edit"].op == "split" else
                  f"found in {r['meals']} meal(s) on {r['days']} day(s)") if r["meals"] else "not found"
         w.writerow(["Change", describe(r, "meals"), reach])
     w.writerow([])
@@ -1000,6 +1020,14 @@ def real_substitution_problems(edits: list[Edit], page: str = "meals", conn=None
         return ["There are no changes to apply."]
     problems = []
     for n, e in enumerate(edits, 1):
+        if e.op == "split" and page != "meals":
+            problems.append(f"Change {n}: breaking a recipe into its ingredients is for meals, on What-if: Meals.")
+        elif e.op == "split" and conn is not None:
+            inside = [o for o in edits if o is not e and o.item != e.item and _contains(conn, e.item[1], o.item)]
+            if inside:
+                problems.append(f"Change {n}: {item_name(conn, inside[0].item)} is inside {item_name(conn, e.item)}, "
+                                "which another change breaks into its ingredients. Apply the break-up first "
+                                "(with only that change), then the change to the ingredient.")
         if e.op == "replace" and (e.item[0], e.replacement[0], e.basis) not in (
                 ("food", "food", "grams"), ("recipe", "recipe", "servings")):
             problems.append(f"Change {n}: only a food replaced by a food at the same weight, or a recipe "

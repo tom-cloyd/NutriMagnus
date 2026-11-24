@@ -149,6 +149,12 @@
                   <span class="dd-hint">(with Foods → 10's archived foods)</span>
                 </a>
               </li>
+              <li>
+                <a class="dropdown-item" href="/share">
+                  4. <strong>Share</strong> foods &amp; recipes
+                  <span class="dd-hint">(several in one file, and bring one in)</span>
+                </a>
+              </li>
             </ul>
           </li>
           {# Quick-return chip: only shown by JS once there's a remembered Recipes
@@ -292,7 +298,126 @@
     </div>
   </div>
 
+  {# NuMa's own confirm / alert box: see numaConfirm in the script below. #}
+  <div class="modal" id="numa-confirm" tabindex="-1" aria-labelledby="numa-confirm-text">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-body" id="numa-confirm-text" style="white-space:pre-line"></div>
+        <div class="modal-footer py-2">
+          <button type="button" class="btn btn-sm btn-outline-secondary" id="numa-confirm-cancel">Cancel</button>
+          <button type="button" class="btn btn-sm btn-primary" id="numa-confirm-ok">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="/static/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script>
+  // Confirmations and messages are shown in the page, never with the
+  // browser's confirm() / alert(). A browser can be told to stop a page
+  // making those boxes ("Don't allow this page to create more dialogs");
+  // a blocked confirm() then answers Cancel without showing anything, so
+  // the button silently does nothing (Update Now, 2026-11-23), and a blocked
+  // alert() hides the message. tests/test_web.py checks no template uses them.
+  //
+  //   numaConfirm(message, {ok, cancel}) -> Promise<boolean>
+  //   numaAlert(message) -> Promise
+  //   data-confirm="<message>" on a <form>, or on one of its submit buttons
+  //     (only that button asks), with optional data-confirm-ok="<label>":
+  //     asks before the form is submitted. A click handler may set the
+  //     button's data-confirm first, for a message worked out on the spot.
+  //   numaConfirmSubmit(event, message, opts) inside a submit listener:
+  //     stops this submit, asks, and on OK submits again with the same
+  //     button; returns true when this is that second, confirmed submit.
+  (function () {
+    var el = document.getElementById('numa-confirm');
+    var text = document.getElementById('numa-confirm-text');
+    var okBtn = document.getElementById('numa-confirm-ok');
+    var cancelBtn = document.getElementById('numa-confirm-cancel');
+    var modal = null, queue = Promise.resolve();
+
+    function ask(message, opts, alertOnly) {
+      opts = opts || {};
+      var run = function () {
+        return new Promise(function (resolve) {
+          if (!modal) modal = bootstrap.Modal.getOrCreateInstance(el);
+          var answer = false;
+          text.textContent = message;
+          okBtn.textContent = opts.ok || 'OK';
+          cancelBtn.textContent = opts.cancel || 'Cancel';
+          cancelBtn.hidden = !!alertOnly;
+          var returnFocus = document.activeElement;
+          function onOk() { answer = true; modal.hide(); }
+          function onCancel() { modal.hide(); }
+          function onShown() { okBtn.focus(); }
+          function onHidden() {
+            okBtn.removeEventListener('click', onOk);
+            cancelBtn.removeEventListener('click', onCancel);
+            el.removeEventListener('shown.bs.modal', onShown);
+            el.removeEventListener('hidden.bs.modal', onHidden);
+            if (returnFocus && returnFocus.focus && document.contains(returnFocus)) returnFocus.focus();
+            resolve(answer);
+          }
+          okBtn.addEventListener('click', onOk);
+          cancelBtn.addEventListener('click', onCancel);
+          el.addEventListener('shown.bs.modal', onShown);
+          el.addEventListener('hidden.bs.modal', onHidden);
+          modal.show();
+        });
+      };
+      // One box at a time: a second request waits for the first answer.
+      var p = queue.then(run);
+      queue = p.catch(function () {});
+      return p;
+    }
+    window.numaConfirm = function (message, opts) { return ask(message, opts, false); };
+    window.numaAlert = function (message) { return ask(message, {}, true); };
+
+    function resubmit(form, submitter) {
+      form._numaConfirmed = true;
+      try {
+        if (form.requestSubmit) {
+          form.requestSubmit(submitter && submitter.form === form ? submitter : undefined);
+        } else {
+          form.submit();
+        }
+      } finally {
+        // requestSubmit dispatches synchronously; if a required field
+        // stopped it, no submit event cleared the mark, so clear it here
+        // or the next submit would skip the question.
+        form._numaConfirmed = false;
+      }
+    }
+
+    window.numaConfirmSubmit = function (e, message, opts) {
+      if (e._numaConfirmed) return true;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var form = e.target, submitter = e.submitter;
+      window.numaConfirm(message, opts).then(function (ok) { if (ok) resubmit(form, submitter); });
+      return false;
+    };
+
+    // Runs before every other submit listener (capture, on document): a
+    // form or button with data-confirm asks first. The confirmed second
+    // submit is marked on its event, so later listeners and
+    // numaConfirmSubmit let it through.
+    document.addEventListener('submit', function (e) {
+      var form = e.target;
+      if (form._numaConfirmed) {
+        form._numaConfirmed = false;
+        e._numaConfirmed = true;
+        return;
+      }
+      var sub = e.submitter;
+      var holder = sub && sub.hasAttribute('data-confirm') ? sub
+                 : form.hasAttribute('data-confirm') ? form : null;
+      if (!holder) return;
+      window.numaConfirmSubmit(e, holder.getAttribute('data-confirm'),
+                               {ok: holder.getAttribute('data-confirm-ok') || undefined});
+    }, true);
+  })();
+  </script>
   <script>
   // Keep --nav-height (used by style.css's scroll-padding-top) matched to
   // the sticky navbar's actual height, so #anchor jumps land below it
@@ -402,7 +527,7 @@
           window.location.reload();
         }).catch(function () {
           undoBtn.disabled = false;
-          alert('Could not restore the earlier values. Please try again.');
+          numaAlert('Could not restore the earlier values. Please try again.');
         });
       });
       var keepBtn = document.createElement('button');
@@ -427,7 +552,7 @@
       e.preventDefault();
       if (!guard.form.checkValidity()) {
         guard.form.reportValidity();
-        alert('NuMa could not save your changes to ' + guard.label + ' before searching: ' +
+        numaAlert('NuMa could not save your changes to ' + guard.label + ' before searching: ' +
               'a field needs fixing first (it is now highlighted).');
         return;
       }
@@ -444,7 +569,7 @@
           HTMLFormElement.prototype.submit.call(getForm);
         })
         .catch(function () {
-          alert('Could not save your changes to ' + guard.label +
+          numaAlert('Could not save your changes to ' + guard.label +
                 ', so the search did not run. Please try again.');
         });
     });
@@ -467,30 +592,32 @@
       // leaves this page, with its unsaved edits, where it is.
       if (e.ctrlKey || e.shiftKey || e.metaKey || e.button !== 0) return;
       e.preventDefault();
-      var wantsSave = confirm(
+      numaConfirm(
         'You have unsaved changes in ' + guard.label + ' above.\n\n' +
-        'Save those changes before leaving this page?\n\n' +
-        'OK = save and continue. Cancel = don\'t save yet.'
-      );
-      if (wantsSave) {
-        fetch(guard.form.action, {method: 'POST', body: new FormData(guard.form)})
-          .then(function () {
+        'Save those changes before leaving this page?',
+        {ok: 'Save and continue', cancel: 'Don\'t save yet'}
+      ).then(function (wantsSave) {
+        if (wantsSave) {
+          fetch(guard.form.action, {method: 'POST', body: new FormData(guard.form)})
+            .then(function () {
+              guard.dirty = false;
+              window.location.href = href;
+            })
+            .catch(function () {
+              numaAlert('Could not save those changes — you\'re still on this page. Please try again.');
+            });
+          return;
+        }
+        return numaConfirm(
+          'Leave this page without saving those changes? They will be lost.',
+          {ok: 'Leave without saving', cancel: 'Go back and keep editing'}
+        ).then(function (wantsDiscard) {
+          if (wantsDiscard) {
             guard.dirty = false;
             window.location.href = href;
-          })
-          .catch(function () {
-            alert('Could not save those changes — you\'re still on this page. Please try again.');
-          });
-        return;
-      }
-      var wantsDiscard = confirm(
-        'Leave this page without saving those changes? They will be lost.\n\n' +
-        'OK = leave without saving. Cancel = go back and keep editing.'
-      );
-      if (wantsDiscard) {
-        guard.dirty = false;
-        window.location.href = href;
-      }
+          }
+        });
+      });
     });
 
     // Closing the tab, refreshing, or navigating outside numa entirely can't
@@ -2011,7 +2138,7 @@
     var data = new FormData(form);
     if (data.getAll('fdc_id').length || data.getAll('recipe_id').length) return;
     e.preventDefault();
-    alert('Nothing is ticked for comparison. Tick the boxes in the Compare column, then click this button again.');
+    numaAlert('Nothing is ticked for comparison. Tick the boxes in the Compare column, then click this button again.');
   });
   </script>
   <script>
@@ -2230,9 +2357,9 @@
     window.numaShowRowBlocked = showBlocked;
     function handleRowForm(form, onSuccess) {
       form.addEventListener('submit', function (e) {
-        // An inline onsubmit="return confirm(...)" (delete buttons) runs
-        // before this listener (registered earlier, in document order) and
-        // already calls preventDefault() if the user cancelled — respect that
+        // A data-confirm question (delete buttons) is asked before this
+        // listener runs, which only sees the confirmed second submit; any
+        // other listener that cancelled the submit is respected here
         // instead of firing the request anyway.
         if (e.defaultPrevented) return;
         e.preventDefault();
@@ -2554,8 +2681,17 @@
       var dg = window.numaDirtyGuard, lg = window.numaLeaveGuard;
       var unsaved = (dg && dg.anyDirty && dg.anyDirty()) ||
                     (lg && lg.anyDirty && lg.anyDirty());
-      if (unsaved && !confirm('You have unsaved changes on this page.\n\n' +
-                              'Quit NuMa anyway? Those changes will be lost.')) return;
+      if (unsaved) {
+        numaConfirm('You have unsaved changes on this page.\n\n' +
+                    'Quit NuMa anyway? Those changes will be lost.',
+                    {ok: 'Quit without saving'})
+          .then(function (ok) { if (ok) stop(); });
+        return;
+      }
+      stop();
+    }
+    function stop() {
+      if (quitting) return;
       quitting = true;
       fetch('/quit', {method: 'POST'}).catch(function () {}).then(function () {
         document.title = 'NutriMagnus — stopped';

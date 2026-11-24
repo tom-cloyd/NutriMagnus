@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}NutriMagnus — Share foods & recipes{% endblock %}
+
+{# Pick any mix of foods and recipes; POST /share/export.csv returns them as
+   one CSV file (share_bundle.build_bundle), with every sub-recipe and
+   ingredient food the ticked recipes need. The filter and the "starter
+   items only" / "archived" switches only hide rows: a ticked row that is
+   hidden stays ticked and is still exported. #}
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/recipes">Recipes</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Share foods &amp; recipes</li>
+  </ol>
+</nav>
+
+<h2>Share foods &amp; recipes {{ manual_link("share-web") }}</h2>
+<p class="muted" style="max-width:52rem">Tick the foods and recipes to share, then download them as <strong>one file</strong>.
+Anyone with NuMa can bring it in through <a href="/share/import">Bring in a shared file</a>.
+A recipe takes with it every food and recipe it is made from, so you don't need to tick those as well.</p>
+
+{% if request.query_params.get("empty") %}
+<div class="alert alert-warning">Nothing was ticked, so there was nothing to download.</div>
+{% endif %}
+
+<form method="post" action="/share/export.csv" id="share-form">
+  <div class="d-flex flex-wrap align-items-center gap-3 mb-2">
+    <input type="search" class="form-control form-control-sm" style="max-width:20rem" id="share-filter"
+           placeholder="Filter by name…" aria-label="Filter foods and recipes by name" autofocus>
+    <label class="form-check-label"><input type="checkbox" class="form-check-input" id="share-starter-only"> Starter items only (names starting with *)</label>
+    <label class="form-check-label"><input type="checkbox" class="form-check-input" id="share-show-archived"> Show archived</label>
+  </div>
+  <p class="mb-2">
+    <button type="button" class="btn btn-sm btn-outline-secondary" data-share-tick="shown">Tick all shown</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" data-share-tick="none">Untick everything</button>
+    <button type="submit" class="btn btn-sm btn-primary" id="share-submit">Download the ticked items as one file</button>
+    <span class="muted ms-2" id="share-count" aria-live="polite">Nothing ticked yet.</span>
+  </p>
+
+  <div class="row g-3">
+    <div class="col-12 col-lg-6">
+      <h5>Recipes ({{ recipes|length }})</h5>
+      <div class="border rounded p-2" style="max-height:60vh; overflow-y:auto">
+        {% for r in recipes %}
+        <div class="share-row" data-name="{{ r.name|lower }}" data-starter="{{ 1 if r.name.startswith('*') else 0 }}" data-archived="{{ 1 if r.archived else 0 }}"{% if r.archived %} hidden{% endif %}>
+          <label><input type="checkbox" class="form-check-input share-cb" name="recipe" value="{{ r.id }}" data-kind="recipe">
+            {{ r.name }} <small class="muted">({{ food_code(None, r.id) }}){% if r.archived %} archived{% endif %}</small></label>
+        </div>
+        {% else %}
+        <p class="muted mb-0">No recipes yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="col-12 col-lg-6">
+      <h5>Foods ({{ foods|length }})</h5>
+      <div class="border rounded p-2" style="max-height:60vh; overflow-y:auto">
+        {% for f in foods %}
+        <div class="share-row" data-name="{{ f.name|lower }}" data-starter="{{ 1 if f.name.startswith('*') else 0 }}" data-archived="{{ 1 if f.archived else 0 }}"{% if f.archived %} hidden{% endif %}>
+          <label><input type="checkbox" class="form-check-input share-cb" name="food" value="{{ f.fdc_id }}" data-kind="food">
+            {{ f.name }} <small class="muted">({{ food_code(f.fdc_id) }}){% if f.archived %} archived{% endif %}</small></label>
+        </div>
+        {% else %}
+        <p class="muted mb-0">No foods yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</form>
+
+<script>
+(function () {
+  var filter = document.getElementById('share-filter');
+  var starterOnly = document.getElementById('share-starter-only');
+  var showArchived = document.getElementById('share-show-archived');
+  var rows = document.querySelectorAll('.share-row');
+  var count = document.getElementById('share-count');
+  function applyFilter() {
+    var q = filter.value.trim().toLowerCase();
+    rows.forEach(function (row) {
+      row.hidden = (q && row.getAttribute('data-name').indexOf(q) === -1)
+        || (starterOnly.checked && row.getAttribute('data-starter') !== '1')
+        || (!showArchived.checked && row.getAttribute('data-archived') === '1');
+    });
+  }
+  function updateCount() {
+    var r = document.querySelectorAll('.share-cb[data-kind="recipe"]:checked').length;
+    var f = document.querySelectorAll('.share-cb[data-kind="food"]:checked').length;
+    if (!r && !f) { count.textContent = 'Nothing ticked yet.'; return; }
+    var parts = [];
+    if (r) parts.push(r + (r === 1 ? ' recipe' : ' recipes'));
+    if (f) parts.push(f + (f === 1 ? ' food' : ' foods'));
+    count.textContent = parts.join(' and ') + ' ticked'
+      + (r ? ', plus whatever the recipes are made from.' : '.');
+  }
+  [filter, starterOnly, showArchived].forEach(function (el) {
+    el.addEventListener('input', applyFilter);
+    el.addEventListener('change', applyFilter);
+  });
+  filter.addEventListener('keydown', function (e) { if (e.key === 'Enter') e.preventDefault(); });
+  document.addEventListener('change', function (e) { if (e.target.classList.contains('share-cb')) updateCount(); });
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-share-tick]');
+    if (!btn) return;
+    var shown = btn.getAttribute('data-share-tick') === 'shown';
+    document.querySelectorAll('.share-cb').forEach(function (cb) {
+      if (!shown) cb.checked = false;
+      else if (!cb.closest('.share-row').hidden) cb.checked = true;
+    });
+    updateCount();
+  });
+  applyFilter();
+  updateCount();
+})();
+</script>
+{% endblock %}

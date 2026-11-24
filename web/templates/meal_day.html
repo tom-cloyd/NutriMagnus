@@ -113,7 +113,7 @@
   {% if meals %}
   <a href="{{ day_url }}/print" class="btn btn-sm btn-outline-secondary">Print / Save as PDF</a>
   <form method="post" action="/meals/delete-day" style="margin:0"
-        onsubmit="return confirm('Delete every meal on {{ meal_date }}? This cannot be undone.')">
+        data-confirm="Delete every meal on {{ meal_date }}? This cannot be undone.">
     <input type="hidden" name="meal_date" value="{{ meal_date }}">
     <input type="hidden" name="redirect_to" value="/meals">
     <button type="submit" class="btn btn-sm btn-outline-danger">Delete this day</button>

@@ -291,7 +291,7 @@
   </details>
 
   <form method="post" action="/meal/{{ meal.id }}/delete" style="margin:0"
-        onsubmit="return confirm('Delete meal &quot;{{ meal.name }}&quot;? This cannot be undone.')">
+        data-confirm="Delete meal &quot;{{ meal.name }}&quot;? This cannot be undone.">
     <button type="submit" class="btn btn-sm btn-outline-danger">Delete meal</button>
   </form>
 
@@ -387,6 +387,7 @@
     {%- endfor %}
   </div>
   {% endif %}
+  {% if request.query_params.get("split") %}<p class="text-success mb-1" id="just-split"><strong>&check; Broke {{ request.query_params.get("split") }} into its individual ingredients.</strong> Each is listed below, marked <em>part of</em> the recipe; change or remove any of them for this meal.</p>{% endif %}
   {% if request.query_params.get("removed") %}<p class="text-success mb-1" id="just-removed"><strong>&check; Removed {{ request.query_params.get("removed") }} from this meal.</strong></p>{% endif %}
   {% include "_food_quality_note.html" %}
 
@@ -840,7 +841,16 @@
           {% if item.notes %}<small class="muted">{{ item.notes }}</small>{% endif %}
         </td>
         <td class="fit">
+          <div class="d-flex gap-1">
           {{ edit_popup(item) }}
+          {% if item.recipe_id and not item.recipe_deleted %}
+          <form method="post" action="/meal/{{ meal.id }}/item/{{ item.id }}/to-ingredients" style="margin:0"
+                data-confirm="Break {{ item.food_name }} into its individual ingredients in this meal? The recipe row is replaced by one row per food, at the same amount, so the meal's totals stay the same. There's no undo, but you can remove the ingredients and add the recipe again.">
+            <input type="hidden" name="q" value="{{ q }}">
+            <button type="submit" class="btn btn-outline-secondary btn-sm" title="Replace this recipe with its individual ingredients, so you can change or remove one of them for this meal">Break into ingredients</button>
+          </form>
+          {% endif %}
+          </div>
         </td>
         <td class="fit">
           <form method="post" action="/meal/{{ meal.id }}/remove/{{ item.id }}" style="margin:0">
@@ -925,7 +935,7 @@
          ticked, since the separate meals can't be restored afterwards. #}
       <button type="submit" class="btn btn-warning"
               onclick="var f = this.form, n = f.querySelectorAll('input[name=merge_ids]:checked').length;
-                       return confirm(f.elements['delete_originals'].checked
+                       this.dataset.confirm = (f.elements['delete_originals'].checked
                          ? 'Merge ' + n + ' meals into one and delete the ' + n + ' originals? This cannot be undone.'
                          : 'Merge ' + n + ' meals into one? The originals are kept.');">Merge meals</button>
     </form>

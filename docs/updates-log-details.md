@@ -8,6 +8,102 @@ Newest first. Entries made after a release are at the top, above the first "Rele
 
 <!-- Insert new updates below here -->
 
+#### November 23 updates
+
+**PROGRAM: NUTRIENT AVERAGES SHOW WHICH FOODS MAKE UP EACH AVERAGE**
+
+The Nutrient Averages page (last 7, 14 or 30 days, a range of dates, or meals chosen by number) has a Top Contributors table under its nutrient tables. Pick a nutrient under Rank by to see the foods that supply it, largest share first, each with its average per logged day and its % of the average. Recipes are broken down into their foods, and a food eaten in several meals is one row. [learn more...](#trend-contributors)
+
+<!--
+```
+Scope: _multi_day_context(rank, top_n) collects every meal's leaf ingredients (_meal_expand_for_diaas), merges them by food (_group_ingredients_by_food), divides grams by the number of logged days, and runs _build_contributors() (gl_scope = the period's meal ids); returns "contributors". Rank by / Show remembered as page "range" (contributor_rank_range, contributor_top_n_range), shared by /summary/trend and /summary/range, which take rank and top_n. trend.html renders _top_contributors.render() in #sec-contributors (in-place re-rank works), with hidden days / start+end / meal_ids for the no-script fallback; render() gains amount_label and food_level_note. Test: test_averages_page_lists_the_foods_behind_each_average.
+```
+-->
+
+**PROGRAM: TOP CONTRIBUTORS REMEMBERS RANK BY AND SHOW**
+
+Top Contributors keeps the nutrient you rank by and how many rows it shows, separately for meal pages, recipe pages and the Daily Summary. Before, anything else done on a meal's page, such as adding a food or editing an item, reloaded it with the table back on protein. [learn more...](#top-contributors)
+
+<!--
+```
+Scope: web/backend.py _resolve_contributor_rank(rank, options, page) and _resolve_contributor_top_n(value, page): a choice in the address is saved to prefs (contributor_rank_<page>, contributor_top_n_<page>; page = meal / day / recipe), and used when the address has none; a saved nutrient the page doesn't offer falls back to the default without being forgotten. Used by meal_view, _day_context, _recipe_detail_context. Cause: the choice lived only in the address (the in-place re-rank's replaceState), and every other form on the meal page redirects to /meal/{id} without it. Test: test_top_contributors_choice_is_remembered_per_kind_of_page.
+```
+-->
+
+**PROGRAM: WHAT-IF: START OVER AT THE TOP, AND THE OPEN SCENARIO NAMED**
+
+Both What-if pages show a bar above the form whenever something is set up, with a **Start over** button that clears it. When the setup is a saved scenario you opened, the bar says "Using the saved scenario" and its name, and Start over closes it; the scenario stays saved. [learn more...](#whatif)
+
+<!--
+```
+Scope: _whatif_changes.html setup_bar(query, open_scenario), shown above the form when the cleaned query is non-empty; _whatif_page_extras() adds open_scenario (the saved scenario whose cleaned query equals the current one); _whatif_clean_query() now also drops "fresh", so the page Start over lands on shows no bar (and "fresh" is never saved). Reported: an opened scenario kept coming back (the remembered setup) and the only Start over was beside Add another change. Tests: test_setup_bar_names_the_open_scenario_and_offers_start_over; tests/e2e/test_whatif_meals_lookup_e2e.py::test_an_opened_scenario_can_be_closed_and_stays_closed.
+```
+-->
+
+**PROGRAM: WHAT-IF NAMES A TYPED CODE, AND SAYS WHEN IT WASN'T EATEN**
+
+On What-if: Meals, typing a code such as OFF2 into a change's box shows the item's name under the box. If it wasn't eaten on the days picked in step 1, the box says so ("OFF2 is B12 5000mcg, but it wasn't eaten on the 30 days chosen in step 1"); before, it said only that nothing matched, which looked as if the code wasn't understood. A code that names nothing says that too. [learn more...](#whatif)
+
+<!--
+```
+Scope: analysis_whatif_eaten() adds "typed" {code, name, kind} when q is a whole code (name None when nothing has it), and for text shaped like a code (_CODE_PREFIXES + digits) that _typed_code() can't resolve. _whatif_changes.html show(): names a typed code (js-pick-name) and explains "wasn't eaten" / "no such code"; any box naming its single exact code match fills the name. Reported: removing OFF2 (B12 5000mcg) from a range of meals; the code was parsed correctly, but the food is in no meal at all. Tests: test_whatif_eaten_names_a_typed_code_even_when_not_eaten; tests/e2e/test_whatif_meals_lookup_e2e.py::test_a_typed_code_that_was_not_eaten_is_named.
+```
+-->
+
+**PROGRAM: BREAK A LOGGED RECIPE INTO ITS INGREDIENTS, IN ONE MEAL OR MANY**
+
+A recipe logged whole in a meal can now be turned into its individual ingredients, at the same amount, so the meal's totals stay the same and you can change or remove one ingredient for that meal. On a meal, use the recipe row's **Break into ingredients** button; for many meals at once, add a **Break a recipe into its ingredients** change on What-if: Meals and apply it for real. Once broken up, a What-if change to one of those foods can be applied in those meals too. [learn more...](#meal-to-ingredients)
+
+<!--
+```
+Scope: web/backend.py: _meal_add_recipe_as_ingredients() (now shared with /meal/{id}/add-recipe mode "ingredients"), _meal_split_recipe_row() (adds the leaf foods with from_recipe_id and the row's added_time, removes the recipe row, marks the meal stale; uses the recipe as it is now, as the meal totals do), POST /meal/{id}/item/{item_id}/to-ingredients (meal.html button with data-confirm; ?split= notice). whatif.py: op "split" (OPS), Edit doc, validate() (recipes only), _Ctx.note_logged() counts meals where the recipe is logged whole (rewrite() ignores split, so no numbers change), describe(), meals_csv reach text; real_substitution_problems(): refused on the recipes page, and with conn when another change's item is inside the split recipe ("apply the break-up first"). Apply: _WHATIF_APPLY_ORDER starts with "split"; meals branch splits each matching recipe row in ch["direct"]. _whatif_changes.html: change_rows(split_choice) adds the option (meals page), label "Recipe you logged whole", the eaten list shows only recipes for it. analysis_whatif_apply.html: explains the break-up, and points the "only inside a recipe" note at it. Tests: tests/test_whatif.py TestBreakRecipeIntoIngredients (7).
+```
+-->
+
+**PROGRAM: WHAT-IF NEEDS NO CODES, AND KEEPS YOUR SETUP WHILE YOU LOOK THINGS UP**
+
+On What-if: Meals, clicking the food/recipe box for Remove, Change amount or Replace lists what you ate on the days picked in step 1, most often first, so you never need a food or recipe code. Both What-if pages remember what you've set up while NuMa is open: go to Foods or Recipes to check something, come back by the menu or Back, and it's all still there. Start over clears it. [learn more...](#whatif)
+
+<!--
+```
+Scope: new GET /analysis/whatif/eaten (backend.analysis_whatif_eaten: _resolve_meals_for_food_use + meal_expand_food_items, foods and recipes at every depth, deleted recipes skipped, sorted by days eaten; q = list filter or a code). _whatif_changes.html: script() takes list_ops / list_kind, so the meals page lists for remove/scale/replace with its own wording; selectionQuery sends meal_ids; an empty search says so; placeholders "type part of a name (or a code)". Setup memory: script() saves the form (FormData, so disabled fields are left out) to sessionStorage "numa_whatif_draft:<path>" and history.replaceState on every input/change and on row add/remove (MutationObserver); new draft_restore() macro, first in each page's content, reloads the saved query when the page is opened with no query string; "Start over" (?fresh=1) forgets it. The one-off "applied" flag is never saved. Tests: test_whatif_eaten_lists_what_the_chosen_meals_hold; tests/e2e/test_whatif_meals_lookup_e2e.py (2).
+```
+-->
+
+**PROGRAM: WHAT-IF: MEALS DATES CAN BE PICKED ON A CALENDAR**
+
+What-if: Meals has a calendar beside its Dates box. Click days to pick them (Shift+click for a run of days), move between months with its arrows, and pick any weekday between two dates, such as every Sunday from August to November. Days with meals logged are marked with a green dot. [learn more...](#whatif)
+
+<!--
+```
+Scope: new web/templates/_date_calendar.html (macros calendar(box_id, logged_dates), style(), script()), used by analysis_whatif.html; db.meal_all_dates(); analysis_whatif() passes logged_dates. The Dates textarea is the single source of truth: picking rewrites it (sorted, consecutive days joined into a:b ranges; lines that aren't dates, or ranges over ~10 years, are kept as typed), typing in it redraws the calendar (the calendar's own rewrites carry event.detail 'calendar' so they aren't re-read). Calendar controls have no name, so only ranges_raw is submitted; a MutationObserver disables them with the textarea in Meal IDs mode. Quick pick: weekday toggles (none = every day) plus From/To date inputs, "Add to picked days" or "Pick only these", in its own bordered box ("Alternative date picker"), beside the calendar's box ("Date picker"). Also analysis_whatif_recipes.html: dropped the container-fluid override so the page has the same side margins as What-if: Meals (its grid already scrolls sideways in .table-responsive). Tests: test_whatif_has_calendar_date_picker; tests/e2e/test_whatif_calendar_e2e.py (4).
+```
+-->
+
+**PROGRAM: NO BUTTON CAN SILENTLY DO NOTHING: QUESTIONS ARE ASKED IN THE PAGE**
+
+Every question NuMa asks before acting (Update Now, deletes, removals, merges, leaving with unsaved changes, quitting) and every message it shows now appears in a box inside the page, never the browser's own pop-up, which a browser can block without telling you. Update Now asks just below the button and then says the download is under way. [learn more...](#system-issues-howto)
+
+<!--
+```
+Scope: web/templates/base.html (#numa-confirm modal; numaConfirm, numaAlert, numaConfirmSubmit; capture-phase document submit listener for data-confirm on a form or its submit button, data-confirm-ok label; leave guard, Ctrl+Q quit and all alerts converted); home.html (Update Now: own in-page panel and "Downloading" line); 18 templates' inline onsubmit/onclick "return confirm(...)" -> data-confirm (food_cache_prune and meal merge set data-confirm in onclick, for counts worked out on the spot); food_cache_db_check.html, analysis_food_use.html, recipe_edit.html scripts -> numaConfirmSubmit / numaConfirm; scripts/build_manual.py (Clear all bookmarks asks in the menu); web/backend.py docstring. Tests: test_no_page_uses_the_browsers_own_dialog_boxes (templates, static JS, build_manual.py), update-now assertions, e2e gi_not_needed and manual_bookmarks answer the in-page boxes and fail on any browser dialog; food_id_tags scanner skips data-confirm attributes.
+Cause: window.confirm() returns false at once, showing nothing, once a browser is told to stop a page making dialogs ("Don't allow this page to create more dialogs", per profile); alert() is likewise swallowed. Seen 2026-11-23: Update Now did nothing on the owner's laptop (2026-11-10 release, whose --app window shared the main Chromium profile); the server route and GitHub download were fine, and POSTing /update-now with curl updated it.
+Mechanism: the capture listener runs before every other submit listener; it stops the submit, asks, and on OK calls requestSubmit(original submitter), marking that second event (e._numaConfirmed) so later listeners (handleRowForm's AJAX row forms, numaConfirmSubmit) let it through; the form's mark is cleared after requestSubmit even when validation stops it. Messages that were |tojson inside the JS are now autoescaped attributes. One box at a time (queued); Enter answers OK (focused), Esc cancels, focus returns to where it was.
+Checked in Playwright Chromium: Food Cache row delete (Cancel keeps it, Enter deletes in place), Esc, Settings form-level confirm submits, a click-built message, numaConfirmSubmit, a field emptied while the box was open; no browser dialog in any. Full e2e suite passes.
+```
+-->
+
+**PROGRAM: SHARE ANY MIX OF FOODS AND RECIPES IN ONE FILE**
+
+Recipes → 4, **Share foods & recipes**, saves the foods and recipes you tick as one file, with everything the recipes are made from. **Bring in a shared file** shows what the file holds before anything is written. For each item you already have in a different version, you choose: keep yours, update only the values you tick, replace your recipe, add the incoming one under another name, or never be asked about it again. NuMa remembers each answer, also for its own starter updates, so the same version is never asked about twice, and a later version shows only what changed since. [learn more...](#csv-share)
+
+<!--
+```
+Scope: Recipes → 4 (new), Settings → 12 (new "never asked about" list); new numa_app/services/share_bundle.py, numa_app/services/incoming_decisions.py, table incoming_decisions; web/templates/share.html, share_import.html; demo_data.py (_relevant() filter, apply_improvements()/decline_improvements(conn) record answers, edited_since_load()); csv_import.parse_food_row(), recipe_csv.group_recipe_rows()/recipe_records(), csv_export.food_record() split out for reuse (behavior unchanged).
+Identity across installs: starter-food:<starter id>, food:<USDA/OFF id>, recipe:<starter uid>, else by normalized name. Versions by content hash (food: nutrients + portions; recipe: description, servings, instructions, ingredients). seen_json keeps the incoming values last offered, so a value turned down isn't offered again unless it changes. Confirm re-plans against the DB before writing.
+```
+-->
+
 ## Release v2026-11-22-2215 — dated entries released in it
 
 #### November 22 updates

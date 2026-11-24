@@ -134,7 +134,7 @@
   </p>
   {{ _rp.outcome(error, done, "Updated ingredients in %d recipe(s)." % substituted if substituted else "") }}
   <form method="post" action="/analysis/food-use-recipes/substitute" class="d-flex flex-wrap align-items-end gap-2"
-        onsubmit="return confirm('Replace every ingredient occurrence of the old item with the new one, across every recipe in the current selection above? This writes to the database immediately and has no automatic undo.');">
+        data-confirm="Replace every ingredient occurrence of the old item with the new one, across every recipe in the current selection above? This writes to the database immediately and has no automatic undo.">
     <input type="hidden" name="mode" value="{{ mode }}">
     <input type="hidden" name="ranges_raw" value="{{ ranges_raw or '' }}">
     <input type="hidden" name="recipe_ids" value="{{ recipe_ids_raw or '' }}">

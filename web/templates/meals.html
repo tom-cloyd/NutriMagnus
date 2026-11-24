@@ -205,7 +205,7 @@ pinned to, or, with the <strong>current profile</strong> switch under its date t
       <td>
         {% if meal.first_of_date %}
         <form method="post" action="/meals/delete-day" style="margin:0"
-              onsubmit="return confirm('Delete every meal on {{ meal.meal_date }}? This cannot be undone.')">
+              data-confirm="Delete every meal on {{ meal.meal_date }}? This cannot be undone.">
           <input type="hidden" name="meal_date" value="{{ meal.meal_date }}">
           <input type="hidden" name="redirect_to"
                  value="/meals?sort={{ sort }}{% if date_filter %}&date={{ date_filter }}{% endif %}&limit={{ limit }}">

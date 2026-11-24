@@ -7,6 +7,8 @@
 <div class="d-flex align-items-center gap-3 mb-1">
   <h2 class="mb-0">Recipes</h2>
   <a href="/recipe/new" class="btn btn-primary btn-sm">+ New recipe</a>
+  <a href="/share" class="btn btn-outline-secondary btn-sm"
+     title="Pick any recipes and foods and save them as one file someone else can bring into NuMa (Recipes → 4)">Share foods &amp; recipes</a>
   {{ manual_link("recipes") }}
 </div>
 
@@ -132,7 +134,7 @@
           </button>
         </form>
         <form method="post" action="/recipe/{{ r.id }}/delete" style="display:inline" class="js-row-remove"
-              {% if r.delete_warning %}onsubmit='return confirm({{ r.delete_warning | tojson }})'{% endif %}>
+              {% if r.delete_warning %}data-confirm="{{ r.delete_warning }}"{% endif %}>
           <input type="hidden" name="next" value="{{ list_url }}">
           <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
         </form>

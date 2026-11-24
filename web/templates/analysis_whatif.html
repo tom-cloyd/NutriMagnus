@@ -2,9 +2,11 @@
 {% block title %}NutriMagnus — What-if: Meals{% endblock %}
 
 {% import "_whatif_changes.html" as _wc %}
+{% import "_date_calendar.html" as _cal %}
 {% from "_whatif_changes.html" import num, signed %}
 
 {% block content %}
+{{ _wc.draft_restore() }}
 <nav aria-label="breadcrumb">
   <ol class="breadcrumb">
     <li class="breadcrumb-item"><a href="/summary">Analysis</a></li>
@@ -18,6 +20,7 @@ replaced or cut down foods and recipes. Nothing is saved or changed &mdash; your
 
 {{ _wc.applied_banner(applied, "meals") }}
 {{ _wc.saved_panel(saved, "meals", query) }}
+{{ _wc.setup_bar(query, open_scenario) }}
 
 <form method="get" action="/analysis/whatif" class="mb-4" id="whatif-form">
   <h3 class="h5">1. Which meals</h3>
@@ -32,10 +35,13 @@ replaced or cut down foods and recipes. Nothing is saved or changed &mdash; your
     </div>
   </div>
   <div class="d-flex gap-4 flex-wrap">
-    <div class="mb-3" id="range-block" style="max-width:22rem">
-      <label class="form-label" for="ranges_raw">Dates <small class="muted">(one per line: a range <code>YYYY-MM-DD:YYYY-MM-DD</code> or a single date <code>YYYY-MM-DD</code>)</small></label>
-      <textarea class="form-control" id="ranges_raw" name="ranges_raw" rows="3"
-                placeholder="2026-01-01:2026-01-31">{{ ranges_raw or "" }}</textarea>
+    <div class="mb-3" id="range-block">
+      <label class="form-label" for="ranges_raw">Dates <small class="muted">(pick them on the calendar, or type one per line: a range <code>YYYY-MM-DD:YYYY-MM-DD</code> or a single date <code>YYYY-MM-DD</code>)</small></label>
+      <div class="d-flex gap-3 flex-wrap align-items-start">
+        <textarea class="form-control" id="ranges_raw" name="ranges_raw" rows="9" style="width:14rem;font-family:var(--bs-font-monospace);font-size:.85rem"
+                  placeholder="2026-01-01:2026-01-31">{{ ranges_raw or "" }}</textarea>
+        {{ _cal.calendar("ranges_raw", logged_dates) }}
+      </div>
     </div>
     <div class="mb-3" id="ids-block" style="max-width:22rem">
       <label class="form-label" for="meal_ids">Meal IDs <small class="muted">(comma or space separated, ranges like <code>12-32</code> allowed)</small></label>
@@ -45,15 +51,18 @@ replaced or cut down foods and recipes. Nothing is saved or changed &mdash; your
 
   <h3 class="h5">2. What to change</h3>
   <p class="muted mb-2"><small>
-    Add a row for each change; they all apply together. Type part of a name in a food/recipe box and pick from the list
-    (or type its code, such as U171477 or R21).
+    Add a row for each change; they all apply together. You don't need any codes:
+    for <strong>Remove</strong>, <strong>Change amount</strong> and <strong>Replace</strong>, click the food/recipe box to list
+    what you ate on the days picked in step 1, most often first (type to narrow the list); in the other boxes, type part of
+    any food or recipe name and pick it from the list.
+    What you set up here is remembered while NuMa is open, so you can visit other pages and come back to it.
     <strong>Remove</strong> and <strong>Replace</strong> reach foods and recipes wherever they appear, including inside recipes.
     <strong>Add</strong> puts the amount on every day that has a meal logged.
     To swap one food for another only where the old one was eaten, use <strong>Replace</strong>;
     to drop one food and eat another every day, use a <strong>Remove</strong> row plus an <strong>Add</strong> row.
   </small></p>
 
-  {{ _wc.change_rows(rows) }}
+  {{ _wc.change_rows(rows, split_choice=true) }}
 
   <h3 class="h5">3. Which days to average over</h3>
   <div class="mb-2">
@@ -111,13 +120,15 @@ replaced or cut down foods and recipes. Nothing is saved or changed &mdash; your
     {% for r in result.edits %}{% set e = r.edit %}
     <li>
       {% if e.op == "remove" %}Remove <strong>{{ r.item_name }}</strong>
+      {% elif e.op == "split" %}Break <strong>{{ r.item_name }}</strong> into its individual ingredients
       {% elif e.op == "scale" %}Change <strong>{{ r.item_name }}</strong> to {{ "%g"|format(e.amount * 100) }}% of the amount eaten
       {% elif e.op == "replace" %}Replace <strong>{{ r.item_name }}</strong> with <strong>{{ r.replacement_name }}</strong>
         ({% if e.basis == "grams" %}same weight{% elif e.basis == "factor" %}{{ "%g"|format((e.amount * 100)|round(1)) }}% of the old weight{% elif e.basis == "servings" %}same servings{% else %}{{ "%g"|format(e.amount|round(1)) }} {{ "g" if e.unit == "g" else "serving(s)" }} each time{% endif %})
       {% else %}Add {{ "%g"|format(e.amount|round(1)) }} {{ "g" if e.unit == "g" else "serving(s)" }} of <strong>{{ r.item_name }}</strong> per day{% endif %}
       &mdash;
-      {% if r.meals %}<span class="muted">{% if e.op == "add" %}added on {{ r.days }} day(s){% else %}found in {{ r.meals }} meal(s) on {{ r.days }} day(s){% if r.as_ingredients %}{% if r.as_ingredients == r.meals %}, logged there{% else %}; in {{ r.as_ingredients }} of them{% endif %} as individual ingredients, which are {{ "removed" if e.op == "remove" else "changed" }} together{% endif %}{% endif %}</span>
+      {% if r.meals %}<span class="muted">{% if e.op == "add" %}added on {{ r.days }} day(s){% elif e.op == "split" %}logged whole in {{ r.meals }} meal(s) on {{ r.days }} day(s). This changes no numbers (a recipe already counts as its ingredients); it takes effect when you apply it for real{% else %}found in {{ r.meals }} meal(s) on {{ r.days }} day(s){% if r.as_ingredients %}{% if r.as_ingredients == r.meals %}, logged there{% else %}; in {{ r.as_ingredients }} of them{% endif %} as individual ingredients, which are {{ "removed" if e.op == "remove" else "changed" }} together{% endif %}{% endif %}</span>
       {% elif r.not_replaced_meal_ids or r.inside_ingredients or r.loose_meal_ids %}<span class="text-warning">nothing changed: see below</span>
+      {% elif e.op == "split" %}<span class="text-warning">not logged whole in any of these meals, so there's nothing to break up</span>
       {% else %}<span class="text-warning">not found in any of these meals, so it changes nothing</span>{% endif %}
       {{ _wc.ingredient_notes(r) }}
     </li>
@@ -274,7 +285,9 @@ replaced or cut down foods and recipes. Nothing is saved or changed &mdash; your
 
 })();
 </script>
-{{ _wc.script(max_rows, 'Amount per day (e.g. 1 cup, 30 g, 1 serving)') }}
+{{ _cal.style() }}
+{{ _cal.script() }}
+{{ _wc.script(max_rows, 'Amount per day (e.g. 1 cup, 30 g, 1 serving)', ingredient_source='/analysis/whatif/eaten', list_ops=['remove', 'scale', 'replace', 'split'], list_kind='meals') }}
 {% if result %}
 <script>
 // With results on screen, switching which days to average over redraws them.

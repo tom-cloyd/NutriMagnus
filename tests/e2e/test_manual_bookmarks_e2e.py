@@ -67,12 +67,15 @@ def test_bookmark_list_toc_marks_remove_and_clear(live_server, page):
     assert page.locator("#bm-count").inner_text() == "1"
     assert page.locator("#bm-list a").get_attribute("href") == "#toc-howto"
 
-    # Clear all asks first; dismissing keeps them.
-    page.once("dialog", lambda d: d.dismiss())
+    # Clear all asks first, in the menu (no browser dialog); Keep them keeps them.
+    page.on("dialog", lambda d: pytest.fail(f"browser dialog shown: {d.message}"))
     page.locator("#bm-clear-all").click()
+    assert page.locator("#bm-clear-ask").is_visible()
+    page.locator("#bm-clear-no").click()
+    assert page.locator("#bm-clear-ask").is_hidden()
     assert page.locator("#bm-count").inner_text() == "1"
-    page.once("dialog", lambda d: d.accept())
     page.locator("#bm-clear-all").click()
+    page.locator("#bm-clear-yes").click()
     assert page.locator("#bm-count").inner_text() == "0"
     assert page.locator("#bm-empty").is_visible()
     assert page.locator('#toc-sidebar .toc a.toc-bookmarked').count() == 0

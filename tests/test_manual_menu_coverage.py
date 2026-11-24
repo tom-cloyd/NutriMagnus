@@ -27,6 +27,7 @@ NAV_ANCHORS = {
     "/food/archived": "archived-web",
     "/recipes": "recipes-menu-web",
     "/recipe/import-csv": "recipe-import-web",
+    "/share": "share-web",
     "/compare": "compare-web",
     "/meals": "meals-menu-web",
     "/summary": "daily-summary",

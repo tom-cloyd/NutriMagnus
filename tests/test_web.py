@@ -2978,7 +2978,7 @@ def test_recipe_delete_refused_while_used_offers_archive(client: TestClient, db_
     db_conn.commit()
 
     listing = client.get("/recipes").text
-    assert 'Delete recipe \\"Plain Rice\\"? This cannot be undone.' in listing
+    assert 'data-confirm="Delete recipe &#34;Plain Rice&#34;? This cannot be undone."' in listing
     assert "Tom\\u0027s Chili" not in listing          # no confirm for a used recipe
 
     page = client.post(f"/recipe/{used}/delete").text
@@ -3622,6 +3622,33 @@ def test_update_now_button_shown_only_for_packaged_install(client: TestClient, m
     resp = client.get("/")
     assert "Update now" in resp.text
     assert 'action="/update-now"' in resp.text
+    # Confirmation is asked in the page: a browser can block confirm() boxes,
+    # and a blocked one answers Cancel silently, so the button did nothing.
+    assert 'id="update-now-yes"' in resp.text
+    form = resp.text.split('id="update-now-form"', 1)[1].split("</script>", 1)[0]
+    assert "confirm(" not in form
+
+
+def test_no_page_uses_the_browsers_own_dialog_boxes() -> None:
+    """Confirmations and messages use NuMa's in-page box (numaConfirm,
+    numaAlert, data-confirm in base.html), never confirm()/alert()/prompt():
+    a browser told to block a page's dialogs answers confirm() with Cancel
+    without showing anything, so the button silently did nothing (Update
+    Now, 2026-11-23). Comments may still name them."""
+    root = pathlib.Path(__file__).resolve().parent.parent
+    call = re.compile(r"(?<![\w.$])(?:window\.)?(?:confirm|alert|prompt)\s*\(")
+    sources = sorted((root / "web" / "templates").glob("*.html"))
+    sources += sorted((root / "web" / "static").glob("*.js"))
+    sources.append(root / "scripts" / "build_manual.py")
+    offenders = []
+    for path in sources:
+        text = path.read_text(encoding="utf-8")
+        text = re.sub(r"\{#.*?#\}", "", text, flags=re.S)   # Jinja comments
+        for n, line in enumerate(text.splitlines(), 1):
+            code = line.split("//", 1)[0] if "://" not in line else line
+            if call.search(code):
+                offenders.append(f"{path.name}:{n}: {line.strip()[:80]}")
+    assert offenders == []
 
 
 def test_updated_banner_says_to_refresh_manual_tabs(client: TestClient) -> None:
@@ -8857,6 +8884,83 @@ def test_whatif_unpadded_range_finds_the_meals(client: TestClient, cached_food: 
     assert "Dates searched: 2026-06-01 to 2026-10-06" in resp.text
 
 
+def test_whatif_has_calendar_date_picker(client: TestClient, cached_food: dict) -> None:
+    """Dates can be picked on a calendar that marks the days with meals; only the box is submitted."""
+    _whatif_meal(client, cached_food, "2026-07-15")
+    html = client.get("/analysis/whatif").text
+    assert 'class="date-cal" data-box="ranges_raw" data-logged="2026-07-15"' in html
+    assert "js-cal-q-add" in html
+    form = html[html.index('id="whatif-form"'):html.index("</form>")]
+    cal = form[form.index('class="date-cal"'):]
+    assert " name=" not in cal[:cal.index("date-cal-foot")]
+
+
+def test_whatif_eaten_lists_what_the_chosen_meals_hold(client: TestClient, cached_food: dict) -> None:
+    """What-if: Meals' food/recipe box lists what was eaten on the chosen days, so no code is needed."""
+    _whatif_meal(client, cached_food, "2026-07-15")
+    _whatif_meal(client, cached_food, "2026-07-16")
+    code = f"U{cached_food['fdcId']}"
+    data = client.get("/analysis/whatif/eaten", params={"ranges_raw": "2026-07-15:2026-07-16"}).json()
+    assert data["selected"] == 2 and data["days"] == 2
+    assert [(r["code"], r["detail"]) for r in data["results"]] == [(code, "eaten on 2 of 2 days")]
+    word = cached_food["name"].split()[0].strip(",")
+    assert client.get("/analysis/whatif/eaten", params={"ranges_raw": "2026-07-15", "q": word}).json()["results"][0]["code"] == code
+    assert client.get("/analysis/whatif/eaten", params={"ranges_raw": "2026-07-15", "q": "zzzz"}).json()["results"] == []
+    assert client.get("/analysis/whatif/eaten", params={"ranges_raw": "2020-01-01"}).json()["selected"] == 0
+
+
+def test_whatif_eaten_names_a_typed_code_even_when_not_eaten(client: TestClient, cached_food: dict) -> None:
+    """A typed code is always named, so "nothing to change" can't read as "code not understood"."""
+    _whatif_meal(client, cached_food, "2026-07-15")
+    code = f"U{cached_food['fdcId']}"
+    eaten = client.get("/analysis/whatif/eaten", params={"ranges_raw": "2026-07-15", "q": code.lower()}).json()
+    assert eaten["typed"] == {"code": code, "name": cached_food["name"], "kind": "food"} and len(eaten["results"]) == 1
+    other_day = client.get("/analysis/whatif/eaten", params={"ranges_raw": "2026-07-15", "q": code}).json()
+    assert other_day["typed"]["name"] == cached_food["name"]
+    not_eaten = client.get("/analysis/whatif/eaten", params={"ranges_raw": "2026-07-16", "q": code}).json()
+    assert not_eaten["selected"] == 0 or not_eaten["results"] == []
+    _whatif_meal(client, cached_food, "2026-07-17")
+    none_that_day = client.get("/analysis/whatif/eaten", params={"ranges_raw": "2026-07-17", "q": "R999999"}).json()
+    assert none_that_day["typed"] == {"code": "R999999", "name": None, "kind": "recipe"} and none_that_day["results"] == []
+
+
+def test_top_contributors_choice_is_remembered_per_kind_of_page(client: TestClient, cached_food: dict) -> None:
+    """Rank by and Show stay as chosen when the meal page reloads for anything
+    else (no rank in the address); recipe pages keep their own choice."""
+    meal_id = _whatif_meal(client, cached_food, "2026-07-15")
+    def picked(html, name):
+        sel = html[html.index(f'name="{name}"'):]
+        sel = sel[:sel.index("</select>")]
+        return sel[sel.index(" selected") - 60:sel.index(" selected")].split('value="')[-1].split('"')[0]
+    html = client.get(f"/meal/{meal_id}").text
+    assert picked(html, "rank") == "protein_g"
+    client.get(f"/meal/{meal_id}", params={"rank": "calories", "top_n": "5"})
+    html = client.get(f"/meal/{meal_id}").text
+    assert picked(html, "rank") == "calories"
+    # (One food: no Show menu is drawn, but the choice is kept for meal pages.)
+    assert backend._load_prefs_file()["contributor_top_n_meal"] == "5"
+    rid = _make_recipe(client, "Remembered rank soup", 2, cached_food["fdcId"], cached_food["name"], "100 g")
+    assert picked(client.get(f"/recipe/{rid}").text, "rank") == "protein_g"
+
+
+def test_averages_page_lists_the_foods_behind_each_average(client: TestClient, cached_food: dict) -> None:
+    """Averages page: Top Contributors over the period, each food at its
+    average per logged day (so the rows add up to the average) and its share."""
+    _whatif_meal(client, cached_food, "2026-07-15", "200 g")
+    _whatif_meal(client, cached_food, "2026-07-16", "100 g")
+    html = client.get("/summary/range", params={"start": "2026-07-15", "end": "2026-07-16", "rank": "calories"}).text
+    sec = html[html.index('id="sec-contributors"'):]
+    sec = sec[:sec.index("</section>")]
+    per_day = cached_food["nutrients"]["calories"] * 150 / 100       # 300 g over 2 days
+    assert cached_food["name"] in sec and "average per day" in sec
+    assert f'{per_day:.1f}' in sec.replace(",", "") and "100%" in sec
+    assert 'name="start" value="2026-07-15"' in sec            # the form keeps the period
+    # The choice is remembered for this page, like on meal pages.
+    again = client.get("/summary/range", params={"start": "2026-07-15", "end": "2026-07-16"}).text
+    assert '<option value="calories" selected>' in again
+    assert 'id="sec-contributors"' not in client.get("/summary/range").text   # nothing chosen yet
+
+
 def test_food_use_reports_date_lines_it_could_not_read(client: TestClient) -> None:
     resp = client.get("/analysis/food-use", params={"ranges_raw": "2026-13-01:2026-14-01"})
     assert "were left out: 2026-13-01:2026-14-01" in resp.text
@@ -8990,7 +9094,7 @@ def test_whatif_recipes_picker_lists_ingredients(client: TestClient) -> None:
     recipes = client.get("/analysis/whatif-recipes").text
     assert 'value="name"' in recipes and 'id="recipe_name"' in recipes
     assert '"/analysis/whatif-recipes/ingredients"' in recipes
-    assert "var ingredientSource = null" in client.get("/analysis/whatif").text
+    assert 'var ingredientSource = "/analysis/whatif/eaten"' in client.get("/analysis/whatif").text
 
 
 def test_food_use_recipes_rows_link_to_whatif(client: TestClient, cached_food: dict) -> None:

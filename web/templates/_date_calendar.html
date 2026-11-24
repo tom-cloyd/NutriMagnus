@@ -1,0 +1,265 @@
+{# A month calendar that fills a "one per line" dates box (YYYY-MM-DD or
+   YYYY-MM-DD:YYYY-MM-DD lines, read by backend._parse_date_range_lines).
+   Click a day to pick or unpick it; Shift+click picks every day since the
+   last one clicked; a weekday heading picks that weekday all month. The
+   quick pick adds the ticked weekdays (e.g. every Sunday) between two dates. The box is
+   the single source of truth: typing in it redraws the calendar, picking
+   rewrites it (runs of days become ranges). Nothing here has a name, so
+   only the box is submitted. Docs: user-manual.md #whatif #}
+
+{% macro calendar(box_id, logged_dates) %}
+<div class="date-cal" data-box="{{ box_id }}" data-logged="{{ logged_dates|join(',') }}">
+ <div class="date-cal-panel">
+  <div class="date-cal-panel-title">Date picker: click days on the calendar</div>
+  <div class="date-cal-head">
+    <button type="button" class="btn btn-sm btn-outline-secondary js-cal-prev" aria-label="Previous month">&lsaquo;</button>
+    <span class="date-cal-title js-cal-title" aria-live="polite"></span>
+    <button type="button" class="btn btn-sm btn-outline-secondary js-cal-next" aria-label="Next month">&rsaquo;</button>
+  </div>
+  <div class="date-cal-grid js-cal-grid" role="grid"></div>
+  <div class="date-cal-foot date-cal-count">
+    <span class="js-cal-count"></span>
+    <button type="button" class="btn btn-sm btn-link p-0 js-cal-clear">Clear all</button>
+  </div>
+  <div class="date-cal-legend">
+    <span><span class="date-cal-dot"></span> meals logged</span>
+    <span>Shift+click: pick a run of days</span>
+    <span>Click a weekday: all of them this month</span>
+  </div>
+ </div>
+  <div class="date-cal-panel date-cal-quick" role="group" aria-label="Alternative date picker: pick one or more weekdays between two dates">
+    <div class="date-cal-panel-title">Alternative date picker: pick one or more weekdays between two dates</div>
+    <div class="date-cal-quick-help mb-2">A separate way to pick days: what you click on the calendar doesn't change it. The days it picks appear on the calendar when you click one of its buttons.</div>
+    <div class="date-cal-quick-row">
+      <span class="small">Every</span>
+      {% for d in ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"] %}
+      <input type="checkbox" class="btn-check js-cal-q-wd" id="{{ box_id }}-q-wd{{ loop.index0 }}" value="{{ loop.index0 }}" autocomplete="off">
+      <label class="btn btn-sm btn-outline-secondary date-cal-wd" for="{{ box_id }}-q-wd{{ loop.index0 }}">{{ d }}</label>{% endfor %}
+    </div>
+    <div class="date-cal-range">
+      <label class="small" for="{{ box_id }}-q-from">From</label>
+      <input type="date" class="form-control form-control-sm js-cal-q-from" id="{{ box_id }}-q-from" style="width:auto">
+      <label class="small" for="{{ box_id }}-q-to">To</label>
+      <input type="date" class="form-control form-control-sm js-cal-q-to" id="{{ box_id }}-q-to" style="width:auto">
+    </div>
+    <div class="date-cal-quick-row">
+      <span class="small js-cal-q-note"></span>
+    </div>
+    <div class="date-cal-quick-row">
+      <button type="button" class="btn btn-sm btn-outline-secondary js-cal-q-add">Add to picked days</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary js-cal-q-add" data-replace="1">Pick only these</button>
+    </div>
+    <div class="date-cal-quick-help">
+      <strong>Add to picked days</strong> keeps the days already picked and adds these.
+      <strong>Pick only these</strong> unpicks everything else first.
+    </div>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro style() %}
+<style>
+.date-cal { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .75rem; }
+.date-cal-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .25rem; }
+.date-cal-head .btn { width: 2.2rem; font-size: 1.1rem; line-height: 1; padding: .2rem 0 .3rem; }
+.date-cal-title { font-weight: 600; }
+.date-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.date-cal-grid .dow { font-size: .75rem; text-align: center; padding: .1rem 0; border: 0; background: none;
+  color: var(--bs-secondary-color); border-radius: .25rem; }
+.date-cal-grid .dow:hover { background: var(--bs-tertiary-bg); color: var(--bs-body-color); }
+.date-cal-grid .day { position: relative; border: 1px solid transparent; background: none; border-radius: .3rem;
+  padding: .3rem 0 .45rem; font-size: .875rem; line-height: 1; color: var(--bs-body-color); }
+.date-cal-grid .day:hover { background: var(--bs-tertiary-bg); }
+.date-cal-grid .day.today { border-color: var(--bs-border-color); }
+.date-cal-grid .day.future { color: var(--bs-secondary-color); }
+.date-cal-grid .day.logged::after, .date-cal-dot { content: ""; display: inline-block; width: 4px; height: 4px;
+  border-radius: 50%; background: var(--bs-success); }
+.date-cal-grid .day.logged::after { position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); }
+.date-cal-grid .day.sel { background: var(--bs-primary); color: #fff; }
+.date-cal-grid .day.sel::after { background: #fff; }
+.date-cal-dot { vertical-align: middle; }
+.date-cal-legend { display: flex; flex-wrap: wrap; gap: .1rem .9rem; margin-top: .35rem; font-size: .8rem; color: var(--bs-secondary-color); }
+.date-cal-panel { width: 23rem; max-width: 100%; border: 1px solid var(--bs-border-color); border-radius: .4rem; padding: .5rem .6rem .6rem; }
+.date-cal-panel-title { font-weight: 600; font-size: .875rem; margin-bottom: .4rem; }
+.date-cal-quick-row { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin-bottom: .35rem; }
+.date-cal-range { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; gap: .3rem .5rem; margin-bottom: .35rem; }
+.date-cal-wd { padding: .1rem .35rem; font-size: .8rem; }
+.date-cal-foot { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; margin-top: .4rem; font-size: .875rem; }
+.date-cal-count .js-cal-count { font-weight: 600; }
+.date-cal-quick-help { font-size: .8rem; color: var(--bs-secondary-color); }
+.date-cal-foot .btn-link { font-size: .875rem; white-space: nowrap; }
+</style>
+{% endmacro %}
+
+{% macro script() %}
+<script>
+(function () {
+  var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var DOW = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+  var DOW_FULL = ['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'];
+  var MAX_SPAN = 3700;  // a typed range longer than ~10 years isn't drawn day by day
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parseIso(s) {
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s.trim());
+    if (!m) return null;
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return (d.getMonth() === +m[2] - 1) ? d : null;
+  }
+  function addDays(d, n) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
+
+  document.querySelectorAll('.date-cal').forEach(function (root) {
+    var box = document.getElementById(root.dataset.box);
+    var logged = new Set((root.dataset.logged || '').split(',').filter(Boolean));
+    var grid = root.querySelector('.js-cal-grid');
+    var title = root.querySelector('.js-cal-title');
+    var count = root.querySelector('.js-cal-count');
+    var picked = new Set(), keep = [], anchor = null;
+    var today = new Date(); today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    var todayIso = iso(today);
+    var view = new Date(today.getFullYear(), today.getMonth(), 1);
+
+    // Box -> picked dates. Lines that aren't dates (or are huge ranges) are
+    // kept as typed, so rewriting the box never loses them.
+    function readBox() {
+      picked = new Set(); keep = [];
+      box.value.split('\n').forEach(function (line) {
+        var t = line.trim();
+        if (!t) return;
+        var parts = t.split(':');
+        var a = parts.length <= 2 ? parseIso(parts[0]) : null;
+        var b = a && parts.length === 2 ? parseIso(parts[1]) : a;
+        if (!a || !b) { keep.push(t); return; }
+        if (b < a) { var s = a; a = b; b = s; }
+        if ((b - a) / 864e5 > MAX_SPAN) { keep.push(t); return; }
+        for (var d = a; d <= b; d = addDays(d, 1)) picked.add(iso(d));
+      });
+    }
+    // Picked dates -> box: sorted, each run of consecutive days as one range.
+    function writeBox() {
+      var days = Array.from(picked).sort(), lines = [], i = 0;
+      while (i < days.length) {
+        var j = i;
+        while (j + 1 < days.length && iso(addDays(parseIso(days[j]), 1)) === days[j + 1]) j++;
+        lines.push(i === j ? days[i] : days[i] + ':' + days[j]);
+        i = j + 1;
+      }
+      box.value = lines.concat(keep).join('\n');
+      box.dispatchEvent(new CustomEvent('input', {bubbles: true, detail: 'calendar'}));
+    }
+    function setDay(s, on) { if (on) picked.add(s); else picked.delete(s); }
+
+    function render() {
+      title.textContent = MONTHS[view.getMonth()] + ' ' + view.getFullYear();
+      grid.innerHTML = '';
+      DOW.forEach(function (name, wd) {
+        var h = document.createElement('button');
+        h.type = 'button'; h.className = 'dow'; h.textContent = name;
+        h.title = 'Pick (or unpick) all ' + DOW_FULL[wd] + ' in ' + MONTHS[view.getMonth()];
+        h.addEventListener('click', function () { toggleWeekday(wd); });
+        grid.appendChild(h);
+      });
+      for (var i = 0; i < view.getDay(); i++) grid.appendChild(document.createElement('span'));
+      for (var d = new Date(view); d.getMonth() === view.getMonth(); d = addDays(d, 1)) {
+        var s = iso(d), b = document.createElement('button');
+        b.type = 'button'; b.className = 'day'; b.textContent = d.getDate(); b.dataset.date = s;
+        if (picked.has(s)) b.classList.add('sel');
+        if (logged.has(s)) b.classList.add('logged');
+        if (s === todayIso) b.classList.add('today');
+        if (d > today) b.classList.add('future');
+        b.setAttribute('aria-pressed', picked.has(s) ? 'true' : 'false');
+        b.title = s + (logged.has(s) ? ' (meals logged)' : '');
+        grid.appendChild(b);
+      }
+      var n = picked.size, days = Array.from(picked).sort();
+      count.textContent = n ? n + ' day' + (n === 1 ? '' : 's') + ' picked' +
+        (n > 1 ? ', ' + days[0] + ' to ' + days[n - 1] : ': ' + days[0]) : 'No days picked';
+    }
+    function toggleWeekday(wd) {
+      var all = [];
+      for (var d = new Date(view); d.getMonth() === view.getMonth(); d = addDays(d, 1))
+        if (d.getDay() === wd) all.push(iso(d));
+      var on = !all.every(function (s) { return picked.has(s); });
+      all.forEach(function (s) { setDay(s, on); });
+      writeBox(); render();
+    }
+
+    grid.addEventListener('click', function (e) {
+      var b = e.target.closest('.day');
+      if (!b) return;
+      var s = b.dataset.date, on = !picked.has(s);
+      if (e.shiftKey && anchor) {
+        // Every day from the last one clicked to this one takes that day's state.
+        on = picked.has(anchor);
+        var a = parseIso(anchor), z = parseIso(s);
+        if (z < a) { var t = a; a = z; z = t; }
+        for (var d = a; d <= z; d = addDays(d, 1)) setDay(iso(d), on);
+      } else {
+        setDay(s, on);
+      }
+      anchor = s;
+      writeBox(); render();
+    });
+    root.querySelector('.js-cal-prev').addEventListener('click', function () {
+      view = new Date(view.getFullYear(), view.getMonth() - 1, 1); render();
+    });
+    root.querySelector('.js-cal-next').addEventListener('click', function () {
+      view = new Date(view.getFullYear(), view.getMonth() + 1, 1); render();
+    });
+    root.querySelector('.js-cal-clear').addEventListener('click', function () {
+      picked = new Set(); anchor = null; writeBox(); render();
+    });
+    // Quick pick: the ticked weekdays (none ticked = every day) from one date to another.
+    var qFrom = root.querySelector('.js-cal-q-from'), qTo = root.querySelector('.js-cal-q-to');
+    var qNote = root.querySelector('.js-cal-q-note');
+    qFrom.value = iso(new Date(today.getFullYear(), today.getMonth() - 3, today.getDate()));
+    qTo.value = todayIso;
+    function quickDays() {
+      var a = parseIso(qFrom.value), z = parseIso(qTo.value), out = [];
+      if (!a || !z) return null;
+      if (z < a) { var t = a; a = z; z = t; }
+      var wds = Array.from(root.querySelectorAll('.js-cal-q-wd:checked')).map(function (c) { return +c.value; });
+      for (var d = a; d <= z && out.length <= MAX_SPAN; d = addDays(d, 1))
+        if (!wds.length || wds.indexOf(d.getDay()) !== -1) out.push(iso(d));
+      return out;
+    }
+    function quickNote() {
+      var days = quickDays();
+      var any = root.querySelector('.js-cal-q-wd:checked');
+      qNote.textContent = days === null ? 'Fill in both dates'
+        : 'That\'s ' + days.length + ' day' + (days.length === 1 ? '' : 's') + (any ? '' : ' (no weekday ticked: every day)');
+    }
+    root.querySelectorAll('.js-cal-q-wd, .js-cal-q-from, .js-cal-q-to').forEach(function (el) {
+      el.addEventListener('change', quickNote);
+    });
+    root.querySelectorAll('.js-cal-q-add').forEach(function (btn) { btn.addEventListener('click', function () {
+      var days = quickDays();
+      if (days === null) { (qFrom.value ? qTo : qFrom).focus(); return; }
+      if (btn.dataset.replace) picked = new Set();
+      days.forEach(function (s) { picked.add(s); });
+      writeBox();
+      var last = parseIso(days.length ? days[days.length - 1] : qTo.value);
+      if (last) view = new Date(last.getFullYear(), last.getMonth(), 1);
+      render();
+    }); });
+    quickNote();
+    // Typing in the box redraws the calendar (but not our own rewrites).
+    box.addEventListener('input', function (e) {
+      if (e.detail === 'calendar') return;
+      readBox(); render();
+    });
+    // Disabled with the box (e.g. the page's Meal IDs mode).
+    new MutationObserver(function () {
+      root.querySelectorAll('button, select, input').forEach(function (el) { el.disabled = box.disabled; });
+    }).observe(box, {attributes: true, attributeFilter: ['disabled']});
+    root.querySelectorAll('button, select, input').forEach(function (el) { el.disabled = box.disabled; });
+
+    readBox();
+    // Open at the month of the latest picked day, so a reload shows the selection.
+    var latest = Array.from(picked).sort().pop();
+    if (latest) { var l = parseIso(latest); view = new Date(l.getFullYear(), l.getMonth(), 1); }
+    render();
+  });
+})();
+</script>
+{% endmacro %}

@@ -53,6 +53,8 @@ from numa_app.services import complements as _complements
 from numa_app.services import csv_export as _csv_export
 from numa_app.services import csv_import as _csv_import
 from numa_app.services import recipe_csv as _recipe_csv
+from numa_app.services import incoming_decisions as _incoming_decisions
+from numa_app.services import share_bundle as _share_bundle
 from numa_app.services import recipe_translate as _recipe_translate
 from numa_app.services import day_profile as _day_profile
 from numa_app.services import gi_table_build as _gi_table_build
@@ -483,8 +485,8 @@ def _is_ajax_row_action(request: Request) -> bool:
 
 def _recipe_delete_warning(name: str, meal_use: dict | None, sub_users: list[str],
                            archive_here: bool = True) -> str | None:
-    """The confirm() text for a recipe's Delete button: plain text (the template
-    passes it through |tojson). None for a recipe still used in a meal or
+    """The confirmation text for a recipe's Delete button: plain text (the
+    template puts it in a data-confirm attribute, autoescaped). None for a recipe still used in a meal or
     another recipe: the delete is refused there (recipe_delete_post), and the
     refusal itself explains why and offers Archive, so there's nothing to
     confirm."""
@@ -2059,8 +2061,29 @@ def _gl_swap_whatif_url(scope: dict, item_fdc: int, swap_fdc: int, recent: bool 
 _DEFAULT_CONTRIBUTOR_TOP_N = "10"
 
 
-def _resolve_contributor_top_n(value: str | None) -> str:
-    return value if value in _CONTRIBUTOR_TOP_N_OPTIONS else _DEFAULT_CONTRIBUTOR_TOP_N
+def _resolve_contributor_top_n(value: str | None, page: str | None = None) -> str:
+    """Top Contributors' Show choice. With `page` ("meal", "day", "recipe"),
+    a choice made is remembered for that kind of page and used when the
+    address has none, so a reload for anything else on the page (adding a
+    food, editing an item) keeps it."""
+    if page is None:
+        return value if value in _CONTRIBUTOR_TOP_N_OPTIONS else _DEFAULT_CONTRIBUTOR_TOP_N
+    return _resolve_sort(value or None, f"contributor_top_n_{page}", _DEFAULT_CONTRIBUTOR_TOP_N,
+                         set(_CONTRIBUTOR_TOP_N_OPTIONS))
+
+
+def _resolve_contributor_rank(rank: str | None, options, page: str) -> str | None:
+    """Top Contributors' Rank by choice, remembered per kind of page like
+    the Show choice above. A remembered nutrient this page doesn't offer
+    (nothing here has it) falls back to the default, without being forgotten."""
+    valid = {k for _, opts in options for k, _ in opts}
+    key = f"contributor_rank_{page}"
+    if rank and rank in valid:
+        if _load_prefs_file().get(key) != rank:
+            _save_prefs_file({key: rank})
+        return rank
+    saved = _load_prefs_file().get(key)
+    return saved if saved in valid else _default_rank_key(options)
 
 
 def _build_contributors(ingredients: list[dict], rank: str | None, top_n: str, conn,
@@ -8296,7 +8319,7 @@ def meal_view(request: Request, meal_id: int, q: str = "", add_error: str = "", 
     limit = _resolve_result_limit(limit)
     comp_sort = _resolve_sort(comp_sort, "sort_complements", "dcp", _COMP_SORT_MODES)
     diaas_sort = _resolve_sort(diaas_sort, "sort_diaas_improvers", "effect", _DIAAS_SORT_MODES)
-    top_n = _resolve_contributor_top_n(top_n)
+    top_n = _resolve_contributor_top_n(top_n, "meal")
     with _db.get_db() as conn:
         meal = _db.meal_get(conn, meal_id)
         if not meal:
@@ -8319,8 +8342,7 @@ def meal_view(request: Request, meal_id: int, q: str = "", add_error: str = "", 
     items = _sort_meal_items_display(items, item_sort)
 
     contributor_options = _contributor_rank_options(total_nutrients)
-    if not rank or rank not in {k for _, opts in contributor_options for k, _ in opts}:
-        rank = _default_rank_key(contributor_options)
+    rank = _resolve_contributor_rank(rank, contributor_options, "meal")
     with _db.get_db() as conn:
         contributor_result = _build_contributors(meal_ingredients, rank, top_n, conn,
                                                  gl_scope={"meal_id": meal_id})
@@ -8765,6 +8787,61 @@ def meal_add_food(
     return _redirect(check=check)
 
 
+def _meal_add_recipe_as_ingredients(conn, meal_id: int, recipe_id: int, servings: float,
+                                    added_time: str | None = None) -> list[int]:
+    """Log `servings` of a recipe as its individual ingredients: one food
+    row per leaf food, sub-recipes flattened all the way down (shared with
+    the nutrient-total code), each remembering the recipe (from_recipe_id),
+    so What-if can still find the set after it's been altered for this
+    meal. Returns the new meal item ids. Docs: user-manual.md #meal-to-ingredients"""
+    recipe = _db.recipe_get(conn, recipe_id)
+    if not recipe:
+        return []
+    scale = servings / float(recipe["servings"] or 1)
+    new_ids = []
+    for leaf in expand_recipe_ingredients(recipe_id, conn, portion_factor=scale):
+        grams = leaf["grams"]
+        new_ids.append(_db.meal_add_food(conn, meal_id, leaf["fdc_id"], leaf["food_name"], grams,
+                                         f"{grams:.4g} g", added_time=added_time,
+                                         from_recipe_id=recipe_id))
+    return new_ids
+
+
+def _meal_split_recipe_row(conn, meal_id: int, row) -> int:
+    """Turn one meal item that is a recipe logged whole into that recipe's
+    individual ingredients, at the same servings, and remove the recipe row.
+    The new rows keep the recipe row's time. Uses the recipe as it is now,
+    which is also what the meal's totals use, so the totals don't change.
+    Returns how many ingredient rows were added (0 = nothing done: a
+    deleted recipe, or one with no foods)."""
+    if row["item_type"] != "recipe" or not row["recipe_id"]:
+        return 0
+    new_ids = _meal_add_recipe_as_ingredients(conn, meal_id, row["recipe_id"], float(row["amount"] or 0),
+                                              added_time=row["added_time"])
+    if new_ids:
+        _db.meal_remove_item(conn, row["id"], meal_id)
+        _db.mark_meal_stale(conn, meal_id)
+    return len(new_ids)
+
+
+@app.post("/meal/{meal_id}/item/{item_id}/to-ingredients", response_class=RedirectResponse)
+def meal_item_to_ingredients(meal_id: int, item_id: int, q: str = Form("")):
+    """A meal's "Break into ingredients" button: the recipe logged whole on
+    this row becomes its individual ingredients (_meal_split_recipe_row)."""
+    from urllib.parse import urlencode
+    with _db.get_db() as conn:
+        row = next((it for it in _db.meal_get_items(conn, meal_id) if it["id"] == item_id), None)
+        n = _meal_split_recipe_row(conn, meal_id, row) if row else 0
+        name = row["food_name"] if row else ""
+    params = {"q": q} if q else {}
+    if n:
+        params["split"] = f"{name} ({n} ingredient{'s' if n != 1 else ''})"
+    elif row:
+        params["add_error"] = f"{name}: nothing to break up (the recipe is deleted, or has no foods)."
+    qs = f"?{urlencode(params)}" if params else ""
+    return RedirectResponse(f"/meal/{meal_id}{qs}", status_code=303)
+
+
 @app.post("/meal/{meal_id}/add-recipe", response_class=RedirectResponse)
 def meal_add_recipe_item(
     meal_id: int,
@@ -8796,25 +8873,8 @@ def meal_add_recipe_item(
     servings = round(servings_n, 4)
 
     if mode == "ingredients":
-        r_total_servings = float(recipe["servings"] or 1)
-        scale = servings / r_total_servings
-        # Recursively flatten to leaf foods (shared with the nutrient-total
-        # code) rather than stopping one level deep: a direct ingredient that
-        # is itself a sub-recipe used to get added as a single whole-recipe
-        # meal item instead of being expanded further, so "individual
-        # ingredients" for a recipe containing a sub-recipe silently added
-        # that sub-recipe as a package alongside the real ingredients.
         with _db.get_db() as conn:
-            leaves = expand_recipe_ingredients(recipe_id, conn, portion_factor=scale)
-        new_ids = []
-        with _db.get_db() as conn:
-            for leaf in leaves:
-                grams = leaf["grams"]
-                # Each row remembers the recipe, so What-if can still find
-                # the set after it's been altered for this meal.
-                new_ids.append(_db.meal_add_food(conn, meal_id, leaf["fdc_id"],
-                                                 leaf["food_name"], grams, f"{grams:.4g} g",
-                                                 from_recipe_id=recipe_id))
+            new_ids = _meal_add_recipe_as_ingredients(conn, meal_id, recipe_id, servings)
     else:
         unit = f"{servings:g} serving" + ("s" if servings != 1 else "")
         with _db.get_db() as conn:
@@ -9248,10 +9308,9 @@ def _day_context(meal_date: str, from_meal_id: int | None = None,
 
     # Top Contributors over the whole day — the meal page's section, with
     # GL swap What-if links scoped to every meal on the date.
-    top_n = _resolve_contributor_top_n(top_n)
+    top_n = _resolve_contributor_top_n(top_n, "day")
     contributor_options = _contributor_rank_options(combined_nutrients)
-    if not rank or rank not in {k for _, opts in contributor_options for k, _ in opts}:
-        rank = _default_rank_key(contributor_options)
+    rank = _resolve_contributor_rank(rank, contributor_options, "day")
     with _db.get_db() as conn:
         contributor_result = _build_contributors(day_ingredients, rank, top_n, conn,
                                                  gl_scope={"meal_id": ",".join(str(i) for i in meal_ids)})
@@ -9455,6 +9514,7 @@ def settings_get(request: Request, saved: str = "", recompute_retry: str = "", k
         starter_status = _demo_data.starter_status(conn)
         starter_changes = _demo_data.pending_changes(conn, silent=_is_curator())
         starter_change_details = _demo_data.change_details(conn, starter_changes)
+        always_kept = _incoming_decisions.always_kept(conn)
 
     nutrient_target_rows = []
     if profile:
@@ -9544,6 +9604,7 @@ def settings_get(request: Request, saved: str = "", recompute_retry: str = "", k
         "starter_gi_count":     sum(1 for f in _demo_data.DEMO_FOODS if f.get("gi")),
         "starter_status":       starter_status,
         "starter_changes":      starter_changes,
+        "always_kept":          always_kept,
         "starter_change_details": starter_change_details,
         "starter_new_food_ids": {f["fdc_id"] for f in starter_changes["new_foods"]},
         "recompute_errors":     recompute_errors,
@@ -10021,7 +10082,8 @@ def settings_starter_data_improve_all():
 def settings_starter_data_keep_mine():
     """Decline every pending starter improvement; the user's copies stay as they are."""
     from numa_app.services import demo_data as _demo_data
-    _demo_data.decline_improvements()
+    with _db.get_db() as conn:
+        _demo_data.decline_improvements(conn)
     return RedirectResponse("/settings?saved=starter_data_kept#starter-data", status_code=303)
 
 
@@ -10205,6 +10267,90 @@ async def recipe_import_csv_post(request: Request,
         "review":       review_rows,
         "warnings":     warnings,
     })
+
+
+# Share foods & recipes in one file (Recipes → 4; share_bundle.py)
+# ---------------------------------------------------------------------------
+
+@app.get("/share", response_class=HTMLResponse)
+def share_get(request: Request):
+    """Pick any mix of foods and recipes to share as one CSV file."""
+    with _db.get_db() as conn:
+        foods = [{"fdc_id": r["fdc_id"], "name": r["name"], "archived": bool(r["archived"])}
+                 for r in _db.list_cached_foods(conn, include_archived=True)]
+        recipes = [{"id": r["id"], "name": r["name"], "archived": bool(r["archived"])}
+                   for r in _db.recipe_list(conn, include_archived=True)]
+    foods.sort(key=lambda f: f["name"].lower())
+    recipes.sort(key=lambda r: r["name"].lower())
+    return templates.TemplateResponse(request, "share.html", {"foods": foods, "recipes": recipes})
+
+
+@app.post("/share/export.csv")
+async def share_export_csv(request: Request):
+    """The ticked foods and recipes, with everything the recipes need, as
+    one CSV download (share_bundle.build_bundle)."""
+    form = await request.form()
+
+    def _ids(name: str) -> list[int]:
+        out = []
+        for v in form.getlist(name):
+            try:
+                out.append(int(v))
+            except (TypeError, ValueError):
+                pass
+        return out
+
+    food_ids, recipe_ids = _ids("food"), _ids("recipe")
+    if not food_ids and not recipe_ids:
+        return RedirectResponse("/share?empty=1", status_code=303)
+    with _db.get_db() as conn:
+        text, _counts = _share_bundle.build_bundle(conn, food_ids, recipe_ids)
+    filename = f"numa_shared_{datetime.date.today().isoformat()}.csv"
+    return Response(content=text, media_type="text/csv",
+                    headers={"Content-Disposition": f'attachment; filename="{filename}"'})
+
+
+def _share_import_ctx(text: str) -> dict:
+    foods, recipes, warnings = _share_bundle.parse_bundle(text)
+    with _db.get_db() as conn:
+        plan = _share_bundle.plan_import(conn, foods, recipes, _EDIT_NUTRIENT_GROUPS)
+    return {"bundle_text": text, "foods": foods, "recipes": recipes, "plan": plan, "warnings": warnings}
+
+
+@app.get("/share/import", response_class=HTMLResponse)
+def share_import_get(request: Request):
+    return templates.TemplateResponse(request, "share_import.html", {"bundle_text": "", "plan": None,
+                                                                     "warnings": [], "done": None})
+
+
+@app.post("/share/import", response_class=HTMLResponse)
+async def share_import_post(request: Request):
+    """action=preview: read the file and show, item by item, what would
+    happen and the choices. action=confirm: re-read the same text (it rides
+    along in the form), re-plan against the database as it is now, and
+    write the choices."""
+    form = await request.form()
+    text = form.get("bundle_text") or ""
+    upload = form.get("bundle_file")
+    if upload is not None and getattr(upload, "filename", ""):
+        text = (await upload.read()).decode("utf-8-sig", errors="replace")
+    ctx = _share_import_ctx(text) if text.strip() else {"bundle_text": "", "plan": None,
+                                                         "warnings": ["Choose a file, or paste its text."]}
+    ctx["done"] = None
+    if form.get("action") == "confirm" and ctx.get("plan"):
+        choices = _share_bundle.choices_from_form(form, ctx["plan"])
+        with _db.get_db() as conn:
+            ctx["done"] = _share_bundle.apply_import(conn, ctx["foods"], ctx["recipes"], ctx["plan"], choices)
+        ctx["plan"] = None
+    return templates.TemplateResponse(request, "share_import.html", ctx)
+
+
+@app.post("/share/ask-again", response_class=RedirectResponse)
+def share_ask_again(item_key: str = Form(...)):
+    """Undo "always keep mine" for one item (Settings → 12)."""
+    with _db.get_db() as conn:
+        _incoming_decisions.ask_again(conn, item_key)
+    return RedirectResponse("/settings?saved=ask_again#starter-data-always-kept", status_code=303)
 
 
 @app.get("/recipe/new", response_class=HTMLResponse)
@@ -10935,7 +11081,7 @@ def _recipe_detail_context(recipe_id: int, servings: float | None,
                             anchor_name: list[str] | None = None,
                             anchor_grams: list[str] | None = None,
                             uncap: list[str] | None = None) -> dict | None:
-    top_n = _resolve_contributor_top_n(top_n)
+    top_n = _resolve_contributor_top_n(top_n, "recipe")
     with _db.get_db() as conn:
         recipe = _db.recipe_get(conn, recipe_id)
         if not recipe:
@@ -11016,8 +11162,7 @@ def _recipe_detail_context(recipe_id: int, servings: float | None,
     oxalate = _oxalate_for_items(ox_items)
 
     contributor_options = _contributor_rank_options(scaled)
-    if not rank or rank not in {k for _, opts in contributor_options for k, _ in opts}:
-        rank = _default_rank_key(contributor_options)
+    rank = _resolve_contributor_rank(rank, contributor_options, "recipe")
     with _db.get_db() as conn:
         # GL belongs to foods, so rank by it over every leaf food (sub-recipes
         # opened up); diaas_ingredients keeps a sub-recipe whole.
@@ -12182,7 +12327,8 @@ def recipe_instructions_post(recipe_id: int, instructions: str = Form("")):
 
 
 @app.get("/summary/trend", response_class=HTMLResponse)
-def summary_trend(request: Request, days: int = Query(7)):
+def summary_trend(request: Request, days: int = Query(7), rank: str | None = Query(None),
+                  top_n: str | None = Query(None)):
     """Nutrient averages across the last N days vs. RDA — surfaces chronic
     shortfalls (B12, iron, iodine, vitamin D, ...) a single day's snapshot
     can't."""
@@ -12194,14 +12340,15 @@ def summary_trend(request: Request, days: int = Query(7)):
 
     with _db.get_db() as conn:
         meals = _db.meal_list_by_date_range(conn, start.isoformat(), end.isoformat())
-    ctx = _multi_day_context(meals, start.isoformat(), end.isoformat())
+    ctx = _multi_day_context(meals, start.isoformat(), end.isoformat(), rank=rank, top_n=top_n)
     ctx.update({"days": days, "mode": "trend"})
     return templates.TemplateResponse(request, "trend.html", ctx)
 
 
 @app.get("/summary/range", response_class=HTMLResponse)
 def summary_range(request: Request, start: str = Query(""), end: str = Query(""),
-                        meal_ids: str = Query("")):
+                        meal_ids: str = Query(""), rank: str | None = Query(None),
+                        top_n: str | None = Query(None)):
     """Full nutrient summation — totals plus the per-day average — for any
     date range, or for a hand-picked set of meals by ID ("N-M" ranges
     allowed). Meal IDs win when both are given."""
@@ -12229,7 +12376,8 @@ def summary_range(request: Request, start: str = Query(""), end: str = Query("")
             with _db.get_db() as conn:
                 meals = _db.meal_list_by_date_range(conn, s_iso, e_iso)
 
-    ctx = _multi_day_context(meals, s_iso or "", e_iso or "", by_meals=bool(ids)) if s_iso else {
+    ctx = _multi_day_context(meals, s_iso or "", e_iso or "", by_meals=bool(ids),
+                             rank=rank, top_n=top_n) if s_iso else {
         "num_days": 0, "start": "", "end": ""}
     span_days = ((datetime.date.fromisoformat(e_iso) - datetime.date.fromisoformat(s_iso)).days + 1
                  if s_iso else 0)
@@ -12248,7 +12396,8 @@ def summary_range(request: Request, start: str = Query(""), end: str = Query("")
     return templates.TemplateResponse(request, "trend.html", ctx)
 
 
-def _multi_day_context(meals, start: str, end: str, by_meals: bool = False) -> dict:
+def _multi_day_context(meals, start: str, end: str, by_meals: bool = False,
+                       rank: str | None = None, top_n: str | None = None) -> dict:
     """Template context shared by the nutrient-averages (trend) and range-
     summation pages: per-nutrient totals and per-logged-day averages for
     `meals`, scored against the profile pinned to `end`, with DCP and GL.
@@ -12258,8 +12407,10 @@ def _multi_day_context(meals, start: str, end: str, by_meals: bool = False) -> d
     with _db.get_db() as conn:
         daily_totals: dict[str, dict[str, float]] = {}
         day_dcp: dict[str, float] = {}
+        all_ingredients: list[dict] = []
         for meal in meals:
             _, nutrients, _ingredients = _meal_expand_for_diaas(meal["id"], conn)
+            all_ingredients.extend(_ingredients)
             if nutrients:
                 day = daily_totals.setdefault(meal["meal_date"], {})
                 for key, val in nutrients.items():
@@ -12330,7 +12481,28 @@ def _multi_day_context(meals, start: str, end: str, by_meals: bool = False) -> d
     if total_dcp is not None:
         totals_display["dcp"] = total_dcp
 
+    # Top Contributors to the averages: every food eaten in the period (recipes
+    # split into their foods, the same food from different meals one row),
+    # each at its average per logged day, so the rows add up to the average
+    # shown above them and each one's % is its share of that average.
+    contributors = None
+    if num_days:
+        per_day = [dict(ing, grams=ing["grams"] / num_days) for ing in _group_ingredients_by_food(all_ingredients)]
+        options = _contributor_rank_options(avg_nutrients)
+        rank = _resolve_contributor_rank(rank, options, "range")
+        top_n = _resolve_contributor_top_n(top_n, "range")
+        with _db.get_db() as conn:
+            res = _build_contributors(per_day, rank, top_n, conn,
+                                      gl_scope={"meal_id": ",".join(str(m["id"]) for m in meals)})
+        contributors = {
+            "options": options, "rank": rank, "unit": _contributor_unit(rank),
+            "gl": res if res.get("is_gl") else None, "missing": res["missing"],
+            "items": res["items"], "total": res["total"], "count": res["count"],
+            "top_n": res["top_n"], "top_n_options": res["top_n_options"], "is_dcp": res["is_dcp"],
+        }
+
     return {
+        "contributors":      contributors,
         "start":             start,
         "end":               end,
         "num_days":          num_days,
@@ -14019,9 +14191,10 @@ def _whatif_args(query: str) -> dict:
 
 
 def _whatif_clean_query(query: str) -> str:
-    """A page's query string without one-off flags (the "applied" banner)."""
+    """A page's query string without one-off flags (the "applied" banner,
+    and Start over's "fresh")."""
     from urllib.parse import parse_qsl, urlencode
-    return urlencode([(k, v) for k, v in parse_qsl(query, keep_blank_values=True) if k != "applied"])
+    return urlencode([(k, v) for k, v in parse_qsl(query, keep_blank_values=True) if k not in ("applied", "fresh")])
 
 
 def _whatif_name_rows(conn, rows: list[dict]) -> None:
@@ -14043,9 +14216,12 @@ def _whatif_page_extras(request: Request, page: str, result, edits) -> dict:
     if result and request.query_params.get("applied") is not None:
         # Straight after Apply: an Add would be applied a second time.
         apply_problems = ["these changes have just been applied."]
+    # The saved scenario this setup came from, if it still matches one, so
+    # the page can name it beside Start over.
+    open_scenario = next((s["name"] for s in saved if query and _whatif_clean_query(s["query"]) == query), None)
     return {
         "page": page, "query": query, "saved": saved,
-        "apply_problems": apply_problems,
+        "apply_problems": apply_problems, "open_scenario": open_scenario,
     }
 
 
@@ -14092,11 +14268,12 @@ def analysis_whatif(
         result["unchanged"] = sum(1 for sec in result["sections"] for r in sec["rows"] if not r["changed"])
     with _db.get_db() as conn:
         _whatif_name_rows(conn, rows)
+        logged_dates = _db.meal_all_dates(conn)
     if not rows:
         rows = [{"op": "remove", "item": "", "with": "", "amt": "", "basis": "grams", "per": "batch",
                  "item_name": "", "with_name": ""}]
     return templates.TemplateResponse(request, "analysis_whatif.html", {
-        "mode": mode, "ranges_raw": ranges_raw, "meal_ids_raw": meal_ids,
+        "mode": mode, "ranges_raw": ranges_raw, "meal_ids_raw": meal_ids, "logged_dates": logged_dates,
         "missing_ids": c["missing_ids"], "rows": rows, "max_rows": _WHATIF_MAX_EDITS,
         "bad_dates": _bad_date_lines(ranges_raw) if mode == "range" else [], "ranges": c["ranges"],
         "errors": errors, "result": result, "submitted": c["submitted"],
@@ -14241,6 +14418,56 @@ def analysis_whatif_recipes_ingredients(
         "name": e["name"], "kind": e["kind"],
         "detail": ("recipe, " if e["kind"] == "recipe" else "") + f"in {len(e['in'])} of {total}",
     } for key, e in rows]})
+
+
+@app.get("/analysis/whatif/eaten", response_class=JSONResponse)
+def analysis_whatif_eaten(
+    mode: str = Query(default="range"),
+    ranges_raw: str = Query(default=""),
+    meal_ids: str = Query(default=""),
+    q: str = Query(default=""),
+):
+    """The "Food or recipe" box's list on What-if: Meals (Remove, Change
+    amount, and the "Replace" side): every food and recipe eaten in the meals
+    chosen in step 1, including foods and sub-recipes inside recipes, since
+    those changes reach them there. Each with the number of days it was
+    eaten on, most first; `q` narrows it by name (a list filter's rules) or
+    picks one item by its code. So nobody needs a code to hand."""
+    agg: dict[tuple[str, int], dict] = {}
+    with _db.get_db() as conn:
+        meals_by_id, _, _ = _resolve_meals_for_food_use(conn, mode, ranges_raw, meal_ids)
+        for meal_id, meal in meals_by_id.items():
+            for fdc_id, name, kind, _protein, deleted, recipe_id in _db.meal_expand_food_items(conn, meal_id):
+                if deleted:
+                    continue
+                key = ("food", fdc_id) if fdc_id is not None else ("recipe", recipe_id) if recipe_id else None
+                if key is None:
+                    continue
+                agg.setdefault(key, {"name": name, "kind": kind, "days": set()})["days"].add(meal["meal_date"])
+    q = q.strip()
+    code = _typed_code(q)
+    match = _list_filter(q)
+    rows = [(key, e) for key, e in agg.items() if (code == key if code else match(e["name"]))]
+    rows.sort(key=lambda ke: (-len(ke[1]["days"]), ke[1]["name"].lower()))
+    days = {m["meal_date"] for m in meals_by_id.values()}
+    out = {"selected": len(meals_by_id), "days": len(days), "results": [{
+        "code": _food_code(key[1]) if key[0] == "food" else _food_code(None, key[1]),
+        "name": e["name"], "kind": e["kind"],
+        "detail": ("recipe, " if e["kind"] == "recipe" else "") + f"eaten on {len(e['days'])} of {len(days)} days",
+    } for key, e in rows]}
+    if code is None and re.fullmatch(r"(?:%s)\d+(?:\.\d+)?" % "|".join(p for p, _ in _CODE_PREFIXES), q, re.I):
+        # Shaped like a code (OFF99, R7) but naming nothing.
+        out["typed"] = {"code": q.upper(), "name": None, "kind": None}
+    elif code:
+        # A typed code is always named, eaten or not, so "nothing here" can't
+        # read as "code not understood".
+        with _db.get_db() as conn:
+            exists = (_db.recipe_get(conn, code[1]) if code[0] == "recipe"
+                      else _db.get_cached_food(conn, code[1])) is not None
+            name = _whatif.item_name(conn, code) if exists else None
+        out["typed"] = {"code": _food_code(code[1]) if code[0] == "food" else _food_code(None, code[1]),
+                        "name": name, "kind": code[0]}
+    return JSONResponse(out)
 
 
 @app.get("/analysis/whatif/export.csv")
@@ -14436,12 +14663,13 @@ def analysis_whatif_apply_confirm(request: Request, page: str = Query("meals"), 
     })
 
 
-_WHATIF_APPLY_ORDER = ("remove", "scale", "replace", "add")
+_WHATIF_APPLY_ORDER = ("split", "remove", "scale", "replace", "add")
 
 
 @app.post("/analysis/whatif/apply", response_class=RedirectResponse)
 def analysis_whatif_apply(page: str = Form(...), query: str = Form("")):
-    """Do it, all in one transaction: removes, then amount changes, then
+    """Do it, all in one transaction: recipes broken into their ingredients
+    (meals only), then removes, then amount changes, then
     replaces, then adds — so no change touches a row another one has
     already dealt with (as in the what-if, where removed rows are gone and
     added items aren't rewritten at the top level). Meals: db.remove_item_
@@ -14479,6 +14707,11 @@ def analysis_whatif_apply(page: str = Form(...), query: str = Form("")):
                         _db.scale_item_in_meals(conn, targets, *e.item, e.amount)
                     elif op == "replace":
                         _db.substitute_item_in_meals(conn, targets, *e.item, *e.replacement)
+                    elif op == "split":
+                        for mid in ch["direct"]:
+                            for row in _db.meal_get_items(conn, mid):
+                                if row["item_type"] == "recipe" and row["recipe_id"] == e.item[1]:
+                                    _meal_split_recipe_row(conn, mid, row)
                     else:
                         kind, item_id = e.item
                         qty = _whatif_add_qty(conn, e)
@@ -14493,7 +14726,7 @@ def analysis_whatif_apply(page: str = Form(...), query: str = Form("")):
                                 _db.meal_add_recipe(conn, mid, item_id, name, qty, unit=_db.amount_text(kind, qty))
                             changed.add(mid)
                     changed.update(ch["direct"])
-                else:
+                elif op != "split":     # (refused on the recipes page; see real_substitution_problems)
                     if op == "remove":
                         changed.update(_db.remove_item_from_recipes(conn, targets, *e.item))
                     elif op == "scale":

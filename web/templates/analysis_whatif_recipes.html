@@ -1,12 +1,11 @@
 {% extends "base.html" %}
 {% block title %}NutriMagnus — What-if: Recipes{% endblock %}
-{# Full width: the grid has a column per recipe (up to 8). #}
-{% block layout_class %}container-fluid px-3{% endblock %}
 
 {% import "_whatif_changes.html" as _wc %}
 {% from "_whatif_changes.html" import num, signed %}
 
 {% block content %}
+{{ _wc.draft_restore() }}
 <nav aria-label="breadcrumb">
   <ol class="breadcrumb">
     <li class="breadcrumb-item"><a href="/summary">Analysis</a></li>
@@ -22,6 +21,7 @@ For the effect on what you actually ate, use <a href="/analysis/whatif">What-if:
 
 {{ _wc.applied_banner(applied, "recipes") }}
 {{ _wc.saved_panel(saved, "recipes", query) }}
+{{ _wc.setup_bar(query, open_scenario) }}
 <form method="get" action="/analysis/whatif-recipes" class="mb-4" id="whatif-form">
   <h3 class="h5">1. Which recipes</h3>
   <div class="mb-2">

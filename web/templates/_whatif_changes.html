@@ -15,7 +15,8 @@
 {%- endmacro %}
 
 {# per_choice: offer "per serving / whole batch" on Add rows (recipes page). #}
-{% macro change_rows(rows, per_choice=false) %}
+{# split_choice: offer "Break a recipe into its ingredients" (What-if: Meals). #}
+{% macro change_rows(rows, per_choice=false, split_choice=false) %}
   <div id="edit-rows">
     {% for r in rows %}
     <div class="whatif-row d-flex flex-wrap align-items-end gap-2 mb-2 p-2 border rounded">
@@ -26,12 +27,13 @@
           <option value="add" {% if r.op == "add" %}selected{% endif %}>Add</option>
           <option value="replace" {% if r.op == "replace" %}selected{% endif %}>Replace (same weight, a multiple of it, or a set amount)</option>
           <option value="scale" {% if r.op == "scale" %}selected{% endif %}>Change amount (multiply: 1.5 or 150%)</option>
+          {% if split_choice %}<option value="split" {% if r.op == "split" %}selected{% endif %}>Break a recipe into its ingredients</option>{% endif %}
         </select>
       </div>
       <div class="js-pick-wrap" style="position:relative">
         <label class="form-label mb-0"><small class="js-item-label">Food or recipe</small></label>
         <input type="text" class="form-control form-control-sm js-pick" name="e_item" value="{{ r.item }}"
-               autocomplete="off" placeholder="name or code" style="width:16rem">
+               autocomplete="off" placeholder="type part of a name (or a code)" style="width:16rem">
         <div class="small muted js-pick-name" style="max-width:16rem">{{ r.item_name }}</div>
         <div class="list-group shadow-sm js-pick-results" role="listbox"
              style="position:absolute;z-index:1000;width:28rem;max-width:90vw;max-height:20rem;overflow-y:auto"></div>
@@ -39,7 +41,7 @@
       <div class="js-pick-wrap js-with" style="position:relative">
         <label class="form-label mb-0"><small>Replace it with</small></label>
         <input type="text" class="form-control form-control-sm js-pick" name="e_with" value="{{ r.with }}"
-               autocomplete="off" placeholder="name or code" style="width:16rem">
+               autocomplete="off" placeholder="type part of a name (or a code)" style="width:16rem">
         <div class="small muted js-pick-name" style="max-width:16rem">{{ r.with_name }}</div>
         <div class="list-group shadow-sm js-pick-results" role="listbox"
              style="position:absolute;z-index:1000;width:28rem;max-width:90vw;max-height:20rem;overflow-y:auto"></div>
@@ -72,7 +74,45 @@
   </div>
   <div class="d-flex gap-2 mb-3 mt-1">
     <button type="button" class="btn btn-sm btn-outline-primary" id="add-row">Add another change</button>
+    <a class="btn btn-sm btn-link ms-auto" href="?fresh=1"
+       title="Clear steps 1 to 3. What you set up here is otherwise remembered while NuMa is open, even if you leave this page to look something up.">Start over</a>
   </div>
+{% endmacro %}
+
+{# Each What-if page remembers its setup as it is entered (see script() below),
+   for as long as NuMa's window is open, so a trip to Foods or Recipes to look
+   something up loses nothing. Called first in the page's content: arriving
+   with no query string (e.g. from the menu) reloads the remembered setup at
+   once; ?fresh=1 (Start over) forgets it. #}
+{% macro draft_restore() %}
+<script>
+(function () {
+  var KEY = 'numa_whatif_draft:' + location.pathname, saved = null;
+  try {
+    if (new URLSearchParams(location.search).has('fresh')) {
+      sessionStorage.removeItem(KEY);
+      history.replaceState(history.state, '', location.pathname);
+    } else if (!location.search) {
+      saved = sessionStorage.getItem(KEY);
+    }
+  } catch (e) {}
+  if (saved) location.replace(location.pathname + '?' + saved);
+})();
+</script>
+{% endmacro %}
+
+{# Above the form whenever something is set up (the address has a query):
+   which saved scenario it is, if any, and Start over, which clears it all
+   and forgets the remembered setup (draft_restore). #}
+{% macro setup_bar(query, open_scenario) %}
+{% if query %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3 p-2 border rounded" id="whatif-setup-bar">
+  {% if open_scenario %}<span>Using the saved scenario <strong>{{ open_scenario }}</strong>.</span>{% endif %}
+  <a class="btn btn-sm btn-outline-secondary" href="?fresh=1" id="start-over-top">Start over</a>
+  <small class="muted">Clears steps 1 to 3{% if open_scenario %} and closes this scenario (it stays saved){% endif %}.
+    Until then, what's set up here is kept while NuMa is open, even if you leave this page.</small>
+</div>
+{% endif %}
 {% endmacro %}
 
 {# Saved scenarios for this page (page = "meals" | "recipes"), like
@@ -146,12 +186,19 @@
    recipes the form selects; the "Food or recipe" box then lists those for
    Remove and Change amount (on click, narrowed as you type), and searches
    every food and recipe for Add and Replace. #}
-{% macro script(max_rows, add_label, ingredient_source=none) %}
+{# ingredient_source: a JSON URL listing what the step-1 selection holds (the chosen
+   recipes' ingredients, or the foods and recipes eaten in the chosen meals);
+   list_ops: the actions whose "Food or recipe" box lists it; list_kind: "recipes"
+   or "meals", for the wording. #}
+{% macro script(max_rows, add_label, ingredient_source=none, list_ops=["remove", "scale"], list_kind="recipes") %}
 <script>
 (function () {
   var container = document.getElementById('edit-rows');
   var maxRows = {{ max_rows }};
   var ingredientSource = {{ ingredient_source|tojson }};
+  var listOps = {{ list_ops|tojson }};
+  var listKind = {{ list_kind|tojson }};
+  var SEARCH_HINT = 'type part of a name (or a code)';
   var form = container.closest('form');
   var blank = container.querySelector('.whatif-row').cloneNode(true);
   blank.querySelectorAll('input').forEach(function (el) { el.value = ''; });
@@ -178,17 +225,19 @@
     var per = row.querySelector('.js-per');
     if (per) per.classList.toggle('d-none', op !== 'add');
     if (ingredientSource) {
-      var fromList = op === 'remove' || op === 'scale';
-      row.querySelector('.js-item-label').textContent = fromList ? 'Ingredient of the chosen recipes'
+      var fromList = listOps.indexOf(op) !== -1;
+      row.querySelector('.js-item-label').textContent = op === 'split' ? 'Recipe you logged whole'
+        : fromList
+        ? (listKind === 'meals' ? 'Food or recipe you ate' : 'Ingredient of the chosen recipes')
         : op === 'add' ? 'Food or recipe to add' : 'Food or recipe';
-      row.querySelector('.js-pick').placeholder = fromList ? 'click to list, or type to narrow' : 'name or code';
+      row.querySelector('.js-pick').placeholder = fromList ? 'click to list, or type to narrow' : SEARCH_HINT;
     }
   }
 
   // The recipe selection in step 1, as query parameters for ingredientSource.
   function selectionQuery() {
     var params = new URLSearchParams();
-    ['mode', 'ranges_raw', 'recipe_ids', 'recipe_name'].forEach(function (name) {
+    ['mode', 'ranges_raw', 'meal_ids', 'recipe_ids', 'recipe_name'].forEach(function (name) {
       var el = form.querySelector(name === 'mode' ? 'input[name=mode]:checked' : '[name=' + name + ']');
       if (el && !el.disabled) params.set(name, el.value);
     });
@@ -205,7 +254,7 @@
     // chosen recipes' ingredients; Add and Replace search everything.
     function fromIngredients() {
       var op = row.querySelector('.js-op').value;
-      return ingredientSource && !wrap.classList.contains('js-with') && (op === 'remove' || op === 'scale');
+      return ingredientSource && !wrap.classList.contains('js-with') && listOps.indexOf(op) !== -1;
     }
     function note(text, cls) {
       var div = document.createElement('div');
@@ -216,13 +265,35 @@
     function show(data, ingredients, q) {
       results.innerHTML = '';
       active = -1;
-      if (ingredients) {
+      if (ingredients && listKind === 'meals') {
+        if (!data.selected) { note('No meals are chosen yet: pick the days (or meal IDs) in step 1.', 'text-warning'); return; }
+        if (data.typed) {
+          // A typed code: say what it is, eaten or not.
+          var t = data.typed;
+          if (!t.name) { note('No food or recipe has the code ' + q + '. Check it on the food\'s or recipe\'s page.', 'text-warning'); return; }
+          nameEl.textContent = t.name;
+          if (!data.results.length) {
+            note(t.code + ' is ' + t.name + ', but it wasn\'t eaten on the ' + data.days + ' day(s) chosen in step 1, so there\'s nothing there to change. Check the dates in step 1.', 'text-warning');
+            return;
+          }
+        }
+        note(data.results.length
+          ? (q ? 'Matching "' + q + '"' : (row.querySelector('.js-op').value === 'split' ? 'Recipes you ate' : 'What you ate') + ' on the ' + data.days + ' day(s) chosen in step 1, most often first') + ':'
+          : 'Nothing eaten on the ' + data.days + ' chosen day(s) matches "' + q + '".');
+      } else if (ingredients) {
         if (!data.selected) { note('No recipes are chosen yet: choose them in step 1.', 'text-warning'); return; }
         note(data.results.length
           ? (q ? data.results.length + ' ingredient(s) matching "' + q + '"' : 'Ingredients of the ' + data.selected + ' chosen recipe(s), most used first') + ':'
           : 'None of the ' + data.selected + ' chosen recipe(s) uses anything matching "' + q + '".');
+      } else if (!data.results.length) {
+        note('Nothing found for "' + q + '". Try fewer letters or another word.');
       }
+      var op = row.querySelector('.js-op').value;
+      // A whole code typed: name the one item it matches under the box.
+      if (data.results.length === 1 && data.results[0].code.toUpperCase() === q.toUpperCase())
+        nameEl.textContent = data.results[0].name;
       data.results.forEach(function (item) {
+        if (op === 'split' && item.kind !== 'recipe') return;   // only a recipe can be broken up
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'list-group-item list-group-item-action small py-1';
@@ -313,6 +384,25 @@
     wireRow(row);
     row.querySelector('.js-pick').focus();
   });
+  // Remember the setup as it's entered: in the address (so Back returns
+  // to it) and in sessionStorage (so arriving from the menu restores it;
+  // see draft_restore()). The one-off "applied" flag is never kept.
+  (function () {
+    var KEY = 'numa_whatif_draft:' + location.pathname;
+    function store(qs) { try { sessionStorage.setItem(KEY, qs); } catch (e) {} }
+    function save() {
+      var qs = new URLSearchParams(new FormData(form)).toString();
+      store(qs);
+      try { history.replaceState(history.state, '', location.pathname + '?' + qs); } catch (e) {}
+    }
+    var now = new URLSearchParams(location.search);
+    now.delete('applied');
+    if (now.toString()) store(now.toString());
+    form.addEventListener('input', save);
+    form.addEventListener('change', save);
+    // Adding or removing a change row fires neither event.
+    new MutationObserver(save).observe(container, {childList: true});
+  })();
 })();
 </script>
 {% endmacro %}

@@ -122,20 +122,51 @@
   <form method="post" action="/update-now" class="mt-2 mb-0" id="update-now-form">
     <button type="submit" id="update-now-btn" class="btn btn-sm btn-primary">Update now</button>
     <a href="{{ update_available.url }}" target="_blank" rel="noopener" class="ms-2">what's new</a>
+    {# Asked here in the page, not with the browser's confirm() box: a browser
+       can block those boxes for a page ("don't let this page create more
+       dialogs"), and a blocked confirm() answers Cancel without showing
+       anything, so the button silently did nothing (seen 2026-11-23). Without
+       JavaScript the first button simply submits. #}
+    <div id="update-now-confirm" class="border rounded p-2 mt-2" hidden>
+      Download and install NutriMagnus {{ update_available.tag }} now? This replaces the program; your data is untouched.
+      Afterward, quit NuMa (Ctrl+Q) and start it again to use the new version.
+      <div class="mt-2">
+        <button type="submit" id="update-now-yes" class="btn btn-sm btn-primary">Yes, download and install</button>
+        <button type="button" id="update-now-cancel" class="btn btn-sm btn-outline-secondary ms-1">Cancel</button>
+      </div>
+    </div>
+    <div id="update-now-working" class="mt-2" role="status" hidden>
+      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+      Downloading the new version. This can take a minute; the page will change when it's done.
+    </div>
   </form>
   <script>
     (function () {
       var form = document.getElementById('update-now-form');
       var btn = document.getElementById('update-now-btn');
+      var ask = document.getElementById('update-now-confirm');
+      var yes = document.getElementById('update-now-yes');
+      var working = document.getElementById('update-now-working');
+      var confirmed = false;
+      yes.addEventListener('click', function () { confirmed = true; });
+      document.getElementById('update-now-cancel').addEventListener('click', function () {
+        ask.hidden = true;
+        btn.disabled = false;
+        btn.focus();
+      });
       form.addEventListener('submit', function (event) {
-        if (!confirm('Download and install NutriMagnus {{ update_available.tag }} now? ' +
-                      'This replaces the running program; your data is untouched. ' +
-                      'You will need to quit and reopen NutriMagnus afterward.')) {
+        if (!confirmed) {
           event.preventDefault();
+          ask.hidden = false;
+          btn.disabled = true;
+          yes.focus();
           return;
         }
-        btn.disabled = true;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Downloading…';
+        ask.hidden = true;
+        working.hidden = false;
+        // Disable only after the submit has gone out: a disabled submitter
+        // in the same tick can cancel it in some browsers.
+        setTimeout(function () { btn.disabled = true; yes.disabled = true; }, 0);
       });
     })();
   </script>

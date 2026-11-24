@@ -633,6 +633,23 @@ def init_db() -> None:
             conn.execute("ALTER TABLE foods ADD COLUMN name_by_user INTEGER NOT NULL DEFAULT 0")
         except sqlite3.OperationalError:
             pass
+        # incoming_decisions: what the user decided about a food or recipe
+        # that arrived from outside, in a shared file or as an improved
+        # starter item, so the same version is never asked about twice
+        # (numa_app/services/incoming_decisions.py). item_key is the item's
+        # identity across installs; content_hash the version answered;
+        # seen_json the incoming nutrient values then offered (foods);
+        # always_keep: "always keep mine", never ask about this item again.
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS incoming_decisions (
+                item_key     TEXT PRIMARY KEY,
+                name         TEXT NOT NULL,
+                content_hash TEXT,
+                seen_json    TEXT,
+                always_keep  INTEGER NOT NULL DEFAULT 0,
+                decided_at   TEXT NOT NULL DEFAULT (datetime('now'))
+            )
+        """)
         # foods.corrections_json: why a value was changed by one of Foods →
         # 9's data-problem fixes ("kilojoules entered as calories") —
         # [{key, from, to, reason, at}], newest last. Shown on the food's page
@@ -2248,6 +2265,11 @@ def meal_list_by_date(conn: sqlite3.Connection, meal_date: str) -> list[sqlite3.
         "SELECT * FROM meals WHERE meal_date = ? ORDER BY created_at",
         (meal_date,)
     ).fetchall()
+
+
+def meal_all_dates(conn: sqlite3.Connection) -> list[str]:
+    """Every date with a meal logged, oldest first (for date-picking calendars)."""
+    return [r[0] for r in conn.execute("SELECT DISTINCT meal_date FROM meals ORDER BY meal_date")]
 
 
 def meal_list_dates(conn: sqlite3.Connection, limit: int = 30) -> list[sqlite3.Row]:

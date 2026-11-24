@@ -234,7 +234,7 @@
       <input type="hidden" name="return_to" value="food-page">
       <button type="submit" class="btn btn-sm btn-outline-danger"
               title="Remove this food from your Food Cache. Refused, with the reason, if a pantry entry, recipe or meal still uses it."
-              onclick="return confirm('Delete {{ food.name | replace("'", "\\'") }} from your Food Cache? This cannot be undone.')">Delete this food</button>
+              data-confirm="Delete {{ food.name }} from your Food Cache? This cannot be undone.">Delete this food</button>
     </form>
   </div>
   {# Once a GI or DIAAS value exists, the Annotate button moves to its own

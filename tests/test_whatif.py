@@ -844,3 +844,82 @@ def test_apply_recipes_add_refuses_a_loop(data, web, db_conn):
     assert "is used inside it" in confirm
     assert db_conn.execute("SELECT COUNT(*) FROM recipe_ingredients WHERE recipe_id=? AND ref_recipe_id=?",
                            (data["sub"], data["bowl"])).fetchone()[0] == 0
+
+
+class TestBreakRecipeIntoIngredients:
+    """A recipe logged whole on a meal, turned into its individual
+    ingredients: the meal page's "Break into ingredients" button, and the
+    "split" change on What-if: Meals (no numbers change; Apply does it)."""
+
+    def _rows(self, db_conn, meal_id):
+        return [(r["item_type"], r["fdc_id"], r["amount"], r["from_recipe_id"]) for r in db_conn.execute(
+            "SELECT * FROM meal_items WHERE meal_id=? ORDER BY id", (meal_id,))]
+
+    def test_meal_button_breaks_the_recipe_up_and_keeps_the_totals(self, data, web, db_conn):
+        with _db.get_db() as conn:
+            before, _ = _wi.meal_breakdown(data["m1"], conn)
+        item_id = db_conn.execute("SELECT id FROM meal_items WHERE meal_id=?", (data["m1"],)).fetchone()[0]
+        resp = web.post(f"/meal/{data['m1']}/item/{item_id}/to-ingredients", follow_redirects=False)
+        assert "split=Bowl" in resp.headers["location"]
+        bowl = data["bowl"]
+        assert self._rows(db_conn, data["m1"]) == [("food", OATS, 50.0, bowl), ("food", OATS, 100.0, bowl),
+                                                   ("food", MILK, 250.0, bowl)]
+        with _db.get_db() as conn:
+            after, _ = _wi.meal_breakdown(data["m1"], conn)
+        assert after["calories"] == pytest.approx(before["calories"])
+        assert "into its individual ingredients" in web.get(resp.headers["location"]).text
+
+    def test_meal_page_offers_the_button_on_a_recipe_only(self, data, web):
+        assert "Break into ingredients" in web.get(f"/meal/{data['m1']}").text
+        assert "Break into ingredients" not in web.get(f"/meal/{data['m2']}").text
+
+    def test_split_changes_no_numbers_and_counts_where_it_is_logged(self, data):
+        res = run(data, [Edit("split", ("recipe", data["bowl"]))])
+        assert row(res, "calories")["after"] == pytest.approx(row(res, "calories")["before"])
+        assert res["edits"][0]["meals"] == 1
+        # The sub-recipe is only inside Bowl, never logged whole: nothing to break up.
+        assert run(data, [Edit("split", ("recipe", data["sub"]))])["edits"][0]["meals"] == 0
+
+    def test_only_a_recipe_can_be_split(self, data):
+        with _db.get_db() as conn:
+            assert "only a recipe can be broken" in " ".join(_wi.validate([Edit("split", ("food", OATS))], conn))
+
+    def test_apply_split_then_the_ingredient_can_be_changed(self, data, web, db_conn):
+        from urllib.parse import urlencode
+        q = _meals_query(op="split", item=f"R{data['bowl']}", with_="")
+        assert "Break <strong>Bowl</strong> into its individual ingredients" in web.get("/analysis/whatif?" + q).text
+        page = web.get("/analysis/whatif/apply?" + urlencode({"page": "meals", "query": q})).text
+        assert f"M{data['m1']}" in page
+        web.post("/analysis/whatif/apply", data={"page": "meals", "query": q}, follow_redirects=False)
+        assert [r[0] for r in self._rows(db_conn, data["m1"])] == ["food", "food", "food"]
+        # Now the oats from Bowl are logged on the meal, so removing oats reaches them.
+        q = _meals_query(op="remove")
+        page = web.get("/analysis/whatif/apply?" + urlencode({"page": "meals", "query": q})).text
+        assert "only inside a recipe" not in page
+        web.post("/analysis/whatif/apply", data={"page": "meals", "query": q}, follow_redirects=False)
+        assert self._rows(db_conn, data["m1"]) == [("food", MILK, 250.0, data["bowl"])]
+
+    def test_split_with_a_change_inside_that_recipe_is_refused(self, data, web):
+        from urllib.parse import urlencode
+        q = urlencode({"mode": "range", "ranges_raw": "2026-01-01:2026-01-02",
+                       "e_op": ["split", "remove"], "e_item": [f"R{data['bowl']}", f"U{OATS}"],
+                       "e_with": ["", ""], "e_amt": ["", ""], "e_basis": ["grams", "grams"], "days": "all"}, doseq=True)
+        page = web.get("/analysis/whatif/apply?" + urlencode({"page": "meals", "query": q})).text
+        assert "Apply the break-up first" in page
+
+    def test_split_is_not_applied_on_the_recipes_page(self, data):
+        assert "for meals" in " ".join(_wi.real_substitution_problems([Edit("split", ("recipe", data["bowl"]))],
+                                                                       "recipes"))
+
+
+def test_setup_bar_names_the_open_scenario_and_offers_start_over(data, web, db_conn):
+    q = _meals_query()
+    assert 'id="start-over-top"' not in web.get("/analysis/whatif").text   # nothing set up
+    text = web.get("/analysis/whatif?" + q).text
+    assert 'id="start-over-top"' in text and "Using the saved scenario" not in text
+    web.post("/analysis/whatif/save", data={"page": "meals", "name": "Oats to lentils", "query": q},
+             follow_redirects=False)
+    sid = db_conn.execute("SELECT id FROM saved_whatif_scenarios").fetchone()[0]
+    loaded = web.get(f"/analysis/whatif/load/{sid}", follow_redirects=False).headers["location"]
+    text = web.get(loaded).text
+    assert "Using the saved scenario <strong>Oats to lentils</strong>" in text and "closes this scenario" in text

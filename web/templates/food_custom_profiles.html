@@ -134,7 +134,7 @@
            class="btn btn-sm btn-outline-secondary me-1">Edit nutrients</a>
         <form method="post" action="/food/custom-profiles/delete/{{ food.fdc_id }}" style="display:inline">
           <button type="submit" class="btn btn-sm btn-outline-danger"
-                  onclick="return confirm('Delete profile for {{ food.name | replace("'", "\\'") }}?')">
+                  data-confirm="Delete profile for {{ food.name }}?">
             Delete
           </button>
         </form>

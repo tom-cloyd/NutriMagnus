@@ -1,6 +1,6 @@
 # NutriMagnus User Manual
 
-*Updated 2026-11-23:1535* / Reading time: 7 hours, 58 minutes
+*Updated 2026-11-23:2345* / Reading time: 8 hours, 12 minutes
 
 *Last full audit: 2026-11-10* / [Disclaimer](/disclaimer)
 
@@ -240,6 +240,7 @@ The main menus in the top navigation bar correspond to the major things you can 
     - Create and save recipes with ingredients and instructions — see [Using the Recipes menu](#recipes-menu-web).
     - Browse, copy, and delete saved recipes — see [Recipes List Table](#recipes).
     - Export/import a recipe as a self-contained [CSV](#gloss-csv), bundling every sub-recipe and ingredient's data along with it — see [Moving recipes with CSV files](#csv-recipes).
+    - Share any mix of foods and recipes as one file, and bring such a file in, choosing what happens to anything you already have — see [Several foods and recipes in one file](#csv-share).
     - Develop a recipe iteratively with nutritional feedback after each ingredient change — see the **Running totals** card in [Using the Recipes menu](#recipes-menu-web).
     - Analyze a recipe portion for full nutrient data, protein quality, and complement suggestions — see [Analyze a saved recipe portion](#analyze-portion).
 - **Meals & Log**
@@ -723,7 +724,7 @@ A few other things worth a look, once you've got the basics down:
 
 ## Part 4 — Menu by menu {: #part-3-using-numa}
 
-*(Reading time: 2 hours, 21 minutes)*
+*(Reading time: 2 hours, 25 minutes)*
 
 
 
@@ -1545,7 +1546,7 @@ A nutrient with a custom [max limit](#maxlimits) is highlighted (orange, then re
 
 *Search terms: which foods supply, biggest sources, main sources, ranking foods.*
 
-On meal and recipe pages, just above the Nutrient Analysis Table. Pick a nutrient under **Rank by** to see which foods supply most of it.
+On meal and recipe pages, just above the Nutrient Analysis Table. Pick a nutrient under **Rank by** to see which foods supply most of it. NuMa remembers your **Rank by** and **Show** choices, separately for meal pages, recipe pages and the Daily Summary, so the table stays as you set it when you add a food, change something else on the page, or open another meal. A nutrient a page doesn't offer (nothing there has it) falls back to protein there, and your choice still applies where it's offered.
 
 Columns:
 
@@ -1942,6 +1943,12 @@ A recipe logged in a meal, or used inside another recipe, can't be deleted. **De
 
 Brings in a recipe exported from this or another NuMa install, with every ingredient's data and any recipes inside it. See [Moving recipes with CSV files](#csv-recipes).
 
+#### Share foods & recipes (Recipes → 4) {: #share-web}
+
+*Search terms: send recipes, share several, group of recipes, bundle.*
+
+Saves any mix of foods and recipes as one file for someone else's NuMa, and brings such a file in, asking what to do with anything you already have. Also a button on the Food Cache and Recipes pages. See [Several foods and recipes in one file](#csv-share).
+
 ### F. Compare {: #compare-web}
 
 *Search terms: compare foods, comparison, which is better.*
@@ -2093,6 +2100,9 @@ Columns:
 
 **Edit** on a row changes the amount and notes in a pop-up (click **Save changes**); **✕** removes the item at once. Add items with the "Add Food or Recipe" search above.
 
+<span id="meal-to-ingredients"></span>
+**Break a recipe into its ingredients.** A recipe you added whole is one row, so you can't change a single ingredient of it for this meal. Its row's **Break into ingredients** button replaces it with one row per food (any recipe used inside it broken down too), at the same amount, so the meal's totals stay the same. Each new row is marked *part of* the recipe; change or remove any of them for this meal. NuMa asks first, and there's no undo, but you can remove the ingredients and add the recipe again. It uses the recipe as it is now. To do this for many meals at once, use a **Break a recipe into its ingredients** change on [What-if: Meals](#whatif) and apply it.
+
 <span id="meal-undo-add"></span>
 **Fix or undo an addition.** Right after you add something, the green **Added …** line above the search results has **Edit** and **Undo** buttons. **Edit** changes the amount (and notes) of what you just added; for a recipe added as individual ingredients, it sets their total amount and scales each one to match. **Undo** takes the addition back out of the meal, all of it, and a green line says what was removed.
 
@@ -2161,7 +2171,7 @@ Your recent days side by side, and the starting point for looking across several
 
 #### Nutrient Averages Over a Period {: #trend}
 
-*Search terms: trends, several days, weekly average, chronic shortfall, multi-day.*
+*Search terms: trends, several days, weekly average, chronic shortfall, multi-day, top contributors, where does it come from, which foods.*
 
 Every other comparison with your targets looks at one day. That shows whether today was enough, but not a nutrient that's a little short every day: one low day means little, two weeks of them is a pattern.
 
@@ -2177,6 +2187,8 @@ The [B12, iron and zinc notes](#diet-bioavailability) apply here too, and this i
 - **Meal IDs** and **Average these meals** — only the meals you list by number (shown on Meals & Log), separated by commas or spaces; `20-24` means meals 20 to 24. A number with no meal is named and skipped.
 
 Either way the per-day average is what's compared with your goals; a **Total** column beside it gives the whole period's amount (useful for adding up a few meals as one, or a nutrient with weekly guidance), and total [DCP](#gloss-dcp) appears under the average. With meals chosen by number, the average covers only those meals, not the rest of those days; they're listed under **Meals included**.
+
+**Which foods make up an average.**{: #trend-contributors} Under the nutrient tables, a [Top Contributors](#top-contributors) table covers every meal in the period: pick a nutrient under **Rank by**, and the foods that supply it are listed, largest share first. Each food's amount is its **average per logged day** (all of it eaten in the period, divided by the number of days averaged), so the amounts add up to the average in the table above, and **% of total** is its share of that average. Recipes are broken down into their foods, and a food eaten in several meals is one row. It works the same way for the last 7, 14 or 30 days, a range of dates, or meals chosen by number; the page remembers your **Rank by** and **Show** choices.
 
 **Week-by-week averages.**{: #summary-blocks} Shows the Recent Days table a block at a time: each row a run of days (7 by default), averaged per logged day, latest first. Choose **Days in each block**, **Number of blocks** and **Last day of the most recent block**, then **Show these blocks**. Columns are your Recent Days choices with their share of the goal, plus Day [DCP](#gloss-dcp) and Day [GL](#gloss-gl) if tracked; **All nutrients** opens every nutrient's average for that block. Comparing week with week shows whether a change is holding.
 
@@ -2348,8 +2360,18 @@ Both save as soon as you confirm, with no undo. To see the nutritional effect fi
 
 Shows how your average daily nutrition over a set of days would change if you ate differently: dropped a food, added a supplement, swapped one food for another, or ate less of something. Nothing is changed.
 
-1. **Which meals.** Dates, one per line: a range (`2026-09-01:2026-09-30`) or a single date. Or switch to **Meal IDs** to pick meals.
-2. **What to change.** One change per row; **Add another change** adds rows, all applied together. Type part of a name and pick it from the list (or type its [code](#fooduse)).
+1. **Which meals.** Dates, one per line in the **Dates** box: a range (`2026-09-01:2026-09-30`) or a single date. You can type them, or use one of the two pickers beside the box. The top one is a calendar, which marks the days you have meals logged with a small green dot. The other, the alternative date picker (beside the calendar, or under it on a narrow screen), is a separate way to pick days, by weekday between two dates. Both put the days they pick on the calendar and in the box:
+    - **Click a day** to pick it, or click it again to unpick it. **Shift+click** another day to pick every day in between. The **‹ ›** arrows move from month to month.
+    - **Click a weekday** at the top (Su, Mo, …) to pick that day every week of the month shown.
+    - **Alternative date picker, one or more weekdays between two dates:** in its own box, tick one or more weekdays, set **From** and **To** (the line under them says how many days that is), then click **Add to picked days** to keep what's already picked and add these, or **Pick only these** to unpick everything else first. For example, tick **Su** with from 2026-08-23 to 2026-11-23 for every Sunday in those three months. With no weekday ticked, every day between the two dates is picked.
+    - The line under the calendar counts the days picked and gives the first and last. The box always shows them, with a run of days written as one range. **Clear all** unpicks everything.
+
+    Or switch to **Meal IDs** to pick meals.
+2. **What to change.** One change per row; **Add another change** adds rows, all applied together. You don't need any codes. For **Remove**, **Change amount** and **Replace**, click the food/recipe box: it lists everything you ate on the days picked in step 1, foods inside recipes included, most often first, with how many of those days you ate each ("eaten on 5 of 14 days"). Type to narrow the list, then pick one. For **Add**, and for what to replace it **with**, type part of any food or recipe name and pick it from the list.
+
+    **Using a code instead.** Type a food's or recipe's [code](#fooduse) (`OFF2`, `U171477`, `R21`; capitals don't matter) in any of these boxes; you don't need to pick it from the list. Its name appears under the box, so you can check it's the right one. If it wasn't eaten on the days picked in step 1, the box says so ("OFF2 is B12 5000mcg, but it wasn't eaten on the 30 days chosen in step 1"), since the change would have nothing to act on there; check your dates. A code that names nothing says that too.
+
+    **Leaving the page to look something up loses nothing.** What you set up in steps 1 to 3 is remembered while NuMa is open, so you can go to Foods or Recipes and come back, by the menu or the browser's Back button, and find it as you left it. To clear it, click **Start over**: it's in a bar at the top of the form whenever something is set up, and again beside **Add another change**. If what's set up is a saved scenario you opened, the bar names it, and **Start over** closes it (it stays saved).
 3. **Which days to average over.** Every logged day in the selection, or only the days when something you're removing, replacing or changing was eaten. If 112 of your days are logged and the food was eaten on 47, the first shows the effect on your diet overall, the second what those 47 days would have looked like. **Add** rows don't narrow the days.
 4. Click **Show the effect**. Switching the day choice afterward redraws at once.
 
@@ -2371,6 +2393,10 @@ The four actions:
     Change amount   Multiplies the amount eaten everywhere it appears.
     (multiply)      Type the multiplier as a number or a percentage:
                     1.5 or 150% = half again as much; 0.5 or 50% = half.
+    Break a recipe  Where a recipe was logged whole, it becomes its
+    into its        individual ingredients. The numbers don't change (a
+    ingredients     recipe already counts as its ingredients); it's for
+                    applying for real, see below.
 
 <span id="whatif-ingredients"></span>**A recipe logged as individual ingredients.** When you add a recipe to a
 meal as separate ingredients, the meal holds the foods, not the recipe. Each of those foods remembers which recipe it came from (the meal page shows *part of* and the recipe's name beside it), so **Remove** and **Change amount** still find it, and change those foods together; the change's line says so. That holds even after you changed them for that meal: an ingredient left out, an amount changed, or a food swapped for another. A food you added to the meal yourself is not part of the recipe and stays. Foods logged this way before 2026-11-17 don't carry that link; for them, NuMa looks for foods matching the recipe's ingredients at the same portion size. If those were changed, or the recipe has changed since, nothing matches and a note names the meal; change the foods one by one. This works for Remove and Change amount (including [applying for real](#whatif-apply)). Two things it can't do, and the change's line names the meals where they happen, so you can fix those by hand:
@@ -2399,7 +2425,7 @@ Targets come from each day's pinned profile; days with nothing logged are left o
 The recipe version of [What-if: Meals](#whatif): how each recipe's nutrition **per serving** would change if you removed, added, replaced or cut down an ingredient. Nothing is changed.
 
 1. **Which recipes.** All recipes (the default), **By name**, recipes created on certain dates, or a list of recipe IDs. **By name** takes the recipes whose names hold every word you type (`chicken soup`); `!word` leaves out names with that word (`soup !lentil`). As you type, the matching recipes are listed under the box.
-2. **What to change.** The same rows as What-if: Meals. Remove, Replace and Change amount reach the ingredient wherever it's used, sub-recipes included. For **Remove** and **Change amount**, click the food/recipe box: it lists every food and sub-recipe in the recipes chosen in step 1, most used first, with how many of them use each ("in 3 of 5"). Type to narrow the list, then pick one. For **Add** and **Replace**, the box searches all your foods and recipes, as on What-if: Meals. **Add** puts an amount into each recipe, for **each serving** or **the whole recipe**.
+2. **What to change.** The same rows as What-if: Meals. Remove, Replace and Change amount reach the ingredient wherever it's used, sub-recipes included. For **Remove** and **Change amount**, click the food/recipe box: it lists every food and sub-recipe in the recipes chosen in step 1, most used first, with how many of them use each ("in 3 of 5"). Type to narrow the list, then pick one. For **Add** and **Replace**, the box searches all your foods and recipes, as on What-if: Meals. **Add** puts an amount into each recipe, for **each serving** or **the whole recipe**. As on What-if: Meals, what you set up is remembered while NuMa is open, and **Start over** clears it.
 3. Click **Show the effect**.
 
 Servings never change, so removing an ingredient makes each serving lighter: "if I left out the nutritional yeast, what would one serving give me?"
@@ -2437,7 +2463,7 @@ A typical use: replace a high-GI staple you eat often (white rice) with a lower 
 
 With results showing, a bar under the changes offers:
 
-- **Save this scenario.** Name it; it appears under **Use a saved scenario** at the top of the page (meals and recipes have separate lists), to open, rename or delete. Opening brings back everything, dates exactly as typed.
+- **Save this scenario.** Name it; it appears under **Use a saved scenario** at the top of the page (meals and recipes have separate lists), to open, rename or delete. Opening brings back everything, dates exactly as typed. While it's open, a bar above the form says **Using the saved scenario** and its name; **Start over** there closes it.
 - **Download CSV.** A [CSV](#gloss-csv) spreadsheet file of the changes and every nutrient; from What-if: Recipes, for *every* recipe reached, not just the 8 shown.
 - **Apply these changes for real…** Changes your actual meals or recipes, so it's offered only when doing so gives exactly the result shown. Limits: a **Replace** must be food for food at the same weight, or recipe for recipe at the same servings; a **Change amount** of 0% is a removal (use Remove); nothing is changed twice, or replaced with or added as something another change changes. Otherwise the bar says why. After applying, the button is hidden, so nothing is added twice.
 
@@ -2454,10 +2480,14 @@ Clicking it first lists what will change, meal by meal or recipe by recipe; **Ye
     Change amount   Multiplies the amount. Afterwards it's shown in grams
                     (servings for a recipe), since "2 c" no longer
                     describes it.
+    Break a recipe  Meals only: in each meal where the recipe was logged
+    into its        whole, replaces it with one row per food, at the same
+    ingredients     amount, as the meal page's Break into ingredients
+                    button does. Done before any other change.
 
 For a recipe [logged as separate ingredients](#whatif-ingredients), exactly the matched foods are deleted or changed, and the page says how many.
 
-It also says what stays as it is: on What-if: Meals, a food inside a recipe (changing the recipe would change every meal using it; use What-if: Recipes); on What-if: Recipes, a recipe with the item only in an unlisted sub-recipe. A recipe can't be added to itself or to a recipe it's in.
+It also says what stays as it is: on What-if: Meals, a food inside a recipe (changing the recipe would change every meal using it; use What-if: Recipes, or, to change it only in these meals, first apply a **Break a recipe into its ingredients** change for that recipe, then the change to the food); on What-if: Recipes, a recipe with the item only in an unlisted sub-recipe. A recipe can't be added to itself or to a recipe it's in.
 
 **Changing a recipe changes the meals that use it**, past days included, so What-if: Recipes says how many logged meals that is. It also lists recipes with a stored total weight or water once cooked, which applying doesn't change, so check them afterward. Each changed recipe's [DCP](#gloss-dcp) is worked out again.
 
@@ -2592,6 +2622,7 @@ Loading never touches what you already have (a food you have is skipped), and **
 
    - **New items** are marked **(new in this version)** in **Restore individual starter items**, which opens by itself, with a short description of each. Tick and click **Restore selected**. Something you deleted on purpose is never shown as new.
    - **Improved items** you already have are listed under **Improved in this version of NuMa**, each showing exactly what updating would change in *your* copy (your own edits marked **your edit**). **Update the checked items to the new version** replaces your copy, *your changes included*, so leave edited ones unticked; **Update all N items to the new version** takes them all, after a confirmation. Anything using an updated item keeps working and is recalculated. **Keep all my copies as they are** stops the offer.
+   - **Your answers are remembered,** together with the ones you give when [bringing in a shared file](#share-remembered): a version you have answered about, by either route, isn't offered again. **Foods and recipes you chose never to be asked about** lists the items you said never to ask about, each with **Ask me again**.
 
 These lists stay until you act on them, and a skipped version's changes are included in the next.
 
@@ -2618,7 +2649,7 @@ The Home page also shows a banner for each new entry, with its own **Got it** bo
 
 **Updates.** The Home page checks GitHub for a newer release and shows **UPDATE AVAILABLE** if there is one, with a **Don't show this again for this version** box. The check takes a second or two and fails quietly offline ([details](#home-page-tour)).
 
-**Update Now**, on the packaged Linux install, downloads and installs the new version in place, leaving your data untouched; close and restart NuMa when it says so (the running version keeps working until then). On Windows, or running from source, there's a **Download NutriMagnus** button or a GitHub link instead.
+**Update Now**, on the packaged Linux install, asks you to confirm (**Yes, download and install**, right below it), then downloads and installs the new version in place, leaving your data untouched; close and restart NuMa when it says so (the running version keeps working until then). On Windows, or running from source, there's a **Download NutriMagnus** button or a GitHub link instead.
 
 #### Daily Starting Items {: #daily-start}
 
@@ -2708,7 +2739,7 @@ Bookmarks are kept by your browser on this computer, and survive manual updates;
 
 ## Part 5 — Skills used everywhere {: #skills}
 
-*(Reading time: 27 minutes)*
+*(Reading time: 30 minutes)*
 
 
 
@@ -3079,7 +3110,7 @@ Food data is never complete: many foods lack amino acid figures, and none record
 
 *Search terms: export, import, share recipes, share foods, spreadsheet, transfer, send to a friend, another computer.*
 
-A [CSV](#gloss-csv) file (a plain spreadsheet file) carries foods, or a recipe, to another NuMa install: to share with a friend, or copy to a second computer. It isn't a backup: meals, pantry, profile and settings stay behind ([Backing up your data](#backup)).
+A [CSV](#gloss-csv) file (a plain spreadsheet file) carries foods, a recipe, or any mix of foods and recipes ([in one file](#csv-share)), to another NuMa install: to share with a friend, or copy to a second computer. It isn't a backup: meals, pantry, profile and settings stay behind ([Backing up your data](#backup)).
 
 #### Foods {: #csv-foods}
 
@@ -3101,6 +3132,31 @@ A [CSV](#gloss-csv) file (a plain spreadsheet file) carries foods, or a recipe, 
 - **A recipe import reuses what you have.** A recipe with a name you already have is marked **Already have this** and left alone; an ingredient food with a matching name uses your food, even if the figures differ (capitals don't matter).
 - **What travels:** name, description, servings, total weight, instructions, notes, and ingredients with amounts and notes. The introduction and serving description need re-entering.
 - Each new recipe's [DCP](#gloss-dcp) is then worked out.
+
+#### Several foods and recipes in one file {: #csv-share}
+
+*Search terms: bundle, send several recipes, group of foods, share starter foods, merge, combine, update from a friend.*
+
+**To share,** open **Recipes → 4. Share foods & recipes** (also a button on the Food Cache and Recipes pages). Tick the foods and recipes you want, from both lists. The filter box narrows the lists by name, and **Starter items only** shows only names starting with `*`. Then click **Download the ticked items as one file**. A recipe takes with it every food and recipe it is made from, so you don't need to tick those too. Each food and recipe carries the same information as in the two sections above.
+
+**Bringing a shared file in.**{: #share-import-web} On that page, click **Bring in a shared file**, choose the file and click **Show what's in it**. Nothing is written yet. NuMa sorts what the file holds:
+
+- **New to you:** ticked, to be added. Untick any you don't want.
+- **Already the same as yours:** nothing to do. These are listed, folded away.
+- **You have it, in a different version:** you choose what happens to each one:
+    - **Keep mine as it is.**
+    - **Update my copy with the values I tick** (foods only). A table lists each value that differs, yours beside the incoming one, and only the ticked ones are written. New portions can be added too; your own portions are never changed or removed.
+    - **Replace mine with the incoming version** (recipes only): its ingredients and their amounts, servings and instructions. Your recipe keeps its name, and meals you logged it in keep working.
+    - **Keep mine, and add the incoming one as a separate food (or recipe) named …**, with a name filled in that you can change. A recipe in the file that uses this food uses the new copy.
+    - **Keep mine, and never ask about this again.**
+
+Then click **Bring them in**. Every recipe that uses a changed food is recalculated.
+
+**How NuMa knows it's "the same" item.** A starter food or recipe keeps a hidden identity, so it is recognized even after you rename it. A [USDA](#gloss-usda) food is recognized by its USDA number. Anything else is matched by name (capitals don't matter).
+
+**What's chosen for you.** For a starter item you haven't changed since NuMa loaded it, the incoming version is chosen: its new values are ticked, or the recipe is set to be replaced. Anything you have changed, or that isn't a starter item, is kept as yours unless you choose otherwise.
+
+**You're asked once about each version.**{: #share-remembered} NuMa remembers every answer. If the same version of an item arrives again, in another shared file or in a NuMa update ([Settings → 12](#starter-data)), you aren't asked about it. A newer version asks again. For a food, only the values that changed since are shown: a value you turned down isn't offered again unless it changes. Items you chose never to be asked about are listed in **Settings → 12. Starter Data**, under **Foods and recipes you chose never to be asked about**. **Ask me again** there undoes that for one item.
 
 ---
 
@@ -6303,6 +6359,47 @@ What changed in each release of NuMa, newest first, one line per change. The new
 
 <!-- Insert new updates below here -->
 
+#### Next release summary to this point
+
+Version overview:
+
+SUMMARY:
+
+* Share any mix of foods and recipes in one file, and bring one in item by item (Recipes → 4)
+* Each answer about an incoming version is remembered, for shared files and starter updates alike
+* What-if: Meals picks dates on a calendar, lists what you ate so no codes are needed, and keeps your setup while you look things up
+* Break a recipe logged whole into its ingredients, in one meal or many
+* Nutrient Averages show which foods make up each average
+
+DETAILS:
+
+* New Recipes → 4, Share foods & recipes (also a button on the Food Cache and Recipes pages): tick foods and recipes from one list and download them as one CSV file, which also holds every food and recipe the ticked recipes are made from.
+* Bring in a shared file shows what the file holds before anything is written: new items are ticked to be added; for a food you already have in a different version you can keep yours, update your copy with only the values you tick (new portions can be added; yours are never changed), add the incoming one under another name, or keep yours and never be asked about it again; a recipe can also be replaced in place, keeping its name and the meals that logged it.
+* Starter foods and recipes are recognized even after a rename, USDA foods by their USDA number, anything else by name.
+* A starter item you haven't changed defaults to the incoming version; anything else keeps yours unless you choose.
+* NuMa remembers each answer, together with Keep and Update in Settings → 12's starter updates, so the same version is never asked about twice by either route, and a later version of a food shows only the values that changed since.
+* Settings → 12 lists the items you chose never to be asked about, each with Ask me again.
+* Every question NuMa asks before acting (deleting, replacing, removing, merging, leaving with unsaved changes, quitting) and every message it shows is now a box inside the page, with buttons that say what they do where that helps (Save and continue, Leave without saving); it used to use the browser's own pop-up boxes, and a browser that has been told to block those for a page answers Cancel without showing anything, so a button could silently do nothing (seen with Update Now). Update Now asks just below the button, with Yes, download and install and Cancel, and then shows that the download is under way. In the User Manual, Clear all bookmarks asks inside the Bookmarks menu.
+* What-if: Meals has a calendar beside its Dates box that marks the days with meals logged: click days to pick or unpick them, Shift+click to pick a run, move between months with its arrows, click a weekday heading for that weekday all month, or tick weekdays and set two dates to pick, say, every Sunday between them (Add to picked days, or Pick only these); the box shows what's picked, with runs of days as ranges, and typing in it still works.
+* What-if: Meals' step 2 needs no codes: for Remove, Change amount and Replace, clicking the food/recipe box lists what you ate on the days picked in step 1, most often first. Both What-if pages now remember what you've set up while NuMa is open, so you can leave to look something up and come back to it; Start over clears it.
+* A recipe logged whole in a meal can be broken into its individual ingredients, at the same amount, so you can change or remove one of them for that meal: the Break into ingredients button on its row, or, for many meals at once, a Break a recipe into its ingredients change on What-if: Meals, applied for real. After that, What-if can apply a change to one of those foods in those meals.
+* On What-if: Meals, a food or recipe code typed into a change's box (such as OFF2) now shows the item's name; if it wasn't eaten on the days picked in step 1, the box says so, instead of a bare "nothing matches" that looked as if the code wasn't understood. A code that names nothing says that too.
+* Both What-if pages have a Start over button at the top of the form whenever something is set up, which clears it; when that's a saved scenario you opened, the bar names it, and Start over closes it (it stays saved). Before, a scenario you'd opened came back each time you returned to the page, with the only way out a small link far down the page.
+* Top Contributors keeps your Rank by and Show choices (separately for meal pages, recipe pages and the Daily Summary): before, anything else done on a meal's page, such as adding a food, put the table back to protein.
+* The Nutrient Averages page (last 7, 14 or 30 days, a date range, or chosen meals) has a Top Contributors table: pick a nutrient and see which foods supply its average, each with its average per day and its % of the average, recipes broken down into their foods.
+
+**Every change in this release, newest first:**
+
+- **9.** The Nutrient Averages page (last 7, 14 or 30 days, a date range, or chosen meals) has a **Top Contributors** table: pick a nutrient and see which foods supply its average, each with its average per day and its % of the average, recipes broken down into their foods. [learn more...](#trend-contributors)
+- **8.** Top Contributors keeps your **Rank by** and **Show** choices (separately for meal pages, recipe pages and the Daily Summary): before, anything else done on a meal's page, such as adding a food, put the table back to protein. [learn more...](#top-contributors)
+- **7.** Both What-if pages have a **Start over** button at the top of the form whenever something is set up, which clears it; when that's a saved scenario you opened, the bar names it, and Start over closes it (it stays saved). Before, a scenario you'd opened came back each time you returned to the page, with the only way out a small link far down the page. [learn more...](#whatif)
+- **6.** On What-if: Meals, a food or recipe code typed into a change's box (such as OFF2) now shows the item's name; if it wasn't eaten on the days picked in step 1, the box says so, instead of a bare "nothing matches" that looked as if the code wasn't understood. A code that names nothing says that too. [learn more...](#whatif)
+- **5.** A recipe logged whole in a meal can be broken into its individual ingredients, at the same amount, so you can change or remove one of them for that meal: the **Break into ingredients** button on its row, or, for many meals at once, a **Break a recipe into its ingredients** change on What-if: Meals, applied for real. After that, What-if can apply a change to one of those foods in those meals. [learn more...](#meal-to-ingredients)
+- **4.** What-if: Meals' step 2 needs no codes: for Remove, Change amount and Replace, clicking the food/recipe box lists what you ate on the days picked in step 1, most often first. Both What-if pages now remember what you've set up while NuMa is open, so you can leave to look something up and come back to it; Start over clears it. [learn more...](#whatif)
+- **3.** What-if: Meals has a calendar beside its Dates box: click days to pick them (Shift+click for a run), move between months with its arrows, and pick any weekday between two dates, such as every Sunday from August to November. Days with meals logged are marked. [learn more...](#whatif)
+- **2.** Every question NuMa asks before acting (Update Now, deletes, leaving unsaved changes and the rest) now appears in the page instead of a browser pop-up box, which a browser can block without telling you, leaving the button doing nothing.
+- **1.** Share any mix of foods and recipes in one file (Recipes → 4), and bring one in choosing, for each item you already have, to keep yours, update the values you tick, replace it, or add it under another name. Each answer is remembered, also for NuMa's starter updates, so you're never asked twice about the same version. [learn more...](#csv-share)
+
 #### Release v2026-11-22-2215 summary
 
 Version overview: 
@@ -6316,7 +6413,7 @@ SUMMARY:
 * A meal addition can be edited or undone straight away, and a meal's Items can show recipes broken down into foods.
 * Recipe Edit reports how each ingredient change moves the recipe's nutrients.
 * A recipe whose serving weight changed can be settled in every meal and recipe at once.
-* Your own notes on any food.
+* Your own notes on any food. 
 * Recipes you have made can go in My Pantry.
 * Alt+Shift+K lists every page and shortcut.
 
@@ -6383,6 +6480,8 @@ DETAILS:
 * When a recipe's serving weight changes, its page and Edit Recipe show **Review them**: a list of every meal item and recipe ingredient entered at the old weight, each with **Keep the grams** or **Keep the servings** (or one choice for every row), applied at once. A meal page's yellow note links there. **Daily Summary** lists every affected meal, on any date, with **Settle**, and marks affected days with ⚠. Recipes used as ingredients now record their serving weight too, and saving a recipe records the old weight first on any use without one.
 * Changing **Rank by** or **Show** in a Top Contributors table (on a meal, a recipe or a full day) now redraws only that table: the page stays where it is and the cursor stays on the menu you changed (it used to reload at the top, and on a meal with a search in its box it stayed there).
 
+**Every change in this release, newest first:**
+
 - **58.** Changing **Rank by** or **Show** in a Top Contributors table redraws just the table: the page stays where it is, with the cursor still on the menu you changed. [learn more...](#top-contributors)
 - **57.** MANUAL: Daily Summary's section now explains its box of meals logged at a recipe's old serving weight, and more everyday words (*leftovers*, *undo*, *my notes*, *error*) find the right sections in the manual's search. [learn more...](#daily-summary)
 - **56.** When a recipe's serving weight changes, **Review them** on its page lists every meal and recipe that used the old weight, to keep the grams or the servings for each, all at once; Daily Summary lists every meal affected, with ⚠ beside its day. [learn more...](#servings-yield-effects)
@@ -6446,6 +6545,8 @@ DETAILS:
 
 Version overview: GI processing and GL (glycemic load) calculation and analysis fully implemented, including an estimated GI for meals and recipes. Water intake from drinks and food now fully tracked. Daily Summary can add up every nutrient for any date range or chosen meals, and show days in blocks. Vitamin K from USDA corrected: it had been read from the wrong USDA figure, so most foods showed little or none, and Foods 9 now fixes foods saved earlier in one click. Protein complement suggestions reworked to count each food at its own digestibility and stay within a sensible amount per meal, and meal and day pages now check each meal against the amount of protein per meal that research recommends for building and keeping muscle, based on your weight and age. Online food searches are faster, and the app no longer freezes while one runs. Cooked recipes can record the water they keep after cooking, so meals no longer count the water that baked or boiled off, and water in a recipe counts as a drink only when the recipe is one; every item in a meal or recipe shows its grams of water. NuMa now opens in its own window, like a desktop program, when Chrome, Chromium, Brave, Edge or Vivaldi is installed, with the manual inside it under the menu, and Ctrl+Q quits it; a Ctrl+click there first explains that the page will open in a browser tab. Many interface improvements and bug fixes.
 
+**Every change in this release, newest first:**
+
 - **29.** New starter foods and recipes: raisins, ground flax seeds, soy protein isolate powder, deglet noor dates and Chinese five spice powder, with three recipes (walnut milk, a Mexican coffee made with it, and a black bean and quinoa meal); granulated sugar, almonds and graham crackers improved.
 - **28.** MANUAL: Monthly full read-through of the manual against the program: about 40 corrections, mostly to sections that still described NuMa in a browser tab or older screens; the post-update message now mentions NuMa's own window.
 - **27.** MANUAL: Weekly sweep: updates log trimmed to the last two weeks, CIQUAL's food count corrected, a few search words added; a Portions page Save button no longer squeezes the Description box when it lights up.
@@ -6479,6 +6580,8 @@ Version overview: GI processing and GL (glycemic load) calculation and analysis 
 #### Release v2026-10-28-1228 summary
 
 Version overview: GI processing and GL (glycemic load) calculation and analysis fully implemented, including an estimated GI for meals and recipes. Water intake from drinks and food now fully tracked. Daily Summary can add up every nutrient for any date range or chosen meals, and show days in blocks. Vitamin K from USDA corrected: it had been read from the wrong USDA figure, so most foods showed little or none, and Foods 9 now fixes foods saved earlier in one click. Protein complement suggestions reworked to count each food at its own digestibility and stay within a sensible amount per meal, and meal and day pages now check each meal against the amount of protein per meal that research recommends for building and keeping muscle, based on your weight and age. Online food searches are faster, and the app no longer freezes while one runs. Many interface improvements and bug fixes.
+
+**Every change in this release, newest first:**
 
 - **14.** MANUAL: Weekly sweep: the search results section now matches how results are ordered and says online results are reused for ten minutes; a few search words added.
 - **13.** MANUAL: "Why you can trust NuMa" now describes the program's testing as it stands today, and the regular review schedule behind the manual and the food data.

@@ -890,22 +890,24 @@
                 'edit': 'Saving this ingredient', 'move': 'Moving this ingredient',
                 'remove': 'Removing this ingredient',
                 'confirm-aa': 'Saving this confirmation'}[m[1]];
-    var proceed = confirm(
-      'You have unsaved changes in Recipe details (name, servings, instructions, etc.) above.\n\n' +
-      what + ' will save those changes automatically. Continue?'
-    );
-    if (!proceed) return;
     var otherForm = e.target;
-    fetch(detailsForm.action, {method: 'POST', body: new FormData(detailsForm)})
-      .then(function (res) {
-        if (!res.ok) throw new Error(res.status);
-        window.numaLeaveGuard.markClean(detailsForm);
-        if (window.numaDirtyGuard) window.numaDirtyGuard.markClean(detailsForm);
-        otherForm.submit();
-      })
-      .catch(function () {
-        alert('Could not save recipe details, so nothing else was changed either. Please try again.');
-      });
+    numaConfirm(
+      'You have unsaved changes in Recipe details (name, servings, instructions, etc.) above.\n\n' +
+      what + ' will save those changes automatically. Continue?',
+      {ok: 'Continue'}
+    ).then(function (proceed) {
+      if (!proceed) return;
+      fetch(detailsForm.action, {method: 'POST', body: new FormData(detailsForm)})
+        .then(function (res) {
+          if (!res.ok) throw new Error(res.status);
+          window.numaLeaveGuard.markClean(detailsForm);
+          if (window.numaDirtyGuard) window.numaDirtyGuard.markClean(detailsForm);
+          otherForm.submit();
+        })
+        .catch(function () {
+          numaAlert('Could not save recipe details, so nothing else was changed either. Please try again.');
+        });
+    });
   });
 })();
 </script>

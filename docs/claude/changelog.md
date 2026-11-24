@@ -32,7 +32,7 @@ many updates are pending): oldest is 1, newest highest, newest on top — e.g.
 `- **13.** New item.` above `- **12.** ...`. A new bullet takes the next number up;
 nothing else is renumbered. The number is written into a plain bullet because a
 Markdown ordered list can only count upward. Don't put a count in the heading — it
-would go stale. Numbering restarts at 1 after each release.
+would go stale. Numbering restarts at 1 after each release. **The list has a label** (adopted 2026-11-23, so a reader knows what it is): `**Every change in this release, newest first:**` on its own line, after the Version overview's DETAILS and before bullet 1; the first bullet after a release puts it back. It stays when the release is cut.
 
 **Version overview at every commit** (adopted 2026-10-17): when making a commit, copy
 `version.py`'s `NEW_VERSION_NOTE` into the What's new section, first thing under
@@ -64,6 +64,8 @@ DETAILS:
 
 * One detail.
 * Another detail.
+
+**Every change in this release, newest first:**
 
 - **13.** Newest bullet.    <- your new one-line summary goes on top, next number up
 - **12.** Older bullet.

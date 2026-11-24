@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block title %}NutriMagnus — Bring in a shared file{% endblock %}
+
+{# Bring in a file from Share foods & recipes (share_bundle.py). Preview
+   lists every item by what would happen (plan_import's statuses: new, same,
+   settled, conflict); confirm posts the same text back with the choices,
+   and the server re-plans before writing (apply_import). #}
+{% macro show_num(v, unit="") -%}
+{% if v is none or v == "" %}<span class="muted">—</span>{% else %}{{ "%g"|format(v|float) }}{% if unit %} {{ unit }}{% endif %}{% endif %}
+{%- endmacro %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/recipes">Recipes</a></li>
+    <li class="breadcrumb-item"><a href="/share">Share foods &amp; recipes</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Bring in a shared file</li>
+  </ol>
+</nav>
+
+<h2>Bring in a shared file {{ manual_link("share-import-web") }}</h2>
+
+{% if done %}
+<div class="alert alert-success" style="max-width:52rem">
+  <strong>&#10003; Done.</strong>
+  {% set parts = [] %}
+  {% if done.foods_added %}{% set _ = parts.append(done.foods_added ~ (" food added" if done.foods_added == 1 else " foods added")) %}{% endif %}
+  {% if done.foods_updated %}{% set _ = parts.append(done.foods_updated ~ (" food updated" if done.foods_updated == 1 else " foods updated")) %}{% endif %}
+  {% if done.recipes_added %}{% set _ = parts.append(done.recipes_added ~ (" recipe added" if done.recipes_added == 1 else " recipes added")) %}{% endif %}
+  {% if done.recipes_replaced %}{% set _ = parts.append(done.recipes_replaced ~ (" recipe replaced" if done.recipes_replaced == 1 else " recipes replaced")) %}{% endif %}
+  {% set kept = done.foods_kept + done.recipes_kept %}
+  {% if kept %}{% set _ = parts.append(kept ~ (" of yours kept as it was" if kept == 1 else " of yours kept as they were")) %}{% endif %}
+  {{ parts|join("; ") if parts else "Nothing needed changing." }}
+  {% if done.warnings %}
+  <ul class="mb-0 mt-2">{% for w in done.warnings %}<li><small>{{ w }}</small></li>{% endfor %}</ul>
+  {% endif %}
+</div>
+<p><a href="/recipes" class="btn btn-sm btn-outline-secondary">Recipes</a>
+   <a href="/food/cache" class="btn btn-sm btn-outline-secondary">Food Cache</a></p>
+{% endif %}
+
+{% if not plan %}
+<p class="muted" style="max-width:52rem">Choose a file made with <a href="/share">Share foods &amp; recipes</a>, on this computer or someone else's.
+Nothing is written until you have seen what the file holds and said what to do with each item.</p>
+<form method="post" action="/share/import" enctype="multipart/form-data" style="max-width:52rem">
+  <div class="mb-2">
+    <label class="form-label" for="bundle_file"><small>The shared file (.csv)</small></label>
+    <input type="file" name="bundle_file" id="bundle_file" accept=".csv,text/csv" class="form-control">
+  </div>
+  <details class="mb-2">
+    <summary><small>…or paste its text instead</small></summary>
+    <textarea name="bundle_text" class="form-control mt-1" rows="6" aria-label="The shared file's text">{{ bundle_text }}</textarea>
+  </details>
+  <button type="submit" name="action" value="preview" class="btn btn-sm btn-primary">Show what's in it</button>
+</form>
+{% endif %}
+
+{% if warnings %}
+<div class="alert alert-warning mt-3" style="max-width:52rem">
+  <strong>Notes on the file:</strong>
+  <ul class="mb-0">{% for msg in warnings %}<li><small>{{ msg }}</small></li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+{% if plan %}
+{% set new_foods = plan.foods|selectattr("status", "equalto", "new")|list %}
+{% set new_recipes = plan.recipes|selectattr("status", "equalto", "new")|list %}
+{% set conflict_foods = plan.foods|selectattr("status", "equalto", "conflict")|list %}
+{% set conflict_recipes = plan.recipes|selectattr("status", "equalto", "conflict")|list %}
+{% set quiet = plan.foods|selectattr("status", "in", ["same", "settled"])|list + plan.recipes|selectattr("status", "in", ["same", "settled"])|list %}
+
+<p style="max-width:52rem">This file holds <strong>{{ plan.foods|length }} food{{ "s" if plan.foods|length != 1 }}</strong>
+and <strong>{{ plan.recipes|length }} recipe{{ "s" if plan.recipes|length != 1 }}</strong>.
+{% if not (new_foods or new_recipes or conflict_foods or conflict_recipes) %}You already have all of it: there is nothing to bring in.{% endif %}</p>
+
+<form method="post" action="/share/import" id="share-import-form">
+  <input type="hidden" name="action" value="confirm">
+  <textarea name="bundle_text" hidden>{{ bundle_text }}</textarea>
+
+  {% if conflict_foods or conflict_recipes %}
+  <h4 class="mt-3">You already have {{ conflict_foods|length + conflict_recipes|length }} of these, in a different version</h4>
+  <p class="muted" style="max-width:52rem"><small>Choose what to do with each. Whatever you choose, NuMa remembers it:
+    this version won't be asked about again, by a shared file or by a NuMa update. If a later version changes it, you'll be asked about only what changed.</small></p>
+
+  {% for p in conflict_foods %}
+  {% set i = p.idx %}
+  <div class="card mb-3 share-item" style="max-width:52rem">
+    <div class="card-body">
+      <h5 class="card-title mb-1">Food: {{ p.name }}</h5>
+      <p class="muted mb-2"><small>You have <strong>{{ p.local_name }}</strong> ({{ food_code(p.local_id) }}).
+        {% if p.edited %}You have changed your copy, so it is kept unless you choose otherwise.
+        {% elif p.starter %}It is a starter food you haven't changed, so the incoming values are ticked.{% endif %}</small></p>
+      <div class="mb-2">
+        <div class="form-check"><label class="form-check-label"><input class="form-check-input" type="radio" name="food-{{ i }}-action" value="keep" {{ "checked" if p.default == "keep" }}> Keep mine as it is</label></div>
+        <div class="form-check"><label class="form-check-label"><input class="form-check-input" type="radio" name="food-{{ i }}-action" value="update" {{ "checked" if p.default == "update" }}> Update my copy with the values I tick below</label></div>
+        <div class="form-check"><label class="form-check-label"><input class="form-check-input" type="radio" name="food-{{ i }}-action" value="rename"> Keep mine, and add the incoming one as a separate food named</label>
+          <input type="text" class="form-control form-control-sm d-inline-block ms-1 share-rename" style="width:auto; min-width:16rem; max-width:100%" name="food-{{ i }}-name" value="{{ p.suggested_name }}" aria-label="Name for the incoming copy of {{ p.name }}"></div>
+        <div class="form-check"><label class="form-check-label"><input class="form-check-input" type="radio" name="food-{{ i }}-action" value="always"> Keep mine, and never ask about this food again</label></div>
+      </div>
+      <details {{ "open" if p.default == "update" }}>
+        <summary><small>Values that differ ({{ p.groups|map(attribute="fields")|map("length")|sum }}{% if p.portion_rows %}, and {{ p.portion_rows|length }} new portion{{ "s" if p.portion_rows|length != 1 }}{% endif %})</small></summary>
+        <p class="mt-1 mb-1">
+          <button type="button" class="btn btn-sm btn-outline-secondary py-0" data-tick="all">Tick all</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary py-0" data-tick="none">Tick none</button>
+        </p>
+        <div style="overflow-x:auto">
+        <table class="table table-sm mb-1">
+          <thead class="table-light"><tr><th style="width:2rem"></th><th>Value (per 100 g)</th><th class="text-end">Yours</th><th class="text-end">Incoming</th></tr></thead>
+          <tbody>
+          {% for g in p.groups %}
+            <tr><td></td><td colspan="3" class="muted"><small><strong>{{ g.name }}</strong></small></td></tr>
+            {% for f in g.fields %}
+            <tr>
+              <td><input type="checkbox" class="form-check-input share-value" name="food-{{ i }}-keys" value="{{ f.key }}" id="food-{{ i }}-{{ f.key }}" {{ "checked" if f.checked }}></td>
+              <td><label for="food-{{ i }}-{{ f.key }}">{{ f.label }}</label>{% if f.status == "fill" %} <small class="muted">(you have none)</small>{% endif %}</td>
+              <td class="text-end muted">{{ show_num(f.current, f.unit) }}</td>
+              <td class="text-end"><strong>{{ show_num(f.incoming, f.unit) }}</strong></td>
+            </tr>
+            {% endfor %}
+          {% endfor %}
+          {% for x in p.portion_rows %}
+            <tr>
+              <td><input type="checkbox" class="form-check-input share-value" name="food-{{ i }}-portions" value="{{ x.description }}" id="food-{{ i }}-portion-{{ loop.index }}" checked></td>
+              <td colspan="2"><label for="food-{{ i }}-portion-{{ loop.index }}">New portion: {{ x.description }}</label></td>
+              <td class="text-end"><strong>{{ x.gram_weight }} g</strong></td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        </div>
+        <p class="muted mb-0"><small>
+          {% if p.same_count %}{{ p.same_count }} other value{{ "s are" if p.same_count != 1 else " is" }} the same in both. {% endif %}
+          {% if p.offered_before %}{{ p.offered_before }} value{{ "s" if p.offered_before != 1 }} you turned down before, unchanged since, {{ "aren't" if p.offered_before != 1 else "isn't" }} shown. {% endif %}
+          Your own portions are never changed or removed; ticked new ones are added after them.</small></p>
+      </details>
+    </div>
+  </div>
+  {% endfor %}
+
+  {% for p in conflict_recipes %}
+  {% set i = p.idx %}
+  <div class="card mb-3 share-item" style="max-width:52rem">
+    <div class="card-body">
+      <h5 class="card-title mb-1">Recipe: {{ p.name }}</h5>
+      <p class="muted mb-2"><small>You have <strong>{{ p.local_name }}</strong> ({{ food_code(None, p.local_id) }}).
+        {% if p.edited %}You have changed your copy, so it is kept unless you choose otherwise.
+        {% elif p.starter %}It is a starter recipe you haven't changed, so replacing it is chosen for you.{% endif %}</small></p>
+      {% if p.changes %}
+      <ul class="mb-2"><small>{% for c in p.changes %}<li>{{ c }}</li>{% endfor %}</small></ul>
+      {% endif %}
+      <div class="form-check"><label class="form-check-label"><input class="form-check-input" type="radio" name="recipe-{{ i }}-action" value="keep" {{ "checked" if p.default == "keep" }}> Keep mine as it is</label></div>
+      <div class="form-check"><label class="form-check-label"><input class="form-check-input" type="radio" name="recipe-{{ i }}-action" value="replace" {{ "checked" if p.default == "replace" }}> Replace mine with the incoming version <small class="muted">(its name, and meals that logged it, stay as they are)</small></label></div>
+      <div class="form-check"><label class="form-check-label"><input class="form-check-input" type="radio" name="recipe-{{ i }}-action" value="rename"> Keep mine, and add the incoming one as a separate recipe named</label>
+        <input type="text" class="form-control form-control-sm d-inline-block ms-1 share-rename" style="width:auto; min-width:16rem; max-width:100%" name="recipe-{{ i }}-name" value="{{ p.suggested_name }}" aria-label="Name for the incoming copy of {{ p.name }}"></div>
+      <div class="form-check"><label class="form-check-label"><input class="form-check-input" type="radio" name="recipe-{{ i }}-action" value="always"> Keep mine, and never ask about this recipe again</label></div>
+    </div>
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  {% if new_foods or new_recipes %}
+  <h4 class="mt-3">New to you ({{ new_foods|length + new_recipes|length }})</h4>
+  <p class="muted" style="max-width:52rem"><small>Ticked ones are added. A recipe whose ingredient you untick uses your own food or recipe of that name, if you have one.</small></p>
+  <ul style="list-style:none; padding-left:0; max-width:52rem">
+    {% for p in new_recipes %}
+    <li><label><input type="checkbox" class="form-check-input" name="recipe-{{ p.idx }}-add" value="1" checked> Recipe: <strong>{{ p.name }}</strong> <small class="muted">({{ p.ingredient_count }} ingredient{{ "s" if p.ingredient_count != 1 }})</small></label></li>
+    {% endfor %}
+    {% for p in new_foods %}
+    <li><label><input type="checkbox" class="form-check-input" name="food-{{ p.idx }}-add" value="1" checked> Food: <strong>{{ p.name }}</strong></label></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if quiet %}
+  <details class="mb-3" style="max-width:52rem">
+    <summary><small>Nothing to do for {{ quiet|length }} item{{ "s" if quiet|length != 1 }} you already have</small></summary>
+    <ul class="mt-1 mb-0">
+      {% for p in quiet %}
+      <li><small>{{ p.name }} ({{ food_code(p.local_id) if p.kind == "food" else food_code(None, p.local_id) }}) —
+        {% if p.status == "same" %}yours is the same
+        {% elif p.always %}you chose never to be asked about it (Settings &rarr; 12 can undo that)
+        {% else %}you already decided about this version{% endif %}</small></li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+
+  {% if new_foods or new_recipes or conflict_foods or conflict_recipes %}
+  <p>
+    <button type="submit" class="btn btn-primary">Bring them in</button>
+    <a href="/share/import" class="btn btn-outline-secondary">Cancel — change nothing</a>
+  </p>
+  {% else %}
+  <p><a href="/share/import" class="btn btn-outline-secondary">Choose another file</a></p>
+  {% endif %}
+</form>
+
+<script>
+// Ticking a value chooses "Update my copy"; typing a name chooses "add as a separate one".
+document.addEventListener('change', function (e) {
+  var card = e.target.closest('.share-item');
+  if (!card) return;
+  if (e.target.classList.contains('share-value')) {
+    var upd = card.querySelector('input[type=radio][value=update]');
+    if (upd) upd.checked = true;
+  }
+});
+document.addEventListener('input', function (e) {
+  if (!e.target.classList.contains('share-rename')) return;
+  var r = e.target.closest('.form-check').querySelector('input[type=radio][value=rename]');
+  if (r) r.checked = true;
+});
+document.addEventListener('click', function (e) {
+  var btn = e.target.closest('[data-tick]');
+  if (!btn) return;
+  var card = btn.closest('.share-item');
+  var all = btn.getAttribute('data-tick') === 'all';
+  card.querySelectorAll('.share-value').forEach(function (cb) { cb.checked = all; });
+  var upd = card.querySelector('input[type=radio][value=update]');
+  if (upd && all) upd.checked = true;
+});
+</script>
+{% endif %}
+{% endblock %}

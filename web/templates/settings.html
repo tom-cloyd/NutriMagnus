@@ -823,7 +823,7 @@
     <button type="submit" class="btn btn-primary btn-sm mt-2">Save Meals &amp; Log columns</button>
   </form>
   <form method="post" action="/settings/meal-nutrients/restore-defaults" class="mt-2"
-        onsubmit="return confirm('Replace your Meals & Log columns with the defaults: Protein (raw), Calories, Carbohydrate, Fiber, Sugars?')">
+        data-confirm="Replace your Meals & Log columns with the defaults: Protein (raw), Calories, Carbohydrate, Fiber, Sugars?">
     <button type="submit" class="btn btn-outline-secondary btn-sm">Restore default columns</button>
   </form>
 </details>
@@ -924,11 +924,11 @@
     </form>
     {% set _improved_count = starter_changes.improved_foods|length + starter_changes.improved_recipes|length %}
     <form method="post" action="/settings/starter-data/improve-all" class="mb-1"
-          onsubmit="return confirm('Update all {{ _improved_count }} of these items to the new version? This replaces your copies, including any changes you made to them yourself.')">
+          data-confirm="Update all {{ _improved_count }} of these items to the new version? This replaces your copies, including any changes you made to them yourself.">
       <button type="submit" class="btn btn-outline-secondary btn-sm">Update all {{ _improved_count }} items to the new version</button>
     </form>
     <form method="post" action="/settings/starter-data/keep-mine" class="mb-0"
-          onsubmit="return confirm('Keep your current copies of all these items, and stop offering the improved versions?')">
+          data-confirm="Keep your current copies of all these items, and stop offering the improved versions?">
       <button type="submit" class="btn btn-outline-secondary btn-sm">Keep all my copies as they are</button>
     </form>
   </div>
@@ -941,13 +941,13 @@
     without touching anything already in your cache, pantry, or recipes.
   </small></p>
   <form method="post" action="/settings/starter-data/load"
-        onsubmit="return confirm('Add {{ starter_food_count }} starter foods{% if starter_pantry_count %}, {{ starter_pantry_count }} pantry items,{% endif %} and {{ starter_recipe_count }} starter recipes?')">
+        data-confirm="Add {{ starter_food_count }} starter foods{% if starter_pantry_count %}, {{ starter_pantry_count }} pantry items,{% endif %} and {{ starter_recipe_count }} starter recipes?">
     <button type="submit" class="btn btn-outline-secondary btn-sm">Load starter data</button>
   </form>
   {% else %}
   <p class="mt-2 muted"><small>Starter data is currently loaded.</small></p>
   <form method="post" action="/settings/starter-data/clear"
-        onsubmit="return confirm('Remove the starter foods and recipes you have not changed? Anything you have edited, renamed or annotated, or are still using, is kept. This cannot be undone.')">
+        data-confirm="Remove the starter foods and recipes you have not changed? Anything you have edited, renamed or annotated, or are still using, is kept. This cannot be undone.">
     <button type="submit" class="btn btn-outline-danger btn-sm">Clear starter data</button>
     <p class="mt-2 muted"><small>
       Removes the {{ starter_food_count }} starter foods from your Food Cache{% if starter_pantry_count %}, the {{ starter_pantry_count }}
@@ -1005,6 +1005,30 @@
       {% endif %}
       <button type="submit" class="btn btn-outline-secondary btn-sm mt-2">Restore selected</button>
     </form>
+    {% endif %}
+  </details>
+
+  {# incoming_decisions.always_kept(): "Keep mine, and never ask again",
+     chosen on Bring in a shared file (share_import.html). #}
+  <details class="mt-2" id="starter-data-always-kept" {% if saved == 'ask_again' %}open{% endif %}>
+    <summary><small>Foods and recipes you chose never to be asked about ({{ always_kept|length }})</small></summary>
+    {% if saved == 'ask_again' %}
+    <p class="status-met mt-2 mb-1"><small><strong>&#10003; Done.</strong> The next time a newer version of it arrives, in a shared file or a NuMa update, you'll be asked again.</small></p>
+    {% endif %}
+    {% if not always_kept %}
+    <p class="mt-2 muted"><small>None. When a shared file or a NuMa update brings a new version of something you have, you are asked what to do with it;
+      choosing <strong>Keep mine, and never ask about this again</strong> puts it here.</small></p>
+    {% else %}
+    <p class="mt-2 mb-1 muted"><small>New versions of these arrive silently and leave your copy alone. <strong>Ask me again</strong> undoes that for one item.</small></p>
+    <ul class="mt-0" style="list-style:none; padding-left:0;">
+      {% for item in always_kept %}
+      <li class="mb-1"><small>{{ item.name }}</small>
+        <form method="post" action="/share/ask-again" class="d-inline">
+          <input type="hidden" name="item_key" value="{{ item.item_key }}">
+          <button type="submit" class="btn btn-outline-secondary btn-sm py-0 ms-1">Ask me again</button>
+        </form></li>
+      {% endfor %}
+    </ul>
     {% endif %}
   </details>
 

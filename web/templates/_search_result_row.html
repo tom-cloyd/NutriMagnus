@@ -72,14 +72,14 @@
     {% if food._type == "recipe" %}
     <form method="post" action="/recipe/{{ food.recipe_id }}/delete" style="display:inline">
       <button type="submit" class="btn btn-sm btn-outline-danger"
-              onclick="return confirm('Delete recipe {{ food.name | replace("'", "\\'") }}? This cannot be undone.')">
+              data-confirm="Delete recipe {{ food.name }}? This cannot be undone.">
         Delete
       </button>
     </form>
     {% elif food.source == "pantry" and food.pantry_id %}
     <form method="post" action="/pantry/remove/{{ food.pantry_id }}" style="display:inline">
       <button type="submit" class="btn btn-sm btn-outline-danger"
-              onclick="return confirm('Remove {{ food.name | replace("'", "\\'") }} from pantry?')">
+              data-confirm="Remove {{ food.name }} from pantry?">
         Remove from pantry
       </button>
     </form>
@@ -87,7 +87,7 @@
     <form method="post" action="/food/cache/delete" style="display:inline">
       <input type="hidden" name="fdc_id" value="{{ food.fdc_id }}">
       <button type="submit" class="btn btn-sm btn-outline-danger"
-              onclick="return confirm('Delete {{ food.name | replace("'", "\\'") }} from cache?')">
+              data-confirm="Delete {{ food.name }} from cache?">
         Delete
       </button>
     </form>

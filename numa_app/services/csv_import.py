@@ -46,49 +46,58 @@ def parse_foods_csv(content: str) -> tuple[list[dict], list[str]]:
 
     valid: list[dict] = []
     for i, row in enumerate(reader, 1):
-        name = (row.get("name") or "").strip()
-        if not name:
-            warnings.append(f"Row {i}: missing 'name' — skipped.")
-            continue
-
-        nutrients: dict[str, float] = {}
-        for key in NUTRIENT_COLUMNS:
-            raw = (row.get(key) or "").strip()
-            if not raw:
-                continue
-            try:
-                nutrients[key] = float(raw)
-            except ValueError:
-                warnings.append(f"Row {i} ({name!r}): {key!r} value {raw!r} is not a number — skipped.")
-
-        portions = _parse_portions_cell(row.get("portions"), i, name, warnings)
-
-        serving_size_raw = (row.get("serving_size") or "").strip()
-        serving_size = None
-        if serving_size_raw:
-            try:
-                serving_size = float(serving_size_raw)
-            except ValueError:
-                warnings.append(
-                    f"Row {i} ({name!r}): 'serving_size' value {serving_size_raw!r} is not a number — ignored."
-                )
-
-        if not nutrients:
-            warnings.append(f"Row {i} ({name!r}): no usable nutrient values — skipped.")
-            continue
-
-        valid.append({
-            "name":         name,
-            "data_type":    (row.get("data_type") or "").strip() or "User Drafted",
-            "brand":        (row.get("brand") or "").strip() or None,
-            "serving_size": serving_size,
-            "serving_unit": (row.get("serving_unit") or "").strip() or None,
-            "notes":        (row.get("notes") or "").strip() or None,
-            "portions":     portions,
-            "nutrients":    nutrients,
-        })
+        food = parse_food_row(i, row, warnings)
+        if food is not None:
+            valid.append(food)
 
     return valid, warnings
+
+
+def parse_food_row(i: int, row: dict, warnings: list[str]) -> dict | None:
+    """One food row in the shape csv_export writes, as a food dict (see
+    parse_foods_csv), or None with a warning appended if it can't be used.
+    Shared with the single-file share import (share_bundle.py)."""
+    name = (row.get("name") or "").strip()
+    if not name:
+        warnings.append(f"Row {i}: missing 'name' — skipped.")
+        return None
+
+    nutrients: dict[str, float] = {}
+    for key in NUTRIENT_COLUMNS:
+        raw = (row.get(key) or "").strip()
+        if not raw:
+            continue
+        try:
+            nutrients[key] = float(raw)
+        except ValueError:
+            warnings.append(f"Row {i} ({name!r}): {key!r} value {raw!r} is not a number — skipped.")
+
+    portions = _parse_portions_cell(row.get("portions"), i, name, warnings)
+
+    serving_size_raw = (row.get("serving_size") or "").strip()
+    serving_size = None
+    if serving_size_raw:
+        try:
+            serving_size = float(serving_size_raw)
+        except ValueError:
+            warnings.append(
+                f"Row {i} ({name!r}): 'serving_size' value {serving_size_raw!r} is not a number — ignored."
+            )
+
+    if not nutrients:
+        warnings.append(f"Row {i} ({name!r}): no usable nutrient values — skipped.")
+        return None
+
+    return {
+        "name":         name,
+        "data_type":    (row.get("data_type") or "").strip() or "User Drafted",
+        "brand":        (row.get("brand") or "").strip() or None,
+        "serving_size": serving_size,
+        "serving_unit": (row.get("serving_unit") or "").strip() or None,
+        "notes":        (row.get("notes") or "").strip() or None,
+        "portions":     portions,
+        "nutrients":    nutrients,
+    }
 
 
 def _parse_portions_cell(raw_cell: str | None, row_num: int, name: str, warnings: list[str]) -> list[dict]:

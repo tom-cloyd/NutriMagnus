@@ -382,6 +382,8 @@ body {
 #bm-list .bm-path { display: block; font-size: 11.5px; color: var(--muted); }
 #bm-list .bm-gone { flex: 1; color: var(--muted); font-style: italic; }
 #bm-list button.bm-remove { border: none; font-size: 15px; line-height: 1; padding: 0 4px; }
+#bm-clear-ask { margin-top: 0.4rem; font-size: 12px; }
+#bm-clear-ask[hidden] { display: none; }
 #bm-empty { margin: 0.2rem 0; color: var(--muted); font-size: 12.5px; }
 #bm-menu-foot {
     display: flex;
@@ -1473,9 +1475,22 @@ JS = """\
     e.stopPropagation();
     openMenu(menu.hidden);
   });
+  // Asked in the menu, not with window.confirm(): a browser told to block
+  // a page's pop-up boxes answers Cancel without showing one, so Clear all
+  // would silently do nothing.
+  var clearAsk = document.getElementById('bm-clear-ask');
   clearAll.addEventListener('click', function () {
     var n = load().length;
-    if (!window.confirm('Remove all ' + n + ' bookmark' + (n === 1 ? '' : 's') + '?')) return;
+    document.getElementById('bm-clear-n').textContent = n + ' bookmark' + (n === 1 ? '' : 's');
+    clearAsk.hidden = false;
+    document.getElementById('bm-clear-no').focus();
+  });
+  document.getElementById('bm-clear-no').addEventListener('click', function () {
+    clearAsk.hidden = true;
+    clearAll.focus();
+  });
+  document.getElementById('bm-clear-yes').addEventListener('click', function () {
+    clearAsk.hidden = true;
     save([]);
     render();
   });
@@ -1546,6 +1561,11 @@ HTML_TEMPLATE = """\
         <div id="bm-menu-foot">
           <a href="#bookmarks-howto">How bookmarks work</a>
           <button type="button" id="bm-clear-all">Clear all bookmarks</button>
+        </div>
+        <div id="bm-clear-ask" hidden>
+          Remove all <span id="bm-clear-n"></span>?
+          <button type="button" id="bm-clear-yes">Remove all</button>
+          <button type="button" id="bm-clear-no">Keep them</button>
         </div>
       </div>
     </div>

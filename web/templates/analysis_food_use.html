@@ -219,7 +219,7 @@
       ask = ask.replace(/(every meal|all \d+ meal\(s\)) in the current selection above/,
                         'only the ' + n + ' meal(s) on the dates you ticked in the table');
     }
-    if (!confirm(ask + ' This writes to the database immediately and has no automatic undo.')) e.preventDefault();
+    numaConfirmSubmit(e, ask + ' This writes to the database immediately and has no automatic undo.');
   });
   sync();
 })();

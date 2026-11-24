@@ -41,23 +41,25 @@ def test_gi_not_needed_reminder_and_save_before_leaving(live_server, page):
     assert "1 “not needed” change is not saved yet" in note.inner_text()
     assert "text-danger" in (note.get_attribute("class") or "")
 
-    # Leaving by a link asks to save first; Cancel to both questions stays put.
-    seen, answer = [], {"accept": False}
-
-    def on_dialog(d):
-        seen.append(d.message)
-        d.accept() if answer["accept"] else d.dismiss()
-    page.on("dialog", on_dialog)
+    # Leaving by a link asks to save first, in NuMa's own box (never a
+    # browser dialog); Cancel to both questions stays put.
+    page.on("dialog", lambda d: pytest.fail(f"browser dialog shown: {d.message}"))
+    ask = page.locator("#numa-confirm")
     page.locator(f'#missing-gi-form a[href="/food/{fid}"]').click()
-    assert seen and "Save those changes before leaving" in seen[0]
+    ask.locator("#numa-confirm-ok").wait_for(state="visible")
+    assert "Save those changes before leaving" in ask.inner_text()
+    ask.locator("#numa-confirm-cancel").click()
+    page.wait_for_function("document.getElementById('numa-confirm-text').textContent.includes('Leave this page')")
+    ask.locator("#numa-confirm-cancel").click()
+    ask.wait_for(state="hidden")
     assert "db-check" in page.url and not box.is_checked()
 
     # The list button offers to save first; OK saves, then reloads the list.
-    seen.clear()
-    answer["accept"] = True
+    page.locator("#gi-show-ignored-form button").click()
+    ask.locator("#numa-confirm-ok").wait_for(state="visible")
+    assert "not saved yet" in ask.inner_text()
     with page.expect_navigation():
-        page.locator("#gi-show-ignored-form button").click()
-    assert seen and "not saved yet" in seen[0]
+        ask.locator("#numa-confirm-ok").click()
     assert "gi_show_ignored=false" in page.url
     page.goto(f"{live_server}/food/cache/db-check?gi_show_ignored=true#missing-gi")
     # Saved: the food is no longer marked (it may still be listed, unticked,

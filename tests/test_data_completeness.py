@@ -186,7 +186,7 @@ class TestWeb:
         assert 'class="btn btn-outline-secondary btn-sm py-0 mt-1 fw-normal js-col-not-needed" data-group="macros"' in resp.text
         assert 'name="ignore" value="748608:macros" data-group="macros"' in resp.text
         assert resp.text.count('form="gap-refresh-form"') == 2
-        assert 'id="gap-refresh-form" onsubmit="return confirmGapRefresh()"' in resp.text
+        assert 'id="gap-refresh-form" onsubmit="return confirmGapRefresh(event)"' in resp.text
 
     def test_water_section_button_turns_on_water_column(self, client):
         _cache(748608, "Oil, olive", OLIVE_OIL)

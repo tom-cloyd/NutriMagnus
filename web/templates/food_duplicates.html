@@ -68,7 +68,7 @@ NuMa won&rsquo;t list them together again.</p>
           <td><small>{% if f.use.total %}{{ f.use.recipes }} recipe{{ "s" if f.use.recipes != 1 }}, {{ f.use.meals }} meal{{ "s" if f.use.meals != 1 }}{% if f.use.pantry %}, pantry{% endif %}{% else %}<span class="muted">not used</span>{% endif %}</small></td>
           <td>
             <form method="post" action="/food/cache/duplicates/keep" class="d-inline"
-                  {% if not f.needs_review %}onsubmit="return confirm('Keep this one, switch everything using the other {{ g.foods|length - 1 }} to it, and delete {{ pron }}? This cannot be undone.')"{% endif %}>
+                  {% if not f.needs_review %}data-confirm="Keep this one, switch everything using the other {{ g.foods|length - 1 }} to it, and delete {{ pron }}? This cannot be undone."{% endif %}>
               <input type="hidden" name="group_key" value="{{ g.key }}">
               <input type="hidden" name="keep" value="{{ f.fdc_id }}">
               <button type="submit" class="btn btn-sm btn-outline-primary">{{ "Keep this one, reviewing the others&rsquo; values first"|safe if f.needs_review else "Keep this one" }}</button>
@@ -78,7 +78,7 @@ NuMa won&rsquo;t list them together again.</p>
                     title="In use &mdash; Keep another copy instead, which switches everything using this one over and then deletes it">Delete</button>
             {% else %}
             <form method="post" action="/food/cache/delete" class="d-inline"
-                  onsubmit="return confirm('Delete {{ f.name | replace("'", "\\'") }} from your Food Cache? This cannot be undone.')">
+                  data-confirm="Delete {{ f.name }} from your Food Cache? This cannot be undone.">
               <input type="hidden" name="fdc_id" value="{{ f.fdc_id }}">
               <input type="hidden" name="return_to" value="/food/cache/duplicates">
               <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>

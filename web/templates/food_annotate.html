@@ -328,7 +328,7 @@
     {% if annotation %}
     <hr>
     <form method="post" action="/food/annotate/{{ fdc_id }}/clear"
-          onsubmit="return confirm('Clear all annotations for this food?')">
+          data-confirm="Clear all annotations for this food?">
       <button type="submit" class="btn btn-sm btn-outline-danger">Clear all annotations</button>
     </form>
     {% endif %}

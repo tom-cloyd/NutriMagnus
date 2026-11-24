@@ -80,7 +80,7 @@
         {% if r.pantry_id %}
         <form method="post" action="/pantry/remove/{{ r.pantry_id }}" style="display:inline">
           <button type="submit" class="btn btn-sm btn-outline-danger"
-                  onclick="return confirm('Remove {{ r.name | replace("'", "\\'") }} from pantry?')">
+                  data-confirm="Remove {{ r.name }} from pantry?">
             Remove from pantry
           </button>
         </form>

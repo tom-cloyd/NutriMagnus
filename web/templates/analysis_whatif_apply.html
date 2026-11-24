@@ -22,6 +22,7 @@
   {% if page == "meals" %}A removal deletes the item from those meals; an amount change multiplies the amount logged (shown afterwards in grams, or servings for a recipe).
   Each replacement keeps the amount you logged (same grams for a food, same servings for a recipe).
   An addition goes into a new meal called &ldquo;{{ added_meal_name }}&rdquo; on each day, so your own meals stay as you logged them.
+  Breaking a recipe into its ingredients replaces it, in each meal where it was logged whole, with one row per food at the same amount; this is done first.
   {% else %}A removal deletes the ingredient; an amount change multiplies it (shown afterwards in grams, or servings for a sub-recipe);
   each replacement keeps the ingredient's amount (same grams for a food, same servings for a recipe); an addition becomes one more ingredient.
   Every recipe changed has its protein quality (DCP) worked out again.{% endif %}</p>
@@ -39,7 +40,8 @@
     {% if ch.nested_only %}
     <br><span class="text-warning">
       {% if page == "meals" %}{{ ch.nested_only }} other meal(s) have it only inside a recipe; those stay as they are, because changing the recipe changes it everywhere it's used.
-        To do that, use <a href="/analysis/whatif-recipes">What-if: Recipes</a>.
+        To change the recipe itself, use <a href="/analysis/whatif-recipes">What-if: Recipes</a>. To change it only in these meals, first apply a
+        <strong>Break a recipe into its ingredients</strong> change for that recipe; it's then logged in those meals as separate foods, which this can change.
       {% else %}{{ ch.nested_only }} other recipe(s) have it only inside a sub-recipe; they change only if that sub-recipe is one of the recipes listed above.{% endif %}
     </span>
     {% endif %}

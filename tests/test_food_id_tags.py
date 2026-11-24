@@ -25,6 +25,8 @@ EXEMPT = {
     ("_protein_per_meal.html", "{{ r.name }}"): "a meal's name, not a food's",
     ("food_cache_import_csv.html", "{{ f.name }}"): "import preview: not in the database yet, so no code",
     ("recipe_import_csv.html", "{{ r.name }}"): "import preview: not in the database yet, so no code",
+    ("share_import.html", '-add" value="1" checked>'): "a new item in a shared file: not in the database yet, so no code",
+    ("settings.html", "<small>{{ item.name }}</small>"): "never-ask list: kept by the item's identity across installs, not by a local id",
     ("settings.html", "{{ ov.food_name }}"): "DIAAS overrides are keyed by food name, with no food ID stored",
     ("analysis_food_use.html", "Dates {{ r.name }} was eaten"): "pick-dates row: its code is in the table row directly above",
 }
@@ -40,7 +42,7 @@ def _violations() -> list[str]:
                     continue
                 # Page titles, breadcrumbs and the sidebar title repeat the
                 # page heading, which carries the code; attributes aren't shown.
-                if re.search(r"<title|block title|breadcrumb|sb-page-title|placeholder|confirm\(", line):
+                if re.search(r"<title|block title|breadcrumb|sb-page-title|placeholder|confirm\(|data-confirm=", line):
                     continue
                 if re.search(r'(value|title|aria-label|alt)="[^"]*' + re.escape(m.group(0)), line):
                     continue

@@ -45,7 +45,8 @@
 {% if not inline %}<p class="muted mb-1"><small>{% endif %}Suggestions come only from the {{ pool }} food{{ "s" if pool != 1 }} you&rsquo;ve given a GI{% if todo %}; {{ todo }} food{{ "s" if todo != 1 }} you use {{ "have" if todo != 1 else "has" }} carbohydrate but no GI &mdash; <a href="/food/cache/db-check#missing-gi">add GIs to them</a> for more and better suggestions{% else %}; give more foods a GI for more suggestions{% endif %}.{% if not inline %}</small></p>{% endif %}
 {% endmacro %}
 
-{% macro render(form_action, contributor_options, contributor_rank, contributors, contributor_total, contributor_count, contributor_unit, top_n, top_n_options, is_dcp=False, extra_hidden='', always_food_level=False, gl=None, missing=[], table_heading='') %}
+{# amount_label / food_level_note: wording for a page that isn't one meal or recipe (the Averages page: per-day averages over a period). #}
+{% macro render(form_action, contributor_options, contributor_rank, contributors, contributor_total, contributor_count, contributor_unit, top_n, top_n_options, is_dcp=False, extra_hidden='', always_food_level=False, gl=None, missing=[], table_heading='', amount_label='', food_level_note='') %}
 <div class="d-flex flex-wrap align-items-center gap-3">
   <h3 class="section-heading mb-0">Top Contributors</h3>
   <form method="get" action="{{ form_action }}#sec-contributors" class="d-flex flex-wrap align-items-center gap-2 js-contrib-form">
@@ -145,7 +146,7 @@
   <thead>
     <tr>
       <th>{% if always_food_level %}Food or ingredient{% else %}Food / Recipe{% endif %}</th>
-      <th class="num-col">{% if is_dcp %}Digestible Complete Protein (standalone){% elif gl %}Glycemic load{% else %}Amount{% endif %}</th>
+      <th class="num-col">{% if is_dcp %}Digestible Complete Protein (standalone){% elif gl %}Glycemic load{% else %}Amount{% endif %}{% if amount_label %}<br><small class="fw-normal">{{ amount_label }}</small>{% endif %}</th>
       <th class="num-col">% of total</th>
     </tr>
   </thead>
@@ -175,7 +176,9 @@
     </tr>
   </tfoot>
 </table>
-{% if always_food_level %}
+{% if food_level_note %}
+<p class="muted mt-1"><small>{{ food_level_note }}</small></p>
+{% elif always_food_level %}
 <p class="muted mt-1"><small>Any recipe used in this meal is broken down into its individual foods here — no row ever represents a whole recipe by name.</small></p>
 {% endif %}
 {% if gl %}{{ gl_contributor_notes(gl) }}{% endif %}

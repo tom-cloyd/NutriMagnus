@@ -31,24 +31,30 @@ def foods_to_csv(rows: list) -> str:
     writer = csv.DictWriter(buf, fieldnames=CSV_COLUMNS, extrasaction="ignore")
     writer.writeheader()
     for row in rows:
-        nutrients = json.loads(row["nutrients_json"]) if row["nutrients_json"] else {}
-        portions_json = row["portions_json"]
-        portions = json.loads(portions_json) if portions_json and portions_json != "null" else []
-        record = {
-            "fdc_id":       row["fdc_id"],
-            "name":         row["name"],
-            "data_type":    row["data_type"] or "",
-            "brand":        row["brand"] or "",
-            "serving_size": row["serving_size"] if row["serving_size"] is not None else "",
-            "serving_unit": row["serving_unit"] or "",
-            "notes":        row["notes"] or "",
-            "portions":     json.dumps(portions),
-        }
-        for key in NUTRIENT_COLUMNS:
-            if key in nutrients:
-                record[key] = nutrients[key]
-        writer.writerow(record)
+        writer.writerow(food_record(row))
     return buf.getvalue()
+
+
+def food_record(row) -> dict:
+    """One cached-food row as a CSV record in CSV_COLUMNS' shape. Shared with
+    the single-file share export (share_bundle.py)."""
+    nutrients = json.loads(row["nutrients_json"]) if row["nutrients_json"] else {}
+    portions_json = row["portions_json"]
+    portions = json.loads(portions_json) if portions_json and portions_json != "null" else []
+    record = {
+        "fdc_id":       row["fdc_id"],
+        "name":         row["name"],
+        "data_type":    row["data_type"] or "",
+        "brand":        row["brand"] or "",
+        "serving_size": row["serving_size"] if row["serving_size"] is not None else "",
+        "serving_unit": row["serving_unit"] or "",
+        "notes":        row["notes"] or "",
+        "portions":     json.dumps(portions),
+    }
+    for key in NUTRIENT_COLUMNS:
+        if key in nutrients:
+            record[key] = nutrients[key]
+    return record
 
 
 def compare_to_csv(entries: list[dict], compare_groups: list[dict]) -> str:
