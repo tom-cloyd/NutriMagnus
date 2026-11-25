@@ -28,6 +28,7 @@ a = Analysis(
         ('cofid_data.json', '.'),
         ('afcd_data.json', '.'),
         ('ciqual_data.json', '.'),
+        ('usda_data.json', '.'),          # USDA SR Legacy + Foundation (usda_local.py)
     ],
     hiddenimports=['backend'],
     hookspath=[],

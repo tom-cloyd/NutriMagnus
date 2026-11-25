@@ -49,7 +49,7 @@
   {% if filter %}<input type="hidden" name="filter" value="{{ filter }}">{% endif %}
   <p class="muted mb-1"><small>This searches your food cache and the online databases for foods to <em>add</em> — to narrow your existing pantry list, use <strong>Filter my pantry list</strong> further down.</small></p>
   <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
-    <div class="input-group" style="max-width:36rem">
+    <div class="input-group search-row" style="max-width:36rem">
       <input type="text" data-ak="i" class="form-control" name="search" value="{{ search }}"
              placeholder="e.g. rolled oats, chicken breast" autofocus>
       <button type="submit" class="btn btn-primary">Search</button>
@@ -148,7 +148,7 @@
 <h5 class="mt-4">Filter my pantry list</h5>
 <form method="get" action="/pantry" class="mb-2">
   {% if link_id %}<input type="hidden" name="link_id" value="{{ link_id }}">{% endif %}
-  <div class="input-group" style="max-width:36rem">
+  <div class="input-group search-row" style="max-width:36rem">
     <input type="text" class="form-control" name="filter" value="{{ filter }}"
            placeholder="Filter the pantry list by name, notes or code…" title="Type part of a name, or an exact code such as U171477, UD4 to find just that one">
     <button type="submit" class="btn btn-outline-secondary">Filter</button>

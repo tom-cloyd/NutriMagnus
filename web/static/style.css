@@ -1449,3 +1449,11 @@ td.compare-val-col {
 
 /* A NuMa page shown inside another one's panel: no second navbar. */
 .numa-embedded #main-navbar { display: none !important; }
+
+/* Search rows: the text box, Search/Filter and Clear buttons stand apart with
+   the same 0.5rem gap as the Source filter row's buttons (gap-2), instead of
+   Bootstrap's joined input-group look. Put on the row's .input-group. */
+.input-group.search-row { gap: .5rem; }
+.input-group.search-row > * { margin-left: 0 !important; border-radius: var(--bs-border-radius) !important; }
+.input-group-sm.search-row > *, .search-row > .btn-sm, .search-row > .form-control-sm,
+.search-row > .form-select-sm { border-radius: var(--bs-border-radius-sm) !important; }

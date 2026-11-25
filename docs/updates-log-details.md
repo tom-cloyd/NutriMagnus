@@ -8,6 +8,121 @@ Newest first. Entries made after a release are at the top, above the first "Rele
 
 <!-- Insert new updates below here -->
 
+#### November 24 updates
+
+**PROGRAM: FOOD SEARCHES FOLLOW YOUR DIETARY PREFERENCE**
+
+With Vegetarian or Plant-based only chosen in Settings → 3, every food search leaves out the foods that don't fit and ends with a line saying how many it hid, with a link to change the setting. Your recipes, and a food searched for by its code or barcode, always show. The manual already said searches did this; they never had. [learn more...](#search-diet)
+
+<!--
+```
+Scope: web/backend.py _run_food_search() → _drop_off_diet() after _drop_excluded() (both the main
+rows and the "also" rows); _SearchResults.hidden_by_diet / diet_label; _excluded_note.html shows
+the count (class search-excluded-note, so an all-hidden table still shows it); usda_local.category_of()
+gives a bundled USDA food's group to diet_filter.kind(). Recipe rows kept; code and barcode
+lookups return before the filter. Default "all" = no change.
+```
+-->
+
+**PROGRAM: FOODS RICH IN… FOLLOWS YOUR DIETARY PREFERENCE, AND STARTS IN THE NUTRIENT LIST**
+
+Foods Rich In now shows only foods that fit your dietary preference, with a "Foods for" switch to see the list for another preference without changing your setting. The Nutrient list has the cursor when the page opens and Alt+Shift+I returns to it; type a nutrient's name and press Enter. Milk powder is no longer described as hidden. [learn more...](#rich-in)
+
+<!--
+```
+Scope: numa_app/services/diet_filter.py (new: kind() → MEAT / ANIMAL (dairy, eggs, honey) / PLANT
+from name regexes plus USDA food groups; _NOT_ANIMAL strips look-alikes first: kidney beans,
+hearts of palm, oyster mushrooms, eggplant, nut butters, plant milks, lamb's lettuce...; bird
+eggs are eggs; goat/sheep/buffalo with a dairy word are dairy). rich_in.rank(diet_pref=);
+/analysis/rich-in `diet` (default _current_diet_pref(), never saved). Template: diet select,
+nutrient select autofocus + data-ak="i" (base.html's Alt+Shift+I handler now focuses a SELECT
+target too), keyboard waits for Enter, data-search-form. Manual: Dietary Preferences no longer
+claims every food search is filtered (it never was).
+```
+-->
+
+**PROGRAM: NUMA SAYS WHEN A USDA API KEY WOULD HELP**
+
+You don't need your own USDA API key. If a search ever reaches the limit of USDA's built-in demonstration key (about 30 requests an hour, 50 a day, per internet connection), a box at the top of the page says so, suggests a free key, and links to Settings → 6. [learn more...](#food-data)
+
+<!--
+```
+Scope: usda_api._get(): a 429 on DEMO_KEY raises USDAError with demo_limit=True and
+DEMO_LIMIT_REASON (so every other place that shows the error explains it too);
+usda.demo_limit_hit(). web/backend.py _note_failed_source(): the demo limit records
+_USDA_KEY_ADVICE instead of "USDA branded foods" (not an internet problem); the middleware sends
+X-Numa-Usda-Key: 1; base.html #usda-key-banner (usda_key_advice()) and the fetch wrapper reveal
+it. A 429 on a personal key is not treated as a reason to suggest one.
+```
+-->
+
+**PROGRAM: A SEARCH WITH NO INTERNET SAYS SO**
+
+A search that can't reach an online source (USDA's branded foods, Open Food Facts, the Canadian Nutrient File) still shows everything on your computer, and a yellow box at the top of the page names those sources and says they need an internet connection. [learn more...](#search-offline)
+
+<!--
+```
+Scope: web/backend.py _offline_failures (ContextVar holding a per-request list, set by
+_offline_middleware), _note_offline() from _live_source_rows() (each source's fetch now runs in
+contextvars.copy_context(), so the list is shared) and _fetch_usda_candidates() (Branded failed,
+local rows shown); base.html #offline-search-banner (rendered from offline_sources() on pages that
+wait for the search) plus a window.fetch wrapper that reveals it when a fragment response carries
+X-Numa-Offline (URL-encoded, " | "-joined names). Before, a failed source was silently dropped.
+```
+-->
+
+**PROGRAM: USDA SR LEGACY AND FOUNDATION FOODS NOW SHIP WITH NUMA, AND ARE NEVER FETCHED ONLINE**
+
+NuMa now carries its own copy of USDA's SR Legacy and Foundation Foods, 8,217 American foods, 5,400 of them with amino acid data, and always uses it: searches find them with no internet connection or API key, Refresh compares with it, and Foods Rich In ranks them. Only USDA's branded foods are still searched online. [learn more...](#food-data)
+
+<!--
+```
+Scope: usda_local.py (new), usda_data.json (new, 8.1 MB, built by scripts/build_usda_data.py from
+FDC's JSON bulk files: SR Legacy 2018-04, Foundation 2026-10-29), nutrimagnus.spec bundles it;
+usda.parse_food (public name for _parse_food); web/backend.py _fetch_uncached_food_detail() and
+_get_or_cache_source_food() gain local_first; Foods rich in… (rich_in.py, its page and route).
+
+Records keep their real FDC ids and are usda.parse_food()'s own output, so a food cached from the
+table is the food the API would give (same keys, portions, U<id>, Refresh works). Fetch order: the
+usda.get_food_detail() is now a wrapper: usda_local first, usda_api.get_food_detail (as
+usda.online_food_detail) only for ids not in the table (Branded, Survey). _fetch_usda_candidates()
+asks the API for data_types=["Branded"] only and takes SR Legacy/Foundation from
+usda_local.search_foods() (word_in_name matching, USDA's all-words-else-best-minus-one rule,
+relevance_key order, capped by the search-depth setting, aliases from usda.search_aliases), local
+rows first. Search rows' AA mark comes from the bundled values when the food isn't cached. Tests:
+conftest's autouse no_usda_table empties the table; usda_table loads the real one. SR Legacy is frozen; Foundation is re-released about twice a year, checked quarterly by
+`scripts/build_usda_data.py --check` (README → Maintenance). Foods rich in…: USDA categories Spices
+and Herbs and Baby Foods hidden, dried vegetables by category + name; "instant", "tablets",
+"leavening agents" added to the name rules; calories estimated (atwater_estimate) for the per-kcal
+divisor when a food has none (50 Foundation foods); an amino acid over 20% of protein, or with no
+protein figure, is skipped and named (implausible(); 24 USDA foods, including all Foundation
+mushrooms, whose USDA lysine is ~60% of protein).
+```
+-->
+
+**PROGRAM: FOODS RICH IN… — FIND THE FOODS HIGHEST IN ANY NUTRIENT**
+
+New Analysis → 6, Foods rich in…: pick a nutrient and see the foods with the most of it, per 100 kcal (the default) or per 100 g, first from your Food Cache and then from the roughly 8,000 foods in the bundled CoFID, CIQUAL and AFCD tables. Spices, dried herbs, powders and the like are hidden unless you untick the box, and each table food has an Add to cache button. [learn more...](#rich-in)
+
+<!--
+```
+Scope: Analysis → 6 (/analysis/rich-in, POST /analysis/rich-in/add); numa_app/services/rich_in.py
+(new: score(), rank(), is_concentrated(), cache_foods()); StaticSource.all_foods() and an
+all_foods() wrapper in cofid/afcd/ciqual_lookup.py; analysis_rich_in.html; base.html menu entry;
+tests/test_rich_in.py.
+
+Read-only except Add to cache, which reuses _get_or_cache_source_food() (the step that opening a
+bundled food's page already runs) and refuses any id outside the three bundled tables. Ranking is
+in memory over all ~7,950 records per request (milliseconds). Per 100 kcal skips foods under
+MIN_KCAL_PER_100G = 10. A bundled food already cached is listed only with the cache; older
+versions (db.is_version_id) and supplements (stored per unit) are never ranked. The tables have
+no category field, so is_concentrated() reads the name: product words anywhere (stock cube,
+yeast extract, gelatine...), powder/dehydrated/concentrate anywhere, spices and bran at the
+head of the name, herbs/seaweeds/vegetables at the head when dried or ground; wording such as
+"made up", "boiled", "soaked", "from" keeps a food in. Hides 255 of the 7,958 bundled foods.
+```
+-->
+
 #### November 23 updates
 
 **PROGRAM: NUTRIENT AVERAGES SHOW WHICH FOODS MAKE UP EACH AVERAGE**

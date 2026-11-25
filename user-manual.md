@@ -1,6 +1,6 @@
 # NutriMagnus User Manual
 
-*Updated 2026-11-23:2345* / Reading time: 8 hours, 12 minutes
+*Updated 2026-11-24:1956* / Reading time: 8 hours, 22 minutes
 
 *Last full audit: 2026-11-10* / [Disclaimer](/disclaimer)
 
@@ -218,7 +218,7 @@ With NuMa installed and set up, here's a good order for your first week:
 
 ## Part 2 — Overview: what NuMa does, and the ideas behind it {: #overview}
 
-*(Reading time: 13 minutes)*
+*(Reading time: 14 minutes)*
 
 
 This Part says what NuMa does, explains briefly the handful of ideas behind everything it shows you, and shows how its pieces fit together. It's short on purpose: each idea links to its full explanation in [Part 7](#coreNutrition).
@@ -255,6 +255,7 @@ The main menus in the top navigation bar correspond to the major things you can 
     - Both Food Use pages can also bulk-substitute one food or recipe for another across the current selection — see [Substituting a Food or Recipe](#fooduse-substitute).
     - **What-if: meals**: see how your average daily nutrition over a set of days would change if you removed, added, replaced or cut down foods and recipes — without changing anything — see [What-if: Meals](#whatif).
     - **What-if: recipes**: the same for your recipes — how each one's nutrition per serving would change if you removed, added or replaced an ingredient — see [What-if: Recipes](#whatif-recipes).
+    - **Foods rich in…**: the foods with the most of any one nutrient, per 100 kcal or per 100 g, from your Food Cache and then the food tables NuMa carries (USDA and three national tables) — see [Foods Rich In](#rich-in).
 - **Settings**
     - Your profile (age, sex, weight, height, activity level), which sets all your daily nutrient targets — see [Your Profile](#profile-setup).
     - Dietary preferences — see [Dietary Preferences](#diet).
@@ -724,7 +725,7 @@ A few other things worth a look, once you've got the basics down:
 
 ## Part 4 — Menu by menu {: #part-3-using-numa}
 
-*(Reading time: 2 hours, 25 minutes)*
+*(Reading time: 2 hours, 30 minutes)*
 
 
 
@@ -779,7 +780,7 @@ Every page has the same navigation bar across the top: **NuMa** (home), **Foods*
 Used to other programs? `Ctrl+K` opens the same panel.
 
 - On a drop-down menu the shortcut also puts you on its first item: ↑ and ↓ move, Enter or Space picks, Escape closes.
-- `Alt+Shift+I`, on any page with a search box, puts the cursor in it with the text selected, ready for a new search, and clears the old results (opening the box's section first if it's closed).
+- `Alt+Shift+I`, on any page with a search box, puts the cursor in it with the text selected, ready for a new search, and clears the old results (opening the box's section first if it's closed). On [Foods Rich In](#rich-in) it goes to the **Nutrient** list instead, and the results stay.
 - `Alt+Shift+U`, in the manual, returns to the NuMa page you opened it from (see [Getting back to where you were](#manual-back)).
 - `Alt+Shift+U`, on a meal, a recipe or a food page, does what clicking **Nutritional Analysis** in the page's Contents sidebar does: it takes you to that section (on a food page, opening it first if it's collapsed). Pages with no Nutritional Analysis entry in their sidebar don't use it.
 - `Alt+Shift+Y`, on a page with an Items section (a meal, Compare, Analyze a recipe portion, or a recipe's Edit page, where it's Ingredients), moves to that section.
@@ -942,7 +943,9 @@ Either way, your own matches come first, above a divider, with online results be
 
 **Omitted-source warning.** Because your Source choice is kept everywhere, a box unticked once stays unticked, and a missing food can look like a search bug. So on Foods → Search and a meal's "Add Food or Recipe", a small red note beside **Sort by** names any unticked source: **Omitted from search: RECIPE**, for example.
 
-**Online search in progress…** shows in red while USDA, Open Food Facts or the Canadian Nutrient File (the three live [databases](#gloss-database)) is being searched; hover over it to see which. They're searched at the same time, and you can keep using NuMa meanwhile. Online results are kept for ten minutes, so the same search again (when a meal page reloads after **Add to meal**, say) is instant. CoFID, AFCD and [CIQUAL](#gloss-ciqual) are bundled with NuMa, so their results appear at once, with your own.
+**Online search in progress…** shows in red while USDA's branded foods, Open Food Facts or the Canadian Nutrient File (the three live [databases](#gloss-database)) is being searched; hover over it to see which. They're searched at the same time, and you can keep using NuMa meanwhile. Online results are kept for ten minutes, so the same search again (when a meal page reloads after **Add to meal**, say) is instant. USDA's [SR](#gloss-sr) Legacy and Foundation Foods, CoFID, AFCD and [CIQUAL](#gloss-ciqual) are bundled with NuMa, so their results appear at once, with your own, and need no internet connection.
+
+**No internet connection?**{: #search-offline} A search still finds everything on your computer: your Food Cache, recipes, pantry and the bundled tables. A yellow box at the top of the page then names the online sources that couldn't be reached and says their results can't be shown until there is an internet connection. Search again once you're connected; nothing else is affected.
 
 **Result limit.** **Show up to ___ search results**, beside the Source filter, sets how many results each source returns (default 25, up to 500). Your choice is remembered.
 
@@ -969,7 +972,7 @@ Every food NuMa has fetched from [USDA](#gloss-usda), Open Food Facts[^3] or ano
 - **Sort by** **Most meals, last 90 days** (the foods you actually eat first: the meals each was in over the last 90 days, on its own or in a recipe, shown under **Used in**), Name, Code, Type, [DIAAS](#gloss-diaas), [GI](#gloss-gi) estimate, **Used in** (most-used first) or **Incomplete first**. NuMa remembers your choice.
 - **Add to pantry** adds the food to your [Pantry](#pantry) and keeps your place; a food already there shows **In pantry**, which opens the Pantry.
 - **Portions** adds or edits named portion sizes.
-- **Refresh** fetches USDA's current copy, and lets you [choose which changed values to take](#review-incoming).
+- **Refresh** gets USDA's current copy (for an [SR](#gloss-sr) Legacy or Foundation food, the one bundled with this version of NuMa, which each release keeps up to date), and lets you [choose which changed values to take](#review-incoming).
 - **Archive/Restore** hides a food without deleting it ([Archiving](#archive)).
 - **Delete** is refused while a pantry entry, recipe or meal uses the food. The refusal links every one by number ("pantry: 34 | recipe: 12 | meal: 9, 72"), so you can remove or replace it, or archive the food instead. The refusal stays under the food's row when you leave the Food Cache and come back (to open that meal, say), brought up to date: once nothing uses the food, it's gone. A keyboard shortcut back clears it, as it does the Fetch ticks.
 - **Prune unused foods** removes foods nothing uses, with a box per food (ticked) so you can keep some.
@@ -2156,6 +2159,7 @@ Only items logged directly are searched, not ingredients inside a logged recipe,
 
 - **What-if: meals** — how dropping, adding, replacing or cutting down a food would change your daily nutrition over a set of days, without changing anything ([What-if: Meals](#whatif)).
 - **What-if: recipes** — the same for recipes, per serving ([What-if: Recipes](#whatif-recipes)).
+- **Foods rich in…** — the foods highest in any one nutrient, from your Food Cache and the food tables NuMa carries ([Foods Rich In](#rich-in)).
 
 Both Food Use pages can also replace one food or recipe with another throughout what's selected ([Substitute](#fooduse-substitute)).
 
@@ -2461,7 +2465,7 @@ A typical use: replace a high-GI staple you eat often (white rice) with a lower 
 
 *Search terms: save scenario, apply changes, make it real, delete from meals.*
 
-With results showing, a bar under the changes offers:
+With results showing, a bar at the top of the results, just under the form, offers:
 
 - **Save this scenario.** Name it; it appears under **Use a saved scenario** at the top of the page (meals and recipes have separate lists), to open, rename or delete. Opening brings back everything, dates exactly as typed. While it's open, a bar above the form says **Using the saved scenario** and its name; **Start over** there closes it.
 - **Download CSV.** A [CSV](#gloss-csv) spreadsheet file of the changes and every nutrient; from What-if: Recipes, for *every* recipe reached, not just the 8 shown.
@@ -2491,6 +2495,31 @@ It also says what stays as it is: on What-if: Meals, a food inside a recipe (cha
 
 **Changing a recipe changes the meals that use it**, past days included, so What-if: Recipes says how many logged meals that is. It also lists recipes with a stored total weight or water once cooked, which applying doesn't change, so check them afterward. Each changed recipe's [DCP](#gloss-dcp) is worked out again.
 
+
+#### Foods Rich In (Analysis → 6) {: #rich-in}
+
+*Search terms: high in, good sources, best sources, richest foods, top foods, nutrient-dense, find foods, which foods have, vegetarian, vegan, plant-based.*
+
+Pick any nutrient NuMa tracks and this page lists the foods with the most of it. It looks in two places, in this order: the foods in your [Food Cache](#gloss-food-cache), then the roughly 16,000 foods in the four food tables NuMa carries on your computer: [USDA](#gloss-usda)'s [SR](#gloss-sr) Legacy and Foundation Foods (about 8,200 American foods, most with amino acid data), UK [CoFID](#gloss-cofid), French [CIQUAL](#gloss-ciqual) and Australian [AFCD](#gloss-afcd) (see [Food data](#food-data)). Nothing is downloaded, so it works offline and answers at once.
+
+The **Nutrient** list has the cursor when the page opens, and `Alt+Shift+I` brings it back there. Type the start of a nutrient's name (*iron*, *vitamin k*) to jump to it, then press Enter; picking one with the mouse shows its list at once.
+
+**Rank by** chooses how foods are compared:
+
+- **per 100 kcal** (the default) puts first the foods that give you the most of the nutrient for the fewest calories. Use it to find what to eat more of. Leafy greens lead for vitamin K and magnesium this way. Foods with under 10 kcal in 100 g (tea, water, black coffee) aren't ranked this way: dividing by almost no calories would put a trace amount at the top.
+- **per 100 g** puts first the foods with the most in a given weight. Liver, seeds and hard cheeses lead this way.
+
+Calories themselves are always ranked per 100 g.
+
+**Hide foods not eaten by the 100 g** (ticked to start with) leaves out spices and dried herbs, dried seaweed and vegetables, salt, yeast extract, stock cubes, drink powders and dry mixes as sold, instant coffee and tea, bran, baby foods and the like. Milk powder (dry milk) is not hidden: it's an everyday food. Without it, these fill the top of most lists, because a small weight of them holds a lot. A powder "made up with milk", juice "from concentrate", or dried beans "boiled" are kept, since that is how they're eaten. For a USDA food NuMa also uses USDA's own food group (Spices and Herbs, Baby Foods); the other tables have no food groups, so for them NuMa decides from the name alone, and an odd one may slip through either way. Untick the box to see everything. A food in your cache marked as a [supplement](#supplements) is never listed: its values are per tablet, not per 100 g.
+
+**Amino acid figures that can't be right are left out.** No food's protein is more than about one-eighth any single amino acid, so a food whose figure is over a fifth of its protein, or that has no protein figure to check it against, isn't ranked for that amino acid, and a line under the list names it. USDA's 2026 Foundation Foods list mushrooms this way (crimini: 1.8 g of lysine in 3.1 g of protein), so for now they don't appear in amino acid lists.
+
+**Foods for** starts from your [dietary preference](#diet) (marked "your setting") and leaves out foods that don't fit it: meat and fish for Vegetarian; those plus dairy, eggs and honey for Plant-based only. Pick another option to see the list for it; that changes only this page, never your setting. The tables have no ingredient lists, so NuMa judges each food from its name (and, for a USDA food, its food group): a dish whose name doesn't mention an animal ingredient, such as a cake made with eggs and butter, can still appear under Plant-based only. Names that only sound animal, such as kidney beans, peanut butter, soy milk or oyster mushrooms, are counted as plants.
+
+**Name contains** narrows the list to foods whose name holds every word you type: *beans* gives the beans richest in the nutrient. **Show** sets how many foods each list has (10 to 100). A food with no value recorded for the nutrient, or zero, isn't listed.
+
+Each row gives the amount per 100 kcal and per 100 g (the column the list is ranked by is shaded) and the food's calories per 100 g. Food Cache foods show their code and open their page when clicked. Foods from the tables show which table they come from (for USDA, which of its two sets), and an **Add to cache** button: it copies the food into your Food Cache so you can use it in meals and recipes, and the page then lists it with your cache's foods. The same food often appears in more than one table under slightly different names, with somewhat different values, since each country measured its own samples.
 
 ### I. The Settings menu {: #settings}
 
@@ -2558,7 +2587,7 @@ A read-only table of your targets, worked out from your profile: calories, prote
 
 *Search terms: diet preference, vegan, filter foods.*
 
-Which foods NuMa offers: in complement suggestions, and in every food search.
+Which foods NuMa offers: in every food search, in complement suggestions, and on [Foods Rich In](#rich-in) (which starts from it and has its own switch). A search ends with a line saying how many foods it hid, such as "3 foods hidden by your dietary preference (Vegetarian)", with a link back here. Your recipes are always shown, and a food you search for by its code (U171477) or barcode is always found. NuMa judges each food from its name and, for a [USDA](#gloss-usda) food, its food group, so a dish whose name doesn't mention an animal ingredient (a cake made with eggs) may still appear ([more](#rich-in)).
 
 | Option | Setting | Includes |
 |---|---|---|
@@ -2951,6 +2980,8 @@ The rest of this section is about the order results come in.
 
 **Excluding words.**{: #search-exclude} Put `!` before a word to drop every result whose name has it: `beans red !kidney cooked` finds cooked red beans that aren't kidney beans; `beans !kidney !pinto` drops both. An excluded word matches the way a searched one does, doesn't affect ranking, and isn't sent online. A search of only `!` words shows nothing; a list filter of only `!` words (`!kidney`) keeps everything else. When `!` words hide results, a line says how many ("6 matches hidden by `!kidney`"), so a source showing nothing isn't mistaken for one that found nothing. (In [USDA](#gloss-usda) every cooked red bean is a kidney bean, so `beans red cooked !kidney` shows no USDA rows.) It works in every food and recipe search box and every list filter.
 
+**Your dietary preference**{: #search-diet} also applies: with Vegetarian or Plant-based only chosen in [Settings → 3](#diet), foods that don't fit it are left out, and the list ends with a line saying how many, with a link to change it. Recipes aren't affected, and a food searched for by its code or barcode is always found.
+
 **Trying the words in another order.**{: #search-word-order} [USDA](#gloss-usda)'s search strongly favors names holding your words *in the order sent*. Branded products are named as people talk ("small red beans"), the reverse of most-important-first, so `beans red small` misses many that `small red beans` finds. So after a search including USDA, the end of the results offers your words reversed, in a box you can edit. **Add its results below these** (the default, offered when the first search found something in USDA) adds what the second search found, under *Also found by searching ...*; **Replace these results with its results** searches for it instead. Your `!` words apply to both. NuMa doesn't run it by itself, since it's another request to USDA.
 
 **Preparation words.**{: #search-prep-words} Words like *cooked*, *raw*, *boiled*, *canned*, *frozen*, *dried*, *chopped* count toward ranking, but aren't sent to USDA, Open Food Facts or the Canadian Nutrient File, which keep only names holding every word: a can of beans is cooked, but its name says "canned" or nothing, so "cooked" would leave it out.
@@ -2959,7 +2990,7 @@ The rest of this section is about the order results come in.
 
 **Your own data is always checked first.** Matches in your Food Cache and Pantry appear at once; online results follow a moment later, and the whole list is then ranked together, so a better online match can move ahead of a weaker one of yours. A 12- or 13-digit barcode ([UPC](#gloss-upc)-A or [EAN](#gloss-ean)-13) goes straight to an Open Food Facts lookup.
 
-**Search result depth.** Plain foods, the likeliest to have amino acid data, can be buried under branded and prepared ones: USDA can rank "Potatoes, flesh and skin, raw" 15–20 deep for "potato". So NuMa runs a second search of Foundation and SR Legacy foods only. **Settings → 6 → Search result depth** sets how many it fetches: 25 by default; more if you still miss a food; 0 for no limit (slower).
+**Search result depth.** Plain foods, the likeliest to have amino acid data, could be buried under branded products, so NuMa takes them separately from its own copy of USDA's Foundation and SR Legacy foods, best matches first, and lists them ahead of the branded ones. **Settings → 6 → Search result depth** sets how many it takes: 25 by default; more if you still miss a food; 0 for every match (a long list for a word like "beef").
 
 ### D. Data editing: what changes when editing recipes, meals, or the food cache {: #editing-consequences}
 
@@ -3216,7 +3247,7 @@ They're unrelated ideas sharing a word. The **Complete** checkbox ([Recipes list
 
 *Search terms: slow search, USDA failing.*
 
-Without your own [USDA API key](#food-data), NuMa uses a shared demonstration key (`DEMO_KEY`), whose limit heavy use by anyone can exhaust, making searches fail for a while. A free personal key takes about a minute ([how](#food-data); enter it in Settings → 6).
+NuMa only goes online to USDA for its branded foods (packaged products); everything else from USDA is on your computer. For those, without your own [USDA API key](#food-data), NuMa uses USDA's demonstration key (`DEMO_KEY`), allowed about 30 requests an hour and 50 a day on your internet connection. That's plenty for most people, so you don't need a key of your own: if a search ever reaches the limit, NuMa says so in a box at the top of the page and suggests one then. A free personal key takes about a minute ([how](#food-data); enter it in Settings → 6).
 
 #### A deleted recipe shows up as "(deleted)" somewhere {: #ts-deleted-recipe}
 
@@ -5832,7 +5863,7 @@ The water a food or drink contains, measured as its moisture. NuMa adds it up fr
 
 ## Part 8 — Your data {: #your-data}
 
-*(Reading time: 15 minutes)*
+*(Reading time: 16 minutes)*
 
 Where NuMa's food data comes from, what NuMa keeps on your computer, how to back it up, and how NuMa's results are checked.
 
@@ -5842,14 +5873,14 @@ Where NuMa's food data comes from, what NuMa keeps on your computer, how to back
 
 NuMa's food data comes from six large databases:
 
-- **[USDA](#gloss-usda) FoodData Central** — the U.S. government's nutrition [database](#gloss-database), covering hundreds of thousands of whole foods, ingredients, and branded products. This is NuMa's primary source. ([FoodData Central FAQ](https://fdc.nal.usda.gov/faq/))
+- **[USDA](#gloss-usda) FoodData Central** — the U.S. government's nutrition [database](#gloss-database), covering hundreds of thousands of whole foods, ingredients, and branded products. This is NuMa's primary source. ([FoodData Central FAQ](https://fdc.nal.usda.gov/faq/)) NuMa also carries its own copy of two parts of it, about 8,200 foods, on your computer: [SR](#gloss-sr) Legacy (USDA's long-standing reference table of everyday foods, last updated in 2018) and Foundation Foods (a smaller, newer set USDA updates about twice a year). Most of them have amino acid data. NuMa always uses this copy for these foods, in searches and everywhere else, so they need no internet connection and no API key; each new version of NuMa brings USDA's latest Foundation Foods. A food taken from it has the same values and the same ID it would have from USDA's website. [Foods Rich In](#rich-in) ranks it too. Only USDA's branded foods are still looked up online.
 - **Open Food Facts** — a community-maintained [database](#gloss-database) of packaged and processed food products, especially useful for branded items not found in the [USDA](#gloss-usda) table. ([Open Food Facts](https://world.openfoodfacts.org/discover))
 - **Canadian Nutrient File** — Health Canada's reference [database](#gloss-database), particularly good on amino acid coverage. ([Canadian Nutrient File](https://food-nutrition.canada.ca/cnf-fce/?lang=eng))
 - **UK CoFID** — ~2,900 UK foods from Public Health England/[DHSC](#gloss-dhsc), bundled into NuMa directly rather than looked up live (it has no [API](#gloss-api) of its own). No amino acid data. ([CoFID](https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid))
 - **Australian [AFCD](#gloss-afcd)** — ~1,600 Australian foods from [FSANZ](#gloss-fsanz), also bundled directly. Has real amino acid data, unlike CoFID. ([AFCD](https://www.foodstandards.gov.au/science-data/monitoringnutrients/afcd))
 - **French [CIQUAL](#gloss-ciqual)** — ~3,500 French/European foods from [ANSES](#gloss-anses), also bundled directly. No amino acid data. ([CIQUAL](https://ciqual.anses.fr/))
 
-<span id="usda-api-key"></span>**Your own [USDA](#gloss-usda) API key.** NuMa reaches FoodData Central through USDA's public API. Without your own key it uses a shared demonstration key (DEMO_KEY) whose tight limit anyone's heavy use can exhaust, making searches fail for a while. A key is free and takes a minute:
+<span id="usda-api-key"></span>**Your own [USDA](#gloss-usda) API key.** NuMa reaches FoodData Central's branded foods through USDA's public API (its SR Legacy and Foundation foods are on your computer and need no key). Without your own key it uses USDA's demonstration key (DEMO_KEY), allowed about 30 requests an hour and 50 a day on your internet connection (shared by everyone using the same connection, such as a household). Most people never reach that, so you don't need a key unless NuMa tells you: when a search reaches the limit, a box at the top of the page says USDA's branded foods couldn't be searched, and links here. Until then, or if you'd rather not get a key, waiting an hour is enough. A key is free and takes a minute:
 
 1. Go to https://fdc.nal.usda.gov/api-key-signup and enter your name and email.
 2. [USDA](#gloss-usda) emails you a key immediately.
@@ -6370,6 +6401,11 @@ SUMMARY:
 * What-if: Meals picks dates on a calendar, lists what you ate so no codes are needed, and keeps your setup while you look things up
 * Break a recipe logged whole into its ingredients, in one meal or many
 * Nutrient Averages show which foods make up each average
+* Foods rich in… (Analysis → 6): the foods highest in any nutrient, from your Food Cache and the food tables NuMa carries, following your dietary preference
+* USDA's SR Legacy and Foundation Foods (8,200 foods, most with amino acids) now come with NuMa: searched and used offline, no API key
+* A search with no internet still shows everything on your computer, and says which online sources need a connection
+* No USDA API key needed: NuMa suggests one only if a search reaches the built-in key's limit
+* Food searches follow your dietary preference, and say how many foods they hid
 
 DETAILS:
 
@@ -6387,9 +6423,23 @@ DETAILS:
 * Both What-if pages have a Start over button at the top of the form whenever something is set up, which clears it; when that's a saved scenario you opened, the bar names it, and Start over closes it (it stays saved). Before, a scenario you'd opened came back each time you returned to the page, with the only way out a small link far down the page.
 * Top Contributors keeps your Rank by and Show choices (separately for meal pages, recipe pages and the Daily Summary): before, anything else done on a meal's page, such as adding a food, put the table back to protein.
 * The Nutrient Averages page (last 7, 14 or 30 days, a date range, or chosen meals) has a Top Contributors table: pick a nutrient and see which foods supply its average, each with its average per day and its % of the average, recipes broken down into their foods.
+* New Analysis → 6, Foods rich in…: pick a nutrient and see the foods with the most of it, per 100 kcal (default) or per 100 g, from your Food Cache first and then the about 16,000 foods of the bundled USDA, CoFID, CIQUAL and AFCD tables; spices, dried herbs, powders and the like are hidden unless you untick the box (decided from the food name, since the tables have no categories), supplements are never listed, a name filter narrows the list, and each table food has an Add to cache button.
+* Amino acid figures that can't be right (over a fifth of the food's protein, as USDA gives for mushrooms) are left out of the ranking and named.
+* NuMa now carries its own copy of USDA's SR Legacy (2018) and Foundation Foods (October 2026): 8,217 foods with their real USDA IDs, 5,400 with amino acid data; NuMa always uses this copy for these foods (search, adding, Refresh, Foods rich in…), so they need no internet or API key; only USDA's branded foods are still searched online.
+* Milk powder (dry milk) is no longer hidden as a concentrated food on Foods rich in….
+* A search that can't reach an online source (USDA branded foods, Open Food Facts, Canadian Nutrient File) still shows everything on your computer, and a box at the top of the page names those sources and says they need an internet connection.
+* You no longer need a USDA API key of your own: if a search reaches the limit of USDA's built-in demonstration key (about 30 requests an hour, 50 a day, per internet connection), a box at the top of the page says so, suggests a free key and links to Settings → 6; until then NuMa never asks.
+* Foods rich in… shows only foods that fit your dietary preference (judged from each food's name and USDA food group), with a switch for the page that never changes the setting; its Nutrient list has the cursor on opening and Alt+Shift+I returns to it.
+* Food searches now follow your dietary preference (Settings → 3): with Vegetarian or Plant-based only chosen, foods that don't fit are left out and the list says how many, with a link to the setting; your recipes, and a food searched for by its code or barcode, always show.
+* Both What-if pages put the Save this scenario / Download CSV / Apply these changes for real bar at the top of the results, right under the form, instead of between the list of changes and the table, where it was easy to miss.
 
 **Every change in this release, newest first:**
 
+- **14.** Food searches now follow your dietary preference (Settings → 3): with Vegetarian or Plant-based only chosen, foods that don't fit are left out, and the list says how many were hidden. Your recipes, and a food searched for by its code, always show. [learn more...](#search-diet)
+- **13.** You don't need a USDA API key of your own: NuMa tells you if one would help, which happens only when a search reaches the limit of USDA's built-in demonstration key (about 30 searches an hour). [learn more...](#food-data)
+- **12.** A search with no internet connection still shows everything on your computer, and a box at the top of the page says which online sources couldn't be reached and that they need an internet connection. [learn more...](#search-offline)
+- **11.** USDA's SR Legacy and Foundation Foods, about 8,200 American foods, most with amino acid data, now come with NuMa and are always used from your computer: searches find them with no internet connection or API key, and Foods Rich In ranks them. Only USDA's branded foods are still searched online. [learn more...](#food-data)
+- **10.** New **Analysis → 6. Foods rich in…**: pick a nutrient and see the foods with the most of it, per 100 kcal or per 100 g, from your Food Cache and then the foods in the tables NuMa carries offline, following your dietary preference (with a switch for the page), with spices and powders left out unless you ask, and an Add to cache button on each. [learn more...](#rich-in)
 - **9.** The Nutrient Averages page (last 7, 14 or 30 days, a date range, or chosen meals) has a **Top Contributors** table: pick a nutrient and see which foods supply its average, each with its average per day and its % of the average, recipes broken down into their foods. [learn more...](#trend-contributors)
 - **8.** Top Contributors keeps your **Rank by** and **Show** choices (separately for meal pages, recipe pages and the Daily Summary): before, anything else done on a meal's page, such as adding a food, put the table back to protein. [learn more...](#top-contributors)
 - **7.** Both What-if pages have a **Start over** button at the top of the form whenever something is set up, which clears it; when that's a saved scenario you opened, the bar names it, and Start over closes it (it stays saved). Before, a scenario you'd opened came back each time you returned to the page, with the only way out a small link far down the page. [learn more...](#whatif)

@@ -199,6 +199,34 @@ def use_test_starter_versions(tmp_path: pathlib.Path, monkeypatch: pytest.Monkey
     monkeypatch.setattr(_demo_data, "_VERSIONS_FILE", tmp_path / "starter_versions.json")
 
 
+_REAL_USDA_TABLE: dict | None = None
+
+
+@pytest.fixture(autouse=True)
+def no_usda_table(monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    Give every test an empty bundled USDA table (usda_local.py), so the
+    ~8,200 real SR Legacy / Foundation foods don't flood search results that
+    a test has mocked, and usda.get_food_detail() goes to the (mocked) API.
+    A test that needs the real table asks for the usda_table fixture.
+    """
+    import usda_local
+    monkeypatch.setattr(usda_local, "_data_cache", {"sources": {}, "foods": []})
+    monkeypatch.setattr(usda_local, "_index_cache", None)
+
+
+@pytest.fixture()
+def usda_table(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The real shipped usda_data.json (read once per test run)."""
+    import json
+    import usda_local
+    global _REAL_USDA_TABLE
+    if _REAL_USDA_TABLE is None:
+        _REAL_USDA_TABLE = json.loads(usda_local._DATA_PATH.read_text(encoding="utf-8"))
+    monkeypatch.setattr(usda_local, "_data_cache", _REAL_USDA_TABLE)
+    monkeypatch.setattr(usda_local, "_index_cache", None)
+
+
 @pytest.fixture(autouse=True)
 def no_off(monkeypatch: pytest.MonkeyPatch) -> None:
     """

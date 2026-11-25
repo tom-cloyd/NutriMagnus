@@ -107,6 +107,13 @@ class StaticSource:
         build its did-you-mean corpus, not by search itself."""
         return [rec["name"] for rec in self._records() if rec.get("name")]
 
+    def all_foods(self) -> list[dict]:
+        """Every food as {fdc_id, name, nutrients} — the whole table, for
+        ranking by a nutrient (numa_app/services/rich_in.py), not by name.
+        The nutrients dicts are the cached records' own: read, don't modify."""
+        return [{"fdc_id": self.food_id(rec["food_code"]), "name": rec.get("name") or "",
+                 "nutrients": rec.get("nutrients") or {}} for rec in self._records()]
+
     def get_food_detail_by_id(self, fdc_id: int) -> dict | None:
         """Look up full detail directly by a source-scoped fdc_id (no cached
         search result on hand). Returns None if not found."""

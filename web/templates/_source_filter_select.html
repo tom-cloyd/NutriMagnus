@@ -1,5 +1,6 @@
-{% macro select(current, source_filters, source_labels, field_name="source", show_redo=True) %}
-<div class="d-flex flex-wrap align-items-center gap-2" role="group" aria-label="Source filter">
+{% macro select(current, source_filters, source_labels, field_name="source", show_redo=True, buttons_row=False) %}
+{% if buttons_row %}<div role="group" aria-label="Source filter">{% endif %}
+<div class="d-flex flex-wrap align-items-center gap-2"{% if not buttons_row %} role="group" aria-label="Source filter"{% endif %}>
   <label class="muted me-1 mb-0"><small><strong>Sources</strong></small></label>
   <span class="me-1">{{ manual_link("food-data", "What are these sources?") }}</span>
   {% for key in source_filters %}
@@ -12,6 +13,10 @@
     </label>
   </div>
   {% endfor %}
+{% if buttons_row %}
+</div>
+<div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+{% endif %}
   <button type="button" class="btn btn-sm btn-outline-secondary" data-select-all-sources
           title="Check every source above, without changing your search text or other settings">Select all sources</button>
   <button type="button" class="btn btn-sm btn-outline-secondary" data-unselect-all-sources
@@ -22,4 +27,5 @@
   {% endif %}
   {% if caller %}{{ caller() }}{% endif %}
 </div>
+{% if buttons_row %}</div>{% endif %}
 {% endmacro %}

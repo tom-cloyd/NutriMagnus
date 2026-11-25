@@ -84,7 +84,8 @@ For the effect on what you actually ate, use <a href="/analysis/whatif">What-if:
 {% endfor %}
 
 {% if result %}
-  <hr style="margin:1.5em 0 0 0">
+  <hr style="margin:1.5em 0 0.75em 0">
+  {{ _wc.result_actions("recipes", query, apply_problems, "/analysis/whatif-recipes/export.csv") }}
   <h3 class="mb-2">Per serving, before and after
     <small class="muted fw-normal" style="font-size:0.875rem">({{ selected }} recipe(s) selected)</small>
   </h3>
@@ -103,7 +104,6 @@ For the effect on what you actually ate, use <a href="/analysis/whatif">What-if:
     </li>
     {% endfor %}
   </ul>
-  {{ _wc.result_actions("recipes", query, apply_problems, "/analysis/whatif-recipes/export.csv") }}
 
   {% if not result.recipes %}
   <p class="muted">None of the selected recipes would change.</p>

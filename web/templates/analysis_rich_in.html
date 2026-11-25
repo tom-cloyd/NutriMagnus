@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}NutriMagnus — Foods Rich In{% endblock %}
+
+{% macro amount(v) -%}
+  {%- if v is none -%}—{%- elif v >= 100 -%}{{ "{:,.0f}".format(v) }}{%- elif v >= 10 -%}{{ "%.1f"|format(v) }}{%- else -%}{{ "%.2f"|format(v) }}{%- endif -%}
+{%- endmacro %}
+
+{% macro result_table(rows, bundled) %}
+<div class="table-responsive">
+<table class="table table-sm table-hover align-middle rich-in-table">
+  <thead>
+    <tr>
+      <th class="text-end">#</th>
+      <th>Food</th>
+      <th>Source</th>
+      <th class="text-end {% if basis == 'kcal' %}table-active{% endif %}">per 100 kcal</th>
+      <th class="text-end {% if basis == 'g' %}table-active{% endif %}">per 100 g</th>
+      <th class="text-end">kcal / 100 g</th>
+      {% if bundled %}<th></th>{% endif %}
+    </tr>
+  </thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td class="text-end muted">{{ loop.index }}</td>
+      <td>
+        {% if bundled %}{{ r.name }}{% else %}<a href="/food/{{ r.fdc_id }}">{{ r.name }}</a>{% endif %}
+      </td>
+      <td class="text-nowrap">
+        {% if bundled %}<span title="{{ source_names[r.source] }}">{{ r.source|upper }}</span>{% if r.data_type %} <span class="muted">{{ r.data_type }}</span>{% endif %}
+        {% else %}<code>{{ r.code }}</code> <span class="muted">{{ r.source_label }}</span>{% endif %}
+      </td>
+      <td class="text-end">{% if nutrient == 'calories' or not r.kcal or r.kcal < min_kcal %}—{% else %}{{ amount(r.per_100g * 100 / r.kcal) }}{% endif %}</td>
+      <td class="text-end">{{ amount(r.per_100g) }}</td>
+      <td class="text-end muted">{{ amount(r.kcal) }}</td>
+      {% if bundled %}
+      <td class="text-end">
+        <form method="post" action="/analysis/rich-in/add" class="mb-0">
+          <input type="hidden" name="fdc_id" value="{{ r.fdc_id }}">
+          <input type="hidden" name="query" value="{{ request.url.query }}">
+          <button type="submit" class="btn btn-outline-primary btn-sm text-nowrap">Add to cache</button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endmacro %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/summary">Analysis</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Foods Rich In</li>
+  </ol>
+</nav>
+
+<h2>Foods Rich In… {{ manual_link("rich-in") }}</h2>
+<p class="muted">Pick a nutrient to see which foods have the most of it: first the foods in your Food Cache, then the foods in the four food tables NuMa carries offline (USDA's SR Legacy and Foundation Foods, UK CoFID, French CIQUAL, Australian AFCD).</p>
+
+{% if added_food %}
+<div class="alert alert-success" role="status" id="rich-in-added">
+  Added <a href="/food/{{ added_food.fdc_id }}">{{ added_food.name }}</a>{% if added_food.code %} (<code>{{ added_food.code }}</code>){% endif %} to your Food Cache. It is now listed with your Food Cache foods below.
+</div>
+{% endif %}
+
+<form method="get" action="/analysis/rich-in" class="mb-4" id="rich-in-form" data-search-form>
+  <div class="d-flex gap-3 flex-wrap align-items-end">
+    <div style="min-width:16rem">
+      <label class="form-label" for="rich-in-nutrient">Nutrient</label>
+      <select class="form-select" id="rich-in-nutrient" name="nutrient" data-ak="i" autofocus
+              title="Type a nutrient's name to jump to it, then Enter (Alt+Shift+I comes back here)">
+        <option value="" {% if not nutrient %}selected{% endif %}>Choose a nutrient…</option>
+        {% for k, lbl in choices %}
+        <option value="{{ k }}" {% if k == nutrient %}selected{% endif %}>{{ lbl }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <span class="form-label d-block">Rank by</span>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="basis" id="basis-kcal" value="kcal" {% if basis == 'kcal' %}checked{% endif %} {% if nutrient == 'calories' %}disabled{% endif %}>
+        <label class="form-check-label" for="basis-kcal">per 100 kcal</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="basis" id="basis-g" value="g" {% if basis == 'g' %}checked{% endif %}>
+        <label class="form-check-label" for="basis-g">per 100 g</label>
+      </div>
+    </div>
+    <div style="max-width:16rem">
+      <label class="form-label" for="rich-in-name">Name contains <small class="muted">(optional)</small></label>
+      <input type="text" class="form-control" id="rich-in-name" name="name" value="{{ name }}" placeholder="e.g. beans">
+    </div>
+    <div>
+      <label class="form-label" for="rich-in-diet">Foods for</label>
+      <select class="form-select" id="rich-in-diet" name="diet"
+              title="Starts from your dietary preference (Settings → 3); changing it here changes only this page">
+        {% for key, lbl in diet_labels.items() %}
+        <option value="{{ key }}" {% if key == diet %}selected{% endif %}>{{ lbl }}{% if key == saved_diet %} (your setting){% endif %}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="form-label" for="rich-in-limit">Show</label>
+      <select class="form-select" id="rich-in-limit" name="limit">
+        {% for n in limits %}<option value="{{ n }}" {% if n == limit %}selected{% endif %}>top {{ n }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="form-check mt-3">
+    <input type="hidden" name="hide" value="0">
+    <input class="form-check-input" type="checkbox" id="rich-in-hide" name="hide" value="1" {% if hide %}checked{% endif %}>
+    <label class="form-check-label" for="rich-in-hide">Hide foods not eaten by the 100 g: spices, dried herbs, drink powders, dry mixes, baby foods and the like (milk powder is kept)</label>
+  </div>
+  <button type="submit" class="btn btn-primary btn-sm mt-3">Show foods</button>
+</form>
+
+{% if nutrient %}
+<p class="muted">
+  {% if basis == 'kcal' %}Ranked by {{ label }} per 100 kcal: foods that give you the most of it for the fewest calories. Foods with under {{ min_kcal|int }} kcal per 100 g (tea, water) aren't ranked this way.
+  {% else %}Ranked by {{ label }} per 100 g of the food.{% endif %}
+  Foods with no value recorded, or zero, aren't listed.
+  {% if diet != 'all' %}Showing only foods that fit “{{ diet_labels[diet] }}”, judged from each food's name (and, for USDA foods, its food group): a dish whose name doesn't mention an animal ingredient, such as a cake made with eggs, may still be listed.{% endif %}
+</p>
+
+<h3 class="h5 mt-4">Your Food Cache</h3>
+{% if cache_rows %}{{ result_table(cache_rows, false) }}
+{% else %}<p class="muted" id="rich-in-no-cache">No food in your Food Cache has a value for {{ label }}{% if name %} and a name containing “{{ name }}”{% endif %}.</p>{% endif %}
+
+{% if skipped %}
+<p class="muted" id="rich-in-skipped">{{ skipped|length }} food{{ 's' if skipped|length != 1 }} left out because {{ 'its' if skipped|length == 1 else 'their' }} {{ label }} figure can't be right: more than a fifth of {{ 'its' if skipped|length == 1 else 'their' }} protein, or no protein figure to check it against ({% for f in skipped[:5] %}{{ f.name }} {{ food_id_tag(f.fdc_id) }}{{ ', ' if not loop.last }}{% endfor %}{% if skipped|length > 5 %}, …{% endif %}).</p>
+{% endif %}
+
+<h3 class="h5 mt-4">Food tables <small class="muted">({{ "{:,}".format(bundled_total) }} foods not in your cache)</small></h3>
+<p class="muted">The same food often appears in more than one table, under slightly different names; each table measured its own samples. Adding a food to your cache lets you use it in meals and recipes.</p>
+{% if bundled_rows %}{{ result_table(bundled_rows, true) }}
+{% else %}<p class="muted" id="rich-in-no-bundled">No food in these tables has a value for {{ label }}{% if name %} and a name containing “{{ name }}”{% endif %}.</p>{% endif %}
+{% endif %}
+<script>
+  // The nutrient list (focused on load, and by Alt+Shift+I) shows results as
+  // soon as a nutrient is picked with the mouse. From the keyboard, typing a
+  // name or an arrow key changes the choice at once, so there it waits for
+  // Enter: otherwise "i" for Iron would load the first nutrient starting with i.
+  (function () {
+    var sel = document.getElementById('rich-in-nutrient');
+    var byMouse = false;
+    sel.addEventListener('pointerdown', function () { byMouse = true; });
+    sel.addEventListener('keydown', function (e) {
+      byMouse = false;
+      if (e.key === 'Enter') { e.preventDefault(); sel.form.requestSubmit(); }
+    });
+    sel.addEventListener('change', function () { if (byMouse) sel.form.requestSubmit(); });
+  })();
+</script>
+{% endblock %}

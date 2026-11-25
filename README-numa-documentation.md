@@ -2,13 +2,15 @@
 
 A nutritional analysis web app written in Python (FastAPI). Analyzes individual food portions, recipes, and complete meals using data pooled from six nutrition databases — USDA FoodData Central, Open Food Facts, the Canadian Nutrient File, and the UK CoFID, Australian AFCD, and French CIQUAL static datasets. The program presents itself to users as **NutriMagnus ("nutrition wizard")**.
 
-UPDATED: 2026-11-23:2336
+UPDATED: 2026-11-24:2000
 
 Last monthly accuracy check: 2026-11-10 (README and full manual audit).
 
 Last quarterly source-fixture check: 2026-09-11 (see Maintenance section).
 
 Last quarterly glossary audit: 2026-09-16 (first run — see Maintenance section).
+
+Last quarterly USDA Foundation Foods check: 2026-11-24 (first build: Foundation Foods 2026-10-29, SR Legacy 2018-04).
 
 Last annual static-dataset check: 2026-09-20 (first run — see Maintenance section). Found and applied a real upgrade: Ciqual 2025 (3,484 foods / 74 constituents, +298 foods over the bundled Ciqual 2020's 3,186) supersedes the bundled edition — `ciqual_data.json` regenerated from it, `scripts/build_ciqual_data.py` updated for the new file's reformatted (multi-line) header cells and renamed data sheet ("compo" → "food composition"). AFCD (Release 3) and CoFID (2021) both confirmed still current — no newer edition published for either.
 
@@ -30,6 +32,7 @@ Last annual static-dataset check: 2026-09-20 (first run — see Maintenance sect
   - [Monthly deep check](#monthly-deep-check-first-weekly-sweep-of-each-month)
   - [Quarterly source-fixture refresh](#quarterly-source-fixture-refresh-every-3-months)
   - [Quarterly glossary audit](#quarterly-glossary-audit-every-3-months)
+  - [Quarterly USDA Foundation Foods check](#quarterly-usda-foundation-foods-check)
   - [Quarterly mutation-testing rotation](#quarterly-mutation-testing-rotation-plus-a-weekly-churn-check)
 
 ---
@@ -51,6 +54,8 @@ The program pools six nutrition data sources:
 - **Australian AFCD** — Food Standards Australia New Zealand's Food Composition Database (Release 3), 1,588 foods. No live API — local search over `afcd_data.json` (`scripts/build_afcd_data.py`). Has amino acid data.
 - **French CIQUAL** — ANSES's food composition table (2025), 3,484 foods. No live API — local search over `ciqual_data.json` (`scripts/build_ciqual_data.py`). No amino acid data.
 
+USDA's SR Legacy and Foundation Foods are also bundled, as `usda_data.json` (`usda_local.py`, built by `scripts/build_usda_data.py`): 8,217 foods under their real FDC ids, always used for those foods (search, detail, Refresh, Foods rich in…); only Branded foods still go to the USDA API. Not a seventh source: the same USDA foods, offline.
+
 ---
 
 ## Project Structure
@@ -68,6 +73,8 @@ numa/
                                      API, no amino-acid data; see scripts/build_cofid_data.py)
   afcd_lookup.py                   — Australian AFCD local search over bundled afcd_data.json (no
                                      live API, has amino-acid data; see scripts/build_afcd_data.py)
+  usda_local.py                    — bundled offline copy of USDA SR Legacy + Foundation Foods
+                                     (usda_data.json, real FDC ids; see scripts/build_usda_data.py)
   ciqual_lookup.py                 — French CIQUAL local search over bundled ciqual_data.json (no
                                      live API, no amino-acid data; see scripts/build_ciqual_data.py)
   diaas.py                         — Meal-level DIAAS calculation and digestibility data
@@ -106,6 +113,8 @@ numa/
     smoke_test_upgrade.py          — Pre-release: the new binary must migrate databases made by older code
     build_cofid_data.py, build_afcd_data.py, build_ciqual_data.py
                                    — Regenerate the bundled national-dataset JSON files
+    build_usda_data.py             — Download USDA SR Legacy + latest Foundation Foods, build
+                                     usda_data.json; --check: is a newer Foundation release out?
     build_gi_data.py               — CLI wrapper for gi_table_build.py (the user's 2021 GI table)
     build_gi_data_2008.py          — Superseded 2008-edition GI ingest, kept, not part of a build
     export_starter_data.py         — Rebuild starter_data.json from "* "-prefixed content in a real DB
@@ -222,6 +231,10 @@ numa/
       static_source_lookup.py        — StaticSource class: shared local-search/lookup machinery
                                        for bundled static datasets (CoFID/AFCD/CIQUAL);
                                        cofid_lookup.py etc. are thin wrappers around it
+      diet_filter.py                 — which dietary preference a food fits (meat / dairy-egg-honey /
+                                      plant) from its name and USDA food group; Foods rich in…
+      rich_in.py                     — "Foods rich in…" (Analysis → 6): rank foods by one nutrient,
+                                      per 100 kcal or 100 g; is_concentrated() hides spices/powders by name
       update_check.py                — GitHub latest-release check for the "update available" banner
       top_contributors.py            — rank a meal's/recipe's ingredients by contribution to one
                                       nutrient (or DCP, or glycemic load via rank_contributors_by_gl()),
@@ -1674,6 +1687,20 @@ Analysis -> What-if: meals (`/analysis/whatif`). Daily nutrient averages across 
 
 Analysis -> What-if: recipes (`/analysis/whatif-recipes`): per-serving nutrients and DCP of the selected recipes (all / by date created / IDs, as on Food Use in Recipes) before and after the same kind of change list (`whatif.evaluate_recipes()`). "Add" goes into each batch (per serving = amount / servings; the servings count never changes). Only recipes a remove/replace/scale reached are shown, at most 8 columns (largest summed relative change first; the rest listed), plus any unselected recipes that use a changed one as a sub-recipe. Recipe DCP comes from `recipe_dcp.recipe_dcp_per_serving()`, the pure half of `_recompute_single_recipe_dcp()` (which now just saves its result). `_whatif_changes.html` holds the change-row editor, its script, and the `num`/`signed` number macros shared by both What-if pages.
 
+#### `analysis_rich_in.html` — numa_app/services/rich_in.py — Foods rich in…
+
+Analysis -> Foods rich in… (`/analysis/rich-in`): one nutrient, ranked per 100 kcal (default) or per 100 g, in two lists: the Food Cache (`db.list_cached_foods`, minus older versions), then every record of the bundled tables (`_RICH_IN_TABLES`: `usda_local.all_foods()`, then `StaticSource.all_foods()` for each of `_STATIC_SOURCES`) not already cached. `rich_in.rank()` drops absent and zero values, supplements always (stored per unit), and with the hide box (`hide` is sent as `0` always plus `1` when ticked) `is_concentrated()` names: spices, dried herbs, powders, stock cubes, extracts, salt, bran. For a USDA food `hidden_by_filter()` also uses its category (`CONCENTRATED_CATEGORIES`: Spices and Herbs, Baby Foods; a dried food in Vegetables and Vegetable Products); the national tables have no category field, so for them it's names alone. An "as eaten" word (made up, boiled, soaked, from...) keeps a food unless its category hides it. `implausible()` skips an amino acid over `MAX_AA_SHARE_OF_PROTEIN` (20%) of protein, or with no protein figure, and the page names the skipped foods: USDA's 2026 Foundation mushrooms give lysine at ~60% of protein. A food without calories (50 Foundation foods) gets `energy_check.atwater_estimate()` as its per-kcal divisor. Per 100 kcal skips foods under `MIN_KCAL_PER_100G` (10); calories are always per 100 g. The nutrient list is the Nutrient Plot's (`plot_nutrient_choices()`, minus `_hidden_nutrients()`). "Add to cache" posts to `/analysis/rich-in/add`, which accepts only a bundled-table id, caches it with `_get_or_cache_source_food()` (a USDA food comes from `usda_local`, no network), and redirects back with `added=<id>`. Nothing else writes. Ranking runs in memory over ~16,000 records per request. Food search uses the same classifier: `_run_food_search()` drops off-diet foods with `_drop_off_diet()` right after `_drop_excluded()` (recipes kept; typed code / barcode lookups return before it; a bundled USDA food's group from `usda_local.category_of()`), and `_excluded_note.html` shows `hidden_by_diet` with a link to Settings → 3. On Foods rich in…, the `diet` parameter (default `_current_diet_pref()`, never saved) filters with `diet_filter.kind()`: name regexes, look-alike phrases stripped first, plus USDA food groups; a dish whose name hides an animal ingredient passes as plant. The Nutrient select is the page's autofocus and Alt+Shift+I target (base.html's handler focuses a SELECT target too); from the keyboard it waits for Enter, a mouse pick submits at once.
+
+#### `usda_local.py` — bundled USDA SR Legacy and Foundation Foods
+
+`usda_data.json` = `{"sources": {"sr_legacy", "foundation"}, "foods": [{fdc_id, name, data_type, category, nutrients, portions}]}`, built by `scripts/build_usda_data.py` from FDC's JSON bulk downloads (read inside the zips; about 14 MB downloaded) by running every record through `usda.parse_food()`, the API parser. So unlike the StaticSource tables, ids are real FDC ids and a record equals what `usda.get_food_detail()` returns for it, minus the API-quirk retries the bulk data doesn't need. Loaded whole on first use (~8 MB). `get_food_detail_by_id()` returns `get_food_detail()`'s shape. `usda.get_food_detail()` (the shim) is a wrapper: this copy for any id in it, `usda_api.get_food_detail` (exported as `usda.online_food_detail`) for the rest (Branded, Survey); so every caller (Refresh, review-incoming, AA top-ups, vitamin K repair's per-food step) is offline for these foods. Search: `_fetch_usda_candidates()` takes SR Legacy/Foundation from `usda_local.search_foods()` (`word_in_name` matching, all query words if any food has them, else the best count minus one; `relevance_key` order; capped by Settings → Search result depth; `usda.search_aliases` added or relabeling) and asks the API for `data_types=["Branded"]` only, local rows first; if that request fails but local rows exist, they're returned and the failure is noted (below). Kept current by the quarterly check in Maintenance.
+
+#### Online sources that couldn't be reached — `#offline-search-banner`
+
+`_offline_middleware` sets `_offline_failures` (a ContextVar) to a fresh list per request; `_note_offline()` appends a source's `_OFFLINE_NAMES` label when `_live_source_rows()` sees it fail (each fetch runs in `contextvars.copy_context()`, so the worker threads append to the same list) or when the Branded half of the USDA search fails. A page rendered after its search shows them in base.html's `#offline-search-banner` (`offline_sources()`); a fragment fetched afterward gets an `X-Numa-Offline` header (URL-encoded, ` | `-joined), and base.html wraps `window.fetch` to reveal the same banner from it, so every search page (the four fetch handlers included) needs nothing of its own. Before this, a failed source was dropped silently.
+
+One failure gets its own box: USDA's demonstration key reaching its limit (a 429 while `usda_api._get()` used `DEMO_KEY`, which marks the `USDAError` `demo_limit` and gives it `DEMO_LIMIT_REASON`). `_note_failed_source()` records `_USDA_KEY_ADVICE` for it instead of a source name, so it isn't blamed on the connection; the middleware sends `X-Numa-Usda-Key: 1`, and base.html's `#usda-key-banner` (`usda_key_advice()`, or the fetch wrapper) suggests a free personal key with a link to Settings → 6. This is NuMa's only prompt to get a key; DEMO_KEY allows about 30 requests an hour and 50 a day per IP, ample now that only Branded foods go online.
+
 #### `analysis_whatif_apply.html` — save, CSV, apply for real
 
 Both What-if pages share one computation (`_whatif_meals_compute()` / `_whatif_recipes_compute()` in web/backend.py), used by the page, its CSV export and Apply. Under a result, `_whatif_changes.html`'s `result_actions` macro offers: **Save** — the page's query string (minus the one-off `applied` flag) goes into `saved_whatif_scenarios` (`db.saved_whatif_*`, per page; `saved_panel` lists them, load = redirect to that URL); **Download CSV** — `/analysis/whatif/export.csv` and `/analysis/whatif-recipes/export.csv` (`whatif.meals_csv()` / `recipes_csv()`; the recipe CSV runs `evaluate_recipes(max_columns=None)`, so it isn't capped at 8); **Apply these replacements for real** — offered only when `whatif.real_substitution_problems()` is empty: every edit a replace, food→food at the same weight or recipe→recipe at the same servings (what `db.substitute_item_in_meals` / `substitute_item_in_recipes` do, keeping the stored amount as a number), no chains or duplicates. `GET /analysis/whatif/apply` is the confirmation page (direct targets from `db.meals_with_direct_item` / `recipes_with_direct_ingredient`, plus how many are reached only inside a recipe and so won't change); the POST re-plans from the query, substitutes in one transaction, recomputes DCP for changed recipes, and redirects back with `applied=N`. `whatif.py` itself still never writes.
@@ -1783,7 +1810,7 @@ Paths shown are Linux; `platform_utils.py` maps them to `%LOCALAPPDATA%\numa` (d
 
 ## Test Suite
 
-**2,691 tests**, all passing (2,627 in the default run plus 64 browser-level end-to-end tests, which are excluded from it — see "Browser-level end-to-end tests" below).
+**2,786 tests**, all passing (2,722 in the default run plus 64 browser-level end-to-end tests, which are excluded from it — see "Browser-level end-to-end tests" below).
 
 `tests/test_packaging_spec.py` keeps the file table below honest (every test file has a row, no row for a deleted file). It does not check the count above — update that by hand at each monthly check (`pytest --collect-only -q` for the default run, `-m e2e` for the browser tests).
 
@@ -1818,6 +1845,9 @@ Run with: `pytest` (uses `pytest.ini` which sets `testpaths = tests` and `python
 | `tests/test_aa_estimate.py` | `numa_app/services/aa_estimate.py`: `estimate_aa()` scaling a food's AA profile from another food's, hand-picked cases |
 | `tests/test_estimate_aa_properties.py` | Property-based tests for `estimate_aa()`, complementing `test_aa_estimate.py` |
 | `tests/test_portions.py` | `numa_app/services/portions.py`: `_ing_amount_display()` and related portion-string formatting; `parse_recipe_amount()` (servings, weight or volume typed for a recipe on a meal page) |
+| `tests/test_diet_filter.py` | `diet_filter.kind()` on real table names: meat and fish by name or USDA group, dairy/eggs/honey, and look-alikes counted as plants (kidney beans, hearts of palm, oyster mushrooms, plant milks, nut butters, lamb's lettuce, honeydew); `allowed()`; Foods rich in… starts from the saved preference and its switch leaves the setting unchanged; food search hides off-diet foods with a count and settings link, finds a typed code regardless, and uses a bundled USDA food's group when the name says nothing |
+| `tests/test_rich_in.py` | `numa_app/services/rich_in.py`: `is_concentrated()` on real table names both ways (spices, powders, extracts hidden; "from concentrate", "made up with water", "with cumin seed", bran cereals kept), `score()` per 100 kcal / per 100 g and its skips (no value, zero, under 10 kcal), `rank()` order, limit, name filter and supplements never listed. The page: form only without a nutrient, cache list before the national tables, hide box, Add to cache (caches, redirects back with `added`, refuses a non-bundled id) |
+| `tests/test_usda_local.py` | `usda_local.py` on the shipped `usda_data.json` (both datasets, real unique FDC ids, most with amino acids, detail shape is a copy, search, no file = nothing); `scripts/build_usda_data.py` without network (`build()` on two tiny zips equals `usda.parse_food()`'s output, sources recorded; latest Foundation date from the download page; `--check` exit codes); `usda.get_food_detail()` never goes online for a bundled food (only for others); search asks the API for Branded only and lists bundled matches; with the API unreachable a search still lists them, carries `X-Numa-Offline`, and the banner is there (hidden when nothing failed); a 429 on `DEMO_KEY` (and only on it, not a personal key) is marked `demo_limit`, and a search hitting it sends `X-Numa-Usda-Key`, not `X-Numa-Offline`; search rows' AA mark from bundled values; Foods rich in… lists and adds a USDA food with USDA unreachable, names skipped impossible amino acid figures, category filters, estimated calories |
 | `tests/test_top_contributors.py` | `top_contributors.rank_by_meal_item()` (recipes kept whole; the meal page's by-item table appears only with a recipe, for nutrients, DCP and GL) and `top_contributors.missing_contributors()`: absent keys listed, stored zeros not, one row per food (amounts summed), heaviest first, unused foods skipped; DCP mode = protein but no amino acid data. `source_anchor()`: every nutrient in `_NUTRIENT_GROUPS` maps to its own Full Nutrient Key anchor, which exists in user-manual.md and has a "Where to find it" line. `fill_url()`: name search, `want`, custom-profile Edit page, none for recipes/name-only |
 | `tests/test_contributors_by_item_properties.py` | Property-based (Hypothesis): for random meals of foods and recipes (shared foods, sub-recipes, random amounts, yields and GIs), `rank_by_meal_item()` gives every item exactly its own amount of each nutrient and its own glycemic load (against `food_gl()` / `recipe_gl()`'s unrounded `total_exact`), each computed independently, and the items sum to the meal's totals. A sum-only check was shown not to catch misattribution |
 | `tests/test_day_profile.py` | `numa_app/services/day_profile.py`: per-day profile pinning, backfill, and override behavior |
@@ -2033,6 +2063,7 @@ After a sweep: log the result as a new entry in `docs/updates-log-details.md`, w
 - **Monthly deep check** — due if "Last monthly accuracy check" isn't in the current month. See that section below.
 - **Quarterly source-fixture refresh** — due if "Last quarterly source-fixture check" is 3+ months ago (or has never been run). See that section below.
 - **Quarterly glossary audit** — due if "Last quarterly glossary audit" is 3+ months ago (or has never been run). See that section below.
+- **Quarterly USDA Foundation Foods check** — due if "Last quarterly USDA Foundation Foods check" is 3+ months ago. See that section below.
 - **Annual static-dataset edition check** — due if "Last annual static-dataset check" is 12+ months ago (or has never been run). See that section below.
 - **Mutation-testing quarterly rotation** — due if the current rotation group's modules haven't been checked in 3+ months. See "Quarterly mutation-testing rotation" below.
 - **Mutation-testing weekly churn check** — a different kind of check, run every single week, not just when something is "due": for each module in that section's log NOT due this quarter, check whether it's had substantial code/test changes since its logged commit (`git log <commit>..HEAD -- <module> tests/...`) and flag it if so, per that section's procedure.
@@ -2087,6 +2118,19 @@ The weekly sweep's item 9 (Glossary coverage) only scans what the last two weeks
 4. Update the "Last quarterly glossary audit" line in this file's header to today's date, regardless of whether anything needed fixing.
 
 **First run (2026-09-16):** found and closed six real gaps — ALA, DHA, EPA (the omega-3 fatty acid trio, tracked nutrients with no prior definition), IU (International Units, used in the custom-food-profile vitamin-entry instructions), UL (Tolerable Upper Intake Level, the RDA/AI/DRI family's missing member), and IAA (the FAO's own term for EAA, used throughout Appendix G's worked example without local re-explanation). CSV was added the same day, found by the user directly rather than this script (script didn't exist yet). Twenty other candidates reviewed and correctly left out: ID/API/JSON/PDF/PNG/SVG/US/README (too generic or well-known to need definition) and the six-database source-name cluster (CIQUAL/AFCD/CNF/SR/UK/NIH/ANSES/FSANZ/DHSC/FNDDS, all already explained in place in the Food data section). UPC/EAN (barcode standards) were the one genuinely borderline case — flagged to the user, who chose to leave them undefined, same reasoning as PDF/PNG/SVG.
+
+### Quarterly USDA Foundation Foods check
+
+`usda_data.json` bundles USDA's SR Legacy (final, April 2018: it will never change) and Foundation Foods, which USDA re-releases about twice a year (lately April and October). A newer Foundation release can add foods and correct values, so it's worth shipping.
+
+**Cadence: every 3 months** (checking weekly would find nothing almost every time).
+
+**Procedure:**
+
+1. Run `python scripts/build_usda_data.py --check`. It reads USDA's download page and compares the newest Foundation Foods release with the one bundled. Exit 0 = up to date, done.
+2. Exit 1 = newer release: run `python scripts/build_usda_data.py` (downloads both files, about 14 MB, and rebuilds `usda_data.json`), then `pytest`. Look over `git diff --stat usda_data.json`, and spot-check Foods rich in… for a couple of nutrients.
+3. Check the manual's Food data and Foods Rich In sections: does anything they say about USDA's data still hold (the mushroom amino acid example, food counts)? Add a What's new bullet saying which release is now bundled.
+4. Update "Last quarterly USDA Foundation Foods check" in this file's header to today, whatever the outcome.
 
 ### Annual static-dataset edition check
 

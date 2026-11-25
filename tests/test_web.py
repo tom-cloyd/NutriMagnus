@@ -78,6 +78,7 @@ _SMOKE_ROUTES = [
     "/analysis/food-use-recipes",
     "/analysis/whatif",
     "/analysis/whatif-recipes",
+    "/analysis/rich-in",
 ]
 
 
@@ -1749,7 +1750,7 @@ def test_settings_starter_data_restore_selected(client: TestClient, tmp_path: pa
 
     food = demo_data.DEMO_FOODS[0]
     resp = client.get("/settings")
-    assert f"{food['fdc_id']} — {food['name']}" in resp.text
+    assert f"{backend._food_code(food['fdc_id'])} — {food['name']}" in resp.text
 
     resp = client.post(
         "/settings/starter-data/restore",
@@ -1769,7 +1770,7 @@ def test_settings_starter_data_restore_selected(client: TestClient, tmp_path: pa
     # No longer offered as a restore checkbox (it's present now)...
     assert f'value="{food["fdc_id"]}"' not in resp.text
     # ...but still listed in the always-visible "View all starter data" list.
-    assert f"{food['fdc_id']} — {food['name']}" in resp.text
+    assert f"{backend._food_code(food['fdc_id'])} — {food['name']}" in resp.text
 
 
 def test_settings_meal_nutrients_save_and_render(client: TestClient, cached_food) -> None:

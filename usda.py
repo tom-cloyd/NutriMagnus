@@ -11,6 +11,8 @@ from usda_api import (       # noqa: F401
     ALL_AMINO_ACIDS,
     AA_REFERENCE_MG_PER_G_PROTEIN,
     USDAError,
+    DEMO_LIMIT_REASON,
+    demo_limit_hit,
     get_api_key,
     set_api_key,
     clean_api_key,
@@ -20,13 +22,14 @@ from usda_api import (       # noqa: F401
     get_search_boost_page_size,
     set_search_boost_page_size,
     search_foods,
-    get_food_detail,
     get_nutrient_values,
     get_water_values,
     get_food_portions_raw,
     usda_portion_description,
     _parse_food,             # used by tests
+    _alias_matches as search_aliases,
 )
+from usda_api import get_food_detail as online_food_detail  # noqa: F401
 from usda_nutrients import (  # noqa: F401
     Nutrients,
     COMPARE_GROUPS,
@@ -51,3 +54,17 @@ from usda_nutrients import (  # noqa: F401
     density_with_source,
     LAST_RESORT_DENSITY_G_PER_ML,
 )
+
+# The parser for one USDA food record (an API response, or one record of a
+# bulk-download file: scripts/build_usda_data.py), under a public name.
+parse_food = _parse_food
+
+
+def get_food_detail(fdc_id: int) -> dict:
+    """One USDA food in full. SR Legacy and Foundation foods come from NuMa's
+    own bundled copy (usda_local.py), never the network; any other USDA food
+    (Branded, Survey) from the USDA API (usda_api.get_food_detail, which
+    raises USDAError on failure)."""
+    import usda_local
+    local = usda_local.get_food_detail_by_id(fdc_id)
+    return local if local is not None else online_food_detail(fdc_id)

@@ -35,6 +35,7 @@ NAV_ANCHORS = {
     "/analysis/food-use-recipes": "fooduse-recipes",
     "/analysis/whatif": "whatif",
     "/analysis/whatif-recipes": "whatif-recipes",
+    "/analysis/rich-in": "rich-in",
     "/settings": "settings",
     "/manual": "manual-menu",
 }

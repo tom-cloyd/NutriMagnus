@@ -14,7 +14,7 @@
 <h2>Search Meal History {{ manual_link("meal-history") }}</h2>
 
 <form method="get" action="/meals/search" class="mb-3" data-search-form>
-  <div class="input-group" style="max-width:44rem">
+  <div class="input-group search-row" style="max-width:44rem">
     <select class="form-select" name="mode" style="max-width:15rem" aria-label="Meals that contain, or don't contain, this food">
       <option value="contains" {% if mode != "lacks" %}selected{% endif %}>Meals that contain</option>
       <option value="lacks" {% if mode == "lacks" %}selected{% endif %}>Meals that don&rsquo;t contain</option>

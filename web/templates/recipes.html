@@ -15,7 +15,7 @@
 <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
   <form method="get" action="/recipes" data-search-form>
     <input type="hidden" name="sort" value="{{ sort }}">
-    <div class="input-group" style="max-width:28rem">
+    <div class="input-group search-row" style="max-width:28rem">
       <input type="text" data-ak="i" class="form-control form-control-sm" name="q" value="{{ q }}"
              placeholder="Filter by name or code (R21)…" title="Type part of a name, or an exact code such as R21 to find just that one" autofocus>
       <button type="submit" class="btn btn-sm btn-outline-secondary">Filter</button>

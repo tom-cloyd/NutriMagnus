@@ -58,3 +58,7 @@ def get_food_detail_by_id(fdc_id: int) -> dict | None:
 
 def all_names() -> list[str]:
     return _source.all_names()
+
+
+def all_foods() -> list[dict]:
+    return _source.all_foods()

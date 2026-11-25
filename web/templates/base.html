@@ -210,6 +210,12 @@
                   <span class="dd-hint">(change an ingredient, see each recipe per serving)</span>
                 </a>
               </li>
+              <li>
+                <a class="dropdown-item" href="/analysis/rich-in">
+                  6. <strong>Foods rich in…</strong>
+                  <span class="dd-hint">(rank foods by any one nutrient)</span>
+                </a>
+              </li>
             </ul>
           </li>
           {# Quick-return chip: only shown by JS once there's a remembered Analysis
@@ -235,6 +241,50 @@
       </div>
     </div>
   </nav>
+
+  {# Online sources a search on this page couldn't reach (no internet,
+     usually). Fragments fetched afterward get the same box from the fetch
+     wrapper below (X-Numa-Offline header). #}
+  {% set _offline = offline_sources() %}
+  <div class="alert alert-warning mb-0 rounded-0 text-center" role="status" id="offline-search-banner"{% if not _offline %} hidden{% endif %}>
+    <strong>Online search unavailable.</strong>
+    <span id="offline-search-names">{{ _offline | join(', ') }}</span> couldn't be reached, so their results aren't shown.
+    These searches can't be done until there is an internet connection; search again once you're connected.
+    Everything on your computer was searched as usual: your Food Cache, recipes, and the USDA SR Legacy and Foundation Foods, CoFID, CIQUAL and AFCD tables.
+  </div>
+  {# USDA's shared demonstration key reached its limit during a search: the
+     one time a personal key is worth suggesting (_USDA_KEY_ADVICE). #}
+  <div class="alert alert-info mb-0 rounded-0 text-center" role="status" id="usda-key-banner"{% if not usda_key_advice() %} hidden{% endif %}>
+    <strong>USDA's branded foods couldn't be searched just now.</strong>
+    NuMa's built-in USDA key has reached its limit (about 30 searches an hour, 50 a day, on your internet connection).
+    Try again in an hour, or <a href="/settings#usda-api-key">get your own free USDA key</a>: it takes about a minute and removes the limit.
+    Everything else was searched as usual.
+  </div>
+  <script>
+  // Any fetch whose response says an online source failed shows the box above.
+  (function () {
+    var plain = window.fetch;
+    if (!plain) return;
+    window.fetch = function () {
+      return plain.apply(this, arguments).then(function (r) {
+        var failed = r.headers && r.headers.get('X-Numa-Offline');
+        if (failed) {
+          var box = document.getElementById('offline-search-banner');
+          if (box) {
+            document.getElementById('offline-search-names').textContent =
+              decodeURIComponent(failed).split(' | ').join(', ');
+            box.hidden = false;
+          }
+        }
+        if (r.headers && r.headers.get('X-Numa-Usda-Key')) {
+          var keyBox = document.getElementById('usda-key-banner');
+          if (keyBox) keyBox.hidden = false;
+        }
+        return r;
+      });
+    };
+  })();
+  </script>
 
   {% if restart_needed() %}
   <div class="alert alert-warning text-center mb-0 rounded-0" role="alert" id="restart-needed-banner">
@@ -1594,6 +1644,12 @@
         }
         target.focus();
         target.select();
+        return true;
+      }
+      // A page whose main box is a list (Foods rich in…'s nutrient list):
+      // just focus it, results stay.
+      if (target.tagName === 'SELECT') {
+        target.focus();
         return true;
       }
       // Alt+Shift+Y moves focus to the page's Items section (a meal's

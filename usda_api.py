@@ -283,6 +283,21 @@ def set_search_boost_page_size(n: int) -> None:
     _save_config(cfg)
 
 
+# With no key of their own, users share USDA's demonstration key, whose limit
+# (about 30 requests an hour and 50 a day, counted per internet connection)
+# is the one time a personal key is worth getting. A 429 on it raises a
+# USDAError with demo_limit=True and this explanation; web/backend.py turns
+# a search's into the "get your own key" box (_USDA_KEY_ADVICE).
+DEMO_LIMIT_REASON = ("NuMa's built-in USDA key has reached its limit for now (about 30 requests "
+                     "an hour, 50 a day). Try again in an hour, or get your own free key, which "
+                     "takes a minute: Settings → 6. USDA API Key")
+
+
+def demo_limit_hit(exc: BaseException) -> bool:
+    """True for the error raised when the shared demonstration key's limit is reached."""
+    return bool(getattr(exc, "demo_limit", False))
+
+
 def _get(path: str, params: dict, api_key: str | None = None) -> Any:
     key = api_key or get_api_key() or "DEMO_KEY"
     params["api_key"] = key
@@ -303,8 +318,11 @@ def _get(path: str, params: dict, api_key: str | None = None) -> Any:
             503: "USDA server temporarily unavailable — overloaded or under maintenance, not an issue on your end; usually resolves in a few minutes",
         }
         reason = _HTTP_REASONS.get(e.code, f"unexpected HTTP {e.code}")
+        if e.code == 429 and key == "DEMO_KEY":
+            reason = DEMO_LIMIT_REASON
         err = USDAError(f"USDA API {e.code}: {reason}")
         err.status = e.code
+        err.demo_limit = e.code == 429 and key == "DEMO_KEY"
         raise err from e
     except urllib.error.URLError as e:
         raise USDAError(f"Network error: {e.reason}") from e

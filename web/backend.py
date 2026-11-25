@@ -41,6 +41,7 @@ import openfoodfacts as _off
 import platform_utils as _platform_utils
 import profile as _profile
 import usda as _usda
+import usda_local as _usda_local
 from numa_app.services import browser_quit as _browser_quit
 from numa_app.services import claude_fetch as _claude_fetch
 from numa_app.services import data_completeness as _data_completeness
@@ -49,6 +50,9 @@ from numa_app.services import data_quality as _data_quality
 from numa_app.services.food_ids import classify_food_id as _classify_food_id
 from numa_app.services.food_ids import code_sort_key as _code_sort_key
 from numa_app.services.food_ids import parse_code as _parse_code
+from numa_app.services.food_ids import source_key as _food_ids_source_key
+from numa_app.services import rich_in as _rich_in
+from numa_app.services import diet_filter as _diet_filter
 from numa_app.services import complements as _complements
 from numa_app.services import csv_export as _csv_export
 from numa_app.services import csv_import as _csv_import
@@ -534,18 +538,26 @@ _SEARCH_CATEGORY_RANK = {"recipe": 0, "pantry": 1, "cache": 2, "usda": 3, "off":
 _SEARCH_SORT_MODES = {"grouped", "relevance"}
 
 def _fetch_usda_candidates(api_query: str, limit: int) -> list[dict]:
-    # USDA's own relevance ranking can bury plain/raw preparations (the ones
-    # with real amino-acid data) ~20 deep for a common single-word query —
-    # see _search_logic for the "potato" case that exposed this. The result
-    # cap is user-configurable (Settings → Advanced); 0 means no cap.
-    # The two requests go out together rather than one after the other.
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        general_f = pool.submit(_usda.search_foods, api_query, page_size=limit)
-        foundation_f = pool.submit(_usda.search_foods, api_query, data_types=["Foundation", "SR Legacy"],
-                                   page_size=_usda.get_search_boost_page_size())
-        general, foundation = general_f.result(), foundation_f.result()
-    found_ids = {f["fdcId"] for f in foundation}
-    return foundation + [f for f in general if f["fdcId"] not in found_ids]
+    # SR Legacy and Foundation come from NuMa's bundled copy (usda_local),
+    # never the network; only Branded foods are searched online. The local
+    # pass is capped by Settings → Advanced's search depth (0 = no cap) and
+    # leads, so plain/raw foods (the ones with amino-acid data) aren't buried
+    # under branded products — see _search_logic for the "potato" case. The
+    # alias list (usda.search_aliases) adds, or relabels, foods USDA's names
+    # hide. If the online Branded search fails, the local results still show.
+    local = _usda_local.search_foods(api_query, page_size=_usda.get_search_boost_page_size())
+    aliases = {a["fdcId"]: a for a in _usda.search_aliases(api_query)}
+    local = ([a for fid, a in aliases.items() if fid not in {f["fdcId"] for f in local}]
+             + [aliases.get(f["fdcId"], f) for f in local])
+    try:
+        branded = _usda.search_foods(api_query, page_size=limit, data_types=["Branded"])
+    except Exception as exc:
+        if not local:
+            raise
+        _note_failed_source("usda", exc)
+        branded = []
+    found_ids = {f["fdcId"] for f in local}
+    return local + [f for f in branded if f["fdcId"] not in found_ids]
 
 
 def _fetch_off_candidates(api_query: str, limit: int) -> list[dict]:
@@ -576,6 +588,10 @@ def _drop_repeated_names(rows: list[dict], existing: list[dict]) -> list[dict]:
 # _external_food_search_results()'s fetch loop below — adding a future source
 # (UK CoFID, etc. — see user-manual.md #food-data) is one entry here, not a
 # change to the message or the fetch loop.
+# How the "couldn't be reached" message names each live source: for USDA
+# only its branded foods are online (SR Legacy and Foundation are on disk).
+_OFFLINE_NAMES = {"usda": "USDA branded foods", "off": "Open Food Facts", "cnf": "Canadian Nutrient File"}
+
 _LIVE_SOURCES = [
     ("usda", "USDA FoodData Central",     _fetch_usda_candidates),
     ("off",  "Open Food Facts",           _fetch_off_candidates),
@@ -661,6 +677,8 @@ def _fetch_uncached_food_detail(fdc_id: int, off_code: str = "") -> dict:
     Exception blocks handle it uniformly, matching usda.get_food_detail()'s
     own raise-on-failure behavior."""
     if fdc_id > 0:
+        # SR Legacy / Foundation from NuMa's bundled copy, others (Branded)
+        # from the USDA API — usda.get_food_detail() decides.
         return _usda.get_food_detail(fdc_id)
     if _off.is_off_id(fdc_id):
         detail = _off.lookup_by_barcode(off_code) if off_code else None
@@ -926,14 +944,17 @@ def _live_source_rows(api_query: str, sources: list[str], limit: int) -> list[di
             return list(hit[1])
 
     with ThreadPoolExecutor(max_workers=len(selected)) as pool:
-        futures = [(key, pool.submit(fn, api_query, limit)) for key, fn in selected]
+        # Each runs in this request's context, so _note_offline() reaches it.
+        futures = [(key, pool.submit(contextvars.copy_context().run, fn, api_query, limit))
+                   for key, fn in selected]
     raw_api: list[dict] = []
     all_answered = True
     for key, fut in futures:
         try:
             rows = fut.result()
-        except Exception:
+        except Exception as exc:
             all_answered = False
+            _note_failed_source(key, exc)
             continue
         raw_api.extend(_drop_repeated_names(rows, raw_api) if key == "off" else rows)
 
@@ -973,6 +994,9 @@ def _external_food_search_results(api_query: str, exclude_ids: set[int], q: str,
         nuts_json = cached_nutrients.get(fdc_id)
         if nuts_json:
             return _usda.aa_indicator(json.loads(nuts_json))
+        local = _usda_local.get_food_detail_by_id(fdc_id) if source == "usda" else None
+        if local:   # SR Legacy / Foundation: the real values are on hand
+            return _usda.aa_indicator(local["nutrients"])
         # Foundation/SR Legacy USDA entries reliably carry amino acid data
         # even before the first real fetch, so that guess is safe. OFF
         # (rarely has AA data) and CNF (has it for only a subset of foods —
@@ -1106,6 +1130,64 @@ async def _lifespan(app: FastAPI):
     yield
 
 app = FastAPI(title="NuMa", lifespan=_lifespan)
+
+
+# ── Online sources that couldn't be reached ────────────────────────────────
+# A search's online sources (USDA's branded foods, Open Food Facts, the
+# Canadian Nutrient File) need the internet; with no connection each simply
+# fails. _note_offline() records which, for this request only (a fresh list
+# per request, set by the middleware below; the list object is shared with
+# the thread the endpoint runs in, so its appends are seen here). A page
+# drawn after the search shows them in base.html (offline_sources()); a
+# fragment fetched afterward carries them in the X-Numa-Offline header,
+# which base.html's fetch wrapper turns into the same message.
+_offline_failures: contextvars.ContextVar[list | None] = contextvars.ContextVar("offline_failures", default=None)
+
+
+# Recorded in place of a source name when USDA's search failed because the
+# shared demonstration key reached its limit: the one time a personal key
+# helps, so the page suggests one (base.html #usda-key-banner) instead of
+# blaming the internet connection.
+_USDA_KEY_ADVICE = "usda-key"
+
+
+def _note_failed_source(key: str, exc: BaseException) -> None:
+    """Record why one live source failed: the demo-key limit, or unreachable."""
+    if key == "usda" and _usda.demo_limit_hit(exc):
+        _note_offline(_USDA_KEY_ADVICE)
+    else:
+        _note_offline(_OFFLINE_NAMES.get(key, key))
+
+
+def _usda_key_advice() -> bool:
+    return _USDA_KEY_ADVICE in (_offline_failures.get() or [])
+
+
+def _note_offline(name: str) -> None:
+    failures = _offline_failures.get()
+    if failures is not None and name not in failures:
+        failures.append(name)
+
+
+def _offline_sources() -> list[str]:
+    return [n for n in (_offline_failures.get() or []) if n != _USDA_KEY_ADVICE]
+
+
+
+@app.middleware("http")
+async def _offline_middleware(request: Request, call_next):
+    failures: list[str] = []
+    token = _offline_failures.set(failures)
+    try:
+        response = await call_next(request)
+    finally:
+        _offline_failures.reset(token)
+    names = [n for n in failures if n != _USDA_KEY_ADVICE]
+    if names:
+        response.headers["X-Numa-Offline"] = quote(" | ".join(names))
+    if _USDA_KEY_ADVICE in failures:
+        response.headers["X-Numa-Usda-Key"] = "1"
+    return response
 
 
 @app.middleware("http")
@@ -1433,6 +1515,8 @@ def new_tab_notice_post(on: str = Form("0")):
     _save_prefs_file({"new_tab_notice": on == "1"})
     return Response(status_code=204)
 templates = Jinja2Templates(directory=_WEB_DIR / "templates")
+templates.env.globals["offline_sources"] = _offline_sources   # see _note_offline()
+templates.env.globals["usda_key_advice"] = _usda_key_advice
 
 # Custom Jinja2 filters
 templates.env.filters["ftin_ft"]  = lambda cm: _profile.cm_to_ftin(cm)[0]
@@ -3234,6 +3318,10 @@ class _SearchResults(list):
     kidney bean, and nothing said so."""
     hidden_by_exclusion: int = 0
     excluded: list[str] = []
+    # Foods left out because they don't fit the dietary preference
+    # (Settings → 3; _drop_off_diet), and that preference's label.
+    hidden_by_diet: int = 0
+    diet_label: str = ""
     # The word-order offer (_reverse_offer.html): `reverse_offer` is the
     # query to suggest, its words reversed ("" = no offer); `also` is the
     # second query whose online rows were appended (rows marked "also").
@@ -3309,6 +3397,8 @@ def _run_food_search(query: str, source: list[str], limit: int, *, sort: str | N
         results = results + _external_food_search_results(api_query, exclude_ids, query, sort,
                                                           sources=source, limit=limit)
     results, hidden = _drop_excluded(results, excluded, source)
+    diet = _current_diet_pref()
+    results, hidden_diet = _drop_off_diet(results, diet, source)
     results = _sort_search_results(results, query, sort)
     if aa_first:
         results.sort(key=lambda r: r.get("aa") not in ("✓", "~✓"))   # stable: keeps relevance order
@@ -3322,6 +3412,8 @@ def _run_food_search(query: str, source: list[str], limit: int, *, sort: str | N
                                               exclude_ids, also_query, "relevance", sources=source, limit=limit)
         extra, also_hidden = _drop_excluded(extra, list(dict.fromkeys(excluded + also_excluded)), source)
         hidden += also_hidden
+        extra, also_hidden_diet = _drop_off_diet(extra, diet, source)
+        hidden_diet += also_hidden_diet
         extra = _filter_search_results_by_source(extra, source)
         if limit:
             extra = extra[:limit]
@@ -3332,7 +3424,29 @@ def _run_food_search(query: str, source: list[str], limit: int, *, sort: str | N
     elif external and not also_query and "usda" in source:
         out.reverse_offer = _reverse_offer_query(_strip_meta_words(query) if clean_query else query, excluded)
     out.hidden_by_exclusion, out.excluded = hidden, excluded
+    out.hidden_by_diet, out.diet_label = hidden_diet, _DIET_LABELS.get(diet, "")
     return out
+
+
+def _drop_off_diet(rows: list[dict], diet: str, source: list[str]) -> tuple[list[dict], int]:
+    """(rows without the foods that don't fit dietary preference `diet`, how
+    many of those the Source filter would have shown). Judged by
+    diet_filter.kind() from the name, plus USDA's food group for a food in
+    the bundled USDA table. Recipes are the user's own and always kept (a
+    name like "Not-chicken soup" would fool the name check); so is a food
+    found by its typed code or barcode, which never reaches here."""
+    if diet == "all":
+        return rows, 0
+    kept, dropped = [], []
+    for r in rows:
+        fid = r.get("fdc_id")
+        if r.get("_type") == "recipe":
+            kept.append(r)
+            continue
+        category = _usda_local.category_of(fid) if isinstance(fid, int) and fid > 0 else None
+        fits = _diet_filter.allowed(_diet_filter.kind(r.get("name", ""), category), diet)
+        (kept if fits else dropped).append(r)
+    return kept, len(_filter_search_results_by_source(dropped, source))
 
 
 def _drop_excluded(rows: list[dict], excluded: list[str], source: list[str]) -> tuple[list[dict], int]:
@@ -14974,3 +15088,96 @@ def disclaimer(request: Request):
         return HTMLResponse("<p>Disclaimer not found.</p>", status_code=404)
     body = _md.markdown(_DISCLAIMER_MD.read_text(encoding="utf-8"), extensions=["footnotes"])
     return templates.TemplateResponse(request, "disclaimer.html", {"body": body})
+
+
+# ── Foods rich in… (Analysis → 6) ─────────────────────────────────────────────
+
+_RICH_IN_LIMITS = (10, 25, 50, 100)
+
+
+# The bundled tables Foods rich in… ranks, in display order: (key, name).
+_RICH_IN_TABLES = [("usda", "USDA FoodData Central (SR Legacy and Foundation Foods)"), *_STATIC_SOURCES]
+
+
+def _rich_in_bundled_foods() -> list[dict]:
+    """Every food in the bundled tables, tagged with its source key."""
+    foods = [{**f, "source": "usda"} for f in _usda_local.all_foods()]
+    for key, _name in _STATIC_SOURCES:
+        foods += [{**f, "source": key} for f in _STATIC_SOURCE_MODULES[key].all_foods()]
+    return foods
+
+
+@app.get("/analysis/rich-in", response_class=HTMLResponse)
+def analysis_rich_in(
+    request: Request,
+    nutrient: str = Query(default=""),
+    basis: str = Query(default="kcal"),
+    hide: list[str] = Query(default=["1"]),
+    name: str = Query(default=""),
+    limit: int = Query(default=25),
+    added: int | None = Query(default=None),
+    diet: str = Query(default=""),
+):
+    """Foods rich in one nutrient: the Food Cache ranked first, then the
+    bundled national tables (numa_app/services/rich_in.py). Nothing is
+    written here; "Add to cache" posts to /analysis/rich-in/add."""
+    choices = [(k, lbl) for k, lbl in _rich_in.choices() if k not in _hidden_nutrients()]
+    keys = {k for k, _ in choices}
+    nutrient = nutrient if nutrient in keys else ""
+    basis = basis if basis in _rich_in.BASES else "kcal"
+    if nutrient == "calories":
+        basis = "g"
+    hide_concentrated = "1" in hide   # the form sends "0" always, plus "1" when ticked
+    limit = limit if limit in _RICH_IN_LIMITS else 25
+    # The saved dietary preference (Settings → 3) unless this page's own
+    # switch picked another; the switch never changes the setting.
+    saved_diet = _current_diet_pref()
+    diet = diet if diet in _VALID_DIET_PREFS else saved_diet
+    words = name.lower().split()
+    ctx = {"choices": choices, "nutrient": nutrient, "basis": basis, "hide": hide_concentrated,
+           "name": name, "limit": limit, "limits": _RICH_IN_LIMITS,
+           "min_kcal": _rich_in.MIN_KCAL_PER_100G, "cache_rows": [], "bundled_rows": [],
+           "added_food": None, "source_names": dict(_RICH_IN_TABLES),
+           "diet": diet, "saved_diet": saved_diet, "diet_labels": _DIET_LABELS}
+    with _db.get_db() as conn:
+        if added is not None:
+            row = _db.get_cached_food(conn, added)
+            if row:
+                code = _classify_food_id(row["fdc_id"])
+                ctx["added_food"] = {"fdc_id": row["fdc_id"], "name": row["name"],
+                                     "code": code[0] if code else ""}
+        if not nutrient:
+            return templates.TemplateResponse(request, "analysis_rich_in.html", ctx)
+        rows = [r for r in _db.list_cached_foods(conn) if not _db.is_version_id(r["fdc_id"])]
+        cached_ids = {r["fdc_id"] for r in rows}
+        skipped: list[dict] = []
+        cache_rows = _rich_in.rank(_rich_in.cache_foods(rows), nutrient, basis, limit=limit,
+                                   hide_concentrated=hide_concentrated, name_words=words,
+                                   skipped=skipped, diet_pref=diet)
+        for r in cache_rows:
+            code = _classify_food_id(r["fdc_id"])
+            r["code"], r["source_label"] = code if code else ("", "")
+    bundled = [f for f in _rich_in_bundled_foods() if f["fdc_id"] not in cached_ids]
+    ctx.update({
+        "cache_rows": cache_rows,
+        "bundled_rows": _rich_in.rank(bundled, nutrient, basis, limit=limit,
+                                      hide_concentrated=hide_concentrated, name_words=words,
+                                      skipped=skipped, diet_pref=diet),
+        "skipped": skipped,
+        "label": dict(choices)[nutrient],
+        "unit": _rich_in.unit_of(nutrient),
+        "bundled_total": len(bundled),
+    })
+    return templates.TemplateResponse(request, "analysis_rich_in.html", ctx)
+
+
+@app.post("/analysis/rich-in/add", response_class=RedirectResponse)
+def analysis_rich_in_add(fdc_id: int = Form(...), query: str = Form("")):
+    """Add one bundled-table food to the Food Cache, then back to the same
+    list, which now shows it with the cache's foods."""
+    from urllib.parse import urlencode
+    if not (_usda_local.has(fdc_id) or _food_ids_source_key(fdc_id) in _STATIC_SOURCE_MODULES):
+        raise HTTPException(status_code=400, detail="Not a bundled-table food")
+    _get_or_cache_source_food(fdc_id)
+    params = [(k, v) for k, v in parse_qsl(query) if k != "added"] + [("added", str(fdc_id))]
+    return RedirectResponse("/analysis/rich-in?" + urlencode(params), status_code=303)

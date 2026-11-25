@@ -97,7 +97,8 @@ replaced or cut down foods and recipes. Nothing is saved or changed &mdash; your
   {% elif not result.dates %}
   <p class="muted">No meals matched the selected {% if mode == "ids" %}meal IDs{% else %}dates ({% for a, b in ranges %}{{ a }}{% if b != a %} to {{ b }}{% endif %}{% if not loop.last %}; {% endif %}{% endfor %}){% endif %}.</p>
   {% else %}
-  <hr style="margin:1.5em 0 0 0">
+  <hr style="margin:1.5em 0 0.75em 0">
+  {{ _wc.result_actions("meals", query, apply_problems, "/analysis/whatif/export.csv") }}
   <h3 class="mb-2">Average per day, before and after
     <small class="muted fw-normal" style="font-size:0.875rem">({{ result.meals }} meal(s) on {{ result.dates|length }} day(s), {{ result.dates[0] }}{% if result.dates|length > 1 %} to {{ result.dates[-1] }}{% endif %})</small>
   </h3>
@@ -137,7 +138,6 @@ replaced or cut down foods and recipes. Nothing is saved or changed &mdash; your
   {% else %}
   <p class="muted">No changes entered yet &mdash; the table shows your current averages.</p>
   {% endif %}
-  {{ _wc.result_actions("meals", query, apply_problems, "/analysis/whatif/export.csv") }}
 
   <div class="table-responsive mb-3">
     <table class="table table-sm table-bordered mb-1" style="max-width:60rem">

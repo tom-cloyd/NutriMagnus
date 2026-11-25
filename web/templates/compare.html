@@ -122,7 +122,7 @@
 <form method="get" action="/compare" class="mb-2" id="compare-search-form" data-online-search data-search-form>
   <input type="hidden" name="items" value="{{ items_str }}">{% if return_to %}<input type="hidden" name="return_to" value="{{ return_to }}">{% endif %}
   <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
-    <div class="input-group" style="max-width:36rem">
+    <div class="input-group search-row" style="max-width:36rem">
       <input type="text" data-ak="i" class="form-control" name="search"
              value="{{ search }}"
              placeholder="Search for a food or recipe to add…" title="Type part of a name, or an exact code such as U171477, UD4 or R21 (or a cached food&rsquo;s FDC ID number, or a 12/13-digit barcode) to go straight to that one food or recipe" autofocus>
