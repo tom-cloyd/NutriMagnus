@@ -926,6 +926,33 @@
   })();
   </script>
   <script>
+  // "Show them for this search" / "apply it again" in a food search's
+  // dietary-preference note (_excluded_note.html): tell the server which
+  // search to show whatever the preference (data-diet-bypass; "" = none),
+  // then re-run the search — through the search form whose box holds it
+  // (or the page's only search form), else by reloading the page.
+  (function () {
+    function norm(s) {
+      return s.split(/\s+/).filter(function (w) { return w && w.charAt(0) !== '!'; }).join(' ').toLowerCase();
+    }
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-diet-bypass]');
+      if (!btn) return;
+      btn.disabled = true;
+      var body = new URLSearchParams({q: btn.getAttribute('data-diet-bypass')});
+      fetch('/search/diet-bypass', {method: 'POST', body: body}).then(function () {
+        var want = norm(btn.getAttribute('data-query') || '');
+        var forms = Array.prototype.slice.call(document.querySelectorAll('form[data-search-form]'));
+        var form = forms.filter(function (f) {
+          return Array.prototype.some.call(f.querySelectorAll('input[type="text"], input[type="search"]'),
+            function (box) { return norm(box.value) === want; });
+        })[0] || (forms.length === 1 ? forms[0] : null);
+        if (form) form.requestSubmit(); else location.reload();
+      }).catch(function () { btn.disabled = false; });
+    });
+  })();
+  </script>
+  <script>
   // "Online search in progress…" for search forms marked data-online-search,
   // whose next page waits on USDA / Open Food Facts / CNF before it renders.
   // Shown on submit beside the form's search button, only when the query box

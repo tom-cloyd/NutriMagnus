@@ -3322,6 +3322,15 @@ class _SearchResults(list):
     # (Settings → 3; _drop_off_diet), and that preference's label.
     hidden_by_diet: int = 0
     diet_label: str = ""
+    # True when the preference hid every food matching all the query's
+    # words, leaving only partial matches ("eggs whole" under Plant-based
+    # only showed whole wheat breads): the note then sits in a warning box
+    # with a "show them for this search" button. `diet_bypassed`: this
+    # search is the one shown regardless of the preference
+    # (_diet_bypass_query). `query`: the search, for that button.
+    diet_hid_best: bool = False
+    diet_bypassed: bool = False
+    query: str = ""
     # The word-order offer (_reverse_offer.html): `reverse_offer` is the
     # query to suggest, its words reversed ("" = no offer); `also` is the
     # second query whose online rows were appended (rows marked "also").
@@ -3398,7 +3407,9 @@ def _run_food_search(query: str, source: list[str], limit: int, *, sort: str | N
                                                           sources=source, limit=limit)
     results, hidden = _drop_excluded(results, excluded, source)
     diet = _current_diet_pref()
-    results, hidden_diet = _drop_off_diet(results, diet, source)
+    bypassed = diet != "all" and _diet_bypassed(query)
+    words = (_strip_meta_words(query) if clean_query else query).lower().split()
+    results, hidden_diet, hid_best = _drop_off_diet(results, "all" if bypassed else diet, source, words)
     results = _sort_search_results(results, query, sort)
     if aa_first:
         results.sort(key=lambda r: r.get("aa") not in ("✓", "~✓"))   # stable: keeps relevance order
@@ -3412,7 +3423,7 @@ def _run_food_search(query: str, source: list[str], limit: int, *, sort: str | N
                                               exclude_ids, also_query, "relevance", sources=source, limit=limit)
         extra, also_hidden = _drop_excluded(extra, list(dict.fromkeys(excluded + also_excluded)), source)
         hidden += also_hidden
-        extra, also_hidden_diet = _drop_off_diet(extra, diet, source)
+        extra, also_hidden_diet, _hid = _drop_off_diet(extra, "all" if bypassed else diet, source, [])
         hidden_diet += also_hidden_diet
         extra = _filter_search_results_by_source(extra, source)
         if limit:
@@ -3425,18 +3436,55 @@ def _run_food_search(query: str, source: list[str], limit: int, *, sort: str | N
         out.reverse_offer = _reverse_offer_query(_strip_meta_words(query) if clean_query else query, excluded)
     out.hidden_by_exclusion, out.excluded = hidden, excluded
     out.hidden_by_diet, out.diet_label = hidden_diet, _DIET_LABELS.get(diet, "")
+    out.diet_hid_best, out.diet_bypassed, out.query = hid_best, bypassed, query
     return out
 
 
-def _drop_off_diet(rows: list[dict], diet: str, source: list[str]) -> tuple[list[dict], int]:
+# "Show them for this search" (the warning in _excluded_note.html): the one
+# query, normalized, whose searches skip the dietary preference. Searching
+# anything else clears it, so it lasts exactly as long as "this search".
+# Kept in the server, not the URL, because every search screen fetches its
+# rows its own way (meal.html, base.html's [data-search-results], ...).
+_diet_bypass_query: str = ""
+
+
+def _norm_query(query: str) -> str:
+    return " ".join(query.lower().split())
+
+
+def _diet_bypassed(query: str) -> bool:
+    """Whether `query` is the search shown regardless of the dietary
+    preference; a different query clears that search."""
+    global _diet_bypass_query
+    if not _diet_bypass_query:
+        return False
+    if _norm_query(query) == _diet_bypass_query:
+        return True
+    _diet_bypass_query = ""
+    return False
+
+
+@app.post("/search/diet-bypass")
+def search_diet_bypass(q: str = Form("")):
+    """Show search `q`'s foods whatever the dietary preference (q="" puts
+    the preference back). The page then re-runs its search."""
+    global _diet_bypass_query
+    _diet_bypass_query = _norm_query(_search_ranking.split_excluded_words(q)[0])
+    return Response(status_code=204)
+
+
+def _drop_off_diet(rows: list[dict], diet: str, source: list[str],
+                   words: list[str]) -> tuple[list[dict], int, bool]:
     """(rows without the foods that don't fit dietary preference `diet`, how
-    many of those the Source filter would have shown). Judged by
-    diet_filter.kind() from the name, plus USDA's food group for a food in
-    the bundled USDA table. Recipes are the user's own and always kept (a
-    name like "Not-chicken soup" would fool the name check); so is a food
-    found by its typed code or barcode, which never reaches here."""
+    many of those the Source filter would have shown, whether it hid every
+    food whose name has all of `words` — the foods the search was after —
+    and kept none). Judged by diet_filter.kind() from the name, plus USDA's
+    food group for a food in the bundled USDA table. Recipes are the user's
+    own and always kept (a name like "Not-chicken soup" would fool the name
+    check); so is a food found by its typed code or barcode, which never
+    reaches here."""
     if diet == "all":
-        return rows, 0
+        return rows, 0, False
     kept, dropped = [], []
     for r in rows:
         fid = r.get("fdc_id")
@@ -3446,7 +3494,13 @@ def _drop_off_diet(rows: list[dict], diet: str, source: list[str]) -> tuple[list
         category = _usda_local.category_of(fid) if isinstance(fid, int) and fid > 0 else None
         fits = _diet_filter.allowed(_diet_filter.kind(r.get("name", ""), category), diet)
         (kept if fits else dropped).append(r)
-    return kept, len(_filter_search_results_by_source(dropped, source))
+    dropped = _filter_search_results_by_source(dropped, source)
+
+    def full(r: dict) -> bool:
+        low = (r.get("name") or "").lower()
+        return all(_search_ranking.word_in_name(w, low) for w in words)
+    hid_best = bool(words) and any(map(full, dropped)) and not any(map(full, kept))
+    return kept, len(dropped), hid_best
 
 
 def _drop_excluded(rows: list[dict], excluded: list[str], source: list[str]) -> tuple[list[dict], int]:

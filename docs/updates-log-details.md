@@ -8,6 +8,28 @@ Newest first. Entries made after a release are at the top, above the first "Rele
 
 <!-- Insert new updates below here -->
 
+#### November 25 updates
+
+**PROGRAM: HIDDEN-BY-DIET NOTE AT THE TOP, WITH "SHOW THEM FOR THIS SEARCH"**
+
+A food search now says at the top of its results, not the bottom, how many foods your dietary preference hid, with a button that shows them for that one search without changing the setting. When the preference hid every food matching all the words you typed, leaving only partial matches, a yellow box says so. [learn more...](#search-diet)
+
+<!--
+```
+Scope: web/backend.py (_run_food_search, _drop_off_diet, _diet_bypass_query,
+POST /search/diet-bypass), web/templates/_excluded_note.html (new diet_note
+macro, first row of every results table), the eight *_rows.html result
+templates, base.html ([data-diet-bypass] click handler).
+Reported 2026-11-25: "eggs whole" on Plant-based only showed whole wheat
+breads; every egg was hidden and the note saying so was the last of ~50 rows.
+_drop_off_diet now also reports whether it hid every row whose name has all
+the query's words and kept none (diet_hid_best), which turns the note into a
+warning box. The bypass is one normalized query held in the server (not the
+URL, since each screen fetches its rows its own way); a search for any other
+query clears it.
+```
+-->
+
 #### November 24 updates
 
 **PROGRAM: FOOD SEARCHES FOLLOW YOUR DIETARY PREFERENCE**

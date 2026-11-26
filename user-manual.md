@@ -1,6 +1,6 @@
 # NutriMagnus User Manual
 
-*Updated 2026-11-24:1956* / Reading time: 8 hours, 22 minutes
+*Updated 2026-11-25:1521* / Reading time: 8 hours, 22 minutes
 
 *Last full audit: 2026-11-10* / [Disclaimer](/disclaimer)
 
@@ -2587,7 +2587,7 @@ A read-only table of your targets, worked out from your profile: calories, prote
 
 *Search terms: diet preference, vegan, filter foods.*
 
-Which foods NuMa offers: in every food search, in complement suggestions, and on [Foods Rich In](#rich-in) (which starts from it and has its own switch). A search ends with a line saying how many foods it hid, such as "3 foods hidden by your dietary preference (Vegetarian)", with a link back here. Your recipes are always shown, and a food you search for by its code (U171477) or barcode is always found. NuMa judges each food from its name and, for a [USDA](#gloss-usda) food, its food group, so a dish whose name doesn't mention an animal ingredient (a cake made with eggs) may still appear ([more](#rich-in)).
+Which foods NuMa offers: in every food search, in complement suggestions, and on [Foods Rich In](#rich-in) (which starts from it and has its own switch). A search begins with a line saying how many foods it hid, such as "3 foods hidden by your dietary preference (Vegetarian)", with a link back here and a button that shows them for that one search ([more](#search-diet)). Your recipes are always shown, and a food you search for by its code (U171477) or barcode is always found. NuMa judges each food from its name and, for a [USDA](#gloss-usda) food, its food group, so a dish whose name doesn't mention an animal ingredient (a cake made with eggs) may still appear ([more](#rich-in)).
 
 | Option | Setting | Includes |
 |---|---|---|
@@ -2980,7 +2980,7 @@ The rest of this section is about the order results come in.
 
 **Excluding words.**{: #search-exclude} Put `!` before a word to drop every result whose name has it: `beans red !kidney cooked` finds cooked red beans that aren't kidney beans; `beans !kidney !pinto` drops both. An excluded word matches the way a searched one does, doesn't affect ranking, and isn't sent online. A search of only `!` words shows nothing; a list filter of only `!` words (`!kidney`) keeps everything else. When `!` words hide results, a line says how many ("6 matches hidden by `!kidney`"), so a source showing nothing isn't mistaken for one that found nothing. (In [USDA](#gloss-usda) every cooked red bean is a kidney bean, so `beans red cooked !kidney` shows no USDA rows.) It works in every food and recipe search box and every list filter.
 
-**Your dietary preference**{: #search-diet} also applies: with Vegetarian or Plant-based only chosen in [Settings → 3](#diet), foods that don't fit it are left out, and the list ends with a line saying how many, with a link to change it. Recipes aren't affected, and a food searched for by its code or barcode is always found.
+**Your dietary preference**{: #search-diet} also applies: with Vegetarian or Plant-based only chosen in [Settings → 3](#diet), foods that don't fit it are left out, and the first line of the results says how many, with a link to change it and a **show them for this search** button, which shows every food for this one search without changing your setting (searching for anything else applies the preference again; **apply it again** does so at once). When the preference hid every food that matches all the words you typed, so that only partial matches are left (searching `eggs whole` on Plant-based only would otherwise show only whole wheat breads), that line becomes a yellow box saying so. Recipes aren't affected, and a food searched for by its code or barcode is always found.
 
 **Trying the words in another order.**{: #search-word-order} [USDA](#gloss-usda)'s search strongly favors names holding your words *in the order sent*. Branded products are named as people talk ("small red beans"), the reverse of most-important-first, so `beans red small` misses many that `small red beans` finds. So after a search including USDA, the end of the results offers your words reversed, in a box you can edit. **Add its results below these** (the default, offered when the first search found something in USDA) adds what the second search found, under *Also found by searching ...*; **Replace these results with its results** searches for it instead. Your `!` words apply to both. NuMa doesn't run it by itself, since it's another request to USDA.
 
@@ -6405,7 +6405,7 @@ SUMMARY:
 * USDA's SR Legacy and Foundation Foods (8,200 foods, most with amino acids) now come with NuMa: searched and used offline, no API key
 * A search with no internet still shows everything on your computer, and says which online sources need a connection
 * No USDA API key needed: NuMa suggests one only if a search reaches the built-in key's limit
-* Food searches follow your dietary preference, and say how many foods they hid
+* Food searches follow your dietary preference, say at the top how many foods they hid, and can show them for one search
 
 DETAILS:
 
@@ -6431,10 +6431,12 @@ DETAILS:
 * You no longer need a USDA API key of your own: if a search reaches the limit of USDA's built-in demonstration key (about 30 requests an hour, 50 a day, per internet connection), a box at the top of the page says so, suggests a free key and links to Settings → 6; until then NuMa never asks.
 * Foods rich in… shows only foods that fit your dietary preference (judged from each food's name and USDA food group), with a switch for the page that never changes the setting; its Nutrient list has the cursor on opening and Alt+Shift+I returns to it.
 * Food searches now follow your dietary preference (Settings → 3): with Vegetarian or Plant-based only chosen, foods that don't fit are left out and the list says how many, with a link to the setting; your recipes, and a food searched for by its code or barcode, always show.
+* That line is the first of the results, with a Show them for this search button, which shows every food for that one search without changing the setting; when the preference hid every food matching all the words typed, leaving only partial matches, it is a yellow warning box instead.
 * Both What-if pages put the Save this scenario / Download CSV / Apply these changes for real bar at the top of the results, right under the form, instead of between the list of changes and the table, where it was easy to miss.
 
 **Every change in this release, newest first:**
 
+- **15.** A food search now says at the top, not the bottom, how many foods your dietary preference hid, with a button to show them for that one search; when the preference hid every food matching all your words, a yellow box says so. [learn more...](#search-diet)
 - **14.** Food searches now follow your dietary preference (Settings → 3): with Vegetarian or Plant-based only chosen, foods that don't fit are left out, and the list says how many were hidden. Your recipes, and a food searched for by its code, always show. [learn more...](#search-diet)
 - **13.** You don't need a USDA API key of your own: NuMa tells you if one would help, which happens only when a search reaches the limit of USDA's built-in demonstration key (about 30 searches an hour). [learn more...](#food-data)
 - **12.** A search with no internet connection still shows everything on your computer, and a box at the top of the page says which online sources couldn't be reached and that they need an internet connection. [learn more...](#search-offline)

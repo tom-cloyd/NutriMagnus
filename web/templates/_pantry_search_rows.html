@@ -2,6 +2,7 @@
    /search-rows/pantry (full merged set, which replaces the tbody). #}
 {% import "_reverse_offer.html" as _ro %}
 {% import "_row_toggles.html" as _rt %}
+{% import "_excluded_note.html" as _xn %}{{ _xn.diet_note(search_results, 8) }}
     {% set ns = namespace(seen_local=false, divider_shown=false, partial_shown=false) %}
     {% for r in search_results %}
       {% if is_local_source(r.source) %}{% set ns.seen_local = true %}{% endif %}

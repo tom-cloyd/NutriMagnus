@@ -1,16 +1,35 @@
-{# Last rows of a search-results table: how many foods the dietary
-   preference (Settings → 3) hid, and how many matches the query's "!word"
-   terms removed — "6 matches hidden by !kidney" — so a source whose every
-   match was excluded doesn't look like a source that found nothing.
-   `results` is _run_food_search's _SearchResults (a plain list has no
-   count, and shows nothing). Classed search-group-divider so row counters
-   skip it; no data-row-key, so the row-swap scripts don't count it either. #}
+{# What a food search left out, so missing foods don't look like foods
+   that were never found. `results` is _run_food_search's _SearchResults
+   (a plain list has no counts, and shows nothing). Rows are classed
+   search-group-divider so row counters skip them; no data-row-key, so the
+   row-swap scripts don't count them either.
+
+   diet_note(results, colspan): the FIRST row of a results table — how many
+   foods the dietary preference (Settings → 3) hid. At the top because at
+   the bottom of 50 rows it went unseen (2026-11-25: "eggs whole" under
+   Plant-based only showed whole wheat breads, and the note saying why was
+   the last row). When the preference hid every food matching all the
+   search's words (results.diet_hid_best) it's a warning box with a button
+   that shows them for this search only (backend /search/diet-bypass;
+   base.html's [data-diet-bypass] script re-runs the search).
+
+   note(results, colspan): the last row — how many matches the query's
+   "!word" terms removed ("6 matches hidden by !kidney"), so a source whose
+   every match was excluded doesn't look like one that found nothing. #}
+{% macro diet_note(results, colspan) -%}
+{% set nd = results.hidden_by_diet | default(0) %}
+{% if results.diet_bypassed | default(false) %}
+<tr class="search-group-divider search-excluded-note search-diet-note"><td colspan="{{ colspan }}"><small class="text-warning">Showing every food for this search, including those outside your dietary preference ({{ results.diet_label }}) · <button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-diet-bypass="" data-query="{{ results.query }}">apply it again</button></small></td></tr>
+{% elif nd and results.diet_hid_best | default(false) %}
+<tr class="search-group-divider search-excluded-note search-diet-note"><td colspan="{{ colspan }}"><div class="alert alert-warning py-2 px-3 mb-0 small"><strong>Your dietary preference ({{ results.diet_label }}) hid every food matching all of “{{ results.query }}”</strong> ({{ nd }} food{{ "s" if nd != 1 }} hidden). The results below only partly match your search.
+<div class="mt-1"><button type="button" class="btn btn-sm btn-warning" data-diet-bypass="{{ results.query }}" data-query="{{ results.query }}">Show them for this search</button> <a href="/settings#diet-preferences" class="ms-2">change your preference</a></div></div></td></tr>
+{% elif nd %}
+<tr class="search-group-divider search-excluded-note search-diet-note"><td colspan="{{ colspan }}"><small class="muted">{{ nd }} food{{ "s" if nd != 1 }} hidden by your dietary preference ({{ results.diet_label }}) · <button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-diet-bypass="{{ results.query }}" data-query="{{ results.query }}">show them for this search</button> · <a href="/settings#diet-preferences">change it</a></small></td></tr>
+{% endif %}
+{%- endmacro %}
+
 {% macro note(results, colspan) -%}
 {% set n = results.hidden_by_exclusion | default(0) %}
-{% set nd = results.hidden_by_diet | default(0) %}
-{% if nd %}
-<tr class="search-group-divider search-excluded-note search-diet-note"><td colspan="{{ colspan }}"><small class="muted">{{ nd }} food{{ "s" if nd != 1 }} hidden by your dietary preference ({{ results.diet_label }}) · <a href="/settings#diet-preferences">change it</a></small></td></tr>
-{% endif %}
 {% if n %}
 <tr class="search-group-divider search-excluded-note"><td colspan="{{ colspan }}"><small class="muted">{{ n }} match{{ "es" if n != 1 }} hidden by {% for w in results.excluded %}<code>!{{ w }}</code>{{ ", " if not loop.last }}{% endfor %}</small></td></tr>
 {% endif %}

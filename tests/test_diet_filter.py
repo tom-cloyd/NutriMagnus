@@ -129,6 +129,45 @@ def test_usda_food_group_decides_when_the_name_does_not(client) -> None:
     import usda_local
     frank = next(f for f in usda_local.all_foods() if f["category"] == "Sausages and Luncheon Meats"
                  and F.kind(f["name"]) == F.PLANT)          # a name that says nothing meaty
-    rows, hidden = backend._drop_off_diet([{"fdc_id": frank["fdc_id"], "name": frank["name"],
-                                            "source": "usda"}], "vegetarian", ["usda"])
+    rows, hidden, _hid_best = backend._drop_off_diet([{"fdc_id": frank["fdc_id"], "name": frank["name"],
+                                                       "source": "usda"}], "vegetarian", ["usda"], [])
     assert rows == [] and hidden == 1
+
+
+def _off_diet_eggs(client, monkeypatch):
+    """Plant-based only, two eggs and a whole wheat bread in the cache."""
+    import usda as _usda
+    from web import backend
+    monkeypatch.setattr(_usda, "search_foods", lambda *a, **k: [])
+    monkeypatch.setattr(backend, "_diet_bypass_query", "")
+    _cache(990111, "Zzq egg, whole, raw")
+    _cache(990112, "Zzq egg, whole, fried")
+    _cache(990113, "Zzq bread, whole wheat")
+    client.post("/settings/diet", data={"diet_pref": "plant_only"})
+
+
+def test_the_diet_note_comes_before_the_results(client, monkeypatch) -> None:
+    # Reported 2026-11-25: at the bottom of ~50 rows the note went unseen.
+    _off_diet_eggs(client, monkeypatch)
+    html = _search(client, "zzq whole")
+    assert html.index("hidden by your dietary preference") < html.index("Zzq bread, whole wheat")
+
+
+def test_hiding_every_full_match_is_a_warning_with_a_way_round(client, monkeypatch) -> None:
+    _off_diet_eggs(client, monkeypatch)
+    # "zzq egg whole" matched only eggs, and all of them were hidden.
+    html = _search(client, "zzq egg whole")
+    assert "hid every food matching all of “zzq egg whole”" in html
+    assert "Zzq egg" not in html.split("</tr>", 1)[1]
+    # A search whose full matches weren't all hidden gets the quiet note.
+    quiet = _search(client, "zzq whole")
+    assert "hid every food matching" not in quiet and "2 foods hidden by your dietary preference" in quiet
+
+
+def test_show_them_for_this_search_lasts_until_another_search(client, monkeypatch) -> None:
+    _off_diet_eggs(client, monkeypatch)
+    assert client.post("/search/diet-bypass", data={"q": "Zzq  EGG whole !fried"}).status_code == 204
+    html = _search(client, "zzq egg whole")
+    assert "Zzq egg, whole, raw" in html and "apply it again" in html
+    _search(client, "zzq bread")                      # a different search ends it
+    assert "Zzq egg, whole, raw" not in _search(client, "zzq egg whole")
