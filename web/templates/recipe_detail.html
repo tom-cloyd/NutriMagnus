@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% import "_ul_column.html" as _ul %}
 {% import "_rda_goal_column.html" as _rdagoal %}
+{% import "_dcp_goal_pct.html" as _dcpgoal %}
 {% import "_rda_definition_footer.html" as _rda_note %}
 {% import "_rda_legend.html" as _rda_legend %}
 {% import "_dcp_footnote.html" as _dcp_note %}
@@ -691,7 +692,7 @@
   {% if s.grad_steps %}
   <p class="mb-1"><strong>{{ verb }} (graduated):</strong></p>
   <table class="table table-sm mb-1" style="max-width:36rem">
-    <thead><tr><th>Amount</th><th>Digestible<br>protein added</th><th>DCP<br>achieved</th><th>%<br>increase</th>{% if recipe.servings and recipe.servings > 1 %}<th>Single<br>serving DCP</th>{% endif %}</tr></thead>
+    <thead><tr><th>Amount</th><th>Digestible<br>protein added</th><th>DCP<br>achieved</th><th>%<br>increase</th>{% if recipe.servings and recipe.servings > 1 %}<th>Single<br>serving DCP</th>{% endif %}{{ _dcpgoal.head(protein_adequacy) }}</tr></thead>
     <tbody>
     {% for step in s.grad_steps %}
     <tr{% if loop.last %} class="table-success"{% endif %}>
@@ -702,6 +703,7 @@
       {% if recipe.servings and recipe.servings > 1 %}
       <td class="muted">{% if step.dcp is not none %}{{ "%.1f"|format(step.dcp / recipe.servings) }}&thinsp;g{% else %}—{% endif %}</td>
       {% endif %}
+      {{ _dcpgoal.cell(step.dcp, protein_adequacy) }}
     </tr>
     {% endfor %}
     </tbody>

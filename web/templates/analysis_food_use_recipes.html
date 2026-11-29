@@ -127,8 +127,8 @@
   </p>
   <p class="muted mb-2">
     <small><strong>How:</strong> tick the <strong>Replace</strong> box beside the food or recipe in the table below
-    (once you've searched), then start typing the name of its replacement in the <strong>Replace it with</strong> box
-    here and pick it from the list. A replacement has to be in your Food Cache or Recipes already — to use a food
+    (once you've searched), then tick its replacement in the <strong>Replace with</strong> column, or start typing
+    its name in the <strong>Replace it with</strong> box here and pick it from the list. A replacement has to be in your Food Cache or Recipes already — to use a food
     you've never added, find it with <a href="/food/search">Food Search</a> first
     (Back returns here). If you already know the codes, you can type them straight into the code boxes instead.</small>
   </p>
@@ -158,6 +158,7 @@
       <thead class="table-light">
         <tr>
           <th class="text-center" title="Tick a food or recipe to replace it with another one in every recipe selected above. The Substitute panel then opens, where you search for the replacement by name.">Replace</th>
+          {{ _rp.with_header("food or recipe") }}
           <th>Food / Recipe</th>
           <th>Code</th>
           <th class="num-col">Recipes used in</th>
@@ -174,6 +175,7 @@
         <tr>
           {{ _rp.cell(r, is_replace_target, r.direct_recipes, "recipe(s) that list it directly",
                       "Only used inside sub-recipes that aren't part of this selection, so it can't be replaced here: change it in that sub-recipe, or add the sub-recipe to the selection.") }}
+          {{ _rp.with_cell(r, new_code) }}
           <td>
             {% if r.kind == "recipe" %}
               {% if r.recipe_id %}<a href="/recipe/{{ r.recipe_id }}"><strong>{{ r.name }}</strong></a>

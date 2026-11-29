@@ -22,6 +22,11 @@ if fuser 8000/tcp &>/dev/null 2>&1; then
     done
 fi
 
+# Keep the previous run's log as web-server.log.1 rather than wiping it:
+# after a failure, relaunching from the menu was destroying the one record
+# of what went wrong (2026-11-28).
+[ -f "$LOG" ] && mv -f "$LOG" "$LOG.1"
+
 # Install anything requirements.txt lists that this laptop's .venv lacks.
 # Done after the old server has stopped, so packages never change underneath
 # it. A failure (offline, say) warns but doesn't block the launch: everything

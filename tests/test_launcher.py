@@ -158,3 +158,57 @@ def test_app_window_profile_is_numa_own(monkeypatch, tmp_path) -> None:
     monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
     assert launcher._app_window_profile("/usr/bin/google-chrome") == \
         tmp_path / ".config" / "numa" / "browser-profile"
+
+
+def test_browser_is_started_cut_loose_from_numa(monkeypatch) -> None:
+    """Sharing NuMa's terminal session, the snap Chromium showing NuMa's
+    window crashed on the hang-up when that session ended, as it does during
+    Restart NuMa now (2026-11-22, -27, -28). It must get a session of its own
+    and no terminal input."""
+    monkeypatch.setattr(launcher, "_resolve_executable", {"chromium": "/snap/bin/chromium"}.get)
+    monkeypatch.setattr(launcher, "_platform_browser_paths", lambda name: [])
+    monkeypatch.setattr(launcher, "_preferred_browser_pref", lambda: "")
+    monkeypatch.setattr(launcher, "_detect_running_browsers", lambda: ["chromium"])
+    monkeypatch.setattr(launcher, "_ensure_linux_window_entry", lambda window_id: None)
+    monkeypatch.setattr(launcher, "_app_window_profile", lambda app: _FakeProfile())
+    for own_window in (True, False):
+        monkeypatch.setattr(launcher, "_app_window_pref", lambda: own_window)
+        launched = []
+        monkeypatch.setattr(launcher.subprocess, "Popen",
+                            lambda cmd, **kw: launched.append(kw))
+        launcher._pick_and_open_browser("http://127.0.0.1:8000")
+        kw = launched[0]
+        assert kw["stdin"] is launcher.subprocess.DEVNULL
+        if launcher.sys.platform != "win32":
+            assert kw["start_new_session"] is True
+
+
+def test_replace_takes_the_port_without_asking(monkeypatch) -> None:
+    """Restart NuMa now passes --replace: even with a terminal on stdin, the
+    launcher must not stop to ask "Kill the existing process?" (no one sees
+    the question), but stop the old server and carry on."""
+    busy = launcher._bind_socket("127.0.0.1", 0)
+    port = busy.getsockname()[1]
+
+    class _Carried(Exception):
+        pass
+
+    def _no_bind(host, p):
+        raise _Carried
+
+    killed = []
+    monkeypatch.setattr(launcher.sys, "argv", ["launcher.py", "--port", str(port),
+                                               "--no-browser", "--replace"])
+    monkeypatch.setattr(launcher.sys.stdin, "isatty", lambda: True, raising=False)
+    monkeypatch.setattr("builtins.input", lambda *a: (_ for _ in ()).throw(AssertionError("asked")))
+    monkeypatch.setattr(launcher.subprocess, "run", lambda cmd, **kw: killed.append(cmd))
+    monkeypatch.setattr(launcher.time, "sleep", lambda s: None)
+    monkeypatch.setattr(launcher, "_bind_socket", _no_bind)
+    try:
+        try:
+            launcher.main()
+        except _Carried:
+            pass
+    finally:
+        busy.close()
+    assert killed, "the old server was not stopped"

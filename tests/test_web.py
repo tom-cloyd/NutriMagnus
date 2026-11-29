@@ -2144,6 +2144,29 @@ def test_summary_trend_averages_across_logged_days(client: TestClient, cached_fo
     assert resp.status_code == 200
 
 
+def test_complement_graduated_table_shows_daily_dcp_goal_column(client: TestClient) -> None:
+    """The graduated complement tables end with a "% daily DCP goal" column,
+    on the meal page and on a food's page (whose context had no daily goal
+    before the column was added); its header names the goal it divides by."""
+    low_lysine = dict(SAMPLE_NUTRIENTS)
+    low_lysine["aa_lysine_g"] = 0.6
+    fdc_id = 900004
+
+    with _db.get_db() as conn:
+        conn.execute(
+            "INSERT OR REPLACE INTO foods (fdc_id, name, data_type, nutrients_json) VALUES (?, ?, ?, ?)",
+            (fdc_id, "Low-lysine test food", "SR Legacy", json.dumps(low_lysine)),
+        )
+        meal_id = _db.meal_create(conn, "Lunch", datetime.date.today().isoformat())
+        _db.meal_add_food(conn, meal_id, fdc_id, "Low-lysine test food", 150.0, "g")
+
+    for url in (f"/meal/{meal_id}", f"/food/{fdc_id}"):
+        resp = client.get(url)
+        assert resp.status_code == 200
+        assert "% daily<br>DCP goal</th></tr></thead>" in resp.text, url
+        assert re.search(r'<th title="(Your|The) [\d.]+ g (daily|standard adult) DCP goal', resp.text), url
+
+
 def test_meal_complement_sort_toggle_and_persistence(client: TestClient) -> None:
     """comp_sort/diaas_sort query params reorder the meal's suggestion sections
     and are remembered on later requests that omit them (like other list sorts,
@@ -4708,12 +4731,44 @@ def test_food_use_replace_column_and_replacement_search(client: TestClient, cach
     page = client.get("/analysis/food-use?mode=range&ranges_raw=2026-07-01:2026-07-31").text
     assert f'class="form-check-input js-replace-pick" type="checkbox" value="U{cached_food["fdcId"]}"' in page
     assert f'value="R{rid}"' in page
-    assert 'value="U999003"' not in page  # only eaten inside the recipe
+    assert 'js-replace-pick" type="checkbox" value="U999003"' not in page  # only eaten inside the recipe
+    # ...but it can still be the replacement, like everything with a code
+    assert 'js-replace-with" type="checkbox" value="U999003"' in page
 
     hits = client.get("/analysis/food-use/replacement-search?q=peanut").json()["results"]
     codes = [h["code"] for h in hits]
     assert "U999003" in codes and f"R{rid}" in codes
     assert client.get("/analysis/food-use/replacement-search?q=p").json()["results"] == []
+
+
+def test_food_use_replace_with_column_fills_the_replacement(client: TestClient, cached_food: dict) -> None:
+    """Both Food Use pages have a Replace with column: a tick-box per row that
+    fills Replacement (code), as the Replace column fills Replace this (code).
+    After an error the code typed there comes back, with its row ticked."""
+    meal_id = int(
+        client.post("/meals/create", data={"name": "Lunch", "meal_date": "2026-07-20"}, follow_redirects=False)
+        .headers["location"].rsplit("/", 1)[-1]
+    )
+    client.post(f"/meal/{meal_id}/add",
+                data={"fdc_id": cached_food["fdcId"], "food_name": cached_food["name"], "portion_str": "150 g"},
+                follow_redirects=False)
+    code = f'U{cached_food["fdcId"]}'
+    base = "/analysis/food-use?mode=range&ranges_raw=2026-07-01:2026-07-31"
+    page = client.get(base).text
+    assert 'js-with-label">Replace<br>with' in page
+    assert f'js-replace-with" type="checkbox" value="{code}"' in page
+    assert "tickWith(item.code)" in page            # the name search ticks the row too
+    assert f'value="{code}" data-name="{cached_food["name"]}"\n           aria-label="Use' in page
+    ticked = client.get(base + f"&error=Nothing+changed&new_code={code}").text
+    assert f'value="{code}" data-name="{cached_food["name"]}"\n           aria-label="Use {cached_food["name"]} as the replacement" checked' in ticked
+
+    rid = int(client.post("/recipe/new", data={"name": "Bowl", "servings": "1"}, follow_redirects=False)
+              .headers["location"].split("/recipe/")[1].split("/")[0])
+    client.post(f"/recipe/{rid}/ingredient/add",
+                data={"fdc_id": cached_food["fdcId"], "food_name": cached_food["name"], "portion_str": "100 g"},
+                follow_redirects=False)
+    page = client.get(f"/analysis/food-use-recipes?mode=ids&recipe_ids={rid}").text
+    assert f'js-replace-with" type="checkbox" value="{code}"' in page
 
 
 def test_food_use_recipes_replace_column(client: TestClient, cached_food: dict, db_conn) -> None:
@@ -4743,7 +4798,8 @@ def test_food_use_recipes_replace_column(client: TestClient, cached_food: dict, 
     assert 'id="replacement-search"' in page
     assert f'js-replace-pick" type="checkbox" value="U{cached_food["fdcId"]}"' in page
     assert f'js-replace-pick" type="checkbox" value="R{inner}"' in page
-    assert 'value="U999004"' not in page
+    assert 'js-replace-pick" type="checkbox" value="U999004"' not in page
+    assert 'js-replace-with" type="checkbox" value="U999004"' in page
 
     page = client.get(f"/analysis/food-use-recipes?mode=ids&recipe_ids={outer},{inner}").text
     assert 'js-replace-pick" type="checkbox" value="U999004"' in page
@@ -5100,6 +5156,18 @@ def test_annotation_page_has_a_skip_beside_each_prompt(client: TestClient, cache
     # A deliberate visit (no next) asks nothing, so offers no Skip.
     page = client.get(f"/food/annotate/{fdc_id}").text
     assert 'id="gi-skip-btn"' not in page and 'id="diaas-skip-btn"' not in page
+
+
+def test_annotation_page_has_skip_annotation_at_top(client: TestClient, cached_food) -> None:
+    """"Skip annotation" sits at the top of the form box, before the GI field,
+    and leaves without saving: back to next, or to the list with no next."""
+    fdc_id = cached_food["fdcId"]
+    page = client.get(f"/food/annotate/{fdc_id}?next=/pantry").text
+    assert '<a href="/pantry" class="btn btn-sm btn-outline-secondary"\n       id="skip-annotation-btn"' in page
+    assert page.index('id="skip-annotation-btn"') < page.index('id="gi_estimate"')
+    page = client.get(f"/food/annotate/{fdc_id}").text
+    assert '<a href="/food/annotate" class="btn btn-sm btn-outline-secondary"\n       id="skip-annotation-btn"' in page
+    assert backend._annotation_prompt_needed(fdc_id) is True
 
 
 def test_skip_forever_suppresses_both_prompts(client: TestClient, cached_food) -> None:
@@ -9466,20 +9534,39 @@ class TestRestartNeeded:
     def test_restart_status_reports_the_running_version(self, client: TestClient) -> None:
         assert client.get("/restart-status").json() == {"version": backend.VERSION}
 
-    def test_schedule_restart_relaunches_without_a_browser(self, monkeypatch) -> None:
+    def _run_schedule_restart(self, monkeypatch, argv: list[str]) -> list[tuple]:
         launched, threads = [], []
-        monkeypatch.setattr(backend.sys, "argv", ["/x/web/launcher.py", "--port", "8001"])
+        monkeypatch.setattr(backend.sys, "argv", argv)
         import subprocess, threading
-        monkeypatch.setattr(subprocess, "Popen", lambda cmd, **kw: launched.append(cmd))
+        monkeypatch.setattr(subprocess, "Popen", lambda cmd, **kw: launched.append((cmd, kw)))
         monkeypatch.setattr(backend.os, "_exit", lambda code: None)
         monkeypatch.setattr(threading, "Thread", lambda target, daemon: threads.append(target) or type("T", (), {"start": lambda self: None})())
         import time
         monkeypatch.setattr(time, "sleep", lambda s: None)
         backend._schedule_restart()
         threads[0]()
-        cmd = launched[0]
+        return launched
+
+    def test_schedule_restart_relaunches_without_a_browser(self, monkeypatch) -> None:
+        cmd, _kw = self._run_schedule_restart(monkeypatch, ["/x/web/launcher.py", "--port", "8001"])[0]
         assert cmd[0] == backend.sys.executable and cmd[1].endswith("launcher.py")
-        assert cmd[2:] == ["--port", "8001", "--no-browser"]
+        assert cmd[2:] == ["--port", "8001", "--no-browser", "--replace"]
+
+    def test_restarted_launcher_is_cut_loose_from_the_terminal(self, monkeypatch) -> None:
+        """Started from a terminal, the new launcher used to inherit it: it
+        stopped to ask "Kill the existing process?" unseen, and died with the
+        terminal's session (2026-11-28). Now: its own session, no terminal
+        input, and its output kept in the restart log."""
+        import subprocess
+        cmd, kw = self._run_schedule_restart(
+            monkeypatch, ["/x/web/launcher.py", "--no-browser", "--replace"])[0]
+        assert cmd[2:] == ["--no-browser", "--replace"]      # not doubled up
+        assert kw["start_new_session"] is True
+        assert kw["stdin"] is subprocess.DEVNULL
+        assert kw["stderr"] is subprocess.STDOUT
+        assert kw["stdout"].name == str(backend._restart_log_path())
+        log = backend._restart_log_path().read_text(encoding="utf-8")
+        assert f"restart from {backend.VERSION}" in log
 
 
     def test_quit_stops_the_server_after_answering(self, client: TestClient, monkeypatch) -> None:
@@ -9928,6 +10015,42 @@ def test_claude_fetch_gi_only(client: TestClient, cached_food, db_conn) -> None:
     assert f'href="/food/annotate/{fid}"' in resp.text
     page = client.get(f"/food/annotate/{fid}")
     assert 'id="gi-claude-form"' in page.text and 'name="gi_only"' in page.text
+
+
+def test_claude_fetch_diaas_only(client: TestClient, cached_food, db_conn) -> None:
+    """The Annotate page's DIAAS research link asks for the DIAAS alone — no
+    nutrients, no GI — even when a DIAAS is already saved."""
+    fid = cached_food["fdcId"]
+    _db.upsert_food_annotation(db_conn, fid, diaas_estimate=0.5, diaas_source="x")
+    db_conn.commit()
+    resp = client.post("/food/cache/claude-fetch", data={"fdc_id": [fid], "diaas_only": "1"})
+    assert "also wanted: diaas (rule 10)" in resp.text
+    assert "provide only: no nutrient keys" in resp.text
+    assert "weight them by each one&#39;s share" in resp.text or "weight them by each one's share" in resp.text
+    assert 'name="gi_diaas"' not in resp.text
+    assert "Ask Claude AI for a DIAAS" in resp.text
+    assert f'href="/food/annotate/{fid}"' in resp.text
+    page = client.get(f"/food/annotate/{fid}")
+    assert 'id="diaas-claude-form"' in page.text and 'name="diaas_only"' in page.text
+    assert 'form="diaas-claude-form"' in page.text
+
+
+def test_claude_fetch_gi_and_diaas_together(client: TestClient, cached_food, db_conn) -> None:
+    """The Annotate page's "both" button asks for the GI and the DIAAS in one
+    prompt — no nutrients — even when both are already saved."""
+    fid = cached_food["fdcId"]
+    _db.upsert_food_annotation(db_conn, fid, gi_estimate=50.0, gi_source="x",
+                               diaas_estimate=0.5, diaas_source="x")
+    db_conn.commit()
+    resp = client.post("/food/cache/claude-fetch",
+                       data={"fdc_id": [fid], "gi_only": "1", "diaas_only": "1"})
+    assert "also wanted: gi, diaas (rule 10)" in resp.text
+    assert "provide only: no nutrient keys" in resp.text
+    assert 'name="gi_diaas"' not in resp.text
+    assert "Ask Claude AI for a GI and a DIAAS" in resp.text
+    assert f'href="/food/annotate/{fid}"' in resp.text
+    page = client.get(f"/food/annotate/{fid}")
+    assert 'id="both-claude-form"' in page.text and 'form="both-claude-form"' in page.text
 
 
 def test_compare_add_multiple_then_search_keeps_ticks_and_runs_search(

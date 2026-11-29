@@ -173,6 +173,7 @@ def use_test_prefs(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> N
     # The error log too: tests that provoke a 500 must not write into the
     # real data folder's numa-errors.log.
     monkeypatch.setattr(_backend, "_error_log_path", lambda: tmp_path / "numa-errors.log")
+    monkeypatch.setattr(_backend, "_restart_log_path", lambda: tmp_path / "numa-restart.log")
     # And the downloaded-manual folder: a manual "Update manual now" (or an
     # update) put in the real data folder would otherwise be served to tests
     # in place of the one they set up.

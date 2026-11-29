@@ -16,6 +16,7 @@ lib/
 # --- The "Clinical Records" (Sensitive Data) ---
 # Logs and local databases
 *.log
+*.log.1
 *.sqlite3
 *.db
 # oxalate.db is a static, committed reference database (see README), not

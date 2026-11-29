@@ -118,9 +118,27 @@
   <input type="hidden" name="fdc_id" value="{{ fdc_id }}">
   <input type="hidden" name="gi_only" value="1">
 </form>
+{# The same for the DIAAS: the "give me a prompt" link under the DIAAS box. #}
+<form method="post" action="/food/cache/claude-fetch" id="diaas-claude-form">
+  <input type="hidden" name="fdc_id" value="{{ fdc_id }}">
+  <input type="hidden" name="diaas_only" value="1">
+</form>
+{# Both at once: the "Ask Claude AI for both" button at the top of the card. #}
+<form method="post" action="/food/cache/claude-fetch" id="both-claude-form">
+  <input type="hidden" name="fdc_id" value="{{ fdc_id }}">
+  <input type="hidden" name="gi_only" value="1">
+  <input type="hidden" name="diaas_only" value="1">
+</form>
 <div class="d-flex flex-wrap align-items-start gap-4">
 <div class="card" style="max-width:36rem">
   <div class="card-body">
+    {# A way out at the top of the form, so leaving needs no scroll down past
+       the GI lookup to the buttons at its foot. Saves nothing, like Skip for
+       now / Back to list (the leave guard still warns about unsaved edits). #}
+    <div class="mb-3"><div class="d-inline-block border rounded p-2" id="annotate-top-actions"><a href="{{ next or '/food/annotate' }}" class="btn btn-sm btn-outline-secondary"
+       id="skip-annotation-btn" title="Leave this page without saving anything{% if next and missing %}: you'll be asked again next time{% endif %}">Skip annotation</a>{% if not gi_opt_out %}
+       <button type="submit" form="both-claude-form" class="btn btn-sm btn-outline-primary ms-1" id="both-claude-btn"
+               title="Opens one ready-made prompt asking Claude AI for this food's glycemic index and its DIAAS, to copy into claude.ai">Ask Claude AI for both GI and DIAAS</button>{% endif %}</div></div>
     <form method="post" action="/food/annotate/{{ fdc_id }}"
           data-leave-guard="the GI / DIAAS estimates">
       {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
@@ -268,8 +286,11 @@
         <input type="text" class="form-control form-control-sm" id="diaas_source" name="diaas_source" maxlength="300"
                value="{{ annotation.diaas_source if annotation and annotation.diaas_source else '' }}"
                placeholder="e.g. estimated from pea protein, manual table; or a study cited">
-        <p class="muted mt-1 mb-0" style="font-size:0.85rem">Not saved without a DIAAS value. There&rsquo;s no lookup for DIAAS: published values exist for only a few foods. A DIAAS belongs mostly to the food&rsquo;s protein source (pea, soy, wheat, milk), not to the brand, so estimate it from the main protein source on the ingredients list, using {{ manual_link("diaas-estimate-table", "the table in the manual") }}. Needed mainly for packaged foods with no amino acid data. If you can&rsquo;t settle on a value, leave it blank.</p>
-      </div>
+        <p class="muted mt-1 mb-0" style="font-size:0.85rem">Not saved without a DIAAS value. There&rsquo;s no lookup for DIAAS: few foods have a published value. A food with amino acid data doesn&rsquo;t need one, since NuMa works out its protein quality itself; it&rsquo;s mainly for packaged foods without. To get one, {{ manual_link("diaas-estimate-table", "the manual gives a short step-by-step way to get one") }}, or
+          <button type="submit" form="diaas-claude-form" class="btn btn-link p-0 align-baseline"
+                  style="font-size:inherit"
+                  title="Opens a ready-made prompt asking Claude AI to find or estimate this food's DIAAS, to copy into claude.ai">give me a prompt asking Claude AI</button>
+          to find or estimate one for me.</p>      </div>
 
       <div class="mb-3">
         <label for="prep_context" class="form-label">Prep context <span class="muted">(optional)</span></label>

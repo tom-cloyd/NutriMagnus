@@ -363,6 +363,23 @@ def _ensure_linux_window_entry(window_id: str) -> None:
         pass
 
 
+# How a browser is started: cut loose from NuMa's own process. A browser
+# NuMa opened used to share the session and process group NuMa was started
+# in, so a hang-up signal (SIGHUP) sent there, such as when a terminal NuMa
+# was started from closes, reached the browser too, and the snap Chromium
+# that shows NuMa's window crashes on it. That crash (the same core dump,
+# reproduced by sending that one signal) came after "Restart NuMa now" on
+# 2026-11-22, -27 and -28; what sent the signal then was not found. In a
+# session of its own, with no terminal input, the browser can't be reached
+# by anything sent to NuMa's session.
+_DETACHED = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL,
+             "stderr": subprocess.DEVNULL}
+if sys.platform == "win32":
+    _DETACHED["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
+else:
+    _DETACHED["start_new_session"] = True
+
+
 def _pick_and_open_browser(url: str) -> None:
     """Open `url` in the preferred/detected/chosen browser, or the OS default.
 
@@ -388,7 +405,7 @@ def _pick_and_open_browser(url: str) -> None:
                 subprocess.Popen(
                     [app, f"--app={app_url}", f"--user-data-dir={profile}",
                      "--no-first-run", "--no-default-browser-check"],
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                    **_DETACHED,
                 )
                 return
             except OSError:
@@ -402,9 +419,7 @@ def _pick_and_open_browser(url: str) -> None:
     if binary:
         target = _resolve_browser(binary) or binary
         try:
-            subprocess.Popen(
-                [target, url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
-            )
+            subprocess.Popen([target, url], **_DETACHED)
             return
         except OSError:
             pass  # fall through to the OS-default lookup below
@@ -516,6 +531,11 @@ def main() -> None:
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument(
+        "--replace", action="store_true",
+        help="Stop whatever already holds the port without asking — used by "
+             "the Restart NuMa now button, which has no one to ask.",
+    )
     parser.add_argument("--reload", action="store_true", help="Enable auto-reload (dev mode)")
     parser.add_argument(
         "--open-browser", metavar="URL",
@@ -535,7 +555,7 @@ def main() -> None:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         if s.connect_ex((args.host, args.port)) == 0:
             print(f"Port {args.port} is already in use.")
-            if sys.stdin.isatty():
+            if not args.replace and sys.stdin.isatty():
                 ans = input("Kill the existing process and restart? [y/N] ").strip().lower()
             else:
                 # Non-interactive (launched from CLI) — kill automatically

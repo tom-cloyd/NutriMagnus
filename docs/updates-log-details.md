@@ -8,6 +8,79 @@ Newest first. Entries made after a release are at the top, above the first "Rele
 
 <!-- Insert new updates below here -->
 
+#### November 28 updates
+
+**PROGRAM: PICK THE REPLACEMENT FROM THE TABLE ON THE FOOD USE PAGES**
+
+On Food Use in Meals and Food Use in Recipes, a new **Replace with** column lets you tick the replacement in the table, just as you tick the item to replace: its code goes into **Replacement (code)**, so there's no need to search for it by name. [learn more...](#fooduse-substitute)
+
+<!--
+
+```
+Scope: Analysis → Food Use in Meals, Food Use in Recipes; web/templates/_replace_picker.html (with_header, with_cell, script), analysis_food_use.html, analysis_food_use_recipes.html, tests/test_web.py.
+Every row with a code (not a deleted recipe) gets a js-replace-with tick-box, including items eaten only inside recipes, which can't be replaced but can be the replacement. Ticking one fills new_code and the search box like a search pick; unticking clears them; typing a code or picking from the search ticks the matching row; one at a time. On Food Use in Meals the column is headed "Add this" for Add and hidden for Remove. After an error, the returned new_code ticks its row. The Food column got min-width 13rem and Meal IDs went 24rem → 18rem, since the extra column had squeezed Food to about 90 px.
+```
+
+-->
+
+**PROGRAM: RESTART NUMA NOW NO LONGER CRASHES THE WINDOW OR LEAVES NUMA STOPPED**
+
+**Restart NuMa now** brings NuMa back reliably, however NuMa was started, and what the restart reports is kept in `numa-restart.log` in the data folder. [learn more...](#error-log)
+
+<!--
+
+```
+Scope: web/backend.py (_schedule_restart, _open_restart_log, _restart_log_path), web/launcher.py (_DETACHED, --replace), web/launch-web.sh, tests/test_web.py, tests/test_launcher.py, tests/conftest.py.
+Root cause, as far as found: the Chromium app window and the restarted launcher shared the session/process group NuMa was started in. The snap Chromium crashes on SIGHUP (SIGTRAP core dump, same stack as the 2026-11-22, -27 and -28 dumps; reproduced by sending SIGHUP to a test Chromium; SIGTERM exits cleanly), and each time no server came back on port 8000. What sent the hang-up was not identified: the owner starts NuMa only from the menu (launch-web.sh), where a restart worked live on 2026-11-28, yet that day's failing server had written nothing to web-server.log (a Dropbox swap of the log is one possibility). A related flaw, fixed too: started with a terminal on stdin, the restarted launcher blocked on an unseen input("Kill the existing process and restart?").
+Fix: browsers start with start_new_session=True and stdin DEVNULL (CREATE_NEW_PROCESS_GROUP on Windows); the restarted launcher gets its own session, stdin DEVNULL, --replace (never prompts), and output appended to numa-restart.log (rotated at 1 MB). launch-web.sh keeps the previous web-server.log as web-server.log.1, so relaunching after a failure no longer wipes the evidence.
+```
+
+-->
+
+**PROGRAM: ONE CLAUDE AI PROMPT FOR BOTH GI AND DIAAS ON THE ANNOTATE PAGE**
+
+The top of a food's Annotate page form has an **Ask Claude AI for both GI and DIAAS** button, beside **Skip annotation**. It opens one ready-made prompt asking Claude for the food's glycemic index and its DIAAS together, instead of one prompt from under each box. Not shown when GI data is turned off in Settings. [learn more...](#annotate)
+
+<!--
+```
+Scope: web/templates/food_annotate.html (new both-claude-form posting gi_only=1 + diaas_only=1; button #both-claude-btn in the Skip annotation row, hidden when gi_opt_out); web/backend.py food_cache_claude_fetch: both flags -> ann_wanted ["gi","diaas"], new both_only context flag (diaas_only now excludes gi_only); web/templates/claude_fetch.html: heading, explanation and back link for both_only, GI/DIAAS toggle hidden. Test: test_claude_fetch_gi_and_diaas_together.
+```
+-->
+
+#### November 27 updates
+
+**PROGRAM: COMPLEMENT SUGGESTION TABLES SHOW % OF THE DAILY DCP GOAL**
+
+Each graduated table of protein complement suggestions, on a food's, meal's or recipe's page, now ends with a **% daily DCP goal** column: the DCP achieved at that amount as a share of your daily DCP goal (your profile's protein target, or the standard 56 g adult figure without a profile). [learn more...](#comp)
+
+<!--
+```
+Scope: web/templates/_dcp_goal_pct.html (new; head/cell macros), food_detail.html, meal.html, recipe_detail.html (graduated tables; rightmost, after recipe's optional Single serving DCP); web/backend.py food detail context gains protein_adequacy (unscaled rda, so the daily goal). Goal is _protein_adequacy()'s target; header title names it. Test: test_complement_graduated_table_shows_daily_dcp_goal_column.
+```
+-->
+
+#### November 26 updates
+
+**PROGRAM: HELP WITH A MISSING DIAAS ON THE ANNOTATE PAGE, AND A PLAIN STEP-BY-STEP METHOD IN THE MANUAL**
+
+Under the DIAAS box on a food's Annotate page, **give me a prompt asking Claude AI** writes a request asking Claude to find the food's DIAAS, or estimate it from the food's protein sources, as the GI box's link already did for GI. The manual's DIAAS estimating section is rewritten as five plain steps: check whether the food needs a DIAAS at all, find its protein sources on the ingredients list, look each up in a longer table, combine them, and save. [learn more...](#diaas-estimate-table)
+
+<!--
+```
+Foods > Annotate a Food > a food. web/templates/food_annotate.html: hidden #diaas-claude-form (diaas_only=1) beside #gi-claude-form; DIAAS note reworded, with the link. web/backend.py food_cache_claude_fetch(): new diaas_only form field, the DIAAS counterpart of gi_only (asks for the DIAAS alone, even when one is saved). claude_fetch.html: heading and intro for diaas_only; GI/DIAAS options form hidden for it. claude_fetch.py _ANNOTATION_RULE: extra line telling Claude to weight a mixed food's protein sources by protein share and show the arithmetic. user-manual.md #diaas-estimate-table rewritten (anchor kept; title "Finding a DIAAS for a food, step by step"); table extended with dairy, egg, meat, beans, rice, nuts, corn as ranges. Test: test_claude_fetch_diaas_only.
+```
+-->
+
+**PROGRAM: SKIP ANNOTATION BUTTON AT THE TOP OF THE ANNOTATE PAGE**
+
+A food's Annotate page now has a Skip annotation button at the top of its form: it leaves without saving anything, back where you came from (or to the list of foods), so you don't have to scroll down past the GI lookup to the buttons at the bottom. [learn more...](#annotate)
+
+<!--
+```
+Foods > Annotate a Food > a food. web/templates/food_annotate.html: link #skip-annotation-btn at the top of the card body, href = next or /food/annotate; the form's leave guard still warns about unsaved edits. Test: test_annotation_page_has_skip_annotation_at_top.
+```
+-->
+
 #### November 25 updates
 
 **PROGRAM: HIDDEN-BY-DIET NOTE AT THE TOP, WITH "SHOW THEM FOR THIS SEARCH"**

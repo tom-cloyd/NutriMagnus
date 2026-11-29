@@ -95,6 +95,7 @@ _ANNOTATION_RULE = """\
      "diaas": 0.85,            — DIAAS as a FRACTION (0.85 means 85%), using the FAO 2013 adult reference pattern
      "diaas_source": "..."     — the study cited, or "calculated from the amino-acid values above with true ileal digestibility X from <source>"; name the limiting amino acid
    If no measured value exists for this exact food, use the closest measured analogue and say so in the *_source text, or omit the key — do not invent a precise-looking number. Do not send gi or diaas for a food that does not ask for them.
+   For diaas in particular: a packaged or mixed food rarely has a measured DIAAS of its own. Work it out from its main protein sources (from the ingredients list, or the usual recipe): give each source's measured DIAAS, weight them by each one's share of the food's protein, and show that arithmetic in diaas_source.
 """
 
 _TARGETED_RULE = ("8b. For each food, include ONLY the nutrient keys listed under it in the Foods list "

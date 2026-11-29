@@ -128,8 +128,8 @@
   </p>
   <p class="muted mb-2">
     <small><strong>How:</strong> choose what to do. To replace or remove, tick the box beside the food or recipe in
-    the table below (once you've searched). To replace or add, start typing a name in the search box here and pick
-    it from the list. It has to be in your Food Cache or Recipes already &mdash; to use a food you've never added,
+    the table below (once you've searched). To replace or add, tick its replacement (or the item to add) in the table's
+    <strong>Replace with</strong> column, or start typing a name in the search box here and pick it from the list. It has to be in your Food Cache or Recipes already &mdash; to use a food you've never added,
     find it with <a href="/food/search">Food Search</a> first (Back returns here).
     If you already know the codes, you can type them straight into the code boxes instead.
     <strong>Only some days?</strong> Click <em>pick dates</em> beside a food's day count in the table and tick
@@ -249,13 +249,14 @@
       <thead class="table-light">
         <tr>
           <th class="text-center" title="Tick a food or recipe to replace it with another one, or remove it, in every meal selected above. The panel above then opens.">Replace<br>or remove</th>
-          <th>Food</th>
+          {{ _rp.with_header("food or recipe") }}
+          <th style="min-width:13rem">Food</th>
           {% if track_water() %}<th class="text-center" title="Tick if this food or recipe is a drink: its water then counts as water from drinks, not water from food, in every total. Saves at once.">Drink</th>{% endif %}
           <th>Code</th>
           <th class="num-col">Days used</th>
           <th class="num-col">Meals</th>
           <th style="min-width:14rem">% of Days<br>in Range</th>
-          <th style="min-width:24rem"><span class="js-mealcol-ids">Meal IDs</span><span class="js-mealcol-dates" hidden>Dates eaten</span></th>
+          <th style="min-width:18rem"><span class="js-mealcol-ids">Meal IDs</span><span class="js-mealcol-dates" hidden>Dates eaten</span></th>
           <th title="Open What-if with this item already entered as a change, across the same meals">What-if</th>
         </tr>
       </thead>
@@ -267,6 +268,7 @@
         <tr>
           {{ _rp.cell(r, is_replace_target, r.direct_meals, "meal(s) it was logged in directly",
                       "Only eaten inside recipes in this selection, so it can't be replaced here: change it in the recipe itself, or use Food Use in Recipes.") }}
+          {{ _rp.with_cell(r, new_code) }}
           <td>
             {% if r.kind == "recipe" %}
               {% if r.recipe_id and not r.deleted %}<a href="/recipe/{{ r.recipe_id }}"><strong>{{ r.name }}</strong></a>
@@ -320,7 +322,7 @@
         </tr>
         <tr id="dates-{{ loop.index }}" class="js-dates-row" hidden>
           <td></td>
-          <td colspan="{{ 8 if track_water() else 7 }}">
+          <td colspan="{{ 9 if track_water() else 8 }}">
             <div class="small">
               <span class="muted me-2">Dates {{ r.name }} was eaten. To replace, remove or add a food in only some of these meals, tick their dates here, then make the change in the <a href="#substitute-panel" class="js-open-substitute">Replace, remove or add a food or recipe in these meals</a> panel near the top of the page. With nothing ticked, the change reaches every meal selected.</span>
               <button type="button" class="btn btn-outline-secondary btn-sm py-0 align-baseline js-dates-all">tick all</button>

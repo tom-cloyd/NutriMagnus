@@ -1,0 +1,6 @@
+{# The "% daily DCP goal" column of a complement suggestion's graduated
+   table: each step's DCP achieved as a share of the DAILY DCP goal.
+   `adequacy` is _protein_adequacy()'s dict (the profile's protein target,
+   or the standard adult reference without one). #}
+{% macro head(adequacy) %}{% if adequacy %}<th title="{% if adequacy.personal %}Your {{ adequacy.target }} g daily DCP goal{% else %}The {{ adequacy.target }} g standard adult DCP goal (no profile set){% endif %}">% daily<br>DCP goal</th>{% endif %}{% endmacro %}
+{% macro cell(dcp, adequacy) %}{% if adequacy %}<td>{% if dcp is not none and adequacy.target %}{{ (100 * dcp / adequacy.target) | round | int }}%{% else %}—{% endif %}</td>{% endif %}{% endmacro %}

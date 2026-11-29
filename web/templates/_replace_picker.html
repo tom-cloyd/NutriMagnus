@@ -1,6 +1,7 @@
 {# Shared "Replace" picker for the two Food Use pages' Substitute panels:
-   a tick-box column in the results table, a name search for the
-   replacement, and the script that ties them to the old_code/new_code boxes.
+   a tick-box column in the results table for the item to replace, another
+   for its replacement, a name search for the replacement, and the script
+   that ties them to the old_code/new_code boxes.
    Docs: user-manual.md #fooduse-substitute #}
 
 {# The outcome of the last change, at the top of the panel: what was changed
@@ -51,6 +52,26 @@
   </td>
 {% endmacro %}
 
+{# The "Replace with" column: a tick-box on every row that has a code, since
+   a replacement needn't be logged directly anywhere; ticking it fills the
+   Replacement (code) box, like picking from the name search. new_text: the
+   code already in that box (put back after an error), ticked to match. #}
+{% macro with_header(what) %}
+  <th class="text-center js-with-col" title="Tick a food or recipe to use it as the replacement: it fills Replacement (code) in the panel above, like picking it from the name search. Any {{ what }} with a code can be ticked."><span class="js-with-label">Replace<br>with</span></th>
+{% endmacro %}
+
+{% macro with_cell(r, new_text="") %}
+  <td class="text-center js-with-col">
+    {% if r.code and not r.deleted %}
+    <input class="form-check-input js-replace-with" type="checkbox" value="{{ r.code }}" data-name="{{ r.name }}"
+           aria-label="Use {{ r.name }} as the replacement" {% if new_text and new_text == r.code %}checked{% endif %}
+           title="Use {{ r.name }} as the replacement: fills Replacement (code)">
+    {% else %}
+    <span class="muted" title="This recipe was deleted, so it can't be used here.">&ndash;</span>
+    {% endif %}
+  </td>
+{% endmacro %}
+
 {% macro script() %}
 <script>
 (function () {
@@ -61,6 +82,7 @@
   var results = document.getElementById('replacement-results');
   var summary = document.querySelector('#replace-summary small');
   var picks = Array.prototype.slice.call(document.querySelectorAll('.js-replace-pick'));
+  var withs = Array.prototype.slice.call(document.querySelectorAll('.js-replace-with'));
   var oldName = '', newName = '';
   if (!oldCode || !search) return;
 
@@ -78,7 +100,19 @@
     else if (oldName) summary.textContent = 'Replacing “' + oldName + '” — now choose its replacement.';
     else summary.textContent = '';
   }
-  newCode.addEventListener('summary', showSummary);
+  // The "Replace with" column: hidden for Remove (there is no replacement),
+  // headed "Add this" for Add, where it fills the same box.
+  function syncWithColumn() {
+    var a = action();
+    document.querySelectorAll('.js-with-col').forEach(function (el) { el.hidden = a === 'remove'; });
+    document.querySelectorAll('.js-with-label').forEach(function (el) {
+      el.innerHTML = a === 'add' ? 'Add<br>this' : 'Replace<br>with';
+    });
+  }
+  function tickWith(code) {
+    withs.forEach(function (b) { b.checked = !!code && b.value === code; });
+  }
+  newCode.addEventListener('summary', function () { syncWithColumn(); showSummary(); });
 
   picks.forEach(function (box) {
     if (box.checked) oldName = box.dataset.name;
@@ -99,13 +133,36 @@
     if (!picks.some(function (b) { return b.checked; })) oldName = '';
     showSummary();
   });
-  newCode.addEventListener('input', function () { newName = ''; showSummary(); });
+  newCode.addEventListener('input', function () {
+    newName = '';
+    tickWith(newCode.value.trim());
+    withs.forEach(function (b) { if (b.checked) newName = b.dataset.name; });
+    showSummary();
+  });
+
+  withs.forEach(function (box) {
+    if (box.checked) newName = box.dataset.name;
+    box.addEventListener('change', function () {
+      if (box.checked) {
+        choose({code: box.value, name: box.dataset.name});
+        panel.open = true;
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        newCode.value = '';
+        newName = '';
+        search.value = '';
+        tickWith('');
+        showSummary();
+      }
+    });
+  });
 
   function choose(item) {
     newCode.value = item.code;
     newName = item.name;
     search.value = item.name;
     results.innerHTML = '';
+    tickWith(item.code);
     showSummary();
   }
 
@@ -176,6 +233,7 @@
   document.addEventListener('click', function (e) {
     if (!results.contains(e.target) && e.target !== search) results.innerHTML = '';
   });
+  syncWithColumn();
   showSummary();
 })();
 </script>

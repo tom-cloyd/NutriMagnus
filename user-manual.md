@@ -1,6 +1,6 @@
 # NutriMagnus User Manual
 
-*Updated 2026-11-25:1521* / Reading time: 8 hours, 22 minutes
+*Updated 2026-11-28:1751* / Reading time: 8 hours, 29 minutes
 
 *Last full audit: 2026-11-10* / [Disclaimer](/disclaimer)
 
@@ -725,7 +725,7 @@ A few other things worth a look, once you've got the basics down:
 
 ## Part 4 — Menu by menu {: #part-3-using-numa}
 
-*(Reading time: 2 hours, 30 minutes)*
+*(Reading time: 2 hours, 31 minutes)*
 
 
 
@@ -1280,13 +1280,15 @@ What you can set:
 
 **Looking up a GI value.** Open **Look up a GI value from the published reference table** and search by name. Click a result to take its value: the GI box fills in and **Save annotation** lights up (nothing is stored until you click it). How to choose between results is in [Choosing a GI value](#choosing-gi-values). If nothing is found, the page suggests what to try: plainer words, another name, a similar food, or glycemicindex.com.
 
-**There's no lookup for DIAAS**, since few foods have published values. A note under the box explains how to estimate one from the food's main protein source, with [the DIAAS estimate table](#diaas-estimate-table).
+**There's no lookup for DIAAS**, since few foods have published values. Under the box, a link opens [a step-by-step way to estimate one](#diaas-estimate-table), and **give me a prompt asking Claude AI** writes a request asking Claude to find or estimate it, as the GI box's link does for GI.
+
+**Want both from Claude at once?** At the top of the form, beside **Skip annotation**, **Ask Claude AI for both GI and DIAAS** writes one request asking Claude for the food's glycemic index and its DIAAS together, so you copy and paste once instead of twice. Importing the reply fills in whichever of the two boxes are still blank. (The button isn't shown when GI data is turned off in Settings.)
 
 **The two "don't prompt me again" boxes** are only for leaving a value blank on purpose. Saving an estimate already stops NuMa asking for it.
 
 **If you don't record GI values at all**, say so once: tick **I do not record glycemic index data** at the foot of **Settings → Glycemic Index Reference Table**. NuMa then stops asking for GI values, the per-food GI box disappears, the GI field folds away on this page, and the notices about which GI table is in use stop. Nothing recorded is deleted: saved GI values are still shown and used for [glycemic load](#gl), and unticking it restores everything. DIAAS prompts continue, since that's a separate question.
 
-**Saving settles the food.** Change anything on the page and **Save annotation** lights up (solid blue, red border). Saving tells NuMa you've dealt with this food: it stops asking when you add the food to a meal or the pantry, even if you left an estimate blank on purpose. **Skip for now** saves nothing, so NuMa asks again next time.
+**Saving settles the food.** Change anything on the page and **Save annotation** lights up (solid blue, red border). Saving tells NuMa you've dealt with this food: it stops asking when you add the food to a meal or the pantry, even if you left an estimate blank on purpose. **Skip for now** saves nothing, so NuMa asks again next time. **Skip annotation**, at the top of the form, does the same without scrolling down: it leaves without saving, back where you came from (or to the list of foods).
 
 **When only one estimate is still wanted**, the page says which. The form always shows both fields, badged **Asking for this one** and **Settled — not being asked about**. The cursor starts in the GI box when GI is missing; when only DIAAS is, **DIAAS needed, click to go there** jumps down to it. Each estimate being asked for has a **Skip** button beside it: with both asked for, the GI **Skip** leaves GI blank and moves you to DIAAS; otherwise **Skip** works like **Skip for now**.
 
@@ -2325,7 +2327,7 @@ It's the tool for what looks like two foods but is really one (after re-adding a
 On either Food Use page, after you've searched:
 
 1. Tick **Replace** (on Food Use in Meals, **Replace or remove**) beside the item to get rid of; only one at a time. The panel opens with "Replace this" filled in.
-2. In **Replace it with**, type part of the replacement's name and pick it from the list (mouse, or arrows and **Enter**). The list covers your Food Cache and recipes. A line reads back what will replace what.
+2. Choose the replacement. If it's in the table, tick it in the **Replace with** column: its code goes into **Replacement (code)**. Any row with a code can be ticked, even a food eaten only inside a recipe. Otherwise, in **Replace it with**, type part of the replacement's name and pick it from the list (mouse, or arrows and **Enter**); the list covers your Food Cache and recipes. A line reads back what will replace what.
 3. Click **Substitute everywhere in this selection** (on Food Use in Meals, **Replace everywhere in this selection**) and confirm.
 
 The page then comes back to this panel with the outcome in a colored box at its top. Green names what was changed and where: "Replaced “Oats, rolled” (U173904) with “Barley, pearled” (U170284) in 3 meals." Red means nothing was changed, and says why: a code no food or recipe has, or an item that isn't in the selected meals or recipes. After a red box the codes you typed are still in their boxes, so you can correct a typo and try again.
@@ -3217,7 +3219,7 @@ If something seems broken or confusing, the answer may well be below. Topics are
 
 If NuMa crashes or freezes, nothing you saved is lost: every action is saved at once. Just restart it and carry on.
 
-**A yellow "NuMa has been updated — please restart it" bar** means the program was updated while running (after **Update Now**), and some pages won't work until you quit NuMa (Ctrl+Q) and start it again. Running from source, the bar has **Restart NuMa now**, and the page reloads by itself where you were.
+**A yellow "NuMa has been updated — please restart it" bar** means the program was updated while running (after **Update Now**), and some pages won't work until you quit NuMa (Ctrl+Q) and start it again. Running from source, the bar has **Restart NuMa now**, and the page reloads by itself where you were. If NuMa doesn't come back after **Restart NuMa now**, start it again the way you usually do; `numa-restart.log` in its data folder says what the restart reported, which helps when [reporting a problem](#error-log).
 
 **Every error is written down.**{: #error-log} When a page fails with "Internal Server Error", NuMa records the details in `numa-errors.log` in its data folder (`%LOCALAPPDATA%\numa` on Windows, `~/.local/share/numa` on Linux). Send that file with a problem report. It stays small.
 
@@ -3461,7 +3463,7 @@ User-derived issues get immediate priority in the program-development process!
 
 ## Part 7 — The science behind NuMa {: #coreNutrition}
 
-*(Reading time: 2 hours, 34 minutes)*
+*(Reading time: 2 hours, 37 minutes)*
 
 
 
@@ -3703,21 +3705,49 @@ A note on terminology: the [FAO](#gloss-fao) uses the term "indispensable amino 
 
 NuMa uses [DIAAS](#gloss-diaas) to calculate digestible [complete protein](#gloss-complete-protein) ([DCP](#gloss-dcp)), which is a better indicator of actual protein quality than raw grams. See [Digestible Complete Protein (DCP)](#dcp).
 
-##### Estimating DIAAS by hand for a packaged food {: #diaas-estimate-table}
+##### Finding a DIAAS for a food, step by step {: #diaas-estimate-table}
 
-*Search terms: packaged food DIAAS, branded food, estimate DIAAS, protein powder, product without amino acids.*
+*Search terms: packaged food DIAAS, branded food, estimate DIAAS, protein powder, product without amino acids, DIAAS prompt.*
 
-Branded/packaged products often have no amino acid data at all, so NuMa can't compute [DIAAS](#gloss-diaas) automatically — you record a point estimate instead via the [DIAAS](#gloss-diaas) estimate [Food Annotation](#gloss-food-annotation) (Foods → Annotate a food — see [Getting missing amino acid data](#custom-foods)). [DIAAS](#gloss-diaas) is mostly a property of the *protein source*, not the specific product, so the same point estimate is reusable across many products built from that ingredient. This table of published point estimates by dominant protein source is a starting reference, not a substitute for a real measured value if one is available:
+[DIAAS](#diaas) is a score for how good a food's protein is: 1.0 or more means the protein gives your body everything it needs, and lower means it falls short. These steps get you a DIAAS for one food, to save on its [Annotate page](#annotate). It takes a few minutes, and the result is an estimate, which is all most foods can have: very few have ever had their DIAAS measured.
 
-    Protein source        DIAAS       Limiting AA                Note
-    --------------------  ----------  -------------------------  ------------------------------
-    Whole wheat            0.45       Lysine                     Range 0.40-0.57 across studies
-    Soy (isolate/tofu)     0.90-1.00  Methionine+cystine (mild)  Near-complete
-    Pea protein            0.82-0.90  Methionine+cystine         Complements wheat well
-    Oats (dehulled)        0.77       Lysine                     Better than most cereals
-    Sunflower seed          ~0.60     Lysine                     Usually a minor contributor
+**Step 1 — Check whether the food needs one.** On the Annotate page, NuMa asks for a DIAAS for every food, but most foods don't need one. Tick **Don't prompt me for a DIAAS estimate for this food again** and save, if either of these is true:
 
-For a product where one ingredient supplies essentially all the protein (e.g. a wheat cracker where the oil contributes negligible protein), use that ingredient's row directly. For a product with two meaningful protein sources (e.g. a wheat+pea cracker), weight the estimate by each ingredient's share of total protein grams — the same complementary-protein logic used elsewhere in NuMa's [meal-level DIAAS](#dcp) pooling. Document your reasoning (source ingredient, any blending math) in the food's Confidence Note or notes field so it can be reviewed or revised later.
+- **The food has amino acid data** (a ✓ in the **[AA](#gloss-aa)** column of search results or the Food Cache). NuMa works out its protein quality from those figures itself.
+- **The food has little protein,** or you don't eat it for its protein: fruit, vegetables, oils, sweets, drinks.
+
+Otherwise, the food is most likely a packaged product with no amino acid data. Carry on. (Better still, if you can, give it amino acid data copied from a similar food: [how](#drafted-foods). A DIAAS you save is shown beside the food, in its DIAAS column with a ★, but a meal's protein figures can only count foods that have amino acid data.)
+
+**Step 2 — Find where its protein comes from.** Read the ingredients list on the package. Ingredients are listed by weight, the biggest first. Pick out the ones that supply protein: grains (wheat, oats, rice, corn), beans, peas and lentils, soy, nuts and seeds, milk, eggs, meat and fish. Ignore the rest (sugar, oil, salt, water, flavorings, starch). Often one ingredient supplies nearly all the protein.
+
+**Step 3 — Look up each one in this table.** Where a range is given, use the middle of it.
+
+| Protein source | DIAAS | Note |
+|---|---|---|
+| Milk, cheese, yogurt, whey | 1.0–1.2 | Among the best |
+| Eggs | about 1.1 | |
+| Meat, poultry, fish | 1.0–1.1 | |
+| Soy (tofu, soy protein) | 0.90–1.00 | The best plant protein |
+| Pea protein | 0.82–0.90 | Goes well with wheat |
+| Oats | about 0.77 | Better than most grains |
+| Beans, lentils, chickpeas | 0.5–0.7 | |
+| Rice | 0.5–0.6 | |
+| Sunflower seeds | about 0.60 | |
+| Whole wheat | about 0.45 | Studies range from 0.40 to 0.57 |
+| Peanuts, almonds | 0.4–0.5 | |
+| Corn | about 0.4 | |
+
+**Step 4 — Combine them, if there's more than one.** If one ingredient supplies nearly all the protein, use its number and skip this step. If two or more share it, guess what part of the protein each supplies, multiply each one's DIAAS by its part, and add the results. For a cracker made of wheat and pea flour, with about three quarters of its protein from the wheat:
+
+    0.75 x 0.45 (wheat)  =  0.34
+    0.25 x 0.85 (pea)    =  0.21
+                     total  0.55
+
+A rough guess at the parts is fine: the ingredient listed first usually supplies more, and pea, soy, milk and egg ingredients carry far more protein than flour of the same weight. The result is a cautious figure, since two proteins eaten together often score a little higher than this: one can make up for what the other lacks.
+
+**Step 5 — Save it.** Type the number into the **DIAAS estimate** box. Under **Where this DIAAS value came from**, say how you got it, for example *estimated: 3/4 wheat, 1/4 pea, manual table*, so you can check or change it later. Click **Save annotation**.
+
+**Or let Claude AI do steps 2 to 4.** Under the DIAAS box, click **give me a prompt asking Claude AI**. NuMa writes a request for you; copy it into a new chat at claude.ai, as the page explains. Claude looks for a measured DIAAS first, and if there isn't one, works one out from the food's protein sources and shows its arithmetic. Type the number into the DIAAS box, or import the whole reply on **Import Claude response**, which saves the number and Claude's explanation for you. Before you trust it, check two things: the protein sources Claude names match the ingredients list, and the number is sensible (below 1.0 for most plant foods, rarely above 1.2 for any food).
 
 
 #### Limiting-Amino-Acid Scoring {: #aa-scoring}
@@ -4035,6 +4065,7 @@ Each suggestion shows:
   - Digestible protein added
   - Total bioavailable [complete protein](#gloss-complete-protein): the base and the added protein together, times their pooled [DIAAS](#gloss-diaas). It's more than the two foods' figures added, because the complement makes the base food's protein more usable too.
   - **% increase** over your current [DCP](#gloss-dcp) (named under the table). A food held to its limit says "per-meal limit" instead of "full".
+  - **% daily DCP goal**: the DCP achieved as a share of your daily DCP goal (your profile's protein target, or the standard 56 g adult figure without a profile), so you can see how far a step takes you toward the whole day's goal. Point at the column heading to see the goal it uses.
 
 ##### RANKING
 
@@ -5990,6 +6021,7 @@ NuMa puts only a handful of files on your computer. The program itself is one fi
 | `demo_data.json`, `demo_data_seed_attempted`, `starter_versions.json` (data folder) | Small notes about the [starter foods and recipes](#starter-data): which were loaded, and which version of them you have. |
 | `manual/` (data folder) | Only if you've clicked **Update manual now**: a newer User Manual than the one inside the program. |
 | `numa-errors.log` (data folder) | Only once something has gone wrong: the details of each error, for [reporting a problem](#error-log). |
+| `numa-restart.log` (data folder) | Only once you've used **Restart NuMa now** (running from source): what each restart reported. |
 | `gi_data_local.json` (data folder) | Only if you've built it in Settings → 7: your own copy of the 2021 glycemic index tables. |
 | `config.json` (settings folder) | Your [USDA](#gloss-usda) key, if you've entered one, and the search-depth setting. |
 | `profiles/`, `active_profile.txt` (settings folder) | Your profiles (age, weight, activity level, targets) and which one is in use. |
@@ -6406,6 +6438,8 @@ SUMMARY:
 * A search with no internet still shows everything on your computer, and says which online sources need a connection
 * No USDA API key needed: NuMa suggests one only if a search reaches the built-in key's limit
 * Food searches follow your dietary preference, say at the top how many foods they hid, and can show them for one search
+* A missing DIAAS gets help on the Annotate page: a prompt asking Claude AI (or one prompt for both GI and DIAAS), and a step-by-step method in the manual
+* Restart NuMa now brings NuMa back reliably, without crashing its window, however NuMa was started
 
 DETAILS:
 
@@ -6415,12 +6449,18 @@ DETAILS:
 * A starter item you haven't changed defaults to the incoming version; anything else keeps yours unless you choose.
 * NuMa remembers each answer, together with Keep and Update in Settings → 12's starter updates, so the same version is never asked about twice by either route, and a later version of a food shows only the values that changed since.
 * Settings → 12 lists the items you chose never to be asked about, each with Ask me again.
-* Every question NuMa asks before acting (deleting, replacing, removing, merging, leaving with unsaved changes, quitting) and every message it shows is now a box inside the page, with buttons that say what they do where that helps (Save and continue, Leave without saving); it used to use the browser's own pop-up boxes, and a browser that has been told to block those for a page answers Cancel without showing anything, so a button could silently do nothing (seen with Update Now). Update Now asks just below the button, with Yes, download and install and Cancel, and then shows that the download is under way. In the User Manual, Clear all bookmarks asks inside the Bookmarks menu.
+* Every question NuMa asks before acting (deleting, replacing, removing, merging, leaving with unsaved changes, quitting) and every message it shows is now a box inside the page, with buttons that say what they do where that helps (Save and continue, Leave without saving); it used to use the browser's own pop-up boxes, and a browser that has been told to block those for a page answers Cancel without showing anything, so a button could silently do nothing (seen with Update Now).
+* Update Now asks just below the button, with Yes, download and install and Cancel, and then shows that the download is under way.
+* In the User Manual, Clear all bookmarks asks inside the Bookmarks menu.
 * What-if: Meals has a calendar beside its Dates box that marks the days with meals logged: click days to pick or unpick them, Shift+click to pick a run, move between months with its arrows, click a weekday heading for that weekday all month, or tick weekdays and set two dates to pick, say, every Sunday between them (Add to picked days, or Pick only these); the box shows what's picked, with runs of days as ranges, and typing in it still works.
-* What-if: Meals' step 2 needs no codes: for Remove, Change amount and Replace, clicking the food/recipe box lists what you ate on the days picked in step 1, most often first. Both What-if pages now remember what you've set up while NuMa is open, so you can leave to look something up and come back to it; Start over clears it.
-* A recipe logged whole in a meal can be broken into its individual ingredients, at the same amount, so you can change or remove one of them for that meal: the Break into ingredients button on its row, or, for many meals at once, a Break a recipe into its ingredients change on What-if: Meals, applied for real. After that, What-if can apply a change to one of those foods in those meals.
-* On What-if: Meals, a food or recipe code typed into a change's box (such as OFF2) now shows the item's name; if it wasn't eaten on the days picked in step 1, the box says so, instead of a bare "nothing matches" that looked as if the code wasn't understood. A code that names nothing says that too.
-* Both What-if pages have a Start over button at the top of the form whenever something is set up, which clears it; when that's a saved scenario you opened, the bar names it, and Start over closes it (it stays saved). Before, a scenario you'd opened came back each time you returned to the page, with the only way out a small link far down the page.
+* What-if: Meals' step 2 needs no codes: for Remove, Change amount and Replace, clicking the food/recipe box lists what you ate on the days picked in step 1, most often first.
+* Both What-if pages now remember what you've set up while NuMa is open, so you can leave to look something up and come back to it; Start over clears it.
+* A recipe logged whole in a meal can be broken into its individual ingredients, at the same amount, so you can change or remove one of them for that meal: the Break into ingredients button on its row, or, for many meals at once, a Break a recipe into its ingredients change on What-if: Meals, applied for real.
+* After that, What-if can apply a change to one of those foods in those meals.
+* On What-if: Meals, a food or recipe code typed into a change's box (such as OFF2) now shows the item's name; if it wasn't eaten on the days picked in step 1, the box says so, instead of a bare "nothing matches" that looked as if the code wasn't understood.
+* A code that names nothing says that too.
+* Both What-if pages have a Start over button at the top of the form whenever something is set up, which clears it; when that's a saved scenario you opened, the bar names it, and Start over closes it (it stays saved).
+* Before, a scenario you'd opened came back each time you returned to the page, with the only way out a small link far down the page.
 * Top Contributors keeps your Rank by and Show choices (separately for meal pages, recipe pages and the Daily Summary): before, anything else done on a meal's page, such as adding a food, put the table back to protein.
 * The Nutrient Averages page (last 7, 14 or 30 days, a date range, or chosen meals) has a Top Contributors table: pick a nutrient and see which foods supply its average, each with its average per day and its % of the average, recipes broken down into their foods.
 * New Analysis → 6, Foods rich in…: pick a nutrient and see the foods with the most of it, per 100 kcal (default) or per 100 g, from your Food Cache first and then the about 16,000 foods of the bundled USDA, CoFID, CIQUAL and AFCD tables; spices, dried herbs, powders and the like are hidden unless you untick the box (decided from the food name, since the tables have no categories), supplements are never listed, a name filter narrows the list, and each table food has an Add to cache button.
@@ -6433,9 +6473,22 @@ DETAILS:
 * Food searches now follow your dietary preference (Settings → 3): with Vegetarian or Plant-based only chosen, foods that don't fit are left out and the list says how many, with a link to the setting; your recipes, and a food searched for by its code or barcode, always show.
 * That line is the first of the results, with a Show them for this search button, which shows every food for that one search without changing the setting; when the preference hid every food matching all the words typed, leaving only partial matches, it is a yellow warning box instead.
 * Both What-if pages put the Save this scenario / Download CSV / Apply these changes for real bar at the top of the results, right under the form, instead of between the list of changes and the table, where it was easy to miss.
+* A food's Annotate page has a Skip annotation button at the top of its form, which leaves without saving anything (back where you came from, or to the list), so there's no need to scroll down past the GI lookup to the buttons at the bottom.
+* Under the DIAAS box on the Annotate page, give me a prompt asking Claude AI writes a request asking Claude to find a measured DIAAS for the food or, failing that, estimate one from its main protein sources and show the arithmetic; the note beside it is simpler, and links to the manual's rewritten Finding a DIAAS for a food, step by step, a plain five-step procedure with a longer table of protein sources.
+* The graduated tables of protein complement suggestions (on a food's, meal's or recipe's page) end with a % daily DCP goal column: the DCP achieved at each amount as a share of your daily DCP goal (your profile's protein target, or the standard 56 g adult figure without a profile).
+* The top of the Annotate page's form has an Ask Claude AI for both GI and DIAAS button, beside Skip annotation: one prompt asking Claude for the food's glycemic index and its DIAAS together, instead of one prompt for each (not shown when GI data is turned off in Settings); it and Skip annotation sit together in a box of their own.
+* Restart NuMa now (the yellow bar shown after NuMa is updated while running from source) no longer crashes NuMa's window or leaves NuMa stopped: the window, and the NuMa started by the restart, were tied to the session NuMa was started in, and a hang-up signal reaching that session crashed the browser (seen three times) and could stop the restarted NuMa, which could also stop to ask a question no one saw.
+* The window and a restarted NuMa now each run on their own and a restarted NuMa never asks; what it reports is kept in numa-restart.log in the data folder; starting from the menu keeps the previous run's web-server.log as web-server.log.1.
+* Food Use in Meals and Food Use in Recipes have a Replace with column: tick the replacement in the table to fill Replacement (code), as ticking Replace (or remove) fills the code of the item to replace; any row with a code can be ticked, and on Food Use in Meals the column reads Add this when adding and is hidden when removing.
 
 **Every change in this release, newest first:**
 
+- **21.** Food Use in Meals and Food Use in Recipes have a **Replace with** column: tick the replacement in the table to fill **Replacement (code)**, instead of searching for it by name.
+- **20.** **Restart NuMa now** brings NuMa back reliably: it could crash NuMa's window and leave NuMa stopped.
+- **19.** A food's Annotate page has an **Ask Claude AI for both GI and DIAAS** button at the top of its form: one prompt asking Claude for both, instead of one for each. [learn more...](#annotate)
+- **18.** The graduated tables of protein complement suggestions (on a food's, meal's or recipe's page) end with a **% daily DCP goal** column: how much of your whole day's DCP goal each amount gets you to. [learn more...](#comp)
+- **17.** A food's Annotate page now offers help with a missing DIAAS, as it does for GI: **give me a prompt asking Claude AI** writes a request for Claude to find or estimate it, and the manual has a new step-by-step way to work one out yourself. [learn more...](#diaas-estimate-table)
+- **16.** A food's Annotate page has a **Skip annotation** button at the top of its form, so you can leave without saving and without scrolling down to the bottom. [learn more...](#annotate)
 - **15.** A food search now says at the top, not the bottom, how many foods your dietary preference hid, with a button to show them for that one search; when the preference hid every food matching all your words, a yellow box says so. [learn more...](#search-diet)
 - **14.** Food searches now follow your dietary preference (Settings → 3): with Vegetarian or Plant-based only chosen, foods that don't fit are left out, and the list says how many were hidden. Your recipes, and a food searched for by its code, always show. [learn more...](#search-diet)
 - **13.** You don't need a USDA API key of your own: NuMa tells you if one would help, which happens only when a search reaches the limit of USDA's built-in demonstration key (about 30 searches an hour). [learn more...](#food-data)

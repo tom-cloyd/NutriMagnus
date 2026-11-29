@@ -1272,21 +1272,64 @@ def _can_restart_in_place() -> bool:
     return Path(sys.argv[0] if sys.argv else "").name == "launcher.py"
 
 
+RESTART_LOG_NAME = "numa-restart.log"
+
+
+def _restart_log_path() -> Path:
+    """Where a restarted NuMa's own output goes (tests redirect this)."""
+    return _platform_utils.get_data_dir() / RESTART_LOG_NAME
+
+
+def _open_restart_log():
+    """The restart log, opened for appending with a heading for this restart;
+    the log is kept small (over 1 MB it starts afresh, the old one kept as
+    .1). None if it can't be opened: the restart goes ahead without it."""
+    path = _restart_log_path()
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if path.exists() and path.stat().st_size > 1_000_000:
+            os.replace(path, path.with_name(path.name + ".1"))
+        log = open(path, "a", encoding="utf-8")
+        log.write(f"\n=== {datetime.datetime.now():%Y-%m-%d %H:%M:%S}  restart from {VERSION}"
+                  f" (pid {os.getpid()}) to {_disk_version() or '?'} ===\n")
+        log.flush()
+        return log
+    except OSError:
+        return None
+
+
 def _schedule_restart() -> None:
     """Start a fresh launcher (no new browser tab) a moment after this
     response has gone out. The new launcher finds the port taken and stops
-    this process itself (launcher.py's "already in use" path); exiting here
-    too, a few seconds later, covers the case where it can't."""
+    this process itself (launcher.py's "already in use" path, told by
+    --replace not to ask); exiting here too, a few seconds later, covers the
+    case where it can't.
+
+    The new launcher is cut loose from this process: a session of its own,
+    no terminal input, output to the restart log in the data folder. It used
+    to share this process's session and inherit its terminal input: a hang-up
+    sent to that session could stop it, and with a terminal it stopped to ask
+    "Kill the existing process?" where no one could see. Three times NuMa
+    never came back after a restart (2026-11-22, -27, -28), with nothing left
+    to say why: its output went wherever this process's did, and was lost.
+    Now it survives for reading afterwards."""
     import subprocess
     import threading
     import time as _time
 
-    args = [a for a in sys.argv[1:] if a != "--no-browser"] + ["--no-browser"]
-    cmd = [sys.executable, str(Path(sys.argv[0]).resolve()), *args]
+    args = [a for a in sys.argv[1:] if a not in ("--no-browser", "--replace")]
+    cmd = [sys.executable, str(Path(sys.argv[0]).resolve()), *args, "--no-browser", "--replace"]
 
     def _go():
         _time.sleep(0.7)
-        subprocess.Popen(cmd, cwd=str(_PROJECT_ROOT), start_new_session=True)
+        log = _open_restart_log()
+        out = log if log is not None else subprocess.DEVNULL
+        try:
+            subprocess.Popen(cmd, cwd=str(_PROJECT_ROOT), start_new_session=True,
+                             stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT)
+        finally:
+            if log is not None:
+                log.close()
         _time.sleep(8)
         os._exit(0)
 
@@ -4460,6 +4503,7 @@ def food_cache_claude_fetch(request: Request, fdc_id: list[int] = Form(default=[
                                   want: list[str] = Form(default=[]),
                                   gi_diaas: int = Form(0),
                                   gi_only: int = Form(0),
+                                  diaas_only: int = Form(0),
                                   replace: int = Form(0),
                                   back: str = Form("")):
     """Build a prompt asking only for each selected food's missing nutrient
@@ -4470,6 +4514,8 @@ def food_cache_claude_fetch(request: Request, fdc_id: list[int] = Form(default=[
     its annotation has none and isn't set to stop asking. `gi_only` (the
     Annotate page's GI research link) asks for the GI alone — no nutrients,
     and even when a GI is already saved, since the user asked outright.
+    `diaas_only` (the Annotate page's DIAAS research link) does the same for
+    the DIAAS; both together (its "both" button) ask for the GI and DIAAS.
     `replace` (Edit Custom Profile's "Ask Claude AI" box) asks for every
     value in the `group`s chosen (all groups not marked not needed, when none
     is), filled or not, to check doubtful figures; the import page then
@@ -4495,10 +4541,11 @@ def food_cache_claude_fetch(request: Request, fdc_id: list[int] = Form(default=[
             ignored = ignores.get(fid, set())
             if _supplements.is_supplement(cached):
                 ignored = ignored | _data_quality.SUPPLEMENT_SKIPS   # nothing to ask for
-            if gi_only:
+            if gi_only or diaas_only:
                 selected.append((fid, cached["name"]))
                 requests[fid] = ([], [])
-                ann_wanted[fid] = ["gi"]
+                ann_wanted[fid] = (["gi", "diaas"] if gi_only and diaas_only else
+                                   ["diaas"] if diaas_only else ["gi"])
                 continue
             if replace:
                 # Asked for outright, so a group named is asked for even if
@@ -4540,7 +4587,9 @@ def food_cache_claude_fetch(request: Request, fdc_id: list[int] = Form(default=[
         "form_groups":     group,
         "form_wants":      want,
         "gi_diaas":        bool(gi_diaas),
-        "gi_only":         bool(gi_only),
+        "gi_only":         bool(gi_only) and not diaas_only,
+        "diaas_only":      bool(diaas_only) and not gi_only,
+        "both_only":       bool(gi_only) and bool(diaas_only),
         "replace":         bool(replace),
         # The page that sent the user here (a food's page or its Edit
         # page), for a "Back" link; local paths only.
@@ -6643,6 +6692,9 @@ def _food_detail_context(
         "protein":            protein_section,
         "complements":        _food_complement_section(food["name"], display_nutrients, exclude_names=_effective_ignored(ignore_complements, unignore), comp_sort=comp_sort, diaas_sort=diaas_sort, anchor_overrides=_parse_anchor_overrides(anchor_name or [], anchor_grams or []), uncap_names=set(uncap or [])),
         "ignored_complements": sorted(_effective_ignored(ignore_complements, unignore)),
+        # Only its daily DCP goal is used (the complement tables' "% daily
+        # DCP goal" column); the unscaled rda, since the goal is per day.
+        "protein_adequacy":   _protein_adequacy(display_nutrients, None, rda),
         "antinutrients":      antinutrient_flags,
         "has_profile":        rda is not None,
         "has_optimal":        bool(optimal),

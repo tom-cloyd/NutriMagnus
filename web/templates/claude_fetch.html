@@ -11,7 +11,7 @@
 </nav>
 
 {% if back %}<p class="mb-2"><a href="{{ back }}" class="btn btn-sm btn-outline-secondary">&larr; Back to the food</a></p>{% endif %}
-<h2>{% if gi_only %}Ask Claude AI for a glycemic index{% else %}Fetch nutrient data from Claude AI{% endif %} {{ manual_link("fetch") }}</h2>
+<h2>{% if gi_only %}Ask Claude AI for a glycemic index{% elif both_only %}Ask Claude AI for a GI and a DIAAS{% elif diaas_only %}Ask Claude AI for a DIAAS{% else %}Fetch nutrient data from Claude AI{% endif %} {{ manual_link("fetch") }}</h2>
 
 {% if nothing_missing %}
 <div class="alert alert-info" style="max-width:44rem">
@@ -20,7 +20,7 @@
   groups you marked &ldquo;not needed&rdquo; (undo that on the <a href="/food/cache/db-check#completeness">data completeness check</a>).</small>
 </div>
 {% endif %}
-{% if form_fdc_ids and not gi_only %}
+{% if form_fdc_ids and not gi_only and not diaas_only and not both_only %}
 <form method="post" action="/food/cache/claude-fetch" class="mb-3">
   {% for fid in form_fdc_ids %}<input type="hidden" name="fdc_id" value="{{ fid }}">{% endfor %}
   {% for g in form_groups %}<input type="hidden" name="group" value="{{ g }}">{% endfor %}
@@ -48,6 +48,20 @@
 If all you want is the number, read it (and where it came from) in Claude&rsquo;s reply and type it into the
 food&rsquo;s Annotate page yourself. Or import the reply as below, which saves it there for you
 (an import only fills a blank GI unless you tell it to replace the one saved).</p>
+<p><a href="/food/annotate/{{ selected[0][0] }}" class="btn btn-sm btn-outline-secondary">&larr; Back to this food&rsquo;s Annotate page</a></p>
+{% elif both_only %}
+<p class="muted">A prompt asking Claude AI for both the glycemic index (GI) and the DIAAS (protein quality score) of {{ selected[0][1] }} is ready below.
+For the DIAAS, Claude looks for a measured value first; failing that, it estimates one from the food&rsquo;s main protein sources and says how.
+If all you want is the numbers, read them (and where they came from) in Claude&rsquo;s reply and type them into the food&rsquo;s
+Annotate page yourself. Or import the reply as below, which saves them there for you (an import only fills a blank GI or DIAAS
+unless you tell it to replace the one saved). {{ manual_link("diaas-estimate-table", "Checking Claude's DIAAS answer") }}</p>
+<p><a href="/food/annotate/{{ selected[0][0] }}" class="btn btn-sm btn-outline-secondary">&larr; Back to this food&rsquo;s Annotate page</a></p>
+{% elif diaas_only %}
+<p class="muted">A prompt asking Claude AI to find, or work out, the DIAAS (protein quality score) of {{ selected[0][1] }} is ready below.
+Claude looks for a measured value first; failing that, it estimates one from the food&rsquo;s main protein sources and says how.
+If all you want is the number, read it (and where it came from) in Claude&rsquo;s reply and type it into the food&rsquo;s
+Annotate page yourself. Or import the reply as below, which saves it there for you (an import only fills a blank DIAAS
+unless you tell it to replace the one saved). {{ manual_link("diaas-estimate-table", "Checking Claude's answer") }}</p>
 <p><a href="/food/annotate/{{ selected[0][0] }}" class="btn btn-sm btn-outline-secondary">&larr; Back to this food&rsquo;s Annotate page</a></p>
 {% elif replace %}
 <p class="muted">A prompt for {{ selected|length }} food{% if selected|length != 1 %}s{% endif %} is ready below. It asks for
