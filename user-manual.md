@@ -1,6 +1,6 @@
 # NutriMagnus User Manual
 
-*Updated 2026-11-28:1751* / Reading time: 8 hours, 29 minutes
+*Updated 2026-11-29:1911* / Reading time: 8 hours, 34 minutes
 
 *Last full audit: 2026-11-10* / [Disclaimer](/disclaimer)
 
@@ -250,9 +250,9 @@ The main menus in the top navigation bar correspond to the major things you can 
     - Search your entire meal history for any food — see [Meal History Tables](#meal-history).
 - **Analysis** — a growing set of preset analyses
     - **Daily summary — [DCP](#gloss-dcp) and goals**: combined nutrient totals for today or any past date, compared against personalized [RDA](#gloss-rda) targets, plus a list of recent days with meals — see [Using the Analysis menu](#analysis-menu-web) and [Daily Nutrient Goals](#goals).
-    - **Food use in meals**: rank everything you actually ate — foods, recipes, sub-recipes, and the foods inside recipes — across a chosen set of date ranges and/or meals, with a frequency histogram — see [Food Use in Meals](#fooduse).
-    - **Food use in recipes**: the same ranking, but for which foods and recipes are used as ingredients across your recipe book — not a measure of what you eat — see [Food Use in Recipes](#fooduse-recipes).
-    - Both Food Use pages can also bulk-substitute one food or recipe for another across the current selection — see [Substituting a Food or Recipe](#fooduse-substitute).
+    - **Food and recipe use in meals**: rank everything you actually ate — foods, recipes, sub-recipes, and the foods inside recipes, or only what you logged with recipes kept whole — across a chosen set of date ranges and/or meals, with a frequency histogram — see [Food and Recipe Use in Meals](#fooduse).
+    - **Food and recipe use in recipes**: the same ranking, but for which foods and recipes are used as ingredients across your recipe book — not a measure of what you eat — see [Food and Recipe Use in Recipes](#fooduse-recipes).
+    - Both Food and Recipe Use pages can also bulk-substitute one food or recipe for another across the current selection — see [Substituting a Food or Recipe](#fooduse-substitute).
     - **What-if: meals**: see how your average daily nutrition over a set of days would change if you removed, added, replaced or cut down foods and recipes — without changing anything — see [What-if: Meals](#whatif).
     - **What-if: recipes**: the same for your recipes — how each one's nutrition per serving would change if you removed, added or replaced an ingredient — see [What-if: Recipes](#whatif-recipes).
     - **Foods rich in…**: the foods with the most of any one nutrient, per 100 kcal or per 100 g, from your Food Cache and then the food tables NuMa carries (USDA and three national tables) — see [Foods Rich In](#rich-in).
@@ -572,11 +572,11 @@ At the end, [A few more things worth trying](#wf-more) lists some features the w
 
 **Step 4 — See the shape.** Click **Nutrient plot**, tick Day DCP and Protein (or any nutrient you're curious about), and click **Plot**. A line across your days, with your target drawn in, often makes a pattern obvious at a glance.
 
-**Step 5 — See what you eat most.** **Analysis → 2. Food use in meals** ranks the foods you actually ate over a date range. The foods at the top are the ones whose data most deserves to be right.
+**Step 5 — See what you eat most.** **Analysis → 2. Food and recipe use in meals** ranks the foods you actually ate over a date range. The foods at the top are the ones whose data most deserves to be right.
 
 **What you now have:** a picture of your eating over time, and of the one or two nutrients worth working on.
 
-*Sections used:* [The Analysis menu](#analysis-menu-web) · [Nutrient Averages Across Days](#trend) · [Nutrient Plot](#nutrient-plot) · [Food Use in Meals](#fooduse)
+*Sections used:* [The Analysis menu](#analysis-menu-web) · [Nutrient Averages Across Days](#trend) · [Nutrient Plot](#nutrient-plot) · [Food and Recipe Use in Meals](#fooduse)
 
 ---
 
@@ -612,7 +612,7 @@ At the end, [A few more things worth trying](#wf-more) lists some features the w
 
 **Step 3 — See the effect.** Click **Show the effect**. NuMa shows your average daily nutrition over those days, before and after, nutrient by nutrient. Switch between averaging over every logged day and only the days the food was eaten, to see both the effect on your diet overall and on the days it mattered.
 
-**Step 4 — Apply it, if you want to.** A what-if changes nothing unless you click **Apply**. To change future eating, just eat differently. To correct the record, for example because you've been logging the wrong food all along, **Analysis → 2. Food use in meals** has a **Substitute a food or recipe** panel that replaces one food with another throughout the meals you select.
+**Step 4 — Apply it, if you want to.** A what-if changes nothing unless you click **Apply**. To change future eating, just eat differently. To correct the record, for example because you've been logging the wrong food all along, **Analysis → 2. Food and recipe use in meals** has a **Substitute a food or recipe** panel that replaces one food with another throughout the meals you select.
 
 **What you now have:** an answer to "what difference would it make?" before you change your eating. **What-if: recipes** does the same for your recipes.
 
@@ -725,7 +725,7 @@ A few other things worth a look, once you've got the basics down:
 
 ## Part 4 — Menu by menu {: #part-3-using-numa}
 
-*(Reading time: 2 hours, 31 minutes)*
+*(Reading time: 2 hours, 34 minutes)*
 
 
 
@@ -2156,14 +2156,14 @@ Only items logged directly are searched, not ingredients inside a logged recipe,
 *Search terms: reports, trends.*
 
 - **Daily summary** — your recent days at a glance, each day's full analysis, and averages, totals and plots across days ([below](#daily-summary)).
-- **Food use in meals** — how often you've eaten each food or recipe, counting foods inside recipes too ([Food Use in Meals](#fooduse)).
-- **Food use in recipes** — how many of your recipes use each food or sub-recipe; not a measure of what you eat ([Food Use in Recipes](#fooduse-recipes)).
+- **Food and recipe use in meals** — how often, and on which days, you've eaten each food or recipe, with recipes either broken into their foods or kept whole ([Food and Recipe Use in Meals](#fooduse)).
+- **Food and recipe use in recipes** — how many of your recipes use each food or sub-recipe; not a measure of what you eat ([Food and Recipe Use in Recipes](#fooduse-recipes)).
 
 - **What-if: meals** — how dropping, adding, replacing or cutting down a food would change your daily nutrition over a set of days, without changing anything ([What-if: Meals](#whatif)).
 - **What-if: recipes** — the same for recipes, per serving ([What-if: Recipes](#whatif-recipes)).
 - **Foods rich in…** — the foods highest in any one nutrient, from your Food Cache and the food tables NuMa carries ([Foods Rich In](#rich-in)).
 
-Both Food Use pages can also replace one food or recipe with another throughout what's selected ([Substitute](#fooduse-substitute)).
+Both Food and Recipe Use pages can also replace one food or recipe with another throughout what's selected ([Substitute](#fooduse-substitute)).
 
 #### Daily summary (Analysis → 1) {: #daily-summary}
 
@@ -2266,9 +2266,9 @@ Both save the same plot as an image, stored differently.
 **Rule of thumb:** to view, email or put in a document, PNG; to print large or let others resize it, SVG.
 
 
-#### Food Use in Meals — Column Guide {: #fooduse}
+#### Food and Recipe Use in Meals — Column Guide {: #fooduse}
 
-*Search terms: how often, most eaten foods, food usage.*
+*Search terms: how often, most eaten foods, food usage, food use, recipe use, which days, where eaten, whole recipes.*
 
 Everything you actually ate across the meals you choose: foods logged alone, recipes, the sub-recipes inside them, and every food inside a recipe. Choose one or more date ranges, or a list of meal numbers (not both), and all foods or only those with protein. To find one item in a long table, type part of its name (or its exact code) in **Show only foods and recipes whose name contains**{: #fooduse-name} and click **Analyze**; counts and percentages still cover the whole selection, and **Clear name filter** shows everything again.
 
@@ -2290,20 +2290,27 @@ Rows are ranked by Days used (then Meals, then name), with a bar showing how oft
 
 A logged recipe counts both as itself and as each of its ingredients, through any recipes inside it, so both the dish and its parts are ranked, and a food or sub-recipe you only eat inside recipes still counts as eaten.
 
+**Recipes: broken into their foods, or kept whole.**{: #fooduse-whole-recipes} Those are two different questions, and the **Recipes:** choice above the table picks one:
+
+- **broken into their foods** (the default) answers "how often do I eat this, in any form?", as just described.
+- **kept whole** answers "how often do I eat this as a dish?": only what you logged on each meal is listed, foods on their own and recipes as themselves. The foods and sub-recipes inside a recipe are not counted, so a dressing you only eat inside salads won't appear.
+
+To see which days you ate one recipe, type its [code](#gloss-code) (shown on the Recipes list) in the name box: its row gives the days, the meals, and links to each.
+
 Rows always show an item's current name, and gather every use under it, even meals logged before a rename.
 
 The **Replace, remove or add a food or recipe in these meals** panel above the results makes a change across all the selected meals ([Substitute](#fooduse-substitute), [Removing or adding](#fooduse-remove-add)).
 
 
-#### Food Use in Recipes — Column Guide {: #fooduse-recipes}
-Which foods and recipes your recipes use as *ingredients*: your recipe book, not what you eat (a recipe you log but never use inside another won't appear; for eating, see [Food Use in Meals](#fooduse)). Choose all recipes (the default), recipes created in certain date ranges, or a list of recipe numbers, and optionally only foods with protein. **Show only foods and recipes whose name contains**{: #fooduse-recipes-name} works as on Food Use in Meals.
+#### Food and Recipe Use in Recipes — Column Guide {: #fooduse-recipes}
+Which foods and recipes your recipes use as *ingredients*: your recipe book, not what you eat (a recipe you log but never use inside another won't appear; for eating, see [Food and Recipe Use in Meals](#fooduse)). Choose all recipes (the default), recipes created in certain date ranges, or a list of recipe numbers, and optionally only foods with protein. **Show only foods and recipes whose name contains**{: #fooduse-recipes-name} works as on Food and Recipe Use in Meals.
 
 Columns:
 
     Food / Recipe       Food or sub-recipe name. Sub-recipe rows are shown
                         in bold.
     Code                The item's code (U, UD, R, OFF ... — see
-                        Food Use in Meals above, or the key under the
+                        Food and Recipe Use in Meals above, or the key under the
                         table).
     Recipes used in     Number of selected (container) recipes whose
                         ingredient list contains this food or sub-recipe,
@@ -2318,21 +2325,21 @@ The same **Substitute a food or recipe** panel works on the ingredients of the s
 
 *Search terms: replace food everywhere, swap food, bulk replace.*
 
-Replaces one food or recipe with another everywhere it's used in the current selection (the dates or numbers you searched with), in one step. Both Food Use pages have it.
+Replaces one food or recipe with another everywhere it's used in the current selection (the dates or numbers you searched with), in one step. Both Food and Recipe Use pages have it.
 
 A refused deletion leads here too: when Food Cache or Custom Food Profiles won't delete a food because it's in use, the message's "swap it for a different food" link opens this with those meals or recipes selected and the food filled in; you just pick the replacement.
 
 It's the tool for what looks like two foods but is really one (after re-adding a food from a search instead of using the cached copy, say), which you want under a single entry.
 
-On either Food Use page, after you've searched:
+On either Food and Recipe Use page, after you've searched:
 
-1. Tick **Replace** (on Food Use in Meals, **Replace or remove**) beside the item to get rid of; only one at a time. The panel opens with "Replace this" filled in.
+1. Tick **Replace** (on Food and Recipe Use in Meals, **Replace or remove**) beside the item to get rid of; only one at a time. The panel opens with "Replace this" filled in.
 2. Choose the replacement. If it's in the table, tick it in the **Replace with** column: its code goes into **Replacement (code)**. Any row with a code can be ticked, even a food eaten only inside a recipe. Otherwise, in **Replace it with**, type part of the replacement's name and pick it from the list (mouse, or arrows and **Enter**); the list covers your Food Cache and recipes. A line reads back what will replace what.
-3. Click **Substitute everywhere in this selection** (on Food Use in Meals, **Replace everywhere in this selection**) and confirm.
+3. Click **Substitute everywhere in this selection** (on Food and Recipe Use in Meals, **Replace everywhere in this selection**) and confirm.
 
 The page then comes back to this panel with the outcome in a colored box at its top. Green names what was changed and where: "Replaced “Oats, rolled” (U173904) with “Barley, pearled” (U170284) in 3 meals." Red means nothing was changed, and says why: a code no food or recipe has, or an item that isn't in the selected meals or recipes. After a red box the codes you typed are still in their boxes, so you can correct a typo and try again.
 
-A dash instead of a tick-box means the item can't be reached from this selection: on Food Use in Meals it was eaten only *inside* a recipe; on Food Use in Recipes it's only inside an unselected sub-recipe (select that too, or choose "All recipes"). A food not yet in NuMa won't be listed; add it through [Food Search](#food-search) first.
+A dash instead of a tick-box means the item can't be reached from this selection: on Food and Recipe Use in Meals it was eaten only *inside* a recipe; on Food and Recipe Use in Recipes it's only inside an unselected sub-recipe (select that too, or choose "All recipes"). A food not yet in NuMa won't be listed; add it through [Food Search](#food-search) first.
 
 You can also type codes into the two code boxes:
 
@@ -2344,13 +2351,13 @@ The item you're replacing is marked "replacing this" when you arrive from a refu
 
 A food can replace a recipe and vice versa. The amount recorded is kept as it is; only *what* it points to changes, so check the amount makes sense if the two are measured differently.
 
-On **Food Use in Meals**, only items logged *directly* are replaced; a food inside a recipe belongs to the recipe. Such a row says **Eaten only inside**{: #fooduse-inside-recipes} (or **Also eaten inside**) and names the recipe; **replace it in that recipe** opens Food Use in Recipes ready to do it there. So a food still showing after a replace hasn't failed: it's in a recipe those meals use. On **Food Use in Recipes**, each changed recipe's [DCP](#gloss-dcp) is recalculated, and so is every recipe using it.
+On **Food and Recipe Use in Meals**, only items logged *directly* are replaced; a food inside a recipe belongs to the recipe. Such a row says **Eaten only inside**{: #fooduse-inside-recipes} (or **Also eaten inside**) and names the recipe; **replace it in that recipe** opens Food and Recipe Use in Recipes ready to do it there. So a food still showing after a replace hasn't failed: it's in a recipe those meals use. On **Food and Recipe Use in Recipes**, each changed recipe's [DCP](#gloss-dcp) is recalculated, and so is every recipe using it.
 
 A recipe is never put inside itself; that case is skipped.
 
 The change is saved as soon as you confirm, with no undo, so check first.
 
-**Removing or adding a food in many meals.**{: #fooduse-remove-add} Food Use in Meals can also take an item out of every selected meal, or add one to each: say you stopped salting the breakfasts you'd copied for a week, or forgot the nutritional yeast in all of them. Select the meals (use **Meal IDs** if a date range catches too many), then:
+**Removing or adding a food in many meals.**{: #fooduse-remove-add} Food and Recipe Use in Meals can also take an item out of every selected meal, or add one to each: say you stopped salting the breakfasts you'd copied for a week, or forgot the nutritional yeast in all of them. Select the meals (use **Meal IDs** if a date range catches too many), then:
 
 - **Remove from every meal**: tick the item, then **Remove from every meal in this selection**. Lines logged directly go; one inside a recipe stays.
 - **Add to every meal**: pick the item, give the **Amount in each meal** as on a meal page (a food: `30 g`, `1/3 c`; a recipe: `1 serving`, a weight or volume, a bare number meaning grams), and click **Add to every meal in this selection**. Each meal gets one new line, even if it already has the item.
@@ -2421,7 +2428,7 @@ What you see:
 
 Targets come from each day's pinned profile; days with nothing logged are left out, not counted as zero. Glycemic load is recalculated too ([Glycemic load in a what-if](#whatif-gl)).
 
-**try removing**, on each row of [Food Use in Meals](#fooduse), opens this page with that item entered. The page's address holds the whole scenario, so you can bookmark it.
+**try removing**, on each row of [Food and Recipe Use in Meals](#fooduse), opens this page with that item entered. The page's address holds the whole scenario, so you can bookmark it.
 
 
 #### What-if: Recipes {: #whatif-recipes}
@@ -2446,7 +2453,7 @@ Only recipes the change reaches are shown (with only Add rows, all selected ones
 
 Unselected recipes that use a changed recipe are listed under the grid, since they'd change too; **Show them too** adds them.
 
-**try removing**, on [Food Use in Recipes](#fooduse-recipes), opens this page with that ingredient entered.
+**try removing**, on [Food and Recipe Use in Recipes](#fooduse-recipes), opens this page with that ingredient entered.
 
 
 #### Glycemic load in a what-if {: #whatif-gl}
@@ -2482,7 +2489,7 @@ Clicking it first lists what will change, meal by meal or recipe by recipe; **Ye
                     logged them. Recipes: one more ingredient in each
                     selected recipe (per batch or per serving, as chosen).
     Replace         The same substitution as the Replace box on
-                    Food Use in Meals and Food Use in Recipes.
+                    Food and Recipe Use in Meals and Food and Recipe Use in Recipes.
     Change amount   Multiplies the amount. Afterwards it's shown in grams
                     (servings for a recipe), since "2 c" no longer
                     describes it.
@@ -2553,6 +2560,40 @@ Settings has sixteen numbered sections, each opening and closing. The **Contents
 Age, sex, weight, height and activity level. All your targets come from these: [RDAs](#rda), [Daily Nutrient Goals](#goals), and any [Revised Optimal targets](#optimal) and [Maximum Nutrient Limits](#maxlimits). The same form has the [oxalate](#oxalate) lookup box (off unless you tick it), your [glucose tolerance](#gi-impaired) and an optional [daily glycemic load target](#gl-target).
 
 Without a profile NuMa still works, but every "% of daily target" is blank. Fill it in whenever you're ready: days that follow your current profile (the usual case, see [Per-Day Profile Tracking](#day-profile)) are re-scored at once.
+
+##### How the profile changes your targets {: #profile-examples}
+
+*Search terms: profile comparison, age differences, sex differences, example targets, older adults.*
+
+The table shows the daily targets NuMa works out for four moderately active people: two 135 lb women and two 175 lb men, one of each aged 45 and one aged 75. Heights are assumed (5′4″ for the women, 5′10″ for the men), since calories depend on height too. Only targets that differ between the four are listed. Everyone gets the same carbohydrate (130 g), sodium limit (2,300 mg), phosphorus (700 mg), iodine (150 mcg), selenium (55 mcg), vitamin E (15 mg), folate (400 mcg) and B12 (2.4 mcg).
+
+| Target | Woman, 45 | Woman, 75 | Man, 45 | Man, 75 | What makes it differ |
+|---|---|---|---|---|---|
+| Calories (kcal) | 1,926 | 1,693 | 2,612 | 2,379 | Weight, height, age and sex ([formula](#goals)) |
+| Protein (g, minimum) | 61 | 74 | 79 | 95 | Weight, activity and age: 1.0 g per kg when moderately active, 1.2 g per kg from 65 |
+| Fiber (g) | 25 | 21 | 38 | 30 | Sex; lower from 51 |
+| Calcium (mg) | 1,000 | 1,200 | 1,000 | 1,200 | Higher from 51 for women, from 70 for men |
+| Iron (mg) | 18 | 8 | 8 | 8 | Women under 51 lose iron through menstruation |
+| Magnesium (mg) | 320 | 320 | 420 | 420 | Sex |
+| Potassium (mg) | 2,600 | 2,600 | 3,400 | 3,400 | Sex |
+| Zinc (mg) | 8 | 8 | 11 | 11 | Sex |
+| Vitamin A (mcg) | 700 | 700 | 900 | 900 | Sex |
+| Vitamin C (mg) | 75 | 75 | 90 | 90 | Sex |
+| Vitamin D (mcg) | 15 | 20 | 15 | 20 | Higher from 70 |
+| Vitamin K (mcg) | 90 | 90 | 120 | 120 | Sex |
+| Thiamin (mg) | 1.1 | 1.1 | 1.2 | 1.2 | Sex |
+| Riboflavin (mg) | 1.1 | 1.1 | 1.3 | 1.3 | Sex |
+| Niacin (mg) | 14 | 14 | 16 | 16 | Sex |
+| Vitamin B6 (mg) | 1.3 | 1.5 | 1.3 | 1.7 | Higher from 51, more so for men |
+| Choline (mg) | 425 | 425 | 550 | 550 | Sex |
+| Omega-3 [ALA](#gloss-ala) (g) | 1.1 | 1.1 | 1.6 | 1.6 | Sex |
+| Omega-6 linoleic acid (g) | 12 | 11 | 17 | 14 | Sex; lower from 51 |
+| Water, total (L) | 2.7 | 2.7 | 3.7 | 3.7 | Sex (US [IOM](#gloss-iom) figures; drinks plus the water in food) |
+| Water from drinks (L) | 2.2 | 2.2 | 3.0 | 3.0 | Sex; at 75 NuMa also warns below 1.6 L (women) or 2.0 L (men) |
+| Calcium upper limit (mg) | 2,500 | 2,000 | 2,500 | 2,000 | Lower from 51 |
+| Phosphorus upper limit (mg) | 4,000 | 3,000 | 4,000 | 3,000 | Lower from 70 |
+
+A few things stand out. The older pair need fewer calories but no less of most nutrients, and more protein, calcium, vitamin D and B6, so their food has to carry more nutrition per calorie. The 45-year-old woman needs more than twice the iron of anyone else here. Protein follows weight and age, not sex: a 135 lb man would get the same figures as these women, and from 65 everyone's protein target rises by a fifth or more. And these are starting points: [Revised Optimal targets](#optimal) can replace any of them with figures from more recent research.
 
 #### Per-Day Profile Tracking {: #day-profile}
 
@@ -2972,7 +3013,7 @@ After you save a food, its page shows any problem NuMa can see; [Checking your d
 
 **Searching by code.**{: #search-by-code} Every food and recipe search box also takes a [code](#gloss-code): **[R21](#gloss-code)** for a recipe, **U171477**, **[UD4](#gloss-code)** or **[OFF3](#gloss-code)** for a food, **U171477.1** for an older version of one (any case). The search then shows just that item, at once and offline, whatever the Source boxes say, even if archived. A plain number works when it's the [FDC ID](#gloss-fdc-id) of a food in your Food Cache. A code or number NuMa has nothing for is searched as ordinary text, so an FDC ID you haven't used still finds the food online. A hint under each search box sums up word order, `!` and codes, linking to [Word order matters, too](#search-word-first).
 
-Boxes that *filter a list* take a code too (the Recipes list, Food Cache, Annotate, **Filter my pantry list**, the Food Use filters and "Replace it with" box, and [Search meal history](#meal-history), where a code lists every meal with that item): a code narrows to that one item; anything else filters by name, and `!` words [leave names out](#search-exclude).
+Boxes that *filter a list* take a code too (the Recipes list, Food Cache, Annotate, **Filter my pantry list**, the Food and Recipe Use filters and "Replace it with" box, and [Search meal history](#meal-history), where a code lists every meal with that item): a code narrows to that one item; anything else filters by name, and `!` words [leave names out](#search-exclude).
 
 The rest of this section is about the order results come in.
 
@@ -4932,7 +4973,7 @@ Where your daily targets come from: the official Recommended Dietary Allowances,
 
 **So an RDA is not a bare minimum:** it covers nearly everyone in your age and sex group, with margin to spare. (The bare-minimum figure, meeting only the *average* person's need, is the EAR (Estimated Average Requirement), a population tool NuMa doesn't use.) Where NuMa calls an RDA a "minimum", it means "meet or exceed this", a direction, not a size; see [Daily Nutrient Goals](#goals) for minimum, target and limit.
 
-Your profile (age, sex, weight, height, activity) sets your targets; [Daily Nutrient Goals](#goals) gives the age and sex bands for every mineral and vitamin. Calories use the Mifflin-St Jeor equation with an activity multiplier. Protein starts at 0.8 g per kg of body weight, rising to 1.0 g/kg at moderate activity and 1.2 g/kg for active and very active people. The 0.8 g/kg comes from the nitrogen-balance research behind the RDAs of the **IOM** (Institute of Medicine, now the National Academy of Medicine)[^60], and it carries an assumption that matters greatly to anyone eating mostly plants:
+Your profile (age, sex, weight, height, activity) sets your targets; [Daily Nutrient Goals](#goals) gives the age and sex bands for every mineral and vitamin. Calories use the Mifflin-St Jeor equation with an activity multiplier. Protein starts at 0.8 g per kg of body weight, rising to 1.0 g/kg at moderate activity and 1.2 g/kg for active and very active people; from age 65 each step is higher (1.0, 1.2 and 1.5 g/kg), following the [PROT-AGE Study Group](#gloss-prot-age)[^67]. The 0.8 g/kg comes from the nitrogen-balance research behind the RDAs of the **IOM** (Institute of Medicine, now the National Academy of Medicine)[^60], and it carries an assumption that matters greatly to anyone eating mostly plants:
 
 ##### The protein target assumes high-quality protein {: #protein-rda-quality}
 
@@ -5036,13 +5077,18 @@ NuMa works out your daily goals from your profile (Settings → 1). Each goal is
 
 ##### Protein (minimum)
 
-*Search terms: protein goal, grams per kg, protein need.*
+*Search terms: protein goal, grams per kg, protein need, older adults, over 65, seniors.*
 
-    Scaled to body weight and activity level:
+    Scaled to body weight, activity level and age:
 
-        Sedentary or lightly active   0.8 g per kg body weight
-        Moderately active             1.0 g per kg body weight
-        Active or very active         1.2 g per kg body weight
+                                      Under 65     65 and over
+        Sedentary or lightly active   0.8 g/kg     1.0 g/kg
+        Moderately active             1.0 g/kg     1.2 g/kg
+        Active or very active         1.2 g/kg     1.5 g/kg
+
+    (g/kg = grams per kilogram of body weight; 1 kg is about 2.2 lb.)
+
+From 65 the figures follow the [PROT-AGE Study Group](#gloss-prot-age)[^67], which recommends at least 1.0–1.2 g/kg a day for older people and 1.2–1.5 g/kg for those who are active. Older muscles respond less to the same amount of protein, so more is needed to keep them.
 
 ##### Carbohydrates (minimum)
 
@@ -5368,7 +5414,7 @@ NuMa counts the water in everything you log, not just drinks: an apple is about 
 
 **Where you see it.** Meal, recipe and day pages show **Water**, split into **Water from drinks** and **Water from food**. Items in meals, recipes and day lists show their water in gray beside the name: "(72% water, 98 g)" (a recipe's after cooking, if set). Both rows can also be Meals & Log and Recent Days columns, and plotted. Amounts are in grams; for water, 1 g is 1 mL.
 
-**What counts as a drink.** You decide, with **This food is a drink** on a food's page, or **This recipe is a drink** on a recipe's (both also appear on search results, the Recipes list and Food use in meals). NuMa ticks it itself for a [USDA](#gloss-usda) food filed under beverages (tea, coffee, juice, soft drinks, water), but not for milk, soup or smoothies; tick those if you drink them. Changing it updates every meal and recipe using the food. Most branded drinks have no water value (US labels don't list it), so ticking the box estimates one, 100 g minus protein, carbs and fat, marked as an estimate; a measured value is never replaced.
+**What counts as a drink.** You decide, with **This food is a drink** on a food's page, or **This recipe is a drink** on a recipe's (both also appear on search results, the Recipes list and Food and recipe use in meals). NuMa ticks it itself for a [USDA](#gloss-usda) food filed under beverages (tea, coffee, juice, soft drinks, water), but not for milk, soup or smoothies; tick those if you drink them. Changing it updates every meal and recipe using the food. Most branded drinks have no water value (US labels don't list it), so ticking the box estimates one, 100 g minus protein, carbs and fat, marked as an estimate; a measured value is never replaced.
 
 **Inside a recipe, only the recipe decides.**{: #water-in-recipes} A recipe's water all counts as water from food, even from drink ingredients (the tap water in bread dough, the milk in pancake batter), since once mixed or baked in, it isn't something you drank; a blue note on the recipe names such ingredients. If you do drink the recipe (a smoothie, a broth), tick **This recipe is a drink** and all its water counts as drinks, including when it's used inside another recipe. (Before 9 November 2026 drink ingredients counted as drinks; affected meals were recalculated once, and say so.) For cooked dishes, see [water after cooking](#cooked-water).
 
@@ -5948,7 +5994,7 @@ A Refresh offers the name, brand and serving size the same way. Portions are nev
 
 Filling in changes the food itself, so every meal and recipe using it updates, and it becomes user-edited. A note above **Write the ticked values** says how the user-edited mark will change.
 
-**Keeping the old version for past meals.**{: #keep-version} A Refresh normally changes the food everywhere, past meals included. If the food itself changed (a reformulated product, revised USDA figures), tick **Keep this food's current values for meals logged before** and pick a date. The current values become an *older version* with its own [code](#gloss-code) (**U171477.1**, type "Branded · 2025-07-13"); earlier meals switch to it and keep their totals, while later meals and all recipes get the new values. The food's page lists its older versions; they stay out of searches. To merge one back, use **Substitute** on Food Use in Meals.
+**Keeping the old version for past meals.**{: #keep-version} A Refresh normally changes the food everywhere, past meals included. If the food itself changed (a reformulated product, revised USDA figures), tick **Keep this food's current values for meals logged before** and pick a date. The current values become an *older version* with its own [code](#gloss-code) (**U171477.1**, type "Branded · 2025-07-13"); earlier meals switch to it and keep their totals, while later meals and all recipes get the new values. The food's page lists its older versions; they stay out of searches. To merge one back, use **Substitute** on Food and Recipe Use in Meals.
 
 **Amino acids from another food are scaled, not copied**, to this food's protein (or to the source's protein if you tick that too); a food with no protein value needs one first. The notes record the source. Filling only some amino acids mixes two sources, and the screen says so.
 
@@ -6270,7 +6316,7 @@ Abbreviations and key terms used in NuMa output and this manual.
 
 **Pooled DIAAS**{: #gloss-pooled-diaas}  —  The meal-level protein quality score computed by summing digestible amino acids across all ingredients before scoring. This captures how foods complement each other in a way that single-food DIAAS cannot. See the section [How NuMa scores meal and recipe protein quality](#protein-scoring).
 
-**PROT-AGE**{: #gloss-prot-age}  —  The PROT-AGE Study Group: an international group of experts in geriatrics and nutrition whose 2013 position paper set out protein recommendations for people over 65 — at least 1.0–1.2 g per kg of body weight a day, and a higher amount per meal than younger adults need. NuMa uses its per-meal figure for profiles aged 65 and over. See [Protein per meal](#protein-per-meal).
+**PROT-AGE**{: #gloss-prot-age}  —  The PROT-AGE Study Group: an international group of experts in geriatrics and nutrition whose 2013 position paper set out protein recommendations for people over 65 — at least 1.0–1.2 g per kg of body weight a day, and a higher amount per meal than younger adults need. NuMa uses its daily and per-meal figures for profiles aged 65 and over. See [Protein per meal](#protein-per-meal).
 
 **RDA**{: #gloss-rda}  —  Recommended Dietary Allowance. The average daily intake sufficient to meet the needs of most healthy adults in a given age and sex group. See [RDA](#rda).
 
@@ -6440,6 +6486,8 @@ SUMMARY:
 * Food searches follow your dietary preference, say at the top how many foods they hid, and can show them for one search
 * A missing DIAAS gets help on the Annotate page: a prompt asking Claude AI (or one prompt for both GI and DIAAS), and a step-by-step method in the manual
 * Restart NuMa now brings NuMa back reliably, without crashing its window, however NuMa was started
+* From age 65 the daily protein target is higher, following the PROT-AGE experts on older adults
+* Food and Recipe Use in Meals (renamed from Food Use) can keep recipes whole, counting only what you logged
 
 DETAILS:
 
@@ -6480,9 +6528,15 @@ DETAILS:
 * Restart NuMa now (the yellow bar shown after NuMa is updated while running from source) no longer crashes NuMa's window or leaves NuMa stopped: the window, and the NuMa started by the restart, were tied to the session NuMa was started in, and a hang-up signal reaching that session crashed the browser (seen three times) and could stop the restarted NuMa, which could also stop to ask a question no one saw.
 * The window and a restarted NuMa now each run on their own and a restarted NuMa never asks; what it reports is kept in numa-restart.log in the data folder; starting from the menu keeps the previous run's web-server.log as web-server.log.1.
 * Food Use in Meals and Food Use in Recipes have a Replace with column: tick the replacement in the table to fill Replacement (code), as ticking Replace (or remove) fills the code of the item to replace; any row with a code can be ticked, and on Food Use in Meals the column reads Add this when adding and is hidden when removing.
+* From age 65 the daily protein minimum follows the PROT-AGE Study Group: 1.0 g per kg of body weight for sedentary or lightly active people, 1.2 g for moderately active and 1.5 g for active or very active (under 65 it stays 0.8, 1.0 and 1.2 g); days that follow your current profile are re-scored.
+* The manual's Your Profile section has a new table comparing the daily targets of four example people, women and men aged 45 and 75.
+* Food Use in Meals and Food Use in Recipes are renamed Food and Recipe Use in Meals and Food and Recipe Use in Recipes, since both list recipes as well as foods.
+* Food and Recipe Use in Meals has a new Recipes choice: broken into their foods (as before: a logged recipe counts as itself and as every food and sub-recipe in it) or kept whole (only the foods and recipes logged on each meal, so a recipe is counted as a dish and nothing inside it is listed).
 
 **Every change in this release, newest first:**
 
+- **23.** Food Use in Meals and Food Use in Recipes are renamed **Food and Recipe Use in Meals** and **Food and Recipe Use in Recipes**. Food and Recipe Use in Meals can also keep recipes whole, counting only what you logged on each meal instead of everything inside your recipes. [learn more...](#fooduse-whole-recipes)
+- **22.** From age 65 the daily protein target is higher, following the [PROT-AGE Study Group](#gloss-prot-age): 1.0, 1.2 or 1.5 g per kg of body weight depending on activity, against 0.8, 1.0 or 1.2 g under 65. Your Profile has a new table comparing four example people's targets. [learn more...](#profile-examples)
 - **21.** Food Use in Meals and Food Use in Recipes have a **Replace with** column: tick the replacement in the table to fill **Replacement (code)**, instead of searching for it by name.
 - **20.** **Restart NuMa now** brings NuMa back reliably: it could crash NuMa's window and leave NuMa stopped.
 - **19.** A food's Annotate page has an **Ask Claude AI for both GI and DIAAS** button at the top of its form: one prompt asking Claude for both, instead of one for each. [learn more...](#annotate)

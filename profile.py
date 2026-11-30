@@ -44,6 +44,10 @@ ACTIVITY_LABELS: dict[str, str] = {
 
 SEX_VALUES: tuple[str, ...] = ("male", "female", "other")
 
+# PROT-AGE's "older people": from this age compute_rda() raises the daily
+# protein minimum (same threshold as protein_per_meal.OLDER_ADULT_AGE).
+PROTEIN_OLDER_ADULT_AGE = 65
+
 # Whose reference values set the water goals (compute_rda). Both are adult
 # Adequate Intakes for TOTAL water, drinks and food together; neither scales
 # with body weight (see nice_water_band() for the one weight-based figure).
@@ -411,13 +415,17 @@ def compute_rda(profile: UserProfile, diet_pref: str = "all") -> dict[str, tuple
     activity_factor = ACTIVITY_LEVELS.get(profile.activity_level, 1.55)
     calories = round(bmr(profile) * activity_factor)
 
-    # Protein: RDA 0.8 g/kg for sedentary; higher for active individuals
+    # Protein: RDA 0.8 g/kg for sedentary; higher for active individuals.
+    # From 65, PROT-AGE (Bauer et al. 2013, manual [^67]): at least
+    # 1.0-1.2 g/kg/day for older people, 1.2-1.5 g/kg for the active —
+    # older muscle uses protein less efficiently (anabolic resistance).
+    older = age >= PROTEIN_OLDER_ADULT_AGE
     if profile.activity_level in ("active", "very_active"):
-        protein_g_per_kg = 1.2
+        protein_g_per_kg = 1.5 if older else 1.2
     elif profile.activity_level == "moderate":
-        protein_g_per_kg = 1.0
+        protein_g_per_kg = 1.2 if older else 1.0
     else:
-        protein_g_per_kg = 0.8
+        protein_g_per_kg = 1.0 if older else 0.8
     protein_g = round(protein_g_per_kg * profile.weight_kg, 1)
 
     # Fiber (AI): 38g men, 25g women; after 50: 30g men, 21g women

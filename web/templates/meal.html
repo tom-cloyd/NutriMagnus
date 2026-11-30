@@ -1569,7 +1569,7 @@ document.getElementById('complements-form').addEventListener('change', function 
 </script>
 <script>
 (function () {
-  // If you arrived here from Food Use in Meals (clicking a meal ID in that
+  // If you arrived here from Food and Recipe Use in Meals (clicking a meal ID in that
   // table), offer a one-click way back to the exact search results you were
   // looking at — reuses the same breadcrumb-pill styling as the nav-memory
   // escape hatch, since it's the same "you were brought here, here's the
@@ -1582,7 +1582,7 @@ document.getElementById('complements-form').addEventListener('change', function 
   pill.href = ref;
   pill.className = 'via-memory-escape ms-2';
   pill.textContent = '↩ Back to analysis';
-  pill.title = 'Return to the Food Use in Meals search you came from';
+  pill.title = 'Return to the Food and Recipe Use in Meals search you came from';
   var li = document.createElement('li');
   li.className = 'breadcrumb-item';
   li.appendChild(pill);

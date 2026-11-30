@@ -2575,8 +2575,13 @@ def meal_list_by_ids(conn: sqlite3.Connection, ids: list[int]) -> list[sqlite3.R
     ).fetchall()
 
 
-def meal_expand_food_items(conn: sqlite3.Connection, meal_id: int) -> list[tuple[int | None, str, str, bool, bool, int | None]]:
+def meal_expand_food_items(conn: sqlite3.Connection, meal_id: int,
+                           expand: bool = True) -> list[tuple[int | None, str, str, bool, bool, int | None]]:
     """Flatten a meal's items into (fdc_id, name, kind, has_protein, deleted, recipe_id) tuples.
+
+    expand=False keeps recipes whole: only the items logged straight onto the
+    meal, with no ingredient or sub-recipe rows (a recipe's has_protein is still
+    worked out from its ingredients).
 
     Plain food items yield one ("food") tuple. Recipe items yield one ("recipe")
     tuple for the recipe itself, plus one ("food") tuple per base ingredient,
@@ -2634,7 +2639,8 @@ def meal_expand_food_items(conn: sqlite3.Connection, meal_id: int) -> list[tuple
             expanded = [] if recipe_deleted else _expand_recipe(item["recipe_id"])
             display_name = live_recipe["name"] if live_recipe else item["food_name"]
             result.append((None, display_name, "recipe", any(e[3] for e in expanded), recipe_deleted, item["recipe_id"]))
-            result.extend(expanded)
+            if expand:
+                result.extend(expanded)
     return result
 
 

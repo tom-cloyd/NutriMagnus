@@ -4069,6 +4069,52 @@ def test_food_use_analysis_lists_nested_subrecipe_eaten_via_meal(client: TestCli
     assert cached_food["name"] in resp.text
 
 
+def test_food_use_whole_recipes_lists_only_logged_items(client: TestClient, cached_food: dict) -> None:
+    """With Recipes: kept whole, Food and Recipe Use in Meals counts only what
+    was logged on each meal: the recipe as itself, not its sub-recipe or
+    foods. The choice survives the change panel's redirect back."""
+    sub_id = int(
+        client.post("/recipe/new", data={"name": "House Dressing", "servings": 4}, follow_redirects=False)
+        .headers["location"].split("/recipe/")[1].split("/")[0]
+    )
+    client.post(
+        f"/recipe/{sub_id}/ingredient/add",
+        data={"fdc_id": cached_food["fdcId"], "food_name": cached_food["name"], "portion_str": "100 g"},
+        follow_redirects=False,
+    )
+    outer_id = int(
+        client.post("/recipe/new", data={"name": "Salad", "servings": 2}, follow_redirects=False)
+        .headers["location"].split("/recipe/")[1].split("/")[0]
+    )
+    client.post(
+        f"/recipe/{outer_id}/ingredient/add-recipe",
+        data={"ref_recipe_id": sub_id, "recipe_name": "House Dressing", "servings": 1},
+        follow_redirects=False,
+    )
+    meal_id = int(
+        client.post("/meals/create", data={"name": "Lunch", "meal_date": "2026-07-15"}, follow_redirects=False)
+        .headers["location"].rsplit("/", 1)[-1]
+    )
+    client.post(
+        f"/meal/{meal_id}/add-recipe",
+        data={"recipe_id": outer_id, "recipe_name": "Salad", "servings": 1, "mode": "recipe"},
+        follow_redirects=False,
+    )
+
+    resp = client.get("/analysis/food-use",
+                      params={"ranges_raw": "2026-07-01:2026-07-31", "whole_recipes": "true"})
+    assert "<strong>Salad</strong>" in resp.text
+    assert "<strong>House Dressing</strong>" not in resp.text
+    assert cached_food["name"] not in resp.text
+    assert "recipes kept whole" in resp.text
+
+    resp = client.post("/analysis/food-use/substitute",
+                       data={"mode": "range", "ranges_raw": "2026-07-01:2026-07-31",
+                             "whole_recipes": "true", "action": "remove", "old_code": "U1"},
+                       follow_redirects=False)
+    assert "whole_recipes=True" in resp.headers["location"]
+
+
 def test_food_use_analysis_shows_codes_and_key(client: TestClient, cached_food: dict) -> None:
     """Food Use in Meals shows one Code column (U.../R...) in place of the
     old ID + Kind columns, with a key to the prefixes under the table."""

@@ -362,6 +362,22 @@ class TestProtein:
                           height_cm=175.0, activity_level="active")
         assert compute_rda(act)["protein_g"][0] > compute_rda(sed)["protein_g"][0]
 
+    @pytest.mark.parametrize("activity, young, older", [
+        ("sedentary", 0.8, 1.0),
+        ("light", 0.8, 1.0),
+        ("moderate", 1.0, 1.2),
+        ("active", 1.2, 1.5),
+        ("very_active", 1.2, 1.5),
+    ])
+    def test_protein_per_kg_rises_from_65(self, activity, young, older):
+        """PROT-AGE: from 65 the daily minimum is 1.0-1.2 g/kg (1.5 active)."""
+        def per_kg(age):
+            p = UserProfile(age=age, sex="female", weight_kg=60.0,
+                            height_cm=163.0, activity_level=activity)
+            return compute_rda(p)["protein_g"][0] / 60.0
+        assert per_kg(64) == pytest.approx(young)
+        assert per_kg(65) == pytest.approx(older)
+
     def test_protein_unit_is_g(self, male_35):
         assert compute_rda(male_35)["protein_g"][1] == "g"
 

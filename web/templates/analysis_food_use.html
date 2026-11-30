@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% import "_replace_picker.html" as _rp %}
-{% block title %}NutriMagnus — Food Use in Meals{% endblock %}
+{% block title %}NutriMagnus — Food and Recipe Use in Meals{% endblock %}
 
 {% block content %}
 <style>
@@ -11,12 +11,12 @@
 <nav aria-label="breadcrumb">
   <ol class="breadcrumb">
     <li class="breadcrumb-item"><a href="/summary">Analysis</a></li>
-    <li class="breadcrumb-item active" aria-current="page">Food Use in Meals</li>
+    <li class="breadcrumb-item active" aria-current="page">Food and Recipe Use in Meals</li>
   </ol>
 </nav>
 
-<h2>Food Use in Meals {{ manual_link("fooduse") }}</h2>
-<p class="muted">Tabulates everything you actually ate across a set of meals you choose — foods logged on their own, recipes, the sub-recipes inside them, and every food used inside a recipe — ranked by how many distinct days each one was used.</p>
+<h2>Food and Recipe Use in Meals {{ manual_link("fooduse") }}</h2>
+<p class="muted">Tabulates the foods and recipes you ate across a set of meals you choose, ranked by how many distinct days each one was used. With recipes broken into their foods, that's foods logged on their own, recipes, the sub-recipes inside them, and every food used inside a recipe; with recipes kept whole, it's just what you logged on each meal.</p>
 
 <p class="muted">Pick one selection method below — they can't be combined in a single search.</p>
 
@@ -48,27 +48,43 @@
     <label class="form-label" for="name-filter">Show only foods and recipes whose name contains <small class="muted">(every word you type; leave blank to show all)</small></label>
     <div class="input-group search-row">
       <input type="text" class="form-control" id="name-filter" name="name" value="{{ name or '' }}" placeholder="e.g. okara flour, or a code: U171477, R21" title="Type part of a name, or an exact code such as U171477, UD4 or R21 to find just that one">
-      {% if name %}<a class="btn btn-outline-secondary" href="/analysis/food-use?{{ {'mode': mode, 'ranges_raw': ranges_raw or '', 'meal_ids': meal_ids_raw or '', 'protein_only': 'true' if protein_only else '', 'sort': sort or 'frequency'}|urlencode }}">Clear name filter</a>{% endif %}
+      {% if name %}<a class="btn btn-outline-secondary" href="/analysis/food-use?{{ {'mode': mode, 'ranges_raw': ranges_raw or '', 'meal_ids': meal_ids_raw or '', 'protein_only': 'true' if protein_only else '', 'whole_recipes': 'true' if whole_recipes else '', 'sort': sort or 'frequency'}|urlencode }}">Clear name filter</a>{% endif %}
     </div>
   </div>
 
-  <div class="mb-3 d-flex align-items-center gap-3 flex-wrap">
+  <div class="mb-3" id="whole-recipes-choice">
+    <span class="me-2">Recipes:</span>
+    <div class="form-check form-check-inline">
+      <input class="form-check-input" type="radio" name="whole_recipes" id="recipes-broken" value="" {% if not whole_recipes %}checked{% endif %}>
+      <label class="form-check-label" for="recipes-broken">broken into their foods <small class="muted">(a recipe counts as itself and as everything in it)</small></label>
+    </div>
+    <div class="form-check form-check-inline">
+      <input class="form-check-input" type="radio" name="whole_recipes" id="recipes-whole" value="true" {% if whole_recipes %}checked{% endif %}>
+      <label class="form-check-label" for="recipes-whole">kept whole <small class="muted">(only what you logged on each meal)</small></label>
+    </div>
+  </div>
+
+  <div class="mb-3">
     <div class="form-check">
       <input class="form-check-input" type="checkbox" id="protein_only" name="protein_only" value="true" {% if protein_only %}checked{% endif %}>
       <label class="form-check-label" for="protein_only">Only protein-containing foods <small class="muted">(protein_g &gt; 0 per 100g)</small></label>
     </div>
+  </div>
+
+  <div class="mb-3 d-flex align-items-center gap-4 flex-wrap" id="analyze-sort-row">
     <button type="submit" name="sort" value="{{ sort or 'frequency' }}" class="btn btn-primary btn-sm">Analyze</button>
     {% if submitted and rows %}
-    <div class="d-flex align-items-center gap-2">
+    {% set _sorts = [("frequency", "Frequency", "most days first"),
+                     ("food", "Food", "name, A to Z"),
+                     ("id", "Code", "by code: U, UD, R …")] %}
+    <div class="d-flex align-items-center gap-2 flex-wrap" role="group" aria-label="Sort">
       <span class="muted">Sort by:</span>
-      <div class="btn-group btn-group-sm" role="group" aria-label="Sort">
-        <button type="submit" name="sort" value="frequency"
-                class="btn {% if sort == 'frequency' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Frequency</button>
-        <button type="submit" name="sort" value="food"
-                class="btn {% if sort == 'food' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Food</button>
-        <button type="submit" name="sort" value="id"
-                class="btn {% if sort == 'id' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Code</button>
-      </div>
+      {% for value, label, how in _sorts %}
+      {% set _on = (sort or 'frequency') == value %}
+      <button type="submit" name="sort" value="{{ value }}" aria-pressed="{{ 'true' if _on else 'false' }}"
+              title="Sort {{ how }}"
+              class="btn btn-sm {% if _on %}btn-primary{% else %}btn-outline-secondary{% endif %}">{% if _on %}&#10003; {% endif %}{{ label }} <small class="{% if not _on %}muted{% endif %}">({{ how }})</small></button>
+      {% endfor %}
     </div>
     {% endif %}
   </div>
@@ -123,7 +139,7 @@
     foods, and you want to fold the older one into the newer), <strong>remove</strong> one from every meal it's in,
     or <strong>add</strong> one to every meal. Replace and remove reach only items added <em>directly</em> to a meal;
     a food used inside a recipe is part of that recipe's own ingredient list &mdash; change it from
-    <a href="/analysis/food-use-recipes">Food Use in Recipes</a> instead. To see what a change would do to your
+    <a href="/analysis/food-use-recipes">Food and Recipe Use in Recipes</a> instead. To see what a change would do to your
     nutrition before making it, use <a href="/analysis/whatif?{{ {'mode': mode, 'ranges_raw': ranges_raw or '', 'meal_ids': meal_ids_raw or ''}|urlencode }}">What-if</a>.</small>
   </p>
   <p class="muted mb-2">
@@ -146,6 +162,7 @@
     <input type="hidden" name="meal_ids" value="{{ meal_ids_raw or '' }}">
     <input type="hidden" name="protein_only" value="{{ 'true' if protein_only else '' }}">
     <input type="hidden" name="name" value="{{ name or '' }}">
+    <input type="hidden" name="whole_recipes" value="{{ 'true' if whole_recipes else '' }}">
     <input type="hidden" name="sort" value="{{ sort or 'frequency' }}">
     <input type="hidden" name="only_meals" id="only_meals" value="">
     <p class="mb-2" id="date-limit-summary" style="display:none"><small>
@@ -228,10 +245,10 @@
 {% if submitted %}
   {% if rows %}
   <hr style="margin:1.5em 0 0 0">
-  <h3 class="mb-2">Foods used in selected meals
-    <small class="muted fw-normal" style="font-size:0.875rem">({{ total_meals }} meal(s) across {{ total_days }} distinct day(s){% if protein_only %} &middot; protein-containing foods only{% endif %}{% if name %} &middot; {{ rows|length }} of {{ rows_before_name }} rows, names containing &ldquo;{{ name }}&rdquo;{% endif %})</small>
+  <h3 class="mb-2">Foods and recipes used in selected meals
+    <small class="muted fw-normal" style="font-size:0.875rem">({{ total_meals }} meal(s) across {{ total_days }} distinct day(s){% if whole_recipes %} &middot; recipes kept whole{% endif %}{% if protein_only %} &middot; protein-containing foods only{% endif %}{% if name %} &middot; {{ rows|length }} of {{ rows_before_name }} rows, names containing &ldquo;{{ name }}&rdquo;{% endif %})</small>
   </h3>
-  {% if hidden_no_protein %}{% set _all = {'mode': mode, 'ranges_raw': ranges_raw or '', 'meal_ids': meal_ids_raw or '', 'name': name or '', 'sort': sort or 'frequency'} %}
+  {% if hidden_no_protein %}{% set _all = {'mode': mode, 'ranges_raw': ranges_raw or '', 'meal_ids': meal_ids_raw or '', 'name': name or '', 'whole_recipes': 'true' if whole_recipes else '', 'sort': sort or 'frequency'} %}
   <p class="text-warning-emphasis mb-2" id="hidden-no-protein">{{ hidden_no_protein }} food(s) and recipe(s) with no protein are hidden, because <strong>Only protein-containing foods</strong> is ticked &mdash;
     <a href="/analysis/food-use?{{ _all|urlencode }}">show them</a>.</p>
   {% endif %}
@@ -267,7 +284,7 @@
              (sub_kind != "recipe" and r.kind != "recipe" and r.fdc_id == sub_id)) %}
         <tr>
           {{ _rp.cell(r, is_replace_target, r.direct_meals, "meal(s) it was logged in directly",
-                      "Only eaten inside recipes in this selection, so it can't be replaced here: change it in the recipe itself, or use Food Use in Recipes.") }}
+                      "Only eaten inside recipes in this selection, so it can't be replaced here: change it in the recipe itself, or use Food and Recipe Use in Recipes.") }}
           {{ _rp.with_cell(r, new_code) }}
           <td>
             {% if r.kind == "recipe" %}
@@ -347,7 +364,7 @@
   <p class="muted"><small>
     <strong>Days used</strong> = distinct calendar days the food appeared in this analysis set &middot;
     <strong>% of Days in Range</strong> = days used &divide; {{ total_days }} total day(s) covered by this search &middot;
-    recipe rows show the recipe itself; its ingredients (and any sub-recipes inside it) are also listed individually &middot;
+    {% if whole_recipes %}recipes are kept whole: only foods and recipes logged straight onto a meal are listed, not what's inside the recipes{% else %}recipe rows show the recipe itself; its ingredients (and any sub-recipes inside it) are also listed individually{% endif %} &middot;
     "(recipe deleted)" means the recipe was removed after being used in that meal; its own ingredient breakdown is no longer available &middot;
     <strong>Replace or remove</strong> is offered only for items logged straight onto a meal; a dash means the item was only eaten inside a recipe here{% if track_water() %} &middot;
     <strong>Drink</strong>: tick a food or recipe that is a drink, and its water counts as water from drinks rather than from food in every meal and day total ({{ manual_link("water") }}).{% endif %}
@@ -355,7 +372,7 @@
   {% include "_code_key.html" %}
   {% elif name and rows_before_name %}
   <p class="muted mt-2">None of the {{ rows_before_name }} foods and recipes eaten in the selected meals has a name containing &ldquo;{{ name }}&rdquo;.
-    <a href="/analysis/food-use?{{ {'mode': mode, 'ranges_raw': ranges_raw or '', 'meal_ids': meal_ids_raw or '', 'protein_only': 'true' if protein_only else '', 'sort': sort or 'frequency'}|urlencode }}">Clear name filter</a></p>
+    <a href="/analysis/food-use?{{ {'mode': mode, 'ranges_raw': ranges_raw or '', 'meal_ids': meal_ids_raw or '', 'protein_only': 'true' if protein_only else '', 'whole_recipes': 'true' if whole_recipes else '', 'sort': sort or 'frequency'}|urlencode }}">Clear name filter</a></p>
   {% else %}
   <p class="muted mt-2">No meals matched the selected date range(s) / meal IDs{% if protein_only %}, or none contained protein-containing foods{% endif %}.</p>
   {% endif %}

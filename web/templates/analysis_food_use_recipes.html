@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 {% import "_replace_picker.html" as _rp %}
-{% block title %}NutriMagnus — Food Use in Recipes{% endblock %}
+{% block title %}NutriMagnus — Food and Recipe Use in Recipes{% endblock %}
 
 {% block content %}
 <nav aria-label="breadcrumb">
   <ol class="breadcrumb">
     <li class="breadcrumb-item"><a href="/summary">Analysis</a></li>
-    <li class="breadcrumb-item active" aria-current="page">Food Use in Recipes</li>
+    <li class="breadcrumb-item active" aria-current="page">Food and Recipe Use in Recipes</li>
   </ol>
 </nav>
 
-<h2>Food Use in Recipes {{ manual_link("fooduse-recipes") }}</h2>
-<p class="muted">Tabulates which foods and recipes are used as ingredients across a set of recipes you choose, ranked by how many of those recipes use each one. This is a look at your recipe book, not at what you eat — a recipe you log in meals but never use inside another recipe won't appear here. For actual consumption, see <a href="/analysis/food-use">Food Use in Meals</a>.</p>
+<h2>Food and Recipe Use in Recipes {{ manual_link("fooduse-recipes") }}</h2>
+<p class="muted">Tabulates which foods and recipes are used as ingredients across a set of recipes you choose, ranked by how many of those recipes use each one. This is a look at your recipe book, not at what you eat — a recipe you log in meals but never use inside another recipe won't appear here. For actual consumption, see <a href="/analysis/food-use">Food and Recipe Use in Meals</a>.</p>
 
 <p class="muted">Pick one selection method below — they can't be combined in a single search.</p>
 
@@ -150,7 +150,7 @@
 {% if submitted %}
   {% if rows %}
   <hr style="margin:1.5em 0 0 0">
-  <h3 class="mb-2">Foods used in selected recipes
+  <h3 class="mb-2">Foods and recipes used in selected recipes
     <small class="muted fw-normal" style="font-size:0.875rem">({{ total_recipes }} recipe(s) in this selection{% if protein_only %} &middot; protein-containing foods only{% endif %}{% if name %} &middot; {{ rows|length }} of {{ rows_before_name }} rows, names containing &ldquo;{{ name }}&rdquo;{% endif %})</small>
   </h3>
   <div class="table-responsive">
@@ -210,7 +210,7 @@
   <p class="muted"><small>
     <strong>Recipes used in</strong> = number of the selected (container) recipes whose ingredient list contains this food or sub-recipe, directly or nested inside another sub-recipe &middot;
     <strong>% of Recipes in Selection</strong> = that count &divide; {{ total_recipes }} total recipe(s) in this selection &middot;
-    a sub-recipe used as an ingredient shows up as its own row (in bold) and its own ingredients are also listed individually, the same way a directly-added recipe does on Food Use in Meals &middot;
+    a sub-recipe used as an ingredient shows up as its own row (in bold) and its own ingredients are also listed individually, the same way a directly-added recipe does on Food and Recipe Use in Meals &middot;
     <strong>Replace</strong> is offered only for items listed straight in a selected recipe's ingredients; a dash means it's only used inside a sub-recipe that isn't part of this selection.
   </small></p>
   {% include "_code_key.html" %}

@@ -10,6 +10,32 @@ Newest first. Entries made after a release are at the top, above the first "Rele
 
 #### November 28 updates
 
+**PROGRAM: FOOD AND RECIPE USE IN MEALS CAN KEEP RECIPES WHOLE; BOTH FOOD USE PAGES RENAMED**
+
+Food Use in Meals and Food Use in Recipes are now called Food and Recipe Use in Meals and Food and Recipe Use in Recipes, since both list recipes as well as foods. Food and Recipe Use in Meals has a new **Recipes:** choice. **Broken into their foods** (the default, as before) counts a logged recipe as itself and as every food and sub-recipe in it. **Kept whole** lists only what you logged on each meal, so a recipe counts as a dish and nothing inside it is listed. [learn more...](#fooduse-whole-recipes)
+
+<!--
+
+```
+Scope: Analysis → 2; db.meal_expand_food_items(expand=False), web/backend.py (analysis_food_use whole_recipes query param, skips the "eaten inside" annotation when on; analysis_food_use_substitute + _food_use_back carry it), analysis_food_use.html (radio pair, every self-link and the change form's hidden field, heading note, footer note), renamed labels in analysis_food_use*.html, base.html, _replace_picker.html, meal.html, user-manual.md (not What's new), README; tests/test_web.py (test_food_use_whole_recipes_lists_only_logged_items).
+Anchors #fooduse / #fooduse-recipes unchanged so old links work; new #fooduse-whole-recipes. Prompted by wanting to see which days one recipe (R85) was eaten: that already worked via the code in the name filter; the gap was the label and a whole-recipes view.
+```
+
+-->
+
+**PROGRAM: HIGHER DAILY PROTEIN TARGET FROM AGE 65**
+
+From age 65 your daily protein target follows the PROT-AGE Study Group's advice for older people: 1.0 g per kg of body weight if you're sedentary or lightly active, 1.2 g if moderately active, 1.5 g if active or very active. Settings → 1 Your Profile has a new table showing how the targets of four example people (women and men aged 45 and 75) differ. [learn more...](#profile-examples)
+
+<!--
+
+```
+Scope: profile.py (compute_rda protein, new PROTEIN_OLDER_ADULT_AGE = 65, matching protein_per_meal.OLDER_ADULT_AGE), tests/test_profile.py (test_protein_per_kg_rises_from_65, 5 cases), user-manual.md (#profile-examples table, #goals protein block, Part 7 protein paragraph, PROT-AGE glossary), README (compute_rda line, test count).
+Under 65 unchanged (0.8 / 1.0 / 1.2 g/kg). PROT-AGE (Bauer et al. 2013, [^67]): >= 1.0-1.2 g/kg/day for older people, 1.2-1.5 g/kg for the active; NuMa takes 1.0 / 1.2 / 1.5 by activity band. Days following the current profile re-score at once; pinned days keep their snapshot.
+```
+
+-->
+
 **PROGRAM: PICK THE REPLACEMENT FROM THE TABLE ON THE FOOD USE PAGES**
 
 On Food Use in Meals and Food Use in Recipes, a new **Replace with** column lets you tick the replacement in the table, just as you tick the item to replace: its code goes into **Replacement (code)**, so there's no need to search for it by name. [learn more...](#fooduse-substitute)

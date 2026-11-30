@@ -13916,6 +13916,7 @@ def analysis_food_use(
     meal_ids: str = Query(default=""),
     protein_only: bool = Query(default=False),
     name_filter: str = Query(default="", alias="name"),
+    whole_recipes: bool = Query(default=False),
     sort: str = Query(default="frequency"),
     substituted: int = Query(default=0),
     removed: int = Query(default=0),
@@ -13937,6 +13938,10 @@ def analysis_food_use(
     changes only which rows show, never the selection the counts and
     percentages are taken over (as on Food Use in Recipes).
 
+    whole_recipes counts only what was logged straight onto each meal: a
+    recipe as itself, not also its ingredients and sub-recipes (default off:
+    recipes are broken into everything inside them).
+
     sub_kind/sub_id pre-fill the "Replace this" side of the substitute form —
     used to deep-link here from a delete-blocked message (Food Cache, Custom
     Food Profiles) with the blocking food already selected as the thing to
@@ -13954,7 +13959,7 @@ def analysis_food_use(
     parents_cache: dict[int, dict] = {}
     with _db.get_db() as conn:
         for meal_id, meal in meals_by_id.items():
-            items = _db.meal_expand_food_items(conn, meal_id)
+            items = _db.meal_expand_food_items(conn, meal_id, expand=not whole_recipes)
             seen: set = set()
             for fdc_id, name, kind, has_protein, deleted, recipe_id in items:
                 if fdc_id is not None:
@@ -13987,7 +13992,8 @@ def analysis_food_use(
                 # What this meal eats inside its recipes, and which recipe
                 # holds each -- shown on the row, since a change made here
                 # can't reach those.
-                if it["item_type"] == "recipe" and it["recipe_id"] and _db.recipe_get(conn, it["recipe_id"]):
+                if (not whole_recipes and it["item_type"] == "recipe" and it["recipe_id"]
+                        and _db.recipe_get(conn, it["recipe_id"])):
                     for key, parents in _food_use_recipe_parents(conn, it["recipe_id"], parents_cache).items():
                         if key in agg:
                             agg[key].setdefault("inside_parents", set()).update(parents)
@@ -14061,6 +14067,7 @@ def analysis_food_use(
         "protein_only":  protein_only,
         "hidden_no_protein": hidden_no_protein,
         "name":          name_filter,
+        "whole_recipes": whole_recipes,
         "rows_before_name": rows_before_name,
         "sort":          sort,
         "missing_ids":   missing_ids,
@@ -14111,13 +14118,16 @@ def analysis_food_use_replacement_search(q: str = Query(default="")):
 
 def _food_use_back(mode: str, ranges_raw: str, meal_ids: str, protein_only: bool, sort: str,
                    error: str | None = None, name: str = "", message: str = "",
-                   typed: dict | None = None, **done: int) -> RedirectResponse:
+                   typed: dict | None = None, whole_recipes: bool = False,
+                   **done: int) -> RedirectResponse:
     """Back to Food Use in Meals with the same selection and name filter,
     plus an error (with what was typed, `typed`, to put back in the form) or
     a count of what was just changed (substituted= / removed= / added=) and
     `message`, a sentence naming it. Lands on the change panel (#substitute-
     panel, which base.html opens), so the outcome is on screen."""
     params = {"mode": mode, "protein_only": protein_only, "sort": sort}
+    if whole_recipes:
+        params["whole_recipes"] = True
     if name.strip():
         params["name"] = name.strip()
     if mode == "range":
@@ -14141,6 +14151,7 @@ def analysis_food_use_substitute(
     meal_ids: str = Form(""),
     protein_only: bool = Form(False),
     name: str = Form(""),
+    whole_recipes: bool = Form(False),
     sort: str = Form("frequency"),
     action: str = Form("replace"),
     old_code: str = Form(""),
@@ -14161,7 +14172,7 @@ def analysis_food_use_substitute(
 
     def _back(error: str | None = None, message: str = "", **done: int) -> RedirectResponse:
         return _food_use_back(mode, ranges_raw, meal_ids, protein_only, sort, error, name,
-                              message, typed, **done)
+                              message, typed, whole_recipes, **done)
 
     only_ids = set(_parse_id_list_tokens(only_meals)) if only_meals.strip() else None
 
