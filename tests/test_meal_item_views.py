@@ -231,3 +231,27 @@ def test_added_line_has_edit(meal, client):
     # An id no longer in the meal gets neither Edit nor Undo.
     added = client.get(f"/meal/{meal['id']}?added=Gone&added_ids=999999").text.split('id="just-added"')[1]
     assert ">Undo</button>" not in added.split("</div>\n  </div>")[0]
+
+
+def _items_note(page):
+    return page.split('id="item_view"')[1].split("<table")[0]
+
+
+def test_items_note_explains_only_the_controls_shown(meal, client, db_conn):
+    """The note above the Items table used to describe ✕ and Edit on every
+    view, though in Foods a food that came only in a recipe logged whole has
+    neither. It now names only what the table shows."""
+    note = _items_note(client.get(f"/meal/{meal['id']}?item_view=foods").text)
+    assert "<em>in a recipe</em> came in a recipe you logged whole" in note     # Almond milk
+    assert "Where a food came both ways" in note                                # Oats
+    assert "logged more than once" not in note                                  # nothing repeated
+    note = _items_note(client.get(f"/meal/{meal['id']}?item_view=whole").text)
+    assert "<em>logged as separate ingredients</em>" in note                    # Lentil soup
+    # A meal of one whole recipe: no row has Edit or ✕ in Foods, and the note says so.
+    mid = _db.meal_create(db_conn, "Dinner", "2026-01-05")
+    _db.meal_add_recipe(db_conn, mid, meal["bowl"], "Bowl", 1.0, added_time="18:00")
+    db_conn.commit()
+    note = _items_note(client.get(f"/meal/{mid}?item_view=foods").text)
+    assert "<em>in a recipe</em>" in note and "&#x2715;" not in note and "Edit" not in note
+    note = _items_note(client.get(f"/meal/{mid}?item_view=whole").text)
+    assert "separate ingredients" not in note

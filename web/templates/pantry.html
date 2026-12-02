@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% import "_other_nutrients.html" as _on %}
+{% import "_protein_cells.html" as _pc with context %}
 {% import "_search_hint.html" as _sh %}
 {% from "_archived_toggle.html" import archived_toggle %}
 {% import "_source_filter_select.html" as _srcf %}
@@ -121,16 +122,42 @@
 {% endif %}
 
 {# ── Recipes on hand (recipes.on_hand) ── #}
-{% if recipes_on_hand and not link_id %}
+{# Always shown, so it's plain that recipes can go in the pantry too. #}
+{% if not link_id %}
 <h5 class="mt-4" id="recipes-on-hand">Recipes on hand {{ manual_link("pantry-recipes") }}</h5>
 <p class="muted mb-1"><small>Batches you've made. Complement suggestions offer them as things you have. Your other recipes are offered with the general suggestions, as things you could make.</small></p>
-<table class="table table-sm table-hover mb-3" style="max-width:40rem">
+{% if recipes_no_weight %}
+<div class="alert alert-warning py-2 small" role="alert" id="recipes-no-weight">
+  <strong>{{ recipes_no_weight|length }} recipe{{ "s" if recipes_no_weight|length != 1 }} in your pantry
+  {{ "have" if recipes_no_weight|length != 1 else "has" }} no serving weight,</strong>
+  so NuMa can&rsquo;t say how much of {{ "them" if recipes_no_weight|length != 1 else "it" }} to eat as a complement, or how much protein a serving gives.
+  For each, weigh the finished batch and type it in as the recipe&rsquo;s total yield weight:
+  {% for r in recipes_no_weight %}<a href="/recipe/{{ r.id }}/edit#total_weight">{{ r.name }}</a> {{ food_id_tag(none, r.id) }}{{ ", " if not loop.last }}{% endfor %}.
+</div>
+{% endif %}
+{% if recipes_on_hand %}
+<table class="table table-sm table-hover mb-2" style="max-width:52rem">
+  <thead class="table-light">
+    <tr>
+      <th>Code</th>
+      <th>Recipe</th>
+      <th title="One serving: the size you described, and its weight">Serving</th>
+      <th class="text-center" title="Digestible complete protein in one serving: the grams your body can use">DCP<br><small>per serving</small></th>
+      <th></th>
+    </tr>
+  </thead>
   <tbody>
     {% for r in recipes_on_hand %}
     <tr{% if r.archived %} class="text-muted"{% endif %}>
       <td class="muted" style="width:4rem"><small>{{ food_id_short(none, r.id) }}</small></td>
       <td><a href="/recipe/{{ r.id }}">{{ r.name }}</a>
         {% if r.archived %}<span class="badge bg-secondary ms-1" title="An archived recipe isn't suggested">Archived</span>{% endif %}</td>
+      <td><small>
+        {% if r.serving_g is not none %}{% if r.serving_size %}{{ r.serving_size }} = {% endif %}{{ "%.0f"|format(r.serving_g) }}&nbsp;g
+        {% else %}<a href="/recipe/{{ r.id }}/edit#total_weight" class="text-warning"
+             title="NuMa can't weigh a serving of this recipe. Click to set its total yield weight">&#9888; no weight: set it</a>{% endif %}
+      </small></td>
+      <td class="text-center muted"><small>{{ "%.1f g"|format(r.dcp_g) if r.dcp_g is not none else "—" }}</small></td>
       <td style="width:1%;white-space:nowrap">
         <form method="post" action="/recipe/{{ r.id }}/on-hand" class="m-0">
           <input type="hidden" name="next" value="/pantry#recipes-on-hand">
@@ -141,6 +168,19 @@
     {% endfor %}
   </tbody>
 </table>
+{% else %}
+<p class="mb-2"><small>No recipes in your pantry yet. When you&rsquo;ve made a batch of something, such as a pot of soup or a loaf of bread, add it here.</small></p>
+{% endif %}
+{% if recipes_to_add %}
+<form method="post" action="/pantry/recipes/add" class="d-flex flex-wrap align-items-center gap-2 mb-3" id="pantry-add-recipe">
+  <label for="pantry-recipe-pick" class="muted"><small>Add a recipe:</small></label>
+  <select name="recipe_id" id="pantry-recipe-pick" class="form-select form-select-sm" style="width:auto;max-width:24rem" required>
+    <option value="">Choose a recipe…</option>
+    {% for r in recipes_to_add %}<option value="{{ r.id }}">{{ r.name }} ({{ r.code }})</option>{% endfor %}
+  </select>
+  <button type="submit" class="btn btn-sm btn-primary">Add to pantry</button>
+</form>
+{% endif %}
 {% endif %}
 
 {# ── Pantry list ── #}
@@ -174,7 +214,7 @@
     <label class="muted me-1" style="font-size:0.875rem" for="pantry-sort"><small>Sort by</small></label>
     <select name="sort" id="pantry-sort" class="form-select form-select-sm d-inline-block" style="width:auto"
             onchange="this.form.submit()">
-      {% for v, label in [("meals90", "Most meals, last 90 days"), ("name", "Name"), ("id", "Code"), ("type", "Type"), ("diaas", "DIAAS"),
+      {% for v, label in [("meals90", "Most meals, last 90 days"), ("name", "Name"), ("id", "Code"), ("type", "Type"), ("diaas", "DIAAS"), ("dcp", "DCP per 100 g (most first)"),
                           ("gi", "GI estimate"), ("used", "Used in (most first)"), ("added", "Added")] %}
       <option value="{{ v }}" {% if sort == v %}selected{% endif %}>{{ label }}</option>
       {% endfor %}
@@ -191,7 +231,7 @@
       <th>Type</th>
       <th class="text-center" title="Amino acid data">AA</th>
       <th class="text-center">GI est.</th>
-      <th class="text-center">DIAAS</th>
+      {{ _pc.header() }}
       {{ _on.header() }}
       <th title="How many recipes and logged meals use this food directly">Used<br>in</th>
       <th>Notes</th>
@@ -234,15 +274,7 @@
       <td class="text-center muted"{% if item.gi_source %} title="GI value taken from: {{ item.gi_source }}"{% endif %}>
         {{ "%.0f"|format(item.gi) if item.gi is not none else "—" }}
       </td>
-      <td class="text-center muted">
-        {% if item.diaas is not none %}
-        {% if item.diaas_saved %}
-        <span title="Your saved DIAAS estimate">{{ "%.2f"|format(item.diaas) }}&thinsp;<small>&#9733;</small></span>
-        {% else %}
-        <span title="Computed from the built-in DIAAS reference table">{{ "%.2f"|format(item.diaas) }}</span>
-        {% endif %}
-        {% else %}—{% endif %}
-      </td>
+      {{ _pc.cells(item) }}
       {{ _on.cell(item.other_missing, item.fdc_id) }}
       <td style="white-space:nowrap"><small>
         {% if item.use.recipes or item.use.meals %}
@@ -297,7 +329,8 @@
   </tbody>
 </table>
 {% include "_code_key.html" %}
-<p class="muted"><small>AA = amino acid data available &middot; GI = user-annotated estimate &middot; DIAAS = your saved estimate (&#9733;) when you've annotated one, otherwise the built-in reference-table value for foods with amino acid data &middot; <a href="/food/annotate">Annotate a food</a> &middot; Archive hides an entry from complement suggestions without losing it</small></p>
+{{ _pc.note() }}
+<p class="muted"><small>AA = amino acid data available &middot; GI = user-annotated estimate &middot; <a href="/food/annotate">Annotate a food</a> &middot; Archive hides an entry from complement suggestions without losing it</small></p>
 {% elif filter %}
 <p class="result-count">No pantry items match <strong>{{ filter }}</strong>.</p>
 {% else %}

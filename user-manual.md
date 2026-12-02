@@ -1,6 +1,6 @@
 # NutriMagnus User Manual
 
-*Updated 2026-11-29:1911* / Reading time: 8 hours, 34 minutes
+*Updated 2026-12-01:2052* / Reading time: 8 hours, 49 minutes
 
 *Last full audit: 2026-11-10* / [Disclaimer](/disclaimer)
 
@@ -12,7 +12,7 @@
 
 **NutriMagnus ("NuMa")** is a computer program with open source (publicly available) code which provides a thorough nutritional analysis of a user's food choices. NuMa has special resources for tracking and analysis of protein because this is a problem for those eating primarily a plant-based diet, for older people, and for the chronically-ill:
 
-* **Vegetarians and vegans** must deal with protein that has digestibility issues and amino acid completeness problems. 
+* **Vegetarians and vegans** must deal with protein that has digestibility issues and [amino acid](#gloss-amino-acid) completeness problems. 
 * **Older people** are impacted by multiple factors reducing the chances of their being well nourished, including a much-reduced ability to make use of protein. 
 * The **chronically-ill**, as well as **older people**, also have typically reduced appetites. 
 
@@ -36,9 +36,9 @@ People in these groups rarely have an accurate sense of the nutritional adequacy
 
 <!-- t:26-11-15 -->
 
-*Search terms: where to start, reading order, which part, overview of the manual.*
+*Search terms: where to start, reading order, which part, overview of the manual, footnote, footnotes, notes, sources, references, go back, get back, back button.*
 
-NuMa is a desktop program that runs on your own computer, normally in a window of its own. Once it's installed ([Quick start](#quick-start)), there's no command line involved.
+NuMa is a desktop program that runs on your own computer, normally in a window of its own. Once it's installed (see [Quick start](#quick-start)), there's no command line involved.
 
 This manual is long because NuMa does a lot, but you don't need to read most of it. The first three Parts are meant to be read, in order, in about an hour. Everything after them is reference: you look things up there, or follow a **Learn more** link on a NuMa page straight to the section you need.
 
@@ -58,6 +58,8 @@ This manual is long because NuMa does a lot, but you don't need to read most of 
 **A good path for a new user:** Part 1, then Workflows 1 and 2 in Part 3, then use NuMa every day for a week. Skim Part 2 along the way. Part 7 can wait until a number on the screen makes you curious: technical terms on NuMa's pages link to their explanations.
 
 **Getting back to NuMa.** **↩ Return to …** (Alt+Shift+U), in the yellow bar above this manual, goes straight back to the page you came from, and **Manual** in the menu later reopens the manual where you left off. **← Back one step** (Alt+←) retraces your jumps inside the manual instead. See [Getting back to where you were](#manual-back).
+
+**Footnotes, and getting back from one.**{: #footnotes-howto} A small raised number after a sentence, like this¹, is a footnote: it names the study or source behind the sentence. Click the number to read the note. The notes are all kept together at the very end of the manual, so the click takes you a long way from where you were reading. To get back, click **← Back one step** in the yellow bar above the manual (or press **Alt+←**): it returns you to the exact sentence you left. Each note also ends with a small hooked arrow, ↩, that leads back into the text, but a note cited in several places has one arrow per place, all alike, so **Back one step** is the sure way. It works the same after any link you follow in the manual.
 
 **Looking for something specific?** Type a word or two into the search box at the top of the sidebar. It works differently from a plain text search; see [Using this manual's search](#search-howto).
 
@@ -144,7 +146,7 @@ Follow these steps the first time you run NuMa, or after your computer was wiped
 
 **Lost your data? Check this first.** If you have a backup of NuMa's two data folders, restore it ([Backing up your data](#backup)) and skip the rest.
 
-**Starter foods and recipes.** A new install isn't empty: your Food Cache and Recipes already hold some common foods, most with full amino acid data, and a few recipes showing protein complementing at work. Their names begin with an asterisk and a space (`* Quinoa, cooked`), so you can tell them from your own. Keep or remove them (Step 2).
+**Starter foods and recipes.** A new install isn't empty: your Food Cache and Recipes already hold some common foods, most with full [amino acid](#gloss-amino-acid) data, and a few recipes showing protein complementing at work. Their names begin with an asterisk and a space (`* Quinoa, cooked`), so you can tell them from your own. Keep or remove them (Step 2).
 
 #### Step 1 — Settings you must address before you start
 
@@ -177,7 +179,7 @@ Then glance at **Computed Daily Targets (section 2)** to check your targets look
 
 *Search terms: staples, groceries, everyday foods, favorite foods, kitchen cupboard.*
 
-Your pantry is the foods you keep at home and use often. It matters for two reasons. NuMa looks there first when it suggests a food to fill a protein gap, so its suggestions are things you have. And NuMa can only work with the data it has: foods from even the best databases often lack amino acid data, have patchy omega-3 data, and never have glycemic index values. The foods you eat most are the ones worth getting right.
+Your pantry is the foods you keep at home and use often. It matters for two reasons. NuMa looks there first when it suggests a food to fill a protein gap, so its suggestions are things you have. And NuMa can only work with the data it has: foods from even the best databases often lack [amino acid](#gloss-amino-acid) data, have patchy omega-3 data, and never have glycemic index values. The foods you eat most are the ones worth getting right.
 
 **[Workflow 1 — Start with your own food](#wf-inventory)** walks you through it: list the foods you actually eat, find each one in NuMa, add it to your pantry, and fix the gaps that matter. Do it now if you can.
 
@@ -191,7 +193,7 @@ Your pantry is the foods you keep at home and use often. It matters for two reas
 
 *Search terms: upgrade, what's new, release notes.*
 
-A new version sometimes adds starter foods or recipes, or improves ones you have. **NuMa tells you:** the **UPDATE AVAILABLE** message says what it will change, and a **NEW STARTER ITEMS** message on the home page says what it added or improved. Nothing in your data changes until you choose, in [Settings → 12. Starter Data](#starter-data).
+A new version sometimes adds starter foods or recipes, or improves ones you have. **NuMa tells you:** the **UPDATE AVAILABLE** message says what it will change, and a **NEW STARTER ITEMS** message on the home page says what it added or improved. Nothing in your data changes until you choose, in [Settings → 12. Starter Data](#starter-data). New starter foods can also arrive between program updates: see [New starter foods between updates](#starter-updates).
 
 ### C. Where to go next {: #quick-start-next}
 
@@ -218,7 +220,7 @@ With NuMa installed and set up, here's a good order for your first week:
 
 ## Part 2 — Overview: what NuMa does, and the ideas behind it {: #overview}
 
-*(Reading time: 14 minutes)*
+*(Reading time: 15 minutes)*
 
 
 This Part says what NuMa does, explains briefly the handful of ideas behind everything it shows you, and shows how its pieces fit together. It's short on purpose: each idea links to its full explanation in [Part 7](#coreNutrition).
@@ -273,7 +275,7 @@ NuMa uses some specialized words. You don't need to master them before you start
 
 **Food data is per 100 grams, then scaled.** Every food's nutrients are stored per 100 g. NuMa multiplies them by the amount you say you ate, so the amount matters as much as the food. A kitchen scale makes the biggest single difference to accuracy (see [Entering amounts](#amount-formats)).
 
-**Protein is made of amino acids, and nine are essential.** Your body builds its own protein from about twenty amino acids. Nine of them it can't make, so they must come from food: the [essential amino acids](#aa). How much of each a food has decides how useful its protein is.
+**Protein is made of amino acids, and nine are essential.** [Amino acids](#gloss-amino-acid) are the small building blocks every protein is made of. A protein is a long chain of them, like beads on a string. Digestion breaks the protein you eat back into separate amino acids, and your body links them up again, in new orders, to build its own proteins: muscle, skin, blood, the enzymes that run your body's chemistry. There are about twenty kinds. Nine of them it can't make, so they must come from food: the [essential amino acids](#gloss-essential-amino-acid). How much of each a food has decides how useful its protein is.
 
 **The amino acid in shortest supply sets the limit.** Your body needs the nine in roughly fixed proportions. If one is short, the body can use the others only up to the level that one allows, and the extra is wasted, like bricks left over when the cement runs out. The short one is the food's *limiting amino acid*, and how far short it falls is its [gap](#gap). Most plant proteins have at least one. The proportions themselves come from the [FAO 2013 reference standard](#fao).
 
@@ -281,7 +283,21 @@ NuMa uses some specialized words. You don't need to master them before you start
 
 **[DCP](#gloss-dcp) is the protein that counts.** [Digestible complete protein](#dcp) (DCP) is the grams of protein in a food, meal or day that your body can actually digest and use, after allowing for digestibility and the limiting amino acid. It is NuMa's main protein figure, and the one compared with your daily protein goal. It is usually lower than the protein figure on a label, sometimes much lower.
 
-**Foods can make up for each other.** A food rich in the amino acid another lacks *complements* it: rice and beans is the classic pair. They don't have to be eaten together, only within about a day. When a food, recipe or meal has a gap, NuMa suggests [complements](#comp), from your own pantry first.
+**DIAAS is a grade, DCP is an amount.**{: #dcp-example} [DIAAS](#diaas) grades the *quality* of a food's protein, and stays the same however much you eat. DCP is *how many grams* of good protein you got, so it grows with the amount you eat. To get DCP, NuMa multiplies the grams of protein by the DIAAS (counting any DIAAS over 1.0 as 1.0). Here are two common plant foods, worked out from the data NuMa ships with:
+
+| | 2 tablespoons peanut butter (32 g) | ½ cup cooked black beans (86 g) |
+|---|---|---|
+| Protein, as on a label | 7.7 g | 7.6 g |
+| Share your body digests | 87% (6.7 g) | 80% (6.1 g) |
+| [Limiting amino acid](#gloss-limiting-amino-acid) | methionine | methionine |
+| DIAAS | 0.46 | 0.90 |
+| DCP | 7.7 × 0.46 = **3.5 g** | **6.1 g** |
+
+Both foods have the same protein on the label, but the beans give you nearly twice as much protein you can use. Peanut butter is very short of methionine, so less than half of its protein counts: of the 6.7 g you digest, only 3.5 g can be built into your body's own protein, and the rest is burned for energy. For the beans, 7.6 × 0.90 would give 6.8 g, but that is more than the 6.1 g you actually digest, and DCP can never be more than what you digest, so NuMa counts 6.1 g ([why](#dcp-cap)).
+
+Eat the two on the same day, and NuMa counts 10.4 g of DCP, not the 9.6 g you get by adding the two figures: the beans' spare methionine makes up some of what the peanut butter lacks. That is [complementing](#comp) at work.
+
+**Foods can make up for each other.** A food rich in the [amino acid](#gloss-amino-acid) another lacks *complements* it: rice and beans is the classic pair. They don't have to be eaten together, only within about a day. When a food, recipe or meal has a gap, NuMa suggests [complements](#comp), from your own pantry first.
 
 **Your targets are personal.** How much of each nutrient you need depends on your age, sex, weight, height and activity level, which you enter once in your profile. NuMa starts from the official [Recommended Dietary Allowances](#rda) (RDAs), and lets you add more recent [research-based targets](#optimal) and [upper limits](#maxlimits).
 
@@ -291,7 +307,7 @@ NuMa uses some specialized words. You don't need to master them before you start
 
 **Water counts too.** NuMa can track the [water](#water) you get from drinks and from food, which matters especially for older people.
 
-**Missing data is common, and NuMa tells you.** Many foods in public databases lack amino acid figures, portion weights or some nutrients. NuMa marks what is missing, labels anything it [estimates](#filling-gaps), and lists the gaps worth fixing in [Checking your data](#checking-your-data).
+**Missing data is common, and NuMa tells you.** Many foods in public databases lack [amino acid](#gloss-amino-acid) figures, portion weights or some nutrients. NuMa marks what is missing, labels anything it [estimates](#filling-gaps), and lists the gaps worth fixing in [Checking your data](#checking-your-data).
 
 ### C. How the pieces fit together {: #how-it-fits}
 
@@ -343,19 +359,19 @@ Managing specific dietary problems presents even greater challenges. One such sp
 
 Plant proteins are usually more affordable and easier to ship and store for long periods. Most of the world, and most humanity throughout human history, eats and has eaten a plant-predominant diet, so this is simply not a novel idea.
 
-**Plant-based proteins require special management.** But almost all plant proteins come to us with a built-in problem: incomplete amino acid composition. When you read on your jar of peanut butter (an excellent protein source) that 2 tablespoons contain 7 grams of protein (a bit more than that in a large egg), what it doesn't tell you is that only a bit less than 4 grams is actually digestible by human bodies, and of that only a little over 2 grams is [complete protein](#gloss-complete-protein) - the kind found in an egg or a piece of chicken meat, and the kind we need.
+**Plant-based proteins require special management.** But almost all plant proteins come to us with a built-in problem: incomplete [amino acid](#gloss-amino-acid) composition. When you read on your jar of peanut butter (an excellent protein source) that 2 tablespoons contain 7 grams of protein (a bit more than that in a large egg), what it doesn't tell you is that only about 3.5 grams of it counts as [complete protein](#gloss-complete-protein) - the kind found in an egg or a piece of chicken meat, and the kind we need. Your body digests most of it, about 6.7 of the 7.7 grams [USDA](#gloss-usda) measures, but peanut butter is so short of one [essential amino acid](#gloss-essential-amino-acid) (methionine) that less than half of its protein can be used. ([The worked example](#dcp-example) shows the arithmetic.)
 
-There are 9 protein building blocks (amino acids) that human bodies cannot make and must therefore ingest. Additionally, they must be ingested in specific proportions. When a food, or meal, or diet lacks or is insufficient in one or more of these "essential" amino acids this has a limiting effect on the utilization of the other 8. This is the "incomplete protein" problem that almost all plant proteins present.
+There are 9 protein building blocks ([amino acids](#gloss-amino-acid)) that human bodies cannot make and must therefore ingest. Additionally, they must be ingested in specific proportions. When a food, or meal, or diet lacks or is insufficient in one or more of these [essential amino acids](#gloss-essential-amino-acid) this has a limiting effect on the utilization of the other 8. This is the "incomplete protein" problem that almost all plant proteins present.
 
 Consider someone building a brick wall, where the plan calls for a fixed ratio of bricks to bags of cement — say, 50 bricks per bag. If they have 500 bricks but only 6 bags of cement, they can only build as much wall as 6 bags of cement allows; the other 200 bricks sit unused no matter how many more of them they buy. Buying more bricks doesn't help, because bricks were never what was running short *relative to the fixed ratio the plan calls for*.
 
-This is the essential amino acid problem inherent in plant-based diets. The human body needs each of the nine essential amino acids in a fixed proportion to the total protein eaten — much like the bricks-to-cement ratio above. When a food, meal, or diet is short on one amino acid relative to that required ratio, the shortfall — not the total protein eaten — sets a ceiling on how much of that protein the body can actually use; the rest is broken down and discarded, like the unused bricks. (This required ratio is the [FAO 2013 Reference Standard](#fao) — see [Raw protein, protein quality, and protein digestibility](#appendix-protein-quality) for the full technical explanation.)
+This is the [essential amino acid](#gloss-essential-amino-acid) problem inherent in plant-based diets. The human body needs each of the nine [essential amino acids](#gloss-essential-amino-acid) in a fixed proportion to the total protein eaten — much like the bricks-to-cement ratio above. When a food, meal, or diet is short on one [amino acid](#gloss-amino-acid) relative to that required ratio, the shortfall — not the total protein eaten — sets a ceiling on how much of that protein the body can actually use; the rest is broken down and discarded, like the unused bricks. (This required ratio is the [FAO 2013 Reference Standard](#fao) — see [Raw protein, protein quality, and protein digestibility](#appendix-protein-quality) for the full technical explanation.)
 
-While the needed amino acids do not need to all be present in a single food, or recipe, or meal, they do need to be present in approximately any given 24-hour period if the amino acid limitation problem is to be avoided. So, one way or another, one needs to tend to the issue of what is missing and where to find replacements to add it to one's diet in time.
+While the needed [amino acids](#gloss-amino-acid) do not need to all be present in a single food, or recipe, or meal, they do need to be present in approximately any given 24-hour period if the [amino acid](#gloss-amino-acid) limitation problem is to be avoided. So, one way or another, one needs to tend to the issue of what is missing and where to find replacements to add it to one's diet in time.
 
-**NuMa handles gracefully the tricky problem of managing plant-based proteins.** Few people know which foods have missing essential amino acids ([EAAs](#gloss-eaa)) or which have the needed excess [EAAs](#gloss-eaa) which would make them a good complement to eat with other foods lacking enough of those [EAAs](#gloss-eaa) in the same 24-hour period.
+**NuMa handles gracefully the tricky problem of managing plant-based proteins.** Few people know which foods have missing [essential amino acids](#gloss-essential-amino-acid) ([EAAs](#gloss-eaa)) or which have the needed excess [EAAs](#gloss-eaa) which would make them a good complement to eat with other foods lacking enough of those [EAAs](#gloss-eaa) in the same 24-hour period.
 
-Beyond the problem of ingesting the right mix of amino acids, there are two other related dietary protein problems to be addressed:
+Beyond the problem of ingesting the right mix of [amino acids](#gloss-amino-acid), there are two other related dietary protein problems to be addressed:
 
 * Protein in a food, however balanced or not, does no good if our bodies do not access it. Different protein sources in plant-based diets are metabolized in differing degrees of efficiency. This is the **[bioavailable protein](#gloss-bioavailable-protein)** problem.
 
@@ -441,7 +457,7 @@ At the end, [A few more things worth trying](#wf-more) lists some features the w
 
 **Step 5 — Check the starter foods first.** NuMa comes with a set of starter foods whose data has already been checked; their names begin with `* `. Go to **Foods → 5. Food Cache**, type `*` in the filter box, and click **Filter this list**. For each food on your list that's there, click **Add to pantry**.
 
-**Step 6 — Find the rest.** Go to **Foods → 6. My Pantry**. Type a food's name into the search box (`black beans canned`, say) and click **Search**. In the results, prefer a plain, unbranded entry with a ✓ in the **AA** (amino acid) column: only foods with amino acid data can be used to judge protein quality and suggest complements. Click **Add to pantry**. The results stay on screen, so you can add another from the same list.
+**Step 6 — Find the rest.** Go to **Foods → 6. My Pantry**. Type a food's name into the search box (`black beans canned`, say) and click **Search**. In the results, prefer a plain, unbranded entry with a ✓ in the **AA** (amino acid) column: only foods with [amino acid](#gloss-amino-acid) data can be used to judge protein quality and suggest complements. Click **Add to pantry**. The results stay on screen, so you can add another from the same list.
 
 - **A packaged food?** Type the 12- or 13-digit barcode number from the package instead of the name.
 - **Can't find it?** Open **Can't find it? Save just the name for now** under the search box. That saves the name only; link it to real data later with **Link a food**.
@@ -450,10 +466,10 @@ At the end, [A few more things worth trying](#wf-more) lists some features the w
 **Step 7 — Look at one of your foods.** Click a food's name in your pantry list to open its page. Type the amount you usually eat (`1 cup`, `150 g`) into the amount box and click **Recalculate nutrients**. Then open these sections by clicking their headings:
 
 - **Protein Summary:** the food's protein, and its **DCP** (digestible complete protein), the part of that protein your body can actually use. For most plant foods DCP is noticeably lower.
-- **Protein Quality:** a score for each essential amino acid. A score below 1.0 marks a shortfall; the lowest is the food's *limiting amino acid*. Brown rice, for example, is short of lysine.
+- **Protein Quality:** a score for each [essential amino acid](#gloss-essential-amino-acid). A score below 1.0 marks a shortfall; the lowest is the food's *limiting amino acid*. Brown rice, for example, is short of lysine.
 - **Protein Complement Suggestions:** if the food has a gap, foods that would close it, and how much of each. Suggestions from your own pantry come first, under **From your pantry**.
 
-**Step 8 — Check for missing data.** Go to **Foods → 9. Check database**. It lists foods with problems, such as no calorie value or no amino acid data. Fix your starred foods first. **Problems by food** at the top of the page lists each food's problems together, with a button for each fix. Don't try to fix everything now; [Workflow 10](#wf-cleanup) covers this properly.
+**Step 8 — Check for missing data.** Go to **Foods → 9. Check database**. It lists foods with problems, such as no calorie value or no [amino acid](#gloss-amino-acid) data. Fix your starred foods first. **Problems by food** at the top of the page lists each food's problems together, with a button for each fix. Don't try to fix everything now; [Workflow 10](#wf-cleanup) covers this properly.
 
 **What you now have:** your everyday foods in NuMa, with the most important checked. Logging meals is now mostly a matter of picking from foods you've already found, and complement suggestions will name foods in your own kitchen.
 
@@ -520,7 +536,7 @@ At the end, [A few more things worth trying](#wf-more) lists some features the w
 
 **Step 2 — Read its protein analysis.** Open **Meal-Level Protein Analysis**. Rice on its own is short of lysine, so its [DCP](#gloss-dcp) (digestible complete protein) is well below its raw protein.
 
-**Step 3 — Read the suggestions.** Open **Protein Complement Suggestions**. NuMa names the amino acid(s) you're short of under **Gaps**, then foods that would close them. Foods and recipes from your pantry come first, under **From your pantry**; your other recipes and the built-in list follow under **Other options**. Each says how much would be needed.
+**Step 3 — Read the suggestions.** Open **Protein Complement Suggestions**. NuMa names the [amino acid](#gloss-amino-acid)(s) you're short of under **Gaps**, then foods that would close them. Foods and recipes from your pantry come first, under **From your pantry**; your other recipes and the built-in list follow under **Other options**. Each says how much would be needed.
 
 **Step 4 — Add one, and look again.** Add a suggested food to the meal (black beans, ½ cup, say). The meal's DCP rises, often by more than the beans' own protein would suggest, because each food now supplies what the other lacks.
 
@@ -545,6 +561,8 @@ At the end, [A few more things worth trying](#wf-more) lists some features the w
 1. Go to **Foods → 7. Custom food profiles** and click **Create**. If a similar food exists, use **Copy a cached food as a draft** instead, and change only what differs.
 2. Enter the name, then the nutrients from the label. Labels give amounts per serving; enter the serving size and NuMa converts, or work per 100 g. Fill in calories, protein, carbohydrate, fat and fiber at least.
 3. Note where the figures came from in **Note**, and save. The food now works like any other.
+
+**No label and no figures anywhere?** Create the food with just its name and have Claude AI fill in the whole profile: [the steps](#custom-food-from-claude).
 
 **A supplement tablet.**
 
@@ -648,9 +666,9 @@ At the end, [A few more things worth trying](#wf-more) lists some features the w
 
 **Step 2 — Fix the real problems.** Each problem has a button for the fix NuMa can offer, such as filling in calories from protein, carbohydrate and fat, or converting a value entered in the wrong unit. For a missing nutrient group, **Borrow values from** copies figures from a similar food you choose.
 
-**Step 3 — Dismiss what doesn't matter.** Basil doesn't need macronutrients; a supplement doesn't need amino acids. Mark such gaps **not needed** and NuMa stops listing them.
+**Step 3 — Dismiss what doesn't matter.** Basil doesn't need macronutrients; a supplement doesn't need [amino acids](#gloss-amino-acid). Mark such gaps **not needed** and NuMa stops listing them.
 
-**Step 4 — Fill amino acid gaps.** Foods with no amino acid data can't be scored for protein quality. Look for a plain, unbranded equivalent in a search (look for the ✓ in the [AA](#gloss-aa) column), or ask Claude AI for the figures: **Fetch missing data from Claude AI** builds the request for you, and you paste the answer back. [Workflow 12](#fix-food-data) gives the order to try these in.
+**Step 4 — Fill amino acid gaps.** Foods with no [amino acid](#gloss-amino-acid) data can't be scored for protein quality. Look for a plain, unbranded equivalent in a search (look for the ✓ in the [AA](#gloss-aa) column), or ask Claude AI for the figures: **Fetch missing data from Claude AI** builds the request for you, and you paste the answer back. [Workflow 12](#fix-food-data) gives the order to try these in.
 
 **Step 5 — See what changed.** After a fix, NuMa lists every recipe and meal whose figures moved. Past days are recalculated too, and say so.
 
@@ -689,19 +707,19 @@ At the end, [A few more things worth trying](#wf-more) lists some features the w
 **Step 2 — Borrow values from a similar food.** If no record of the same food has the figures, a close relative often does: another dark chocolate, another bean. Open the food's **Edit** page (Foods → 7. Custom food profiles → **Edit**, or the links in the warning on the food's own page). Its first two boxes do this:
 
 - **Copy nutrient values from another food** copies the figures you tick, exactly as the other food has them.
-- **Estimate amino acids from another food** copies only amino acids, scaled to your food's own protein. A food with twice the protein gets twice the amino acids.
+- **Estimate amino acids from another food** copies only [amino acids](#gloss-amino-acid), scaled to your food's own protein. A food with twice the protein gets twice the [amino acids](#gloss-amino-acid).
 
 Copied values are marked *estimated* on the food's page.
 
 **Step 3 — Ask Claude [AI](#gloss-artificial-intelligence).** When neither search turns up anything usable, use the Edit page's third box, **Ask Claude AI for help**. (Claude is the AI chatbot at [claude.ai](https://claude.ai), made by Anthropic.)
 
-1. Under **Ask for**, choose **the whole nutrient profile** or one nutrient group (only amino acids, say).
+1. Under **Ask for**, choose **the whole nutrient profile** or one nutrient group (only [amino acids](#gloss-amino-acid), say).
 2. Choose **Only the values it's missing** (it keeps every figure the food already has) or **Every value, to replace doubtful figures** (for figures you don't trust).
 3. Click **Write the prompt for Claude AI**. NuMa writes the request (a "prompt") for you; click **Copy prompt to clipboard**.
 4. Open a new chat at claude.ai, paste the prompt and send it. Claude answers in a form NuMa can read.
 5. Copy Claude's whole answer, go to **Import Claude response**, paste it and click **Review**. Check the figures and the sources Claude names, then click **Import**. Nothing is saved before this.
 
-The food's own page offers a shortcut for amino acids: the *No amino acid data* warning ends with **Write a prompt for Claude AI**. Step 3 comes last because AI figures need the most checking. Claude can be wrong, so look at the sources it cites.
+The food's own page offers a shortcut for [amino acids](#gloss-amino-acid): the *No amino acid data* warning ends with **Write a prompt for Claude AI**. Step 3 comes last because AI figures need the most checking. Claude can be wrong, so look at the sources it cites.
 
 **What you now have:** a food with the best figures available, and a note of where each came from. If even Claude finds nothing, the honest answer is that nobody has measured it; mark the gap **not needed** so NuMa stops asking ([how](#key-sources)).
 
@@ -725,7 +743,7 @@ A few other things worth a look, once you've got the basics down:
 
 ## Part 4 — Menu by menu {: #part-3-using-numa}
 
-*(Reading time: 2 hours, 34 minutes)*
+*(Reading time: 2 hours, 40 minutes)*
 
 
 
@@ -969,7 +987,7 @@ Converts amounts for one food, with no nutrient analysis. Search for the food, t
 Every food NuMa has fetched from [USDA](#gloss-usda), Open Food Facts[^3] or another source, plus every food you've created, is kept here: your own copy, usable offline. The columns are explained in the [Food Cache column guide](#cached) below.
 
 - **Find a food.** **Filter this list** narrows your cached foods (a misspelling offers a ["Did you mean"](#search-suggestions) correction). **Search online** runs the same words through [Foods → Search](#food-search); after filtering, **Not here? Search online** beside the count does the same.
-- **Sort by** **Most meals, last 90 days** (the foods you actually eat first: the meals each was in over the last 90 days, on its own or in a recipe, shown under **Used in**), Name, Code, Type, [DIAAS](#gloss-diaas), [GI](#gloss-gi) estimate, **Used in** (most-used first) or **Incomplete first**. NuMa remembers your choice.
+- **Sort by** **Most meals, last 90 days** (the foods you actually eat first: the meals each was in over the last 90 days, on its own or in a recipe, shown under **Used in**), Name, Code, Type, [DIAAS](#gloss-diaas), **[DCP](#gloss-dcp) per 100 g** (most first: the best protein sources), [GI](#gloss-gi) estimate, **Used in** (most-used first) or **Incomplete first**. NuMa remembers your choice.
 - **Add to pantry** adds the food to your [Pantry](#pantry) and keeps your place; a food already there shows **In pantry**, which opens the Pantry.
 - **Portions** adds or edits named portion sizes.
 - **Refresh** gets USDA's current copy (for an [SR](#gloss-sr) Legacy or Foundation food, the one bundled with this version of NuMa, which each release keeps up to date), and lets you [choose which changed values to take](#review-incoming).
@@ -979,7 +997,7 @@ Every food NuMa has fetched from [USDA](#gloss-usda), Open Food Facts[^3] or ano
 - **Compare** checkboxes send foods to [Comparison](#comparison) ([Compare selected](#compare-checkboxes)).
 - **Fetch missing data from Claude AI** and **Import Claude response**: below. Your **Fetch** ticks are kept when you leave the Food Cache and click your way back, for as long as that browser tab stays open. Coming back with a keyboard shortcut (a menu shortcut, or the [command palette](#command-palette)) starts the page fresh.
 
-**Fetching missing data with Claude [AI](#gloss-artificial-intelligence).**{: #fetch} Some foods, especially branded or prepared ones, arrive without amino acid data, and a few without even calories or protein. Claude can usually find the figures. Tick the foods you want (**Select all missing [AA](#gloss-aa) data** ticks every food missing amino acids) and click **Fetch missing data from Claude AI**. You can also start from the [missing nutrient data check](#data-completeness), from the *No amino acid data* warning on a food's page (**Write a prompt for Claude AI**), or from the **Ask Claude AI for help** box on a food's [Edit page](#edit-ask-ai), which also asks for one group or the whole profile, and can ask for every value rather than only the missing ones. In what order to try Claude and the other ways of filling gaps: [Workflow 12](#fix-food-data). NuMa builds a request (a "prompt") and shows it with a **Copy prompt to clipboard** button.
+**Fetching missing data with Claude [AI](#gloss-artificial-intelligence).**{: #fetch} Some foods, especially branded or prepared ones, arrive without [amino acid](#gloss-amino-acid) data, and a few without even calories or protein. Claude can usually find the figures. Tick the foods you want (**Select all missing [AA](#gloss-aa) data** ticks the first 10 foods missing [amino acids](#gloss-amino-acid), in the list's current order; a prompt about many more gets a reply from Claude that's cut off or has values left out, so fetch and import those 10, then click again for the next 10. The prompt page warns if you've ticked more than 10 yourself) and click **Fetch missing data from Claude AI**. You can also start from the [missing nutrient data check](#data-completeness), from the *No amino acid data* warning on a food's page (**Write a prompt for Claude AI**), or from the **Ask Claude AI for help** box on a food's [Edit page](#edit-ask-ai), which also asks for one group or the whole profile, and can ask for every value rather than only the missing ones. In what order to try Claude and the other ways of filling gaps: [Workflow 12](#fix-food-data). NuMa builds a request (a "prompt") and shows it with a **Copy prompt to clipboard** button.
 
 The prompt asks only for the values each food is missing. Groups you've marked "not needed" are named as not needed, and a food with nothing missing is left out (the page says which).
 
@@ -1044,11 +1062,22 @@ Columns:
              GI reflects how quickly a food raises blood glucose (scale 0-100).
              See <a href="#gi">Glycemic Index</a> for a full explanation.
 
-    DIAAS    Your saved DIAAS estimate for this food, if any.
-             DIAAS (Digestible Indispensable Amino Acid Score) rates protein
-             quality: 1.00 = complete, lower = a limiting amino acid is present.
-             See <a href="#diaas">DIAAS</a> for details. Shown with a star when it's your
-             own saved estimate rather than the built-in reference-table value.
+    DIAAS    The quality of the food's protein: 1.00 or more = complete,
+             lower = a limiting amino acid is present. See <a href="#diaas">DIAAS</a>.
+             A plain figure is worked out from the food's own amino acid
+             data, exactly as NuMa scores a meal. A flagged figure is an
+             estimate, for a food with no amino acid data:
+               ★     your saved DIAAS estimate (its Annotate page);
+               est.  NuMa's reference table for that kind of food.
+             A note under the table says the same. Once a food has amino
+             acid data, a saved estimate is no longer used.
+
+    DCP      Digestible complete protein (<a href="#gloss-dcp">DCP</a>) in 100 g of the food: the grams
+    per 100 g  of its protein your body can actually use. Compare foods
+             with it, or sort by it to find your best protein sources. It
+             is flagged ★ or est. just as DIAAS is; an estimated one is
+             protein × DIAAS, and meal and day totals never count it.
+             See <a href="#dcp-example">a worked example</a>.
 
     Other    "complete" when the food has macronutrients, water, minerals,
     nutrients vitamins and amino acids (which its DCP is worked out from),
@@ -1100,14 +1129,16 @@ Archiving something still in use (in a pantry entry, a recipe or a logged meal) 
 
 ##### Foods to Import Review Table {: #food-import}
 
-*Search terms: Claude import, import preview.*
+*Search terms: Claude import, import preview, missing ID, fdc_id, wrong food, skipped.*
 
 Shown when you click **Review** on the Import Claude response page: a preview of what importing will do, before anything is saved.
 
 Columns:
 
     Name        Food name from the Claude response.
-    Code        The food's code, if it is already in your cache.
+    Code        The food's code, if it is already in your cache. When
+                Claude left a food's identifying number out, a menu
+                instead: see below.
     Cal         Calorie value from the response (per 100 g).
     Protein (g) Protein value (g per 100 g).
     AAs         How many of the 11 tracked amino acids were found
@@ -1116,9 +1147,11 @@ Columns:
     What importing does
                 New food, or which missing values will be filled in.
 
+**When Claude leaves out a food's number.**{: #import-no-id} Each food in Claude's reply should carry the identifying number NuMa gave it in the prompt (the `fdc_id`); that's how NuMa knows which of your foods to fill in. Sometimes Claude drops it, most often for a custom food, whose number is negative, which Claude can mistake for an error. The review table then shows a menu in the **Code** column for that food. It lists the foods in your cache whose names match, and **a new custom food**. NuMa picks the likeliest one: a food with the same name, or one whose name words all appear in Claude's name ("Scarlet runner beans, cooked" for Claude's "Scarlet runner beans (Phaseolus coccineus), boiled, drained"). With no such match it picks a new custom food, named as in Claude's reply. Check the choice, change it if needed (the table updates), then import.
+
 Check each row. If a value looks wrong, don't import: edit the pasted text (or paste a corrected reply) and click **Review** again. Otherwise click **Import … into cache**.
 
-Foods that gain amino acid data change from — to ✓ in the Food Cache's [AA](#gloss-aa) column. Notes Claude added are saved as curator notes, under the food's "Notes ▸" link.
+Foods that gain [amino acid](#gloss-amino-acid) data change from — to ✓ in the Food Cache's [AA](#gloss-aa) column. Notes Claude added are saved as curator notes, under the food's "Notes ▸" link.
 
 
 #### My Pantry {: #pantry-web}
@@ -1134,15 +1167,17 @@ The foods you keep at home. NuMa looks here first for [complement suggestions](#
 - **Edit** on a row opens that food's Food Cache entry; **Archive/Restore** hides an entry without deleting it ([Archiving](#archive)).
 - **Compare** checkboxes, on the list and on search results, send foods to [Comparison](#comparison) ([Picking from several searches](#compare-picks)). A name-only entry can't be compared.
 
-**Recipes in your pantry.**{: #pantry-recipes} A batch you've made, such as a loaf of bread or a pot of soup, is food on hand too. Put a recipe in your pantry with **Add to pantry** on a search result here (the search finds your recipes as well as foods), the **In My Pantry** box on the recipe's page, or the **Pantry** column of the [Recipes list](#recipes-menu-web). It's listed under **Recipes on hand** on this page, and complement suggestions offer it under **From your pantry**. Your other recipes are still suggested, under **Other options**, as things you could make. When the batch is used up, click **Remove from pantry** or untick the box; the recipe itself is kept. An archived recipe isn't suggested.
+**Recipes in your pantry.**{: #pantry-recipes} A batch you've made, such as a loaf of bread or a pot of soup, is food on hand too. Put a recipe in your pantry with **Add a recipe** under **Recipes on hand** on this page (choose it, then **Add to pantry**), **Add to pantry** on a search result here (the search finds your recipes as well as foods), the **In My Pantry** box on the recipe's page, or the **Add to pantry** button in the [Recipes list](#recipes-menu-web), the first of the buttons at the end of each row (it reads **✓ In pantry** once the recipe is there; click it again to take the recipe out). It's listed under **Recipes on hand**, with its serving and the [DCP](#gloss-dcp) in one serving, and complement suggestions offer it under **From your pantry**. Your other recipes are still suggested, under **Other options**, as things you could make. When the batch is used up, click **Remove from pantry** or untick the box; the recipe itself is kept. An archived recipe isn't suggested.
+
+**A recipe in your pantry needs a serving weight.** Without one, NuMa can't say how much of it to eat as a complement, or how much protein a serving gives. NuMa knows a serving's weight when the recipe has a **Total yield weight** (on its Edit page), or when every ingredient has a weight. If it has neither, NuMa asks: a yellow note on this page lists such recipes, the recipe's page shows one under **In My Pantry**, and the Recipes list shows **⚠ weight** beside its **In pantry** button. Each links to the Total yield weight box. The easiest fix: weigh the finished batch (less the pot) and type that in.
 
 ##### My Pantry Table {: #pantry}
 
 *Search terms: staples, groceries, kitchen cupboard, pantry columns.*
 
-The foods you've marked as on hand. When NuMa suggests a food to fill an amino acid gap, it looks here first, and lists matches under "From your pantry". Recipes you've made are listed separately, under Recipes on hand ([Recipes in your pantry](#pantry-recipes)).
+The foods you've marked as on hand. When NuMa suggests a food to fill an [amino acid](#gloss-amino-acid) gap, it looks here first, and lists matches under "From your pantry". Recipes you've made are listed separately, under Recipes on hand ([Recipes in your pantry](#pantry-recipes)).
 
-**Sort by**, above the list, orders it by **Most meals, last 90 days** (as in the Food Cache: the foods you actually eat first, with the count under Used in), Name, Code, Type, [DIAAS](#gloss-diaas), [GI](#gloss-gi) estimate, Used in (most-used first) or date Added, and remembers your choice. Columns:
+**Sort by**, above the list, orders it by **Most meals, last 90 days** (as in the Food Cache: the foods you actually eat first, with the count under Used in), Name, Code, Type, [DIAAS](#gloss-diaas), [DCP](#gloss-dcp) per 100 g (most first), [GI](#gloss-gi) estimate, Used in (most-used first) or date Added, and remembers your choice. Columns:
 
 <pre>
     Compare Tick to compare pantry foods side by side. Ticks are kept when
@@ -1159,9 +1194,9 @@ The foods you've marked as on hand. When NuMa suggests a food to fill an amino a
     Notes   Your optional note for this pantry entry. Click it (or "add a
             note") to change it, then Save note.
     Added   When you added it.
-    Type, GI est., DIAAS, Other nutrients, Used in   Same as the matching columns in the
-            <a href="#cached">Food Cache</a> list — see the DIAAS entry there for
-            how the saved-estimate-vs-reference-table value is chosen.
+    Type, GI est., DIAAS, DCP per 100 g, Other nutrients, Used in
+            Same as the matching columns in the <a href="#cached">Food Cache</a>
+            list — see the DIAAS entry there for what the ★ and est. flags mean.
     An archived entry, shown when archived entries are visible, has an
     "Archived" badge after its name. See <a href="#archive">archiving</a>.
 </pre>
@@ -1186,12 +1221,42 @@ Go to **Foods → Custom food profiles → Create** (or copy a cached food as a 
 - **Name** — what to call this food in searches and meal logs.
 - **Supplement mode** (see below) or a normal serving size and unit.
 - **Basic macros** — calories, protein, total fat, carbohydrates, fiber, sugars, saturated fat, mono/poly fats, sodium. Fill these in first: calorie totals and protein quality depend on them.
-- **Minerals, vitamins, amino acids, and [phytonutrients](#gloss-phytonutrients)** — all optional. Each box takes a plain number in the unit shown beside it, or a number with a unit that NuMa converts: `400 IU` ([IU](#gloss-iu)) for vitamins A, D and E, `12 mg`, `2.4 µg`, `1046 kJ` for calories. Amino acids can be typed one by one, or pasted as a table into **Paste an amino acid table** (g or mg per 100 g of food, g per 100 g of protein, or mg per g of protein — choose which, and NuMa converts). See [Data entry](#data-entry) for every form NuMa accepts.
+- **Minerals, vitamins, amino acids, and [phytonutrients](#gloss-phytonutrients)** — all optional. Each box takes a plain number in the unit shown beside it, or a number with a unit that NuMa converts: `400 IU` ([IU](#gloss-iu)) for vitamins A, D and E, `12 mg`, `2.4 µg`, `1046 kJ` for calories. [Amino acids](#gloss-amino-acid) can be typed one by one, or pasted as a table into **Paste an amino acid table** (g or mg per 100 g of food, g per 100 g of protein, or mg per g of protein — choose which, and NuMa converts). See [Data entry](#data-entry) for every form NuMa accepts.
 - **Note** — document your source or any caveats about the data.
 
 Once saved, the food appears in every search and works in meals and recipes like any other. Edit or delete it from the same page at any time.
 
 **Portions (`p1`, `p2`, …).** The custom-profile form has no portions editor. A copied food keeps the original's portions ("1 cup", "1 slice"). To add, remove or change one, use the **Portions** action on the food's [Food Cache](#food-cache-web) entry, as for any food ([how](#ts-no-piece-portion)).
+
+##### A food no database has: asking Claude AI for the whole profile {: #custom-food-from-claude}
+
+*Search terms: food not found, unknown food, rare food, heirloom bean, estimate nutrients, AI estimate, no data anywhere.*
+
+Some foods aren't in any of NuMa's databases: an heirloom bean, a regional vegetable, a wild plant. You can still get a full nutrient profile for one by making an empty custom food and having Claude [AI](#gloss-artificial-intelligence) fill it in. (Claude is the AI chatbot at [claude.ai](https://claude.ai).) Only the name is required to create a custom food, so you don't need any figures to start.
+
+**Step 1 — Create the food.**
+
+1. Go to **Foods → 7. Custom food profiles** and click **Create**.
+2. Give it a precise name, because Claude works from it. Include the scientific name if you know it, and say what form the food is in, for example `Beans, scarlet runner (Phaseolus coccineus), mature seeds, dry`, or `…, boiled, drained` if you eat them cooked.
+3. Leave the nutrient boxes blank, or fill in any you know, and click **Save**.
+
+**Step 2 — Have NuMa write the request to Claude.**
+
+1. Open the food's **Edit** page and go to its third box, **Ask Claude AI for help** ([more](#edit-ask-ai)).
+2. Under **Ask for**, choose **the whole nutrient profile**.
+3. Choose **Only the values it's missing**. On a blank food, that's all of them.
+4. Click **Write the prompt for Claude AI**, then **Copy prompt to clipboard**.
+
+**Step 3 — Get Claude's answer and import it.**
+
+1. Open a **new** chat at claude.ai, paste the prompt and send it.
+2. Copy Claude's whole reply with the **Copy** button under it.
+3. In NuMa, go to **Import Claude response**, paste the reply and click **Review**.
+4. Check the figures and the sources Claude names, then click **Import**. Nothing is saved before this. If the **Code** column shows a menu, Claude left out the food's identifying number: make sure the menu names the food you created ([more](#import-no-id)).
+
+**Dry or cooked? Make sure they match.** Dry beans, grains and lentils hold roughly two and a half times the nutrients per 100 g that the same food has once cooked, because cooking adds water. Check that the name you gave the food and the figures Claude returns describe the same form. A profile for dry beans logged as cooked ones would more than double what that meal seems to give you. If you want both, make two custom foods.
+
+Claude's figures for a rarely studied food are often estimates drawn from close relatives, so read the sources it gives. If you'd rather use a close relative's measured figures yourself, the same Edit page's **Copy nutrient values from another food** box does that. [Workflow 12](#fix-food-data) explains which method to try first.
 
 ##### Dietary supplements — tablets, capsules, softgels {: #supplements}
 <span id="supplement-mode"></span>
@@ -1205,7 +1270,7 @@ To convert an existing custom food to supplement mode, edit it and change the se
 
 **A supplement isn't treated as a food.** Saving in supplement mode also ticks **This is a supplement** on the food's page; you can tick or untick it there for any food. While it's ticked:
 
-- **No food checks.** NuMa doesn't ask a supplement for calories, protein, amino acids, a [GI](#gloss-gi), [DIAAS](#gloss-diaas), portions or water. It never appears in Food data problems, the missing-data lists, a meal's calorie note or Top Contributors' no-data list, so there's nothing to mark "not needed".
+- **No food checks.** NuMa doesn't ask a supplement for calories, protein, [amino acids](#gloss-amino-acid), a [GI](#gloss-gi), [DIAAS](#gloss-diaas), portions or water. It never appears in Food data problems, the missing-data lists, a meal's calorie note or Top Contributors' no-data list, so there's nothing to mark "not needed".
 - **Its nutrients count in full.** Every nutrient on its label counts toward your meal and day totals and your daily targets, and toward upper limits. High-dose vitamin D, zinc or iron tablets can take a day over its upper limit, and NuMa says so as for any food.
 - **It weighs nothing.** A tablet adds nothing to a recipe's weight or its per-100 g figures, and stays out of glycemic load.
 - **It reads per tablet.** The food's page shows its values for **1 tablet**, and adding it to a meal starts at `1 tablet`. A number on its own counts tablets: `2` means 2 tablets, not 2 grams. Meal, day and summary pages list it the same way — **2 capsules**, **0.5 tablet** — never in grams: inside NuMa one tablet is stored as "100 g" so the label's per-tablet figures can be used as they are, but that number isn't a weight, and a supplement counts as 0 g in every weight total.
@@ -1234,7 +1299,7 @@ To change a custom food's nutrients, open it from the Food Cache or this list an
 
 **Comparing search results before you copy.** On the edit page, results of both searches ("Copy nutrient values from another food" and "Estimate amino acids from another food") have **Compare** checkboxes. Tick the ones to weigh up, from as many searches as you like (up to 7), and click **Compare checked foods with this one**. These ticks belong to this profile only. The button turns blue once one food is ticked. [Compare](#comparison) opens with your profile first and the ticked foods beside it, per 100 g; **← Back to editing …** returns you, with your ticks still in place, so you can untick one and compare again. **Clear all picks**, in the note under the button, unticks them all. Unsaved edits are saved first, as with a search, and the Undo offer waits for you when you come back.
 
-**Estimating amino acids from another food.** Wherever NuMa asks for a food's amino acids (creating or copying a custom food, or editing any food's data), you can pick a similar food that has amino acid data instead of typing values. Its amino acids are **scaled to this food's protein content**, not copied as they are: a food with half the protein gets half the amino acids. A note naming the source food and the scale factor is offered for the Note field. On the custom-profile edit page this is the "Estimate amino acids from another food" panel. Editing any food this way marks it user-drafted, like any other edit.
+**Estimating amino acids from another food.** Wherever NuMa asks for a food's [amino acids](#gloss-amino-acid) (creating or copying a custom food, or editing any food's data), you can pick a similar food that has [amino acid](#gloss-amino-acid) data instead of typing values. Its [amino acids](#gloss-amino-acid) are **scaled to this food's protein content**, not copied as they are: a food with half the protein gets half the [amino acids](#gloss-amino-acid). A note naming the source food and the scale factor is offered for the Note field. On the custom-profile edit page this is the "Estimate amino acids from another food" panel. Editing any food this way marks it user-drafted, like any other edit.
 
 **Asking Claude AI for help.**{: #edit-ask-ai} The edit page's third box, **Ask Claude AI for help**, is the last resort, for when neither search finds a usable food. Choose the whole nutrient profile or one nutrient group, and whether to ask only for the values the food is missing or for every value (to replace figures you doubt), then click **Write the prompt for Claude AI**. NuMa writes the prompt; you paste it into Claude and import its answer, reviewing it first. With **Every value**, the import page starts with **Also replace the values these foods already have** ticked. The steps are in [Workflow 12](#fix-food-data); how the prompt and import work, in [Fetching missing data with Claude AI](#fetch).
 
@@ -1312,13 +1377,13 @@ Every result NuMa gives you is only as good as the food data underneath it. A fo
 | Check | What it catches | Where you see it | What to do |
 |---|---|---|---|
 | [Broken references](#db-check) | A pantry entry, recipe ingredient or logged meal item pointing at a food or recipe that no longer exists; unreadable stored data | Foods → 9; a Home page banner | Use the fix button for each kind; read its note first, since each has a different effect |
-| [Missing nutrient data](#data-completeness) | A food with no values at all for a whole nutrient group (macronutrients, minerals, vitamins, amino acids; omega fats and phytonutrients if you ask) | Foods → 9; the food's own page | Refresh it, ask Claude AI for just the gaps, or mark the gap "not needed" (a spice doesn't need macronutrients) |
+| [Missing nutrient data](#data-completeness) | A food with no values at all for a whole nutrient group (macronutrients, minerals, vitamins, [amino acids](#gloss-amino-acid); omega fats and phytonutrients if you ask) | Foods → 9; the food's own page | Refresh it, ask Claude AI for just the gaps, or mark the gap "not needed" (a spice doesn't need macronutrients) |
 | [Calories missing or not adding up](#calorie-checks) | No calorie value; calories far from what the food's protein, carbs and fat imply; calories estimated | Foods → 9; the food's page; a **Calories** note on meal, recipe and summary pages | Refresh from [USDA](#gloss-usda), fill in from another food, or edit the value; alcohol, sugar alcohols and very high fiber can explain a real gap |
 | Impossible values | Negative values; more than 100 g of one nutrient per 100 g; protein, carbs and fat adding up to more than 100 g; more sugars than carbohydrate; more of the three fat types than total fat | Foods → 9; the food's page; right after adding it | Correct the value on the food; such data usually came wrong from its source |
 | [Amounts that no longer match](#stale-amounts) | A recipe amount typed as a volume or portion ("1/3 c", "p1") whose stored grams differ from what it works out to today | Foods → 9 | Check the food's portions, then update the amounts there in one click |
 | [Amounts converted with a generic density](#generic-density) | A volume amount ("2 T") for a food with no cup or spoon weight of its own, converted with a [generic](#gloss-generic) density for that kind of food | Recipe and meal pages ("≈ generic" mark), Foods → 9 | Measure the food's cup or spoon weight and add it on its Portions page, then correct the amounts |
 | [Old USDA copies](#old-copies) | USDA foods not refreshed in over a year | Foods → 9 | **Refresh from USDA** shows what changed and lets you choose |
-| [Missing amino acid data](#missing-aa) | Foods with protein but no amino acid figures, left out of protein quality ([DCP](#gloss-dcp), [DIAAS](#gloss-diaas)) | Foods → 9 (foods you use, most eaten first); meal, recipe and food pages; the [AA](#gloss-aa) column in search results, Food Cache and Pantry | Find a Foundation or [SR](#gloss-sr) Legacy version, refresh from USDA, or estimate from a similar food; or tick "not needed" |
+| [Missing amino acid data](#missing-aa) | Foods with protein but no [amino acid](#gloss-amino-acid) figures, left out of protein quality ([DCP](#gloss-dcp), [DIAAS](#gloss-diaas)) | Foods → 9 (foods you use, most eaten first); meal, recipe and food pages; the [AA](#gloss-aa) column in search results, Food Cache and Pantry | Find a Foundation or [SR](#gloss-sr) Legacy version, refresh from USDA, or estimate from a similar food; or tick "not needed" |
 | [Missing GI values](#missing-gi) | A food you use with carbohydrate (5 g or more per 100 g) but no [GI](#gloss-gi), so [glycemic load](#gl) is incomplete wherever it appears and it can't be suggested as a [lower-GI swap](#gl-swaps) | Foods → 9 (foods you use, most eaten first); any incomplete [GL](#gloss-gl) figure; Top Contributors ranked by glycemic load | Look one up on the food's Annotate page; or tick "not needed" (the same as "don't prompt me") |
 | [Missing portion weights](#ts-no-volume-portion) | A food with no cup, spoon or piece weight, so a volume or count can't become grams | Foods → 9 (foods you use, most eaten first); recipe pages ("No portion/weight data exists"); when you type an amount | Add the weight once on the food's Portions page; or tick "not needed" if you always weigh it |
 | [Duplicate foods](#duplicate-foods) | Two or more foods with the same name, so a fix to one doesn't reach what uses the other | Foods → 9 → **Find duplicate foods** (on request) | Compare them, keep one (the rest are replaced by it everywhere), or mark "not duplicates" |
@@ -1326,7 +1391,7 @@ Every result NuMa gives you is only as good as the food data underneath it. A fo
 | [Deleted sub-recipes](#ts-deleted-recipe) | A recipe ingredient or meal item pointing at a recipe that was deleted | Foods → 9; Edit Recipe (offers to relink) | Relink it or remove it |
 | [Failed recalculations](#system-issues-howto) | A recipe or meal whose automatic recalculation broke after a change | Settings → 16; a red alert at the top of every page | **Retry** |
 | [Import checks](#fetch) | Claude AI replies, [CSV](#gloss-csv) files and recipe imports: missing names, non-numbers, unknown nutrients; imports fill only empty values | The import page's "Notes from validation" | Fix the source and import again |
-| [Estimates](#filling-gaps) | Where NuMa used an estimate (calories, amino acids, protein digestibility) instead of measured data | Labeled where the figure appears | Replace with real data where you can |
+| [Estimates](#filling-gaps) | Where NuMa used an estimate (calories, [amino acids](#gloss-amino-acid), protein digestibility) instead of measured data | Labeled where the figure appears | Replace with real data where you can |
 
 **Right after you add a food.** If a food you've just added to a meal or recipe has a problem from the table (not merely an estimate), the page says so at once, with a link to the food. That's the easiest moment to fix it.
 
@@ -1341,7 +1406,7 @@ Every result NuMa gives you is only as good as the food data underneath it. A fo
 Foods → 9 lists by kind of problem, so a food with three things wrong turns up in three places on that page. **Problems by food** (the button at the top of Foods → 9) turns it around: one entry per food, with everything NuMa found on it and a button for each fix, so you can put a food right in one visit. Each item is tagged:
 
 - **Problem**: gives wrong figures now (no calories, impossible values, a nutrient group with no data, amounts that no longer match, a wet food picked for a dry one).
-- **Suggestion**: leaves a result incomplete or approximate (no amino acid data, no [GI](#gloss-gi), no portion weights, a [generic](#gloss-generic) density, a possible duplicate).
+- **Suggestion**: leaves a result incomplete or approximate (no [amino acid](#gloss-amino-acid) data, no [GI](#gloss-gi), no portion weights, a [generic](#gloss-generic) density, a possible duplicate).
 - **Note**: for information (calories estimated, a [USDA](#gloss-usda) copy over a year old).
 
 **Borrowing values from another food.** A food with missing or wrong values has a **Borrow values from** box, filled in with its own name. Change it to the food to borrow from (*onions, raw* for a green onion) and click **Find it**. That opens [Fill in nutrients from another food](#review-incoming) with that search, where you compare and tick which values to copy, some or all, before anything is written.
@@ -1371,7 +1436,7 @@ A food's **Portions page** shows the same list for that food after you add, chan
 
 **Amounts converted with a generic density.**{: #generic-density} A volume ("1/3 c", "2 T") for a food with no cup or spoon weight of its own is converted with a [generic](#gloss-generic) density for that kind of food (protein powders, flours, seeds…). It's a reasonable guess, but a guess, so recipe, Edit Recipe and meal pages mark it **≈ generic\***. Click the mark to open the food's Portions page, weigh a level cup or spoonful, and add it; the mark goes, and the affected amounts appear under [Amounts that no longer match](#stale-amounts) to correct. Foods → 9 lists such foods, most eaten first. A bracketed weight ("2 T (14.7 gr)") counts too, since older versions wrote their generic conversion that way; a weight you typed ("15 g") never does.
 
-**Foods you use with no amino acid data, or no portion weights.** Two folded lists on Foods → 9, showing only foods used in a recipe, meal or your pantry, most eaten first. In the amino acid list, **find amino acid data** searches for a similar food to copy amino acids from (scaled to this food's protein). Tick **not needed** for a food that doesn't matter (a sprinkle of cheese; a food you always weigh). Each list's Save button is at the bottom; a note above turns red and counts your changes once you tick something, and NuMa asks before you leave unsaved. Neither list raises the Home page reminder: these are improvements, not errors.
+**Foods you use with no amino acid data, or no portion weights.** Two folded lists on Foods → 9, showing only foods used in a recipe, meal or your pantry, most eaten first. In the [amino acid](#gloss-amino-acid) list, **find amino acid data** searches for a similar food to copy [amino acids](#gloss-amino-acid) from (scaled to this food's protein). Tick **not needed** for a food that doesn't matter (a sprinkle of cheese; a food you always weigh). Each list's Save button is at the bottom; a note above turns red and counts your changes once you tick something, and NuMa asks before you leave unsaved. Neither list raises the Home page reminder: these are improvements, not errors.
 
 **Foods you use with no GI.**{: #missing-gi} A third folded list: foods you use with 5 g or more carbohydrate per 100 g and no [GI](#gloss-gi), most eaten first. Each leaves [glycemic load](#gl) incomplete wherever it appears, and can't be offered as a [lower-GI swap](#gl-swaps), so this list is also how to get better swap suggestions. **look up a GI** opens the food's Annotate page with the lookup ([how](#gi-source-para)); saving brings you back. Ticking **not needed** is the same as **don't prompt me** on the Annotate page: the food stops being listed, and a glycemic load that includes it says "marked don't prompt me". **Also list foods for which the GI is marked "not needed"** adds every food so marked, used or not (with "has GI" where one exists); untick **not needed** on any and save, and NuMa asks for its GI again. **Hide foods for which the GI is marked "not needed"** switches back, and NuMa remembers your choice. Save works as in the lists above.
 
@@ -1407,13 +1472,13 @@ Every recipe, meal and pantry entry using the other copies then switches to the 
 - **Recipe ingredients naming a deleted recipe** — the line keeps the name but adds nothing to the totals. Not fixed automatically: [relink](#relink-recipe) it, or remove or replace the line.
 - **Unreadable nutrient/portion data** — never repaired automatically; each food gets **Refresh** (fetch again from USDA) and **Delete**, so you decide.
 
-**Missing nutrient data.**{: #data-completeness} This list shows foods with *no* values at all for a nutrient group: Macronutrients, Omega Fatty Acids, Minerals, Vitamins, Phytonutrients (the blocks of a Nutritional Analysis table) or Amino Acids. Macronutrients count as missing if any of calories, protein, carbohydrate or fat is absent; amino acids only for a food with protein. A group with *some* values is normal and isn't listed. **Groups to check** chooses which groups to look at; Omega Fatty Acids and Phytonutrients start unticked, since most food records were never measured for them.
+**Missing nutrient data.**{: #data-completeness} This list shows foods with *no* values at all for a nutrient group: Macronutrients, Omega Fatty Acids, Minerals, Vitamins, Phytonutrients (the blocks of a Nutritional Analysis table) or Amino Acids. Macronutrients count as missing if any of calories, protein, carbohydrate or fat is absent; [amino acids](#gloss-amino-acid) only for a food with protein. A group with *some* values is normal and isn't listed. **Groups to check** chooses which groups to look at; Omega Fatty Acids and Phytonutrients start unticked, since most food records were never measured for them.
 
 **Not needed.** Not every gap matters: basil doesn't need macronutrients. Tick **not needed** under such a gap and click **Save "not needed" and "has none" choices**. NuMa stops listing and warning about it, and tells Claude [AI](#gloss-artificial-intelligence) it isn't needed in any prompt. **Mark column not needed** under a column's heading marks the whole column (click again, **Unmark column**, to clear). **Refresh list** checks every food again (asking first if you have unsaved choices). To undo one, open the food's page, where each group marked not needed has an **Undo** button, or tick **Also list foods whose only gaps are marked "not needed"**, untick it and save.
 
-**When a food has none.**{: #data-completeness-has-none} Some gaps aren't missing data: meat has no phytonutrients, a vitamin pill no macronutrients, sugar no omega fats. Tick **has none (0)** and save; after you confirm, NuMa records 0 for that group's missing values (keeping any it has) and updates meals and recipes using the food, which then counts as 0 everywhere instead of being skipped. **Mark column has none** ticks a whole column. Amino acids have no such box, since a food with protein has amino acids. Use **has none** only when you know; otherwise **not needed** keeps the value honestly blank. To change a recorded 0, edit the food. For one nutrient rather than a group, see the no-data list under [Top Contributors](#contrib-no-data-answers).
+**When a food has none.**{: #data-completeness-has-none} Some gaps aren't missing data: meat has no phytonutrients, a vitamin pill no macronutrients, sugar no omega fats. Tick **has none (0)** and save; after you confirm, NuMa records 0 for that group's missing values (keeping any it has) and updates meals and recipes using the food, which then counts as 0 everywhere instead of being skipped. **Mark column has none** ticks a whole column. [Amino acids](#gloss-amino-acid) have no such box, since a food with protein has [amino acids](#gloss-amino-acid). Use **has none** only when you know; otherwise **not needed** keeps the value honestly blank. To change a recorded 0, edit the food. For one nutrient rather than a group, see the no-data list under [Top Contributors](#contrib-no-data-answers).
 
-**Asking Claude.** To fill real gaps, tick **ask AI** under each gap (or **all** under a column) and click **Build a Claude AI prompt for the gaps checked "ask AI"** ([how it works](#fetch)). A food's own page offers the same: a missing-macronutrients warning has **Ask Claude AI for the missing data** and **Macronutrients not needed for this food**, and other missing groups are named below it (with **Amino acids not needed for this food** when amino acids are missing).
+**Asking Claude.** To fill real gaps, tick **ask AI** under each gap (or **all** under a column) and click **Build a Claude AI prompt for the gaps checked "ask AI"** ([how it works](#fetch)). A food's own page offers the same: a missing-macronutrients warning has **Ask Claude AI for the missing data** and **Macronutrients not needed for this food**, and other missing groups are named below it (with **Amino acids not needed for this food** when [amino acids](#gloss-amino-acid) are missing).
 
 **Calorie checks.**{: #calorie-checks} Protein and carbohydrate supply about 4 kcal per gram and fat about 9, so a food's protein, carbs and fat imply roughly what its calories should be. NuMa uses that two ways:
 
@@ -1491,12 +1556,12 @@ A food's page shows, from the top:
 - Its [GI](#gloss-gi), if recorded, and [glycemic load](#glycemic), per 100 g and for the amount shown.
 - **Protein Summary**, with its [DCP](#gloss-dcp).
 - **Nutritional Analysis**: type an amount or pick a named portion, then click **Recalculate nutrients**.
-- **Protein Quality**: [DIAAS](#diaas) and the table for each amino acid.
+- **Protein Quality**: [DIAAS](#diaas) and the table for each [amino acid](#gloss-amino-acid).
 - **Anti-nutrients.**
 - **Protein Complement Suggestions**: pantry foods first, then general suggestions, two-food combinations, DIAAS-boosting options and two-step combinations, each of which [can be ignored](#ignore-complement).
 - **Add to Pantry**, at the bottom.
 
-A food with no amino acid data suggests searching for a Foundation or [SR](#gloss-sr) Legacy version, the USDA datasets most likely to have it.
+A food with no [amino acid](#gloss-amino-acid) data suggests searching for a Foundation or [SR](#gloss-sr) Legacy version, the USDA datasets most likely to have it.
 
 **Your notes on a food.**{: #food-notes} Any food can carry notes of your own: how it tastes, which brand you buy, how you cook it. On the food's page, under **Notes**, click **Add your own notes on this food**, type, and click **Save notes**. To change them later, edit the box and save again; to remove them, clear the box and save. Your notes show on the food's page, under **Notes ▸** in the [Food Cache](#cached), and on its printout.
 
@@ -1544,7 +1609,7 @@ If you've set a [Revised Optimal target](#optimal) for a nutrient (Settings → 
 
 A nutrient with a custom [max limit](#maxlimits) is highlighted (orange, then red) once the day's total is within 10% of it.
 
-[Phytonutrients](#gloss-phytonutrients) (carotenoids, choline, isoflavones…) appear only when the food's data includes them, which many don't. Amino acids are in the protein sections, not this table. How your goals are worked out: [Daily Nutrient Goals](#goals) and [RDA](#rda).
+[Phytonutrients](#gloss-phytonutrients) (carotenoids, choline, isoflavones…) appear only when the food's data includes them, which many don't. [Amino acids](#gloss-amino-acid) are in the protein sections, not this table. How your goals are worked out: [Daily Nutrient Goals](#goals) and [RDA](#rda).
 
 
 #### Top Contributors Table {: #top-contributors}
@@ -1575,18 +1640,18 @@ Columns:
 
 A food that appears more than once in a meal (twice on its own, or also inside a recipe) is one row, with the amounts added. The same goes for a whole day.
 
-**Ranking by Protein** uses each food's own [DCP](#gloss-dcp) (digestible complete protein), worked out as if that food were eaten alone, not raw protein grams. Because foods complement each other, the meal's real DCP (in Protein Summary) is usually higher than this table's total. Foods without amino acid data can't be scored and are left out.
+**Ranking by Protein** uses each food's own [DCP](#gloss-dcp) (digestible complete protein), worked out as if that food were eaten alone, not raw protein grams. Because foods complement each other, the meal's real DCP (in Protein Summary) is usually higher than this table's total. Foods without [amino acid](#gloss-amino-acid) data can't be scored and are left out.
 
 
 **Ranking by Glycemic load (GI × carbs)** (under Macronutrients) ranks foods by [glycemic load](#gl): GI × carbohydrate grams ÷ 100, for the amount used, with each food's [GI](#gloss-gi) and grams. GL adds up, so the rows total the meal's or recipe's [GL](#gloss-gl). Foods inside sub-recipes are listed separately, since GI belongs to a food. Foods with carbohydrate but no GI are named underneath, each linked to its Annotate page to [look one up](#gi-source-para), with how much of the carbohydrate the ranking covers. **Which foods drive it, and lower-GI swaps to try**, under a Glycemic Load figure, opens this view.
 
-**Foods with no data for the nutrient** can't be ranked and add nothing to the total. **Show the N foods with no data for …**, under the table, lists them, heaviest first, so you can see what the total may be missing. A stored 0 counts as data. For Protein (DCP), it lists foods with protein but no amino acid data; glycemic load already names its foods without GI. On a recipe, the list goes down to foods inside sub-recipes.
+**Foods with no data for the nutrient** can't be ranked and add nothing to the total. **Show the N foods with no data for …**, under the table, lists them, heaviest first, so you can see what the total may be missing. A stored 0 counts as data. For Protein (DCP), it lists foods with protein but no [amino acid](#gloss-amino-acid) data; glycemic load already names its foods without GI. On a recipe, the list goes down to foods inside sub-recipes.
 
 **Getting the missing data.**{: #contrib-find-data} **Find this data** (for DCP, **Find amino acid data**) beside a food opens **Fill in nutrients from another food**, already searching for the food's name in [USDA](#gloss-usda), the other databases and your Food Cache; pick a match and copy the values it lacks ([how](#review-incoming)). A custom food opens on its Edit page, which has the same search. **where to find it** opens the nutrient's entry in the [Full Nutrient Key](#nutrient-key), which says which sources to try ([the general order](#key-sources)).
 
 **When the data doesn't exist, or doesn't matter.**{: #contrib-no-data-answers} Each food in the list also has two one-click answers. Both apply to the food everywhere, and bring you back:
 
-- **Has none — record 0**, for a food that truly has none: no vitamin B12, [EPA](#gloss-epa) or [DHA](#gloss-dha) in a plant food, no lycopene in meat, no vitamin C in an oil. NuMa stores 0, the food leaves the list, and meals and recipes update. For Protein (DCP) it reads **Has no protein — record 0** and appears only for a food with no protein figure (a food with protein has amino acids: use **Find amino acid data**, which copies a similar food's, scaled, as an estimate). Use it only when you know: a wrong 0 makes the total too low without saying so. To change a 0, edit the food.
+- **Has none — record 0**, for a food that truly has none: no vitamin B12, [EPA](#gloss-epa) or [DHA](#gloss-dha) in a plant food, no lycopene in meat, no vitamin C in an oil. NuMa stores 0, the food leaves the list, and meals and recipes update. For Protein (DCP) it reads **Has no protein — record 0** and appears only for a food with no protein figure (a food with protein has [amino acids](#gloss-amino-acid): use **Find amino acid data**, which copies a similar food's, scaled, as an estimate). Use it only when you know: a wrong 0 makes the total too low without saying so. To change a 0, edit the food.
 - **Not needed for this food** (for DCP, **Amino acids not needed**), for a gap too small to matter: the iodine in a pinch of spice, the water in a spoonful of oil. The value stays blank, but the food stops being listed and the nutrient is left out of [Claude AI prompts](#fetch). It covers that one nutrient only (a spice's missing iron still shows); a whole group marked not needed on Foods → 9 counts too.
 
 Foods marked not needed move to a line under the table, each with **undo**; the food's page lists them under "No data, marked not needed for this food".
@@ -1613,14 +1678,14 @@ Suggestions come only from foods with a [GI](#gloss-gi). A line under them says 
 
 *Search terms: amino acid scores, essential amino acid table, protein score.*
 
-How a food's amino acids compare with the [FAO](#gloss-fao) 2013 reference pattern. Shown below the nutrient table when the food has amino acid data.
+How a food's [amino acids](#gloss-amino-acid) compare with the [FAO](#gloss-fao) 2013 reference pattern. Shown below the nutrient table when the food has [amino acid](#gloss-amino-acid) data.
 
 Above the table:
 
   - **Digestibility** — the share of this food's protein your body absorbs (0.79 = 79%).
-  - **DIAAS** — the lowest score in the table's "After digestion" column. 1.0 or more means every amino acid meets the reference per gram of protein eaten.
+  - **DIAAS** — the lowest score in the table's "After digestion" column. 1.0 or more means every [amino acid](#gloss-amino-acid) meets the reference per gram of protein eaten.
   - **Digestible protein** and **digestible complete protein** ([DCP](#gloss-dcp)), with what limits the DCP.
-  - Whether the protein is Complete (every amino acid at or above the reference after digestion) or Incomplete, and which amino acid is most limiting.
+  - Whether the protein is Complete (every [amino acid](#gloss-amino-acid) at or above the reference after digestion) or Incomplete, and which [amino acid](#gloss-amino-acid) is most limiting.
 
 Columns:
 
@@ -1635,7 +1700,7 @@ Columns:
     Status           Met (1.0 or more after digestion) or Short. Whether
                      the protein counts as complete follows this column.
 
-A food can meet every amino acid on paper and still be incomplete. Buckwheat's amino acids are all in proportion, but only 79% of its protein is absorbed, so per gram eaten, leucine and lysine fall short; a note under the table explains this. All the absorbed protein still counts as digestible complete protein: what limits the food is digestibility, not one amino acid.
+A food can meet every [amino acid](#gloss-amino-acid) on paper and still be incomplete. Buckwheat's [amino acids](#gloss-amino-acid) are all in proportion, but only 79% of its protein is absorbed, so per gram eaten, leucine and lysine fall short; a note under the table explains this. All the absorbed protein still counts as digestible complete protein: what limits the food is digestibility, not one [amino acid](#gloss-amino-acid).
 
 Background: [DIAAS](#diaas), [limiting amino acids](#gap), [the FAO reference values](#fao).
 
@@ -1646,7 +1711,7 @@ Background: [DIAAS](#diaas), [limiting amino acids](#gap), [the FAO reference va
 
 Step 1 of the meal [DIAAS](#gloss-diaas) calculation: how much protein from each ingredient is absorbed, before the [limiting amino acid](#gloss-limiting-amino-acid) is taken into account. Sorted by raw protein, highest first.
 
-On meal and recipe pages the table also has a [DCP](#gloss-dcp) column. That's each food's raw protein times one score shared by the whole meal or recipe, not the food's own protein quality (for that, see [Top Contributors](#top-contributors)). So two foods with equal protein show the same DCP, whatever their amino acids.
+On meal and recipe pages the table also has a [DCP](#gloss-dcp) column. That's each food's raw protein times one score shared by the whole meal or recipe, not the food's own protein quality (for that, see [Top Contributors](#top-contributors)). So two foods with equal protein show the same DCP, whatever their [amino acids](#gloss-amino-acid).
 
 A food logged more than once in a meal is one row, with the amounts added.
 
@@ -1687,7 +1752,7 @@ The "Total digestible protein" here is step 1; step 2, the limiting amino acid, 
 
 *Search terms: pooled ratios, meal amino acids.*
 
-Step 2 of the meal [DIAAS](#gloss-diaas) calculation: the whole meal's pooled amino acids, each as a ratio to the [FAO](#gloss-fao) 2013 reference.
+Step 2 of the meal [DIAAS](#gloss-diaas) calculation: the whole meal's pooled [amino acids](#gloss-amino-acid), each as a ratio to the [FAO](#gloss-fao) 2013 reference.
 
 Columns:
 
@@ -1700,7 +1765,7 @@ Columns:
     Status       Met (ratio 1.0 or above) or Gap.
     (bar)        Visual indicator, colored as below.
 
-The amino acid with the lowest ratio is the [limiting amino acid](#gloss-limiting-amino-acid), marked "← limiting". The meal [DIAAS](#gloss-diaas) score equals that lowest ratio (capped at 1.0).
+The [amino acid](#gloss-amino-acid) with the lowest ratio is the [limiting amino acid](#gloss-limiting-amino-acid), marked "← limiting". The meal [DIAAS](#gloss-diaas) score equals that lowest ratio (capped at 1.0).
 
 #### Color coding in the ratios table
     Green      1.0 or above (met).
@@ -1721,7 +1786,7 @@ It takes two forms:
 
 #### Single food (Protein Summary)
 
-A food's page gives these under **Protein Summary**, at the top: its [DCP](#gloss-dcp) for the amount shown, whether it's complete (or which amino acid limits it), and how it was worked out (raw protein × digestibility = digestible protein → DCP). Without amino acid data, it says quality can't be analyzed. Details are in the [Protein Quality Table](#protein-quality); antinutrient notes are in **Anti-nutrients** ([Antinutrients](#antinutrients)).
+A food's page gives these under **Protein Summary**, at the top: its [DCP](#gloss-dcp) for the amount shown, whether it's complete (or which [amino acid](#gloss-amino-acid) limits it), and how it was worked out (raw protein × digestibility = digestible protein → DCP). Without [amino acid](#gloss-amino-acid) data, it says quality can't be analyzed. Details are in the [Protein Quality Table](#protein-quality); antinutrient notes are in **Anti-nutrients** ([Antinutrients](#antinutrients)).
 
 #### Recipe per serving
 
@@ -1803,7 +1868,7 @@ A day's estimated GI is what research calls a *dietary GI*.
 
 *One of NuMa's data checks — see [Checking your data](#checking-your-data) for the rest.*
 
-Ingredients without amino acid data can't be included in the [pooled DIAAS](#gloss-pooled-diaas), so this section lists them, separately for foods logged directly and foods inside a recipe.
+Ingredients without [amino acid](#gloss-amino-acid) data can't be included in the [pooled DIAAS](#gloss-pooled-diaas), so this section lists them, separately for foods logged directly and foods inside a recipe.
 
     The meal's Refresh from USDA button fetches amino acid data for
     these where USDA has it. Otherwise, replace the food with a USDA
@@ -1988,11 +2053,11 @@ If a recipe has no total weight and an ingredient's weight is unknown (a blank a
 
 The **ingredient table** has a row per ingredient (with its code) and a column per item: how much goes into 100 g of the finished item ("--" if unused or unknown). A food is its own single ingredient, "100 g". Ingredients shared by two or more items come first, highlighted: usually the interesting question is how recipes differ. A sub-recipe shows its servings, not its own ingredients.
 
-The **protein-quality table** appears when at least one item has enough amino acid data: [DIAAS](#gloss-diaas), raw protein, [DCP](#gloss-dcp), DCP as % of raw protein, and the limiting amino acid, per 100 g, the highest per row highlighted.
+The **protein-quality table** appears when at least one item has enough [amino acid](#gloss-amino-acid) data: [DIAAS](#gloss-diaas), raw protein, [DCP](#gloss-dcp), DCP as % of raw protein, and the limiting amino acid, per 100 g, the highest per row highlighted.
 
 The **glycemic table**{: #compare-gl} appears when an item has a [GI](#gloss-gi) or [GL](#gloss-gl): each food's GI (a recipe shows —) and each item's [glycemic load](#gl) per 100 g, counting foods with a GI. The **lowest** is highlighted. A figure missing some GI reads "≥" with its carbohydrate coverage, and isn't highlighted. **†** marks a GI [measured in people with diabetes](#gi-impaired). For a real portion, see the meal or recipe page.
 
-The **nutrient table**{: #compare-nutrients} covers every nutrient a food's analysis shows, plus amino acids, per 100 g, the highest per row in green, sortable by ticked nutrients. A nutrient no item has data for gets no row, and a yellow box above names those left out. The item list above shows an **[AA](#gloss-aa)** column (✓ or ✗).
+The **nutrient table**{: #compare-nutrients} covers every nutrient a food's analysis shows, plus [amino acids](#gloss-amino-acid), per 100 g, the highest per row in green, sortable by ticked nutrients. A nutrient no item has data for gets no row, and a yellow box above names those left out. The item list above shows an **[AA](#gloss-aa)** column (✓ or ✗).
 
 **Print comparison table** prints just the table; **Download [CSV](#gloss-csv)** gives a spreadsheet file, a row per nutrient and a column per item.
 
@@ -2010,7 +2075,7 @@ The **Meals & Log** page:
 - **Search meal history** finds every meal that contains, or doesn't contain, a food or recipe, by name or [ID](#gloss-id) ([Meal History Tables](#meal-history)).
 - **Calculate** works out DCP and calories for all meals, or the last 10 or 30 days.
 
-**A meal's page.** Add foods or recipes with the search box at the top (a recipe can be logged whole or as its separate ingredients). Edit or remove items in place; a food's amount is saved as grams when you enter it, so later changes to its portions don't alter it ([why](#food-edit-consequences)). You can mark the meal complete or incomplete, rename it, change its date, or merge it with other meals that day. Below the items come the [analysis sections](#analysis-pages): [Nutritional Analysis](#nutrients), [Meal-Level Protein Analysis](#meal-diaas) (with **Refresh from [USDA](#gloss-usda)** if amino acid data needs updating), Missing [AA](#gloss-aa) Profiles, Complement Suggestions, [Glycemic Load](#glycemic) and Anti-nutrients.
+**A meal's page.** Add foods or recipes with the search box at the top (a recipe can be logged whole or as its separate ingredients). Edit or remove items in place; a food's amount is saved as grams when you enter it, so later changes to its portions don't alter it ([why](#food-edit-consequences)). You can mark the meal complete or incomplete, rename it, change its date, or merge it with other meals that day. Below the items come the [analysis sections](#analysis-pages): [Nutritional Analysis](#nutrients), [Meal-Level Protein Analysis](#meal-diaas) (with **Refresh from [USDA](#gloss-usda)** if [amino acid](#gloss-amino-acid) data needs updating), Missing [AA](#gloss-aa) Profiles, Complement Suggestions, [Glycemic Load](#glycemic) and Anti-nutrients.
 
 <span id="full-day"></span>**Analyze full day**, on any meal when its date has more than one, pools all that day's meals into one analysis, with the same sections as a meal's page. It's also the page the Daily Summary opens for a date (only the breadcrumb differs). The line under the title sums up the day's protein: number of meals, the day's [DCP](#gloss-dcp), its share of your DCP goal, and its share of the day's raw protein. A meal's page has the same line for the meal, so you can see how much of the day's goal it covers.
 
@@ -2074,7 +2139,7 @@ Click a meal to open, edit or delete it.
 
 *Search terms: meal columns, choose columns, nutrient columns.*
 
-Besides its fixed columns, the Meals & Log list shows nutrients you choose, such as sodium, fiber, vitamin D or an amino acid.
+Besides its fixed columns, the Meals & Log list shows nutrients you choose, such as sodium, fiber, vitamin D or an [amino acid](#gloss-amino-acid).
 
 Choose them in **Settings → 11. Meals & Log columns**: give each nutrient a position (1 = leftmost), leave others blank, and click **Save Meals & Log columns**. Until you choose, they're Protein, Calories, Carbohydrate, Fiber and Sugars; **Restore default columns** puts those back.
 
@@ -2090,6 +2155,8 @@ The same columns appear on the Daily Summary's Recent Days table, added up per d
 *Search terms: foods in a meal, edit meal, comment, memo, timestamp, clock, when eaten, view, ingredients, break down, recipes whole, mistake, wrong amount, take back.*
 
 Shows the foods and recipes logged in a single meal.
+
+The meal's name at the top of the page's **Contents** sidebar also shows the digestible complete protein ([DCP](#dcp)) eaten so far, such as "all day — 78.5 g DCP", so it stays in view as you scroll. It is the same figure as the Protein Summary's, and it changes each time you add, change or remove an item. A meal's Full Day page shows the day's total the same way.
 
 Columns:
 
@@ -2447,7 +2514,7 @@ To swap at a different amount (pumpkin seeds for hemp seeds at 1.1 times the wei
 
 To use more or less of an ingredient, use **Change amount (multiply: 1.5 or 150%)**: 1.5 or 150% for half again, 0.5 or 50% for half, wherever it's used. Remove plus Add does it with an exact amount ("10 g per serving"), but Add puts the ingredient into every selected recipe.
 
-The results are a grid, a column per recipe: each cell the value per serving **after** your changes, in bold, with the change below (**Also show the before values** adds the old one). **Average change**, the first column, averages each recipe's percent change over every recipe reached; recipes that had none of the nutrient are left out of it ("over N" says when). Only changed nutrients are listed; a link shows the rest. Protein ([DCP](#gloss-dcp)) is worked out as on the recipe page; NC (not computed) means an ingredient with 1 g or more of protein lacks amino acid data.
+The results are a grid, a column per recipe: each cell the value per serving **after** your changes, in bold, with the change below (**Also show the before values** adds the old one). **Average change**, the first column, averages each recipe's percent change over every recipe reached; recipes that had none of the nutrient are left out of it ("over N" says when). Only changed nutrients are listed; a link shows the rest. Protein ([DCP](#gloss-dcp)) is worked out as on the recipe page; NC (not computed) means an ingredient with 1 g or more of protein lacks [amino acid](#gloss-amino-acid) data.
 
 Only recipes the change reaches are shown (with only Add rows, all selected ones), at most 8, the most-changed; the rest are named, so you can choose with **Recipe IDs** or **By name**.
 
@@ -2509,7 +2576,7 @@ It also says what stays as it is: on What-if: Meals, a food inside a recipe (cha
 
 *Search terms: high in, good sources, best sources, richest foods, top foods, nutrient-dense, find foods, which foods have, vegetarian, vegan, plant-based.*
 
-Pick any nutrient NuMa tracks and this page lists the foods with the most of it. It looks in two places, in this order: the foods in your [Food Cache](#gloss-food-cache), then the roughly 16,000 foods in the four food tables NuMa carries on your computer: [USDA](#gloss-usda)'s [SR](#gloss-sr) Legacy and Foundation Foods (about 8,200 American foods, most with amino acid data), UK [CoFID](#gloss-cofid), French [CIQUAL](#gloss-ciqual) and Australian [AFCD](#gloss-afcd) (see [Food data](#food-data)). Nothing is downloaded, so it works offline and answers at once.
+Pick any nutrient NuMa tracks and this page lists the foods with the most of it. It looks in two places, in this order: the foods in your [Food Cache](#gloss-food-cache), then the roughly 16,000 foods in the four food tables NuMa carries on your computer: [USDA](#gloss-usda)'s [SR](#gloss-sr) Legacy and Foundation Foods (about 8,200 American foods, most with [amino acid](#gloss-amino-acid) data), UK [CoFID](#gloss-cofid), French [CIQUAL](#gloss-ciqual) and Australian [AFCD](#gloss-afcd) (see [Food data](#food-data)). Nothing is downloaded, so it works offline and answers at once.
 
 The **Nutrient** list has the cursor when the page opens, and `Alt+Shift+I` brings it back there. Type the start of a nutrient's name (*iron*, *vitamin k*) to jump to it, then press Enter; picking one with the mouse shows its list at once.
 
@@ -2522,7 +2589,7 @@ Calories themselves are always ranked per 100 g.
 
 **Hide foods not eaten by the 100 g** (ticked to start with) leaves out spices and dried herbs, dried seaweed and vegetables, salt, yeast extract, stock cubes, drink powders and dry mixes as sold, instant coffee and tea, bran, baby foods and the like. Milk powder (dry milk) is not hidden: it's an everyday food. Without it, these fill the top of most lists, because a small weight of them holds a lot. A powder "made up with milk", juice "from concentrate", or dried beans "boiled" are kept, since that is how they're eaten. For a USDA food NuMa also uses USDA's own food group (Spices and Herbs, Baby Foods); the other tables have no food groups, so for them NuMa decides from the name alone, and an odd one may slip through either way. Untick the box to see everything. A food in your cache marked as a [supplement](#supplements) is never listed: its values are per tablet, not per 100 g.
 
-**Amino acid figures that can't be right are left out.** No food's protein is more than about one-eighth any single amino acid, so a food whose figure is over a fifth of its protein, or that has no protein figure to check it against, isn't ranked for that amino acid, and a line under the list names it. USDA's 2026 Foundation Foods list mushrooms this way (crimini: 1.8 g of lysine in 3.1 g of protein), so for now they don't appear in amino acid lists.
+**Amino acid figures that can't be right are left out.** No food's protein is more than about one-eighth any single [amino acid](#gloss-amino-acid), so a food whose figure is over a fifth of its protein, or that has no protein figure to check it against, isn't ranked for that [amino acid](#gloss-amino-acid), and a line under the list names it. USDA's 2026 Foundation Foods list mushrooms this way (crimini: 1.8 g of lysine in 3.1 g of protein), so for now they don't appear in [amino acid](#gloss-amino-acid) lists.
 
 **Foods for** starts from your [dietary preference](#diet) (marked "your setting") and leaves out foods that don't fit it: meat and fish for Vegetarian; those plus dairy, eggs and honey for Plant-based only. Pick another option to see the list for it; that changes only this page, never your setting. The tables have no ingredient lists, so NuMa judges each food from its name (and, for a USDA food, its food group): a dish whose name doesn't mention an animal ingredient, such as a cake made with eggs and butter, can still appear under Plant-based only. Names that only sound animal, such as kidney beans, peanut butter, soy milk or oyster mushrooms, are counted as plants.
 
@@ -2682,9 +2749,9 @@ The last box brings back the Ctrl+click explanation from [Working in two windows
 
 *Search terms: sample data, demo data, example recipes, preloaded.*
 
-A small set of checked foods and recipes, loaded automatically on a new install so your Food Cache and Recipes aren't empty. Many foods have full amino acid data, some a glycemic index value (only ones NuMa may share), and several recipes show protein complementing at work. Some foods (salt, vanilla, cinnamon) are there only because a starter recipe uses them; **View all starter data** shows which recipes use each. Their names start with `* `. Your pantry starts empty: only you know what you keep ([Set up your pantry](#first-setup)). This section is for putting the starter data back after clearing it, or loading it into an older install: **Load starter data** restores it all, **Restore individual starter items** chosen ones.
+A small set of checked foods and recipes, loaded automatically on a new install so your Food Cache and Recipes aren't empty. Many foods have full [amino acid](#gloss-amino-acid) data, some a glycemic index value (only ones NuMa may share), and several recipes show protein complementing at work. Some foods (salt, vanilla, cinnamon) are there only because a starter recipe uses them; **View all starter data** shows which recipes use each. Their names start with `* `. Your pantry starts empty: only you know what you keep ([Set up your pantry](#first-setup)). This section is for putting the starter data back after clearing it, or loading it into an older install: **Load starter data** restores it all, **Restore individual starter items** chosen ones.
 
-**Why these foods?** A food often becomes a starter food because its nutrition data has been filled out with extra research. Where it came from, often [USDA](#gloss-usda), its record had no amino acid figures, so they were looked up and added, and often a [GI](#gloss-gi) value too. Without amino acid data, NuMa can't judge how good a food's protein is; without a GI value, it can't estimate how the food affects your blood sugar. So the starter foods give you foods with more of this data already in place, before you've learned to fill in a food's missing data yourself. [Workflow 12](#fix-food-data) shows how to do that.
+**Why these foods?** A food often becomes a starter food because its nutrition data has been filled out with extra research. Where it came from, often [USDA](#gloss-usda), its record had no [amino acid](#gloss-amino-acid) figures, so they were looked up and added, and often a [GI](#gloss-gi) value too. Without [amino acid](#gloss-amino-acid) data, NuMa can't judge how good a food's protein is; without a GI value, it can't estimate how the food affects your blood sugar. So the starter foods give you foods with more of this data already in place, before you've learned to fill in a food's missing data yourself. [Workflow 12](#fix-food-data) shows how to do that.
 
 Loading never touches what you already have (a food you have is skipped), and **Clear starter data** removes only what loading added.
 
@@ -2698,6 +2765,16 @@ Loading never touches what you already have (a food you have is skipped), and **
 
 These lists stay until you act on them, and a skipped version's changes are included in the next.
 
+##### New starter foods between updates {: #starter-updates}
+
+*Search terms: download starter foods, new starter recipes, starter set, update starter data.*
+
+New starter foods and recipes don't have to wait for a new version of NuMa: they can be published on their own, the way a newer User Manual can. When there's a newer set that would give you something, a new item or a better version of one you have, the home page shows **NEW STARTER FOODS AVAILABLE** and says what it would add. It doesn't appear while a program update is waiting, since the update brings its own starter set.
+
+**Get the new starter foods** downloads the set and checks that it really comes from NuMa's author and arrived complete (the same safety check the manual's downloads get). If anything is wrong, nothing is installed. **Getting it changes nothing in your foods or recipes.** It only gives NuMa a newer list to offer you: the **NEW STARTER ITEMS** message then appears, and you choose what you want here, in Settings → 12, exactly as after a program update. **Don't show this again for this set** hides the message until a newer set is published.
+
+The line **Starter set in use** at the top of this section says which set NuMa is offering you: the one built into the program, or a newer downloaded one, with its date. When a later program update brings an even newer set, NuMa switches to that one by itself. A set made for a newer NuMa than yours is never offered; update NuMa to get it.
+
 #### System Issues {: #system-issues-howto}
 
 *Search terms: stale scores, outdated DCP, recalculate, out of date, refresh totals.*
@@ -2706,7 +2783,7 @@ These lists stay until you act on them, and a skipped version's changes are incl
 
 NuMa saves each recipe's [DCP](#gloss-dcp), and each meal's DCP, calories and totals, for its lists. Whenever a food or recipe changes, it recalculates every recipe depending on it, up the chain, and every meal using them, by itself ([what changes](#editing-consequences)).
 
-**System Issues lists the times that recalculation itself failed** because of a software error, which would otherwise leave a stale figure with no sign of trouble. It's not for "NC" (not computed), which just means DCP can't be worked out yet because a significant ingredient lacks amino acid data.
+**System Issues lists the times that recalculation itself failed** because of a software error, which would otherwise leave a stale figure with no sign of trouble. It's not for "NC" (not computed), which just means DCP can't be worked out yet because a significant ingredient lacks [amino acid](#gloss-amino-acid) data.
 
 **You can't miss one:** a red alert at the top of every page links here. **Got it. Don't remind me again.** hides it until another failure; the failure stays listed until fixed.
 
@@ -2788,7 +2865,7 @@ The table of contents opens one level at a time, so even the biggest Parts are e
 <span id="manual-back"></span>**Getting back to where you were.** The manual opens in NuMa's window, under NuMa's menu. The yellow bar above the manual has two buttons, for two different needs:
 
 - **↩ Return to …** (or **Alt+Shift+U**) takes you straight back to the NuMa page you opened the manual from, in one step, however many places you've jumped to inside the manual. The button names that page: *Return to the meal*, *Return to Recipes*, and so on. The manual remembers the section you were reading, so the next time you choose **Manual** from the menu it opens right there. (A **Learn more** link opens the section it points to instead.)
-- **← Back one step** (or **Alt+←**) undoes your last jump inside the manual: following a link, a search result, a contents entry or a bookmark. Press it again for the jump before that. Once there are no jumps left, it takes you back to the page you came from. **Alt+→** goes forward again.
+- **← Back one step** (or **Alt+←**) undoes your last jump inside the manual: following a link, a search result, a contents entry or a bookmark. Press it again for the jump before that. It is also the way back from a footnote ([how](#footnotes-howto)). Once there are no jumps left, it takes you back to the page you came from. **Alt+→** goes forward again.
 
 Use **Back one step** to retrace your path through the manual, and **Return** when you're done reading and want to get back to work.
 
@@ -2991,7 +3068,7 @@ See [Entering amounts in meals and recipes](#amount-formats).
 - `-3` — negative.
 - `3 cups` or `250 g` in a calories box — not a unit for that box.
 
-**A pasted amino acid table** (Edit Custom Profile → **Paste an amino acid table**): one amino acid per line, name then figure (`Lysine 5.2`, `Leucine: 7.9`, or two spreadsheet columns). Choose the unit; per-protein figures use the Protein box, so fill that first. Untracked amino acids (arginine, alanine…) are skipped and named; an unknown name, a line without a number, or a repeat is refused.
+**A pasted amino acid table** (Edit Custom Profile → **Paste an amino acid table**): one [amino acid](#gloss-amino-acid) per line, name then figure (`Lysine 5.2`, `Leucine: 7.9`, or two spreadsheet columns). Choose the unit; per-protein figures use the Protein box, so fill that first. Untracked [amino acids](#gloss-amino-acid) (arginine, alanine…) are skipped and named; an unknown name, a line without a number, or a repeat is refused.
 
 #### Data errors NuMa can't catch for you
 
@@ -3029,11 +3106,11 @@ The rest of this section is about the order results come in.
 
 **Preparation words.**{: #search-prep-words} Words like *cooked*, *raw*, *boiled*, *canned*, *frozen*, *dried*, *chopped* count toward ranking, but aren't sent to USDA, Open Food Facts or the Canadian Nutrient File, which keep only names holding every word: a can of beans is cooked, but its name says "canned" or nothing, so "cooked" would leave it out.
 
-**Ties go to the better data.** When results match equally well, Foundation and [SR](#gloss-sr) Legacy foods come first, then Survey/Experimental, then Branded and Open Food Facts, and only then shorter names. So a reference food likely to have amino acid data comes before a dozen branded look-alikes.
+**Ties go to the better data.** When results match equally well, Foundation and [SR](#gloss-sr) Legacy foods come first, then Survey/Experimental, then Branded and Open Food Facts, and only then shorter names. So a reference food likely to have [amino acid](#gloss-amino-acid) data comes before a dozen branded look-alikes.
 
 **Your own data is always checked first.** Matches in your Food Cache and Pantry appear at once; online results follow a moment later, and the whole list is then ranked together, so a better online match can move ahead of a weaker one of yours. A 12- or 13-digit barcode ([UPC](#gloss-upc)-A or [EAN](#gloss-ean)-13) goes straight to an Open Food Facts lookup.
 
-**Search result depth.** Plain foods, the likeliest to have amino acid data, could be buried under branded products, so NuMa takes them separately from its own copy of USDA's Foundation and SR Legacy foods, best matches first, and lists them ahead of the branded ones. **Settings → 6 → Search result depth** sets how many it takes: 25 by default; more if you still miss a food; 0 for every match (a long list for a word like "beef").
+**Search result depth.** Plain foods, the likeliest to have [amino acid](#gloss-amino-acid) data, could be buried under branded products, so NuMa takes them separately from its own copy of USDA's Foundation and SR Legacy foods, best matches first, and lists them ahead of the branded ones. **Settings → 6 → Search result depth** sets how many it takes: 25 by default; more if you still miss a food; 0 for every match (a long list for a word like "beef").
 
 ### D. Data editing: what changes when editing recipes, meals, or the food cache {: #editing-consequences}
 
@@ -3045,7 +3122,7 @@ The rest of this section is about the order results come in.
 
 | You change… | Recipes that use it | Meals that log it, past days included | More |
 |---|---|---|---|
-| **A food's nutrients** — editing them, copying from another food, estimating amino acids, refreshing from [USDA](#gloss-usda), importing Claude's answer, merging duplicates | Recalculated at once, and every recipe built on those too | Recalculated by the next page you open | [Editing or changing a food](#food-edit-consequences) |
+| **A food's nutrients** — editing them, copying from another food, estimating [amino acids](#gloss-amino-acid), refreshing from [USDA](#gloss-usda), importing Claude's answer, merging duplicates | Recalculated at once, and every recipe built on those too | Recalculated by the next page you open | [Editing or changing a food](#food-edit-consequences) |
 | **A food's portions** (`p1`, a cup weight) | No change — amounts keep the grams they were entered with | No change, for the same reason | [Amounts that no longer match](#stale-amounts) |
 | **A food's [GI](#gloss-gi)** (Foods → Annotate) | Recipe glycemic load follows at once — it's worked out fresh each time it's shown | Same, for meals and days | [Glycemic Load Output](#glycemic) |
 | **A food's name** | The new name replaces the old one on every ingredient line that uses the food; nutrients unaffected | Same, and in your pantry | [Editing or changing a food](#food-edit-consequences) |
@@ -3126,7 +3203,7 @@ Recipes used as ingredients are checked the same way: NuMa records what a servin
 
 *Search terms: edit food, rename food, change nutrients, food changes.*
 
-**Editing a food's nutrients updates every recipe and meal that uses it**, however you edit them ([copying from another food](#drafted-foods), estimating amino acids, refreshing from [USDA](#gloss-usda), importing Claude [AI](#gloss-artificial-intelligence)'s answer): [DCP](#gloss-dcp) is recalculated for every recipe using it, and everything built on those, and every meal.
+**Editing a food's nutrients updates every recipe and meal that uses it**, however you edit them ([copying from another food](#drafted-foods), estimating [amino acids](#gloss-amino-acid), refreshing from [USDA](#gloss-usda), importing Claude [AI](#gloss-artificial-intelligence)'s answer): [DCP](#gloss-dcp) is recalculated for every recipe using it, and everything built on those, and every meal.
 
 **Editing a food's portions changes nothing already entered.** Every amount becomes grams when you type it:
 
@@ -3159,7 +3236,7 @@ A meal's or day's page always works everything out fresh; the figures saved for 
 
 *To find the gaps themselves, see [Checking your data](#checking-your-data).*
 
-Food data is never complete: many foods lack amino acid figures, and none records protein digestibility. Where a calculation needs a missing number, NuMa either estimates it from a small built-in list, or leaves the food out and says so. It never quietly saves a [generic](#gloss-generic) estimate into your data. Here is every place it estimates.
+Food data is never complete: many foods lack [amino acid](#gloss-amino-acid) figures, and none records protein digestibility. Where a calculation needs a missing number, NuMa either estimates it from a small built-in list, or leaves the food out and says so. It never quietly saves a [generic](#gloss-generic) estimate into your data. Here is every place it estimates.
 
 **Protein digestibility, for every food.**{: #digestibility-by-name} [DCP](#gloss-dcp) needs how much of each food's protein is absorbed, which databases don't record, so NuMa looks it up by name, in order:
 
@@ -3170,11 +3247,11 @@ Food data is never complete: many foods lack amino acid figures, and none record
 
 [Meal Protein Digestibility Analysis](#meal-diaas) marks which each food got: "~est" for a category or default estimate, "user" for your own. If you know a better figure for a food you eat often, add an override.
 
-**Amino acids in complement suggestions.** A candidate food with no amino acid figures is matched by name against a built-in table of 25 protein sources (soy protein isolate, nutritional yeast, oats…), scaled to its protein, and tagged "(estimated)" or "([generic](#gloss-generic) estimate)" ([details](#comp-estimate)). It's never saved, and used *only* for suggestions, never in DCP.
+**Amino acids in complement suggestions.** A candidate food with no [amino acid](#gloss-amino-acid) figures is matched by name against a built-in table of 25 protein sources (soy protein isolate, nutritional yeast, oats…), scaled to its protein, and tagged "(estimated)" or "([generic](#gloss-generic) estimate)" ([details](#comp-estimate)). It's never saved, and used *only* for suggestions, never in DCP.
 
 **Amino acids you estimate yourself** with "estimate amino acids from another food" ([how](#drafted-foods)) *are* saved, with a note naming the source, and used everywhere like real data, since you chose the source. A [DIAAS estimate](#diaas-estimate-table) you record by hand is shown with the food but not used in DCP.
 
-**Where NuMa leaves a food out.** A food with no amino acid figures, not covered above, is left out of DCP, which gets a footnote ("the true figure is at least this much"), and [Missing AA profiles](#missing-aa) lists it. A recipe ingredient under 1 g of protein (spice, oil, salt) is left out quietly; a bigger protein source without figures stops the recipe's DCP being saved, so it shows "NC" (not computed).
+**Where NuMa leaves a food out.** A food with no [amino acid](#gloss-amino-acid) figures, not covered above, is left out of DCP, which gets a footnote ("the true figure is at least this much"), and [Missing AA profiles](#missing-aa) lists it. A recipe ingredient under 1 g of protein (spice, oil, salt) is left out quietly; a bigger protein source without figures stops the recipe's DCP being saved, so it shows "NC" (not computed).
 
 **Where NuMa shows "unknown".** A logged recipe's weight is shown only when it can be worked out ([details](#recipe-servings-grams)).
 
@@ -3280,7 +3357,7 @@ Search this manual for a word describing what you're trying to do, not a menu na
 
 *Search terms: Complete checkbox, done editing.*
 
-They're unrelated ideas sharing a word. The **Complete** checkbox ([Recipes list](#recipes)) is your own "I've finished this recipe" mark. A **complete** amino acid profile, every essential amino acid at or above its reference level, is part of the [DCP](#gloss-dcp) and [DIAAS](#gloss-diaas) analysis. A recipe can be one without the other.
+They're unrelated ideas sharing a word. The **Complete** checkbox ([Recipes list](#recipes)) is your own "I've finished this recipe" mark. A **complete** [amino acid](#gloss-amino-acid) profile, every [essential amino acid](#gloss-essential-amino-acid) at or above its reference level, is part of the [DCP](#gloss-dcp) and [DIAAS](#gloss-diaas) analysis. A recipe can be one without the other.
 
 *See also:* [DCP is capped or jumped in a way that doesn't add up](#ts-dcp-cap), [A food or recipe shows an "insufficient amino acid data" warning](#ts-missing-aa), [Oxalate or glycemic index data isn't showing](#ts-oxalate-gi).
 
@@ -3306,7 +3383,7 @@ A recipe deleted by an older version, while still in use, leaves its lines flagg
 
 *Search terms: no amino acids, AA missing, amino acid warning.*
 
-Many foods, especially branded or prepared ones, have no published amino acid data. That's a data gap, not a bug. Search for a [USDA](#gloss-usda) Foundation or [SR](#gloss-sr) Legacy version (plain foods are far likelier to have it), then estimate the amino acids from a similar food, and last, ask Claude [AI](#gloss-artificial-intelligence) for the values. [Workflow 12](#fix-food-data) walks through all three. See also [Missing amino acid profiles](#missing-aa).
+Many foods, especially branded or prepared ones, have no published [amino acid](#gloss-amino-acid) data. That's a data gap, not a bug. Search for a [USDA](#gloss-usda) Foundation or [SR](#gloss-sr) Legacy version (plain foods are far likelier to have it), then estimate the [amino acids](#gloss-amino-acid) from a similar food, and last, ask Claude [AI](#gloss-artificial-intelligence) for the values. [Workflow 12](#fix-food-data) walks through all three. See also [Missing amino acid profiles](#missing-aa).
 
 *See also:* [No brand or equivalent of a food has amino acid data anywhere in USDA](#ts-no-aa-anywhere), for the harder case where neither fix above applies.
 
@@ -3314,7 +3391,7 @@ Many foods, especially branded or prepared ones, have no published amino acid da
 
 *Search terms: no amino acid data anywhere, Claude AI, research amino acids.*
 
-Here no brand and no generic [USDA](#gloss-usda) entry for the food has amino acid data, so there's no equivalent food to find.
+Here no brand and no generic [USDA](#gloss-usda) entry for the food has [amino acid](#gloss-amino-acid) data, so there's no equivalent food to find.
 
 Look instead for the *ingredient* that supplies most of the food's protein and has measured data: baked goods get their protein from the flour, a bean product from the bean. [Estimating amino acids from another food](#drafted-foods) turns that ingredient into an estimate for your food, scaled to the food's own protein.
 
@@ -3322,15 +3399,15 @@ If several ingredients supply the protein (a flour blend), blend their figures b
 
 Then choose one of two ways to apply it:
 
-**Option 1 — a new, clearly labeled copy (the usual choice).** Copy the real food as a draft (**Copy a cached food as a draft**, or **Copy as custom-food draft** on a search result), name it plainly ("Graham Cracker, generic (estimated AA)"), and estimate its amino acids ([AA](#gloss-aa)) from the proxy food. The original stays untouched and refreshable from USDA, but meals and recipes already using the original keep using it until you switch them.
+**Option 1 — a new, clearly labeled copy (the usual choice).** Copy the real food as a draft (**Copy a cached food as a draft**, or **Copy as custom-food draft** on a search result), name it plainly ("Graham Cracker, generic (estimated AA)"), and estimate its [amino acids](#gloss-amino-acid) ([AA](#gloss-aa)) from the proxy food. The original stays untouched and refreshable from USDA, but meals and recipes already using the original keep using it until you switch them.
 
-**Option 2 — estimate on the original food.** If you'll always log this exact product, estimating its amino acids in place means every past and future meal and recipe using it picks up the estimate at once. NuMa marks the food *user-edited*, remembers which values you changed, and keeps them through a **Refresh from USDA** unless you choose otherwise ([details](#review-incoming)); they're remembered as estimates, so real measured values can replace them later. It suits a branded product unlikely ever to gain amino acid data, such as Nabisco Honey Maid Grahams.
+**Option 2 — estimate on the original food.** If you'll always log this exact product, estimating its [amino acids](#gloss-amino-acid) in place means every past and future meal and recipe using it picks up the estimate at once. NuMa marks the food *user-edited*, remembers which values you changed, and keeps them through a **Refresh from USDA** unless you choose otherwise ([details](#review-incoming)); they're remembered as estimates, so real measured values can replace them later. It suits a branded product unlikely ever to gain [amino acid](#gloss-amino-acid) data, such as Nabisco Honey Maid Grahams.
 
 **Worked example: graham crackers, no AA data on any brand, made from a 2:1 white-to-whole-wheat flour blend. Nabisco Honey Maid Grahams specifically are already logged in past meals.**
 
 Steps 1–3 build the proxy food; then follow one option.
 
-Step 1 — the measured amino acid data for both flours (USDA Foundation/[SR](#gloss-sr) Legacy):
+Step 1 — the measured [amino acid](#gloss-amino-acid) data for both flours (USDA Foundation/[SR](#gloss-sr) Legacy):
 
     Amino acid       White flour, per 100g    Whole wheat flour, per 100g
                       (protein 10.3 g)         (protein 13.21 g)
@@ -3357,7 +3434,7 @@ Step 2 — blend them 2:1 by weight, per 100 g of blend:
     Tryptophan        143 mg
     Valine            465 mg
 
-Step 3 — enter the blend as a proxy food (**Foods → Custom food profiles → Create**), named "Wheat flour blend, 2:1 white:whole wheat (proxy)", with Step 2's protein and amino acids.
+Step 3 — enter the blend as a proxy food (**Foods → Custom food profiles → Create**), named "Wheat flour blend, 2:1 white:whole wheat (proxy)", with Step 2's protein and [amino acids](#gloss-amino-acid).
 
 **Option 1** (if the Grahams aren't logged anywhere yet, or you'd rather not change them):
 
@@ -3410,7 +3487,7 @@ Usually it's word order: when results tie on how many of your words they contain
 
 [DCP](#gloss-dcp) is worked out every time you add, edit or remove an item; you don't need to mark the meal complete. (Marking it **Complete** still matters: a day with an unmarked meal is flagged "provisional", since its total may change.)
 
-If DCP is still missing, none of the meal's foods (or recipes) has amino acid data yet ([what to do](#ts-missing-aa)). Add it to one, and DCP appears.
+If DCP is still missing, none of the meal's foods (or recipes) has [amino acid](#gloss-amino-acid) data yet ([what to do](#ts-missing-aa)). Add it to one, and DCP appears.
 
 #### Oxalate or glycemic index data isn't showing for a food {: #ts-oxalate-gi}
 
@@ -3504,7 +3581,7 @@ User-derived issues get immediate priority in the program-development process!
 
 ## Part 7 — The science behind NuMa {: #coreNutrition}
 
-*(Reading time: 2 hours, 37 minutes)*
+*(Reading time: 2 hours, 38 minutes)*
 
 
 
@@ -3520,11 +3597,11 @@ Why protein quality matters, how NuMa measures it, and how it suggests complemen
 
 *Search terms: protein quality basics.*
 
-When you eat protein, not all of it is equally useful to your body. The usefulness depends on three things: **how much** protein you eat, and **how well-matched** its amino acid composition is to human physiological needs, and **how digestible** it is. 
+When you eat protein, not all of it is equally useful to your body. The usefulness depends on three things: **how much** protein you eat, and **how well-matched** its [amino acid](#gloss-amino-acid) composition is to human physiological needs, and **how digestible** it is. 
 
 ##### The Nine Essential Amino Acids and their required relationship
 
-Your body requires twenty amino acids to build proteins. Eleven of these it can synthesize from other raw materials. The remaining nine — the essential amino acids ([EAAs](#gloss-eaa)) — must come from food[^16].
+Your body requires twenty [amino acids](#gloss-amino-acid) to build proteins. Eleven of these it can synthesize from other raw materials. The remaining nine — the [essential amino acids](#gloss-essential-amino-acid) ([EAAs](#gloss-eaa)) — must come from food[^16].
 
 These nine must all be present simultaneously for protein synthesis to proceed. They must also be present in the right amount. If any one of them is insufficiently supplied, then to the degree that its amount is short the other cannot be used. The surplus of the other eight cannot be stored and is instead broken down for energy — a functional waste[^110].
 
@@ -3536,29 +3613,29 @@ In summary, the *pattern* of [EAAs](#gloss-eaa) in a food matters, not just the 
 
 The Food and Agriculture Organization ([FAO](#gloss-fao)) of the United Nations leads international efforts to defeat hunger, achieve food security for all, and make sure that people have regular access to enough high-quality food to lead active, healthy lives.
 
-Research has established human requirements for each [EAA](#gloss-eaa) independently, through controlled human trials. For each amino acid separately, researchers determined how much a healthy adult needs per day to maintain physiological function. From these studies came absolute daily requirement figures for each of the nine [EAAs](#gloss-eaa), expressed in milligrams per kilogram of body weight per day.
+Research has established human requirements for each [EAA](#gloss-eaa) independently, through controlled human trials. For each [amino acid](#gloss-amino-acid) separately, researchers determined how much a healthy adult needs per day to maintain physiological function. From these studies came absolute daily requirement figures for each of the nine [EAAs](#gloss-eaa), expressed in milligrams per kilogram of body weight per day.
 
 Separately, research has established how much total protein a healthy adult needs per day. By dividing each [EAA](#gloss-eaa)'s daily requirement by the total daily protein requirement, researchers produced a normalized figure: how many milligrams of each [EAA](#gloss-eaa) a person needs per gram of protein consumed. These normalized figures are the **[FAO](#gloss-fao) reference values**[^16].
 
-From the reference values for each amino acid which were determined *independently* come the ratios between [EAAs](#gloss-eaa). The reference values' relationship are a byproduct of the separately established requirements — not the starting point.
+From the reference values for each [amino acid](#gloss-amino-acid) which were determined *independently* come the ratios between [EAAs](#gloss-eaa). The reference values' relationship are a byproduct of the separately established requirements — not the starting point.
 
 ##### The FAO reference values tell you about the quality of protein in a food
 
 The reference values allow a simple and powerful question to be asked about any food protein source:
 
-> If I eat enough of this food to meet my total daily protein needs, will each essential amino acid also arrive in sufficient quantity?
+> If I eat enough of this food to meet my total daily protein needs, will each [essential amino acid](#gloss-essential-amino-acid) also arrive in sufficient quantity?
 
-If the answer is yes for all nine [EAAs](#gloss-eaa), the protein is high quality — no bottleneck will limit your body's ability to use it. If the answer is no for even one [EAA](#gloss-eaa), that amino acid becomes your limiting factor.
+If the answer is yes for all nine [EAAs](#gloss-eaa), the protein is high quality — no bottleneck will limit your body's ability to use it. If the answer is no for even one [EAA](#gloss-eaa), that [amino acid](#gloss-amino-acid) becomes your limiting factor.
 
 ##### How the Ratio Is Calculated in NuMa
 
-For each essential amino acid, the ratio shown in [NuMa](#gloss-numa)'s output is computed in two steps:
+For each [essential amino acid](#gloss-essential-amino-acid), the ratio shown in [NuMa](#gloss-numa)'s output is computed in two steps:
 
 **Step 1 — convert [AA](#gloss-aa) amount to mg per gram of total protein:**
 
     (AA content in g per 100g food ÷ protein content in g per 100g food) × 1000
 
-This expresses how many milligrams of that amino acid are present for every gram of total protein the food contains.
+This expresses how many milligrams of that [amino acid](#gloss-amino-acid) are present for every gram of total protein the food contains.
 
 **Step 2 — divide by the [FAO](#gloss-fao) reference value:**
 
@@ -3580,35 +3657,35 @@ Think for a moment: what if cocoa contained none of the needed [EAAs](#gloss-eaa
 
 ##### Why Total Protein Is the Denominator
 
-A reasonable question is why the ratio uses total protein (including non-essential amino acids) as its denominator rather than comparing [EAA](#gloss-eaa) amounts in absolute terms.
+A reasonable question is why the ratio uses total protein (including non-essential [amino acids](#gloss-amino-acid)) as its denominator rather than comparing [EAA](#gloss-eaa) amounts in absolute terms.
 
 Total protein is a normalizing device — **a common scale that makes the quality metric meaningful across foods with very different protein concentrations and very different serving sizes.**
 
 The practical interpretation is direct: **if a food's protein clears all nine floors, eating enough of that food to meet your daily protein target will automatically also deliver your daily [EAA](#gloss-eaa) requirements.** No separate [EAA](#gloss-eaa) accounting is needed. A food that fails even one floor means you would reach your protein target before accumulating enough of that [EAA](#gloss-eaa) — the protein source is insufficient on its own.
 
-The non-essential amino acids that make up the rest of the protein are biologically irrelevant to this specific calculation. They appear in the denominator only because total protein is the natural unit for expressing protein intake. They are not required to "activate" the [EAAs](#gloss-eaa) — they are simply passengers.
+The non-essential [amino acids](#gloss-amino-acid) that make up the rest of the protein are biologically irrelevant to this specific calculation. They appear in the denominator only because total protein is the natural unit for expressing protein intake. They are not required to "activate" the [EAAs](#gloss-eaa) — they are simply passengers.
 
 ##### What "Complete" Actually Means
 
 *Search terms: complete protein definition.*
 
-"Complete" does not mean the amino acid ratios are all close to 1.0, or close to each other. It means **every one of the nine ratios is at or above 1.0** — each amino acid clears its own independent floor.
+"Complete" does not mean the [amino acid](#gloss-amino-acid) ratios are all close to 1.0, or close to each other. It means **every one of the nine ratios is at or above 1.0** — each [amino acid](#gloss-amino-acid) clears its own independent floor.
 
-The nine [FAO](#gloss-fao) reference values were determined in separate human trials, one amino acid at a time. They are not ratios between amino acids; they are nine independent thresholds. Having tryptophan at 3.99× its floor while lysine sits at 1.22× its floor creates no imbalance — the tryptophan surplus cannot compensate for a deficit in another amino acid, but it does not create one either.
+The nine [FAO](#gloss-fao) reference values were determined in separate human trials, one [amino acid](#gloss-amino-acid) at a time. They are not ratios between [amino acids](#gloss-amino-acid); they are nine independent thresholds. Having tryptophan at 3.99× its floor while lysine sits at 1.22× its floor creates no imbalance — the tryptophan surplus cannot compensate for a deficit in another [amino acid](#gloss-amino-acid), but it does not create one either.
 
-A food can therefore have wildly varying ratios across its amino acids and still be complete. Chia seed's protein ranges from 1.22 (lysine) to 3.99 (tryptophan) — a factor of more than three between the lowest and highest — and is still complete because nothing falls below 1.0. Cocoa shows the other side: its tryptophan is 2.26, yet it is *not* complete, because leucine (0.99) and [Met+Cys](#gloss-met-cys) (0.98) fall just short. One amino acid below the floor is enough, however small the shortfall.
+A food can therefore have wildly varying ratios across its [amino acids](#gloss-amino-acid) and still be complete. Chia seed's protein ranges from 1.22 (lysine) to 3.99 (tryptophan) — a factor of more than three between the lowest and highest — and is still complete because nothing falls below 1.0. Cocoa shows the other side: its tryptophan is 2.26, yet it is *not* complete, because leucine (0.99) and [Met+Cys](#gloss-met-cys) (0.98) fall just short. One [amino acid](#gloss-amino-acid) below the floor is enough, however small the shortfall.
 
 The floor analogy: imagine a building with nine rooms, each with its own minimum ceiling height requirement. A room that comfortably exceeds its requirement does not help or hurt any other room. Every room must pass independently.
 
 ##### The Limiting Amino Acid — A Practical Analogy
 
-When any one [EAA](#gloss-eaa) ratio falls below 1.0, that amino acid is "limiting" — it acts as a bottleneck that caps how much protein your body can fully incorporate into tissue.
+When any one [EAA](#gloss-eaa) ratio falls below 1.0, that [amino acid](#gloss-amino-acid) is "limiting" — it acts as a bottleneck that caps how much protein your body can fully incorporate into tissue.
 
 A concrete analogy: you are mixing mortar to build a small wall. You have plenty of dry mix but run out of water before you have mixed enough for the full job. Without water, the remaining dry mix is unusable — you can build only 90 bricks worth of wall instead of 150. The water is your [limiting amino acid](#gloss-limiting-amino-acid). The unused dry mix is the protein your body cannot build into tissue, and instead breaks down and excretes.
 
 Complementary proteins work by pooling the [limiting amino acids](#gloss-limiting-amino-acid) from multiple foods — a grain that is low in lysine paired with a legume that is rich in lysine can together clear all nine floors even though neither does so alone.
 
-**The fate of unusable (not "complete") protein.** That unused portion isn't simply carried along or saved for later — your body has no way to bank amino acids the way it banks fat. Protein that can't be matched to the missing (limiting) amino acid is broken apart: the nitrogen-containing amino group is stripped off (deaminated) and converted to urea, which the kidneys excrete in urine; the leftover carbon skeleton is burned for energy or converted into glucose or fat, the same as it would be from a carbohydrate or fat source[^110]. So none of the calories are wasted — but as *protein*, it's gone. It cannot be retrieved later and built into muscle, enzymes, or any other tissue. This is exactly why pairing complementary foods matters: it lets more of what you eat cross the threshold and actually become usable protein, instead of being deaminated and excreted. Wherever NuMa shows digestible complete protein (DCP) alongside raw protein, the gap between the two is this same effect in numbers.
+**The fate of unusable (not "complete") protein.** That unused portion isn't simply carried along or saved for later — your body has no way to bank [amino acids](#gloss-amino-acid) the way it banks fat. Protein that can't be matched to the missing (limiting) [amino acid](#gloss-amino-acid) is broken apart: the nitrogen-containing amino group is stripped off (deaminated) and converted to urea, which the kidneys excrete in urine; the leftover carbon skeleton is burned for energy or converted into glucose or fat, the same as it would be from a carbohydrate or fat source[^110]. So none of the calories are wasted — but as *protein*, it's gone. It cannot be retrieved later and built into muscle, enzymes, or any other tissue. This is exactly why pairing complementary foods matters: it lets more of what you eat cross the threshold and actually become usable protein, instead of being deaminated and excreted. Wherever NuMa shows digestible complete protein (DCP) alongside raw protein, the gap between the two is this same effect in numbers.
 {: #unusable-protein-fate}
 
 ##### Digestion, Synthesis, and Catabolism — the Full Path {: #protein-fate-detail}
@@ -3617,13 +3694,13 @@ Complementary proteins work by pooling the [limiting amino acids](#gloss-limitin
 
 The paragraph above is the practical summary. Here is the fuller mechanism, for readers who want it.
 
-Digestion itself doesn't distinguish complete from incomplete protein. Every protein you eat, regardless of amino acid profile, is broken down by digestive enzymes into free amino acids and small peptides, absorbed across the intestinal wall, and released into the bloodstream, joining the body's general pool of circulating amino acids. The "complete vs. incomplete" distinction only starts to matter at the *next* step.
+Digestion itself doesn't distinguish complete from incomplete protein. Every protein you eat, regardless of [amino acid](#gloss-amino-acid) profile, is broken down by digestive enzymes into free [amino acids](#gloss-amino-acid) and small peptides, absorbed across the intestinal wall, and released into the bloodstream, joining the body's general pool of circulating [amino acids](#gloss-amino-acid). The "complete vs. incomplete" distinction only starts to matter at the *next* step.
 
-Building new protein — muscle, enzymes, hormones, anything — requires all nine [EAAs](#gloss-eaa) to be present at once, in roughly the ratio the specific protein being built calls for. The body's protein-building machinery can't substitute one amino acid for another. If a meal's amino acid profile is short on one or more EAAs relative to what's needed, that shortfall — the [limiting amino acid](#gloss-limiting-amino-acid) — caps how much new protein can be built from that meal, no matter how abundant the other eight are.
+Building new protein — muscle, enzymes, hormones, anything — requires all nine [EAAs](#gloss-eaa) to be present at once, in roughly the ratio the specific protein being built calls for. The body's protein-building machinery can't substitute one [amino acid](#gloss-amino-acid) for another. If a meal's [amino acid](#gloss-amino-acid) profile is short on one or more EAAs relative to what's needed, that shortfall — the [limiting amino acid](#gloss-limiting-amino-acid) — caps how much new protein can be built from that meal, no matter how abundant the other eight are.
 
-The body has no storage depot for spare amino acids, the way it stores glucose as glycogen or extra energy as fat. Once the amount usable for building new protein is accounted for, whatever amino acids are left over get broken down for other uses (mostly in the liver, with the branched-chain amino acids handled largely in muscle instead). That breakdown happens in two parts: the nitrogen-containing amino group is stripped off and processed through the urea cycle for excretion in urine (some of it gets recycled into other, nonessential amino acids or into nucleotides and hormones instead); and the leftover carbon skeleton is used to make glucose, converted into ketone bodies, burned directly for energy, or stored as fat if there's a surplus[^110].
+The body has no storage depot for spare [amino acids](#gloss-amino-acid), the way it stores glucose as glycogen or extra energy as fat. Once the amount usable for building new protein is accounted for, whatever [amino acids](#gloss-amino-acid) are left over get broken down for other uses (mostly in the liver, with the branched-chain [amino acids](#gloss-amino-acid) handled largely in muscle instead). That breakdown happens in two parts: the nitrogen-containing amino group is stripped off and processed through the urea cycle for excretion in urine (some of it gets recycled into other, nonessential [amino acids](#gloss-amino-acid) or into nucleotides and hormones instead); and the leftover carbon skeleton is used to make glucose, converted into ketone bodies, burned directly for energy, or stored as fat if there's a surplus[^110].
 
-**Does this mean every meal needs to be a "complete" protein on its own?** No — and this is where the picture gets more reassuring. The classic reasoning here (Young & Pellett, 1994)[^14] is that the body turns over roughly 250–300 g of its own protein every day, far more than a typical meal provides, and the free amino acid pool released by that ongoing turnover can help fill in whatever a given meal's protein is short on. That's the biochemical basis for the now-standard advice that complementary foods (rice with beans, for instance) don't need to be eaten together at the same meal — pairing them anywhere across a varied day is enough. A 2024 controlled feeding study testing this directly[^15] — comparing meals built from complete, complementary, and single incomplete protein sources, all matched for total protein — found no significant difference in how much new muscle protein was built in the hours afterward, even though the amount of certain EAAs available in the bloodstream did differ between conditions. That suggests the real-world cost of an occasional single incomplete-protein meal may be smaller in practice than the classic model implies, though it's an area of active research rather than settled fact.
+**Does this mean every meal needs to be a "complete" protein on its own?** No — and this is where the picture gets more reassuring. The classic reasoning here (Young & Pellett, 1994)[^14] is that the body turns over roughly 250–300 g of its own protein every day, far more than a typical meal provides, and the free [amino acid](#gloss-amino-acid) pool released by that ongoing turnover can help fill in whatever a given meal's protein is short on. That's the biochemical basis for the now-standard advice that complementary foods (rice with beans, for instance) don't need to be eaten together at the same meal — pairing them anywhere across a varied day is enough. A 2024 controlled feeding study testing this directly[^15] — comparing meals built from complete, complementary, and single incomplete protein sources, all matched for total protein — found no significant difference in how much new muscle protein was built in the hours afterward, even though the amount of certain EAAs available in the bloodstream did differ between conditions. That suggests the real-world cost of an occasional single incomplete-protein meal may be smaller in practice than the classic model implies, though it's an area of active research rather than settled fact.
 
 None of this changes what NuMa reports: it's still true that, gram for gram, a food or meal with a limiting amino acid yields less usable ([DCP](#gloss-dcp)) protein than its raw protein total. What the research adds is context on the time frame that matters — it's your protein pattern across the day, not any single meal in isolation, that determines how much of what you eat actually becomes usable protein.
 
@@ -3633,13 +3710,13 @@ The Digestible Indispensable Amino Acid Score ([DIAAS](#gloss-diaas)) measures h
 
 > (mg of that [EAA](#gloss-eaa) actually absorbed per gram of food protein) ÷ ([FAO](#gloss-fao) reference value for that [EAA](#gloss-eaa))
 
-The word "actually absorbed" is critical. Not all amino acids in a food survive digestion intact and cross into the bloodstream. [DIAAS](#gloss-diaas) uses [ileal digestibility](#gloss-ileal-digestibility) — the fraction of each amino acid absorbed by the end of the small intestine — to correct for this. The result is a score based on what your body actually receives, not merely what was in the food[^16].
+The word "actually absorbed" is critical. Not all [amino acids](#gloss-amino-acid) in a food survive digestion intact and cross into the bloodstream. [DIAAS](#gloss-diaas) uses [ileal digestibility](#gloss-ileal-digestibility) — the fraction of each [amino acid](#gloss-amino-acid) absorbed by the end of the small intestine — to correct for this. The result is a score based on what your body actually receives, not merely what was in the food[^16].
 
 A ratio of 1.0 means the food **delivers** exactly the required amount of that [EAA](#gloss-eaa) (per gram of protein eaten). A ratio below 1.0 means a shortfall — that [EAA](#gloss-eaa) is limiting. A ratio above 1.0 means a surplus above the floor. **The overall [DIAAS](#gloss-diaas) score for the food is set by whichever [EAA](#gloss-eaa) has the lowest ratio — the weakest link.**
 
 ##### A Concrete Example: Chia Seed
 
-Consider chia seed ([USDA](#gloss-usda) #170554). Its amino acid ratios, before digestibility, are:
+Consider chia seed ([USDA](#gloss-usda) #170554). Its [amino acid](#gloss-amino-acid) ratios, before digestibility, are:
 
 ```
  Amino Acid      Ratio vs. FAO
@@ -3669,7 +3746,7 @@ Think of it like fuel efficiency: a car that gets 50 miles per gallon is efficie
 | [FAO](#gloss-fao) reference values | How many mg of each [EAA](#gloss-eaa) a human needs per gram of protein consumed |
 | [DIAAS](#gloss-diaas) ratio for one [EAA](#gloss-eaa) | Does this food deliver enough of that [EAA](#gloss-eaa), accounting for digestibility? |
 | Overall [DIAAS](#gloss-diaas) score | What is the weakest link — the most limiting [EAA](#gloss-eaa) in this food? |
-| Ratio > 1.0 for all [EAAs](#gloss-eaa) | [Complete protein](#gloss-complete-protein): no amino acid short in the food itself (how much is absorbed is the digestibility question) |
+| Ratio > 1.0 for all [EAAs](#gloss-eaa) | [Complete protein](#gloss-complete-protein): no [amino acid](#gloss-amino-acid) short in the food itself (how much is absorbed is the digestibility question) |
 | Daily protein target | Separate calculation: how many grams of protein do you need total? |
 
 The [DIAAS](#gloss-diaas) table characterizes the quality of each gram. Hitting your daily protein target is about counting how many grams you eat.
@@ -3678,7 +3755,7 @@ The [DIAAS](#gloss-diaas) table characterizes the quality of each gram. Hitting 
 
 *Search terms: EAA, indispensable amino acids.*
 
-Amino acids are the building blocks of protein. Nine of them are "essential", for our bodies cannot make them, so they must come from food every day[^60]:
+[Amino acids](#gloss-amino-acid) are the building blocks of protein. Nine of them are "essential", for our bodies cannot make them, so they must come from food every day[^60]:
 
 > Histidine, Isoleucine, Leucine, Lysine, Methionine, Phenylalanine, Threonine, Tryptophan, Valine
 
@@ -3691,20 +3768,20 @@ See [Protein Completeness](#complete) and [Amino Acid Gaps](#gap) for how comple
 
 *Search terms: complete protein, incomplete protein, all essential amino acids, plant protein quality.*
 
-A protein is "complete" when it supplies all nine essential amino acids at or above the [FAO](#gloss-fao) 2013 reference amounts, adjusted for digestibility[^16]. Essential amino acids cannot be made by the body — they must come from food.
+A protein is "complete" when it supplies all nine [essential amino acids](#gloss-essential-amino-acid) at or above the [FAO](#gloss-fao) 2013 reference amounts, adjusted for digestibility[^16]. [Essential amino acids](#gloss-essential-amino-acid) cannot be made by the body — they must come from food.
 
 Most animal proteins are complete. Most plant proteins are not, but combining plant foods across a day can produce a complete profile — see [Protein Complement Suggestions](#comp).
 
-The score shown in completeness tables is the ratio of each amino acid to the [FAO](#gloss-fao) reference level. A score of **1.0 or above** for all nine means the protein is complete. The most-[limiting amino acid](#gloss-limiting-amino-acid) (the one with the lowest score) is identified as the bottleneck.
+The score shown in completeness tables is the ratio of each [amino acid](#gloss-amino-acid) to the [FAO](#gloss-fao) reference level. A score of **1.0 or above** for all nine means the protein is complete. The most-[limiting amino acid](#gloss-limiting-amino-acid) (the one with the lowest score) is identified as the bottleneck.
 
 
 #### FAO 2013 Reference Standard {: #fao}
 
 *Search terms: reference pattern, amino acid requirements, WHO.*
 
-The [FAO](#gloss-fao) (Food and Agriculture Organization of the United Nations) published a reference amino acid scoring pattern in 2013 that defines the minimum amounts of each essential amino acid per gram of protein needed to meet adult human requirements. This is a ratio, not an absolute quantity — the requirement scales with how much protein you eat, so a small meal and a large meal must both hit the same per-gram proportions. See [Raw protein, protein quality, and protein digestibility](#appendix-protein-quality) for the full worked explanation of why this ratio, not total protein, determines what your body can use.
+The [FAO](#gloss-fao) (Food and Agriculture Organization of the United Nations) published a reference [amino acid](#gloss-amino-acid) scoring pattern in 2013 that defines the minimum amounts of each [essential amino acid](#gloss-essential-amino-acid) per gram of protein needed to meet adult human requirements. This is a ratio, not an absolute quantity — the requirement scales with how much protein you eat, so a small meal and a large meal must both hit the same per-gram proportions. See [Raw protein, protein quality, and protein digestibility](#appendix-protein-quality) for the full worked explanation of why this ratio, not total protein, determines what your body can use.
 
-NuMa uses this pattern as the benchmark for all protein quality scoring: completeness, gaps, and complement calculations. A score of **1.0** for an amino acid means the food exactly meets the [FAO](#gloss-fao) reference for that amino acid; above 1.0 exceeds it; below 1.0 falls short.
+NuMa uses this pattern as the benchmark for all protein quality scoring: completeness, gaps, and complement calculations. A score of **1.0** for an [amino acid](#gloss-amino-acid) means the food exactly meets the [FAO](#gloss-fao) reference for that [amino acid](#gloss-amino-acid); above 1.0 exceeds it; below 1.0 falls short.
 
 The [FAO](#gloss-fao) 2013 pattern replaced an older 1991 standard and is the current international reference for protein quality assessment.
 
@@ -3715,34 +3792,34 @@ The [FAO](#gloss-fao) 2013 pattern replaced an older 1991 standard and is the cu
 
 These are the nine numbers every protein-quality figure in NuMa is measured against — the 2013 report's scoring pattern for older children (over 3), adolescents and adults[^16]:
 
-| Essential amino acid | mg per g of protein |
+| [Essential amino acid](#gloss-essential-amino-acid) | mg per g of protein |
 |---|---:|
 | Histidine | 16 |
 | Isoleucine | 30 |
 | Leucine | 61 |
 | Lysine | 48 |
-| Sulfur amino acids ([Met+Cys](#gloss-met-cys)) | 23 |
-| Aromatic amino acids ([Phe+Tyr](#gloss-phe-tyr)) | 41 |
+| Sulfur [amino acids](#gloss-amino-acid) ([Met+Cys](#gloss-met-cys)) | 23 |
+| Aromatic [amino acids](#gloss-amino-acid) ([Phe+Tyr](#gloss-phe-tyr)) | 41 |
 | Threonine | 25 |
 | Tryptophan | 6.6 |
 | Valine | 40 |
 
-**How to read it.** A protein meets the reference for leucine if each gram of it supplies at least 61 mg of leucine — after [digestibility](#gloss-tid) is taken into account. Divide what a food actually supplies by these figures and you get the score for each amino acid; the lowest score is the food's [DIAAS](#gloss-diaas), and that amino acid is its [limiting amino acid](#gloss-limiting-amino-acid). [Worked validation example — meal-level DIAAS for pinto beans + quinoa](#appendix-diaas-validation) works a real meal through every step.
+**How to read it.** A protein meets the reference for leucine if each gram of it supplies at least 61 mg of leucine — after [digestibility](#gloss-tid) is taken into account. Divide what a food actually supplies by these figures and you get the score for each [amino acid](#gloss-amino-acid); the lowest score is the food's [DIAAS](#gloss-diaas), and that [amino acid](#gloss-amino-acid) is its [limiting amino acid](#gloss-limiting-amino-acid). [Worked validation example — meal-level DIAAS for pinto beans + quinoa](#appendix-diaas-validation) works a real meal through every step.
 
 **Why pairs.** Methionine and cysteine are scored together, as are phenylalanine and tyrosine, because the body makes cysteine from methionine and tyrosine from phenylalanine — what matters is the pair's total.
 
-**One pattern, for everyone over 3.** The report also gives higher patterns for infants and for children from six months to three years, whose growth needs more of each amino acid per gram of protein. NuMa uses the over-3 pattern throughout; it isn't meant for planning a young child's diet.
+**One pattern, for everyone over 3.** The report also gives higher patterns for infants and for children from six months to three years, whose growth needs more of each [amino acid](#gloss-amino-acid) per gram of protein. NuMa uses the over-3 pattern throughout; it isn't meant for planning a young child's diet.
 
 
 #### DIAAS — Digestible Indispensable Amino Acid Score {: #diaas}
 
 *Search terms: protein score, protein quality score, PDCAAS, digestibility score.*
 
-[DIAAS](#gloss-diaas) measures how well your body can actually use the protein in a food. A score of **1.0** means the protein fully meets the [FAO 2013 amino acid reference standard](#fao) after accounting for digestibility[^16]. Scores above 1.0 are excellent; below 1.0 means one or more amino acids fall short.
+[DIAAS](#gloss-diaas) measures how well your body can actually use the protein in a food. A score of **1.0** means the protein fully meets the [FAO 2013 amino acid reference standard](#fao) after accounting for digestibility[^16]. Scores above 1.0 are excellent; below 1.0 means one or more [amino acids](#gloss-amino-acid) fall short.
 
 Animal proteins typically score 1.0 or above. Most plant proteins score below 1.0, though some (pea protein, soy) come close. Digestibility matters because some protein in food is never absorbed — it passes through unchanged or is broken down by gut bacteria rather than used by your body.
 
-A note on terminology: the [FAO](#gloss-fao) uses the term "indispensable amino acids" ([IAA](#gloss-iaa)) where this manual uses "essential amino acids" ([EAA](#gloss-eaa)) — both refer to the same nine amino acids. The "I" in [DIAAS](#gloss-diaas) stands for "Indispensable."
+A note on terminology: the [FAO](#gloss-fao) uses the term [indispensable amino acids](#gloss-indispensable-amino-acid) ([IAA](#gloss-iaa)) where this manual uses [essential amino acids](#gloss-essential-amino-acid) ([EAA](#gloss-eaa)) — both refer to the same nine [amino acids](#gloss-amino-acid). The "I" in [DIAAS](#gloss-diaas) stands for "Indispensable."
 
 NuMa uses [DIAAS](#gloss-diaas) to calculate digestible [complete protein](#gloss-complete-protein) ([DCP](#gloss-dcp)), which is a better indicator of actual protein quality than raw grams. See [Digestible Complete Protein (DCP)](#dcp).
 
@@ -3757,7 +3834,7 @@ NuMa uses [DIAAS](#gloss-diaas) to calculate digestible [complete protein](#glos
 - **The food has amino acid data** (a ✓ in the **[AA](#gloss-aa)** column of search results or the Food Cache). NuMa works out its protein quality from those figures itself.
 - **The food has little protein,** or you don't eat it for its protein: fruit, vegetables, oils, sweets, drinks.
 
-Otherwise, the food is most likely a packaged product with no amino acid data. Carry on. (Better still, if you can, give it amino acid data copied from a similar food: [how](#drafted-foods). A DIAAS you save is shown beside the food, in its DIAAS column with a ★, but a meal's protein figures can only count foods that have amino acid data.)
+Otherwise, the food is most likely a packaged product with no [amino acid](#gloss-amino-acid) data. Carry on. (Better still, if you can, give it [amino acid](#gloss-amino-acid) data copied from a similar food: [how](#drafted-foods). A DIAAS you save is shown beside the food, in its DIAAS column with a ★, but a meal's protein figures can only count foods that have [amino acid](#gloss-amino-acid) data.)
 
 **Step 2 — Find where its protein comes from.** Read the ingredients list on the package. Ingredients are listed by weight, the biggest first. Pick out the ones that supply protein: grains (wheat, oats, rice, corn), beans, peas and lentils, soy, nuts and seeds, milk, eggs, meat and fish. Ignore the rest (sugar, oil, salt, water, flavorings, starch). Often one ingredient supplies nearly all the protein.
 
@@ -3771,7 +3848,7 @@ Otherwise, the food is most likely a packaged product with no amino acid data. C
 | Soy (tofu, soy protein) | 0.90–1.00 | The best plant protein |
 | Pea protein | 0.82–0.90 | Goes well with wheat |
 | Oats | about 0.77 | Better than most grains |
-| Beans, lentils, chickpeas | 0.5–0.7 | |
+| Beans, lentils, chickpeas | 0.7–0.9 | NuMa's figures from [USDA](#gloss-usda) data; some published measurements are lower |
 | Rice | 0.5–0.6 | |
 | Sunflower seeds | about 0.60 | |
 | Whole wheat | about 0.45 | Studies range from 0.40 to 0.57 |
@@ -3805,13 +3882,16 @@ This accounts for how much protein actually reaches your bloodstream. A food wit
 
 ##### Step 2 — Limiting-amino-acid scoring (the DIAAS step)
 
-    Digestible complete protein (g) = digestible protein (g) × min(DIAAS, 1.0)
+    Digestible complete protein (g) = food protein (g) × min(DIAAS, 1.0)
+                                      but never more than digestible protein (g)
 
-Even if all the protein is absorbed, it cannot all be incorporated into tissue unless every essential amino acid is present in sufficient proportion. The amino acid in shortest supply — the [limiting amino acid](#gloss-limiting-amino-acid) — sets a ceiling. [DIAAS](#gloss-diaas) is the ratio of that [limiting amino acid](#gloss-limiting-amino-acid) to the [FAO](#gloss-fao) reference level. If [DIAAS](#gloss-diaas) is 0.80, only 80% of the digestible protein can be fully used; the rest is broken down and converted to energy or excreted.
+The multiplication starts from the food's protein, not from the digestible protein of step 1, because [DIAAS](#gloss-diaas) already allows for digestibility: it is worked out from the digested amount of each [amino acid](#gloss-amino-acid). Starting from the step 1 figure would count digestibility twice. For 2 tablespoons of peanut butter, with 7.7 g of protein, a digestibility of 0.87 and a DIAAS of 0.46: step 1 gives 7.7 × 0.87 = 6.7 g digestible protein, and step 2 gives 7.7 × 0.46 = 3.5 g of [DCP](#gloss-dcp) ([the same example in Part 2](#dcp-example)). The "never more than" limit matters only when DIAAS comes out higher than the digestibility, as it can in a mixed meal or a food such as black beans: see [DCP cap](#dcp-cap).
+
+Even if all the protein is absorbed, it cannot all be incorporated into tissue unless every [essential amino acid](#gloss-essential-amino-acid) is present in sufficient proportion. The [amino acid](#gloss-amino-acid) in shortest supply — the [limiting amino acid](#gloss-limiting-amino-acid) — sets a ceiling. [DIAAS](#gloss-diaas) is the ratio of that [limiting amino acid](#gloss-limiting-amino-acid) to the [FAO](#gloss-fao) reference level. If [DIAAS](#gloss-diaas) is 0.80, only 80% of the food's protein can be fully used; the rest is broken down and converted to energy or excreted.
 
 The "Total digestible protein" line below the table is the sum after step 1 only. The [DCP](#gloss-dcp) figure reported in the meal summary is the result after both steps.
 
-Note: [DIAAS](#gloss-diaas) itself is not capped — a high-quality food can score above 1.0, meaning it has surplus amino acids relative to the reference. The min([DIAAS](#gloss-diaas), 1.0) applies only when computing [DCP](#gloss-dcp), because having excess amino acids does not allow you to absorb more total protein than you consumed.
+Note: [DIAAS](#gloss-diaas) itself is not capped — a high-quality food can score above 1.0, meaning it has surplus [amino acids](#gloss-amino-acid) relative to the reference. The min([DIAAS](#gloss-diaas), 1.0) applies only when computing [DCP](#gloss-dcp), because having excess [amino acids](#gloss-amino-acid) does not allow you to absorb more total protein than you consumed.
 
 See also [DIAAS](#diaas), [digestible complete protein](#dcp), [limiting amino acid](#gap), [DCP cap](#dcp-cap).
 
@@ -3820,10 +3900,10 @@ See also [DIAAS](#diaas), [digestible complete protein](#dcp), [limiting amino a
 
 *Search terms: effective protein, protein quality, bioavailable protein, digestible protein.*
 
-[DCP](#gloss-dcp), digestible [complete protein](#gloss-complete-protein), is the grams of protein in a food or meal that are both digestible (absorbed) and complete (supplying every essential amino acid at or above reference levels). It allows for:
+[DCP](#gloss-dcp), digestible [complete protein](#gloss-complete-protein), is the grams of protein in a food or meal that are both digestible (absorbed) and complete (supplying every [essential amino acid](#gloss-essential-amino-acid) at or above reference levels). It allows for:
 
 - **Digestibility:** how much protein is actually absorbed (from [DIAAS](#gloss-diaas))
-- **Completeness:** whether the amino acid profile meets all requirements
+- **Completeness:** whether the [amino acid](#gloss-amino-acid) profile meets all requirements
 
 So 30 g of protein with a [DIAAS](#gloss-diaas) of 0.70 and several gaps gives less usable protein than it seems; DCP shows how much. The literature also calls it "bioavailable complete protein" or "usable protein". See also [DIAAS](#diaas) and [Protein Completeness](#complete).
 
@@ -3850,7 +3930,7 @@ Older bodies respond less to a small dose of protein (sometimes called *anabolic
 - **A meal's page**, under **Protein Summary**: the meal's protein and leucine, and whether it reaches the lower end of your per-meal amount.
 - **A day's pages** (the day view and the Daily Summary for a date), under **Protein Quality — Full Day**: each meal's protein and leucine, and how many of the day's meals reached it.
 
-**Why it uses DCP.** The studies used high-quality protein (dairy, egg, meat, soy), which is what [DCP](#gloss-dcp) measures, so a meal of 30 g raw protein with a low [DIAAS](#gloss-diaas) can fall short. Where DCP can't be worked out, NuMa uses raw protein and says so. Leucine, the amino acid most tied to switching on muscle building, is shown beside it (the raw amount).
+**Why it uses DCP.** The studies used high-quality protein (dairy, egg, meat, soy), which is what [DCP](#gloss-dcp) measures, so a meal of 30 g raw protein with a low [DIAAS](#gloss-diaas) can fall short. Where DCP can't be worked out, NuMa uses raw protein and says so. Leucine, the [amino acid](#gloss-amino-acid) most tied to switching on muscle building, is shown beside it (the raw amount).
 
 **What it doesn't do.**
 
@@ -3877,7 +3957,7 @@ The short version: the [DIAAS](#gloss-diaas) formula can project a Digestible [C
             divided by
             (FAO reference density for that amino acid × raw protein)
 
-The numerator uses digestibility-corrected amino acids. The denominator uses raw (pre-digestion) protein. This is intentional in the [FAO](#gloss-fao) standard. [DCP](#gloss-dcp) is then:
+The numerator uses digestibility-corrected [amino acids](#gloss-amino-acid). The denominator uses raw (pre-digestion) protein. This is intentional in the [FAO](#gloss-fao) standard. [DCP](#gloss-dcp) is then:
 
     DCP = raw protein × DIAAS
 
@@ -3887,7 +3967,7 @@ Substituting the [DIAAS](#gloss-diaas) definition, this simplifies to:
 
 **In plain words:** [DCP](#gloss-dcp) answers "How many grams of a reference-quality protein would supply the same amount of limiting amino acid as this meal provides?"
 
-For a single food, [DIAAS](#gloss-diaas) never exceeds that food's own digestibility, so [DCP](#gloss-dcp) cannot exceed absorbed protein. In a mixed meal, however, the [limiting amino acid](#gloss-limiting-amino-acid) may be concentrated in a high-digestibility ingredient while the bulk of the protein mass comes from lower-digestibility ingredients. The [DIAAS](#gloss-diaas) score then reflects the high-digestibility source, but average protein absorption reflects the lower-digestibility majority. [DIAAS](#gloss-diaas) ends up higher than the weighted-average digestibility, and the [DCP](#gloss-dcp) formula overshoots absorbed protein. This is a known mathematical artifact of applying [FAO](#gloss-fao) [DIAAS](#gloss-diaas) to mixed meals.
+For a single food, [DIAAS](#gloss-diaas) is its digestibility times the score of its scarcest [amino acid](#gloss-amino-acid) before digestion. When even that scarcest one is short of the reference, as in most plant foods, [DIAAS](#gloss-diaas) comes out below the digestibility, and [DCP](#gloss-dcp) below absorbed protein. But when a food has more than the reference of every [essential amino acid](#gloss-essential-amino-acid), [DIAAS](#gloss-diaas) comes out above its digestibility, and the cap applies even to that one food. Cooked black beans are an example: digestibility 0.80, DIAAS 0.90, so ½ cup (7.6 g of protein) would give 6.8 g of DCP, but only 6.1 g is absorbed, and NuMa counts 6.1 g ([the example in Part 2](#dcp-example)). In a mixed meal, the [limiting amino acid](#gloss-limiting-amino-acid) may be concentrated in a high-digestibility ingredient while the bulk of the protein mass comes from lower-digestibility ingredients. The [DIAAS](#gloss-diaas) score then reflects the high-digestibility source, but average protein absorption reflects the lower-digestibility majority. [DIAAS](#gloss-diaas) ends up higher than the weighted-average digestibility, and the [DCP](#gloss-dcp) formula overshoots absorbed protein. This is a known mathematical artifact of applying [FAO](#gloss-fao) [DIAAS](#gloss-diaas) to mixed meals.
 
 ##### A worked example
 
@@ -3916,7 +3996,7 @@ Why did [DIAAS](#gloss-diaas) exceed average digestibility? The soy isolate (dig
 
 ##### What the cap means in practice
 
-A capped [DCP](#gloss-dcp) is actually good news about amino acid quality. It means your [limiting amino acid](#gloss-limiting-amino-acid) is present in such good supply (relative to raw protein) that the formula projects more [complete protein](#gloss-complete-protein) than you could possibly absorb. The practical reading: all of your absorbed protein is functioning as [complete protein](#gloss-complete-protein). You are not losing protein to an amino acid shortfall.
+A capped [DCP](#gloss-dcp) is actually good news about [amino acid](#gloss-amino-acid) quality. It means your [limiting amino acid](#gloss-limiting-amino-acid) is present in such good supply (relative to raw protein) that the formula projects more [complete protein](#gloss-complete-protein) than you could possibly absorb. The practical reading: all of your absorbed protein is functioning as [complete protein](#gloss-complete-protein). You are not losing protein to an [amino acid](#gloss-amino-acid) shortfall.
 
 Compare this to an uncapped [DCP](#gloss-dcp) that is well below absorbed protein: the gap between them represents protein you absorbed but cannot fully use for tissue synthesis because the [limiting amino acid](#gloss-limiting-amino-acid) ran out first. That is the more common and more concerning situation.
 
@@ -3931,7 +4011,7 @@ See also [DIAAS](#diaas), [digestible complete protein](#dcp), [amino acid scori
 
 *Search terms: shortfall, deficiency, low amino acid score.*
 
-An amino acid gap means one or more essential amino acids are below the [FAO](#gloss-fao) 2013 reference level after digestibility adjustment. The gap is expressed as a score: 0.70 means the food supplies 70% of what is needed for that amino acid.
+An [amino acid](#gloss-amino-acid) gap means one or more [essential amino acids](#gloss-essential-amino-acid) are below the [FAO](#gloss-fao) 2013 reference level after digestibility adjustment. The gap is expressed as a score: 0.70 means the food supplies 70% of what is needed for that [amino acid](#gloss-amino-acid).
 
 Each [complement suggestion](#comp) shows these scores as **Amino acid score, now → after** — for example "Lysine: 0.86→0.96" means lysine is at 86% of the reference now, and would be at 96% after adding the suggested amount. An "after" figure shown in green has reached 1.00, fully meeting the reference.
 
@@ -3956,25 +4036,25 @@ See [Protein Complement Suggestions](#comp) for how NuMa suggests foods to close
 
 *Search terms: meal protein quality, pooled DIAAS, recipe scoring.*
 
-(This section explains the meal-level method. For background on single-food [DIAAS](#gloss-diaas) and how amino acid ratios work, see [Raw protein, protein quality, and protein digestibility](#appendix-protein-quality).)
+(This section explains the meal-level method. For background on single-food [DIAAS](#gloss-diaas) and how [amino acid](#gloss-amino-acid) ratios work, see [Raw protein, protein quality, and protein digestibility](#appendix-protein-quality).)
 
-A single food's [DIAAS](#gloss-diaas) comes straight from its amino acids and digestibility. A recipe or meal uses the [FAO](#gloss-fao)'s method for mixed meals: digestible amino acids are pooled across all ingredients before scoring. The two answer different questions.
+A single food's [DIAAS](#gloss-diaas) comes straight from its [amino acids](#gloss-amino-acid) and digestibility. A recipe or meal uses the [FAO](#gloss-fao)'s method for mixed meals: digestible [amino acids](#gloss-amino-acid) are pooled across all ingredients before scoring. The two answer different questions.
 
 ##### Why meals need their own calculation
 
-A food short in one amino acid can be rescued by another that has plenty, but only if both are counted together. Scoring each food and averaging misses that; pooling the amino acids first captures it.
+A food short in one [amino acid](#gloss-amino-acid) can be rescued by another that has plenty, but only if both are counted together. Scoring each food and averaging misses that; pooling the [amino acids](#gloss-amino-acid) first captures it.
 
 ##### The method, step by step
 
 *Search terms: calculation, pooled amino acids.*
 
-NuMa applies this procedure for each of the nine essential amino acids. For the paired amino acids [Met+Cys](#gloss-met-cys) and [Phe+Tyr](#gloss-phe-tyr), both members of the pair are combined before scoring, following [FAO](#gloss-fao) practice.
+NuMa applies this procedure for each of the nine [essential amino acids](#gloss-essential-amino-acid). For the paired [amino acids](#gloss-amino-acid) [Met+Cys](#gloss-met-cys) and [Phe+Tyr](#gloss-phe-tyr), both members of the pair are combined before scoring, following [FAO](#gloss-fao) practice.
 
 **For each ingredient in the meal:**
 
-Step 1. Determine the amino acid content in grams for the actual portion eaten. [USDA](#gloss-usda) data is per 100 g; NuMa scales to the weight you entered.
+Step 1. Determine the [amino acid](#gloss-amino-acid) content in grams for the actual portion eaten. [USDA](#gloss-usda) data is per 100 g; NuMa scales to the weight you entered.
 
-Step 2. Multiply each amino acid amount by the food's true [ileal digestibility](#gloss-ileal-digestibility) coefficient — a number between 0 and 1 representing the fraction that actually reaches your bloodstream. The result is the digestible grams of that amino acid from this ingredient.
+Step 2. Multiply each [amino acid](#gloss-amino-acid) amount by the food's true [ileal digestibility](#gloss-ileal-digestibility) coefficient — a number between 0 and 1 representing the fraction that actually reaches your bloodstream. The result is the digestible grams of that [amino acid](#gloss-amino-acid) from this ingredient.
 
     Digestible AA (g) = raw AA in portion (g) × digestibility coefficient
 
@@ -3982,15 +4062,15 @@ Step 2. Multiply each amino acid amount by the food's true [ileal digestibility]
 
 **Then, across all ingredients:**
 
-Step 3. Sum the digestible grams of each essential amino acid across every ingredient. This gives nine pooled totals — one per essential amino acid.
+Step 3. Sum the digestible grams of each [essential amino acid](#gloss-essential-amino-acid) across every ingredient. This gives nine pooled totals — one per [essential amino acid](#gloss-essential-amino-acid).
 
-Step 4. For each amino acid, compute the ratio of the pooled digestible total to the [FAO](#gloss-fao) reference requirement for the total protein in the meal:
+Step 4. For each [amino acid](#gloss-amino-acid), compute the ratio of the pooled digestible total to the [FAO](#gloss-fao) reference requirement for the total protein in the meal:
 
     Ratio = pooled digestible AA (g) ÷ (FAO reference value × total meal protein in g)
 
-A ratio of 1.0 means the meal exactly meets the [FAO](#gloss-fao) target for that amino acid. A ratio of 0.80 means it supplies 80% of the target — a 20% shortfall.
+A ratio of 1.0 means the meal exactly meets the [FAO](#gloss-fao) target for that [amino acid](#gloss-amino-acid). A ratio of 0.80 means it supplies 80% of the target — a 20% shortfall.
 
-Step 5. The lowest ratio across all nine essential amino acids is the meal's [DIAAS](#gloss-diaas) score. The amino acid with that lowest ratio is the [limiting amino acid](#gloss-limiting-amino-acid).
+Step 5. The lowest ratio across all nine [essential amino acids](#gloss-essential-amino-acid) is the meal's [DIAAS](#gloss-diaas) score. The [amino acid](#gloss-amino-acid) with that lowest ratio is the [limiting amino acid](#gloss-limiting-amino-acid).
 
 ##### From DIAAS to digestible complete protein
 
@@ -4002,7 +4082,7 @@ A meal with 40 g of protein and a [DIAAS](#gloss-diaas) of 0.82 has 32.8 g of di
 
 ##### A worked example — two ingredients, two amino acids
 
-To keep the arithmetic readable, only lysine and [Met+Cys](#gloss-met-cys) are shown. The full calculation runs the same steps for all nine essential amino acids.
+To keep the arithmetic readable, only lysine and [Met+Cys](#gloss-met-cys) are shown. The full calculation runs the same steps for all nine [essential amino acids](#gloss-essential-amino-acid).
 
 **The meal:**
 
@@ -4048,14 +4128,14 @@ Neither food alone would produce this result — lentils score poorly on [Met+Cy
 
 *Search terms: missing amino acids, partial data.*
 
-Ingredients without amino acid data are left out of the pooling; the result is flagged as an estimate, and [DCP](#gloss-dcp) counts only the protein from ingredients with data, so it isn't inflated.
+Ingredients without [amino acid](#gloss-amino-acid) data are left out of the pooling; the result is flagged as an estimate, and [DCP](#gloss-dcp) counts only the protein from ingredients with data, so it isn't inflated.
 
 ###### Filling missing AA profiles at analysis time
 
 NuMa says how many ingredients lack data, in two groups:
 
 - **Inside a recipe:** fix it in the recipe, by replacing or refreshing the ingredient.
-- **Logged directly:** the meal's **Refresh from [USDA](#gloss-usda)** fetches amino acids for those USDA has, filling only gaps ([details](#review-incoming)). Otherwise use a Foundation or [SR](#gloss-sr) Legacy equivalent, or [estimate from a similar food](#drafted-foods).
+- **Logged directly:** the meal's **Refresh from [USDA](#gloss-usda)** fetches [amino acids](#gloss-amino-acid) for those USDA has, filling only gaps ([details](#review-incoming)). Otherwise use a Foundation or [SR](#gloss-sr) Legacy equivalent, or [estimate from a similar food](#drafted-foods).
 
 Until then such ingredients are left out and named. NuMa never goes online by itself during an analysis.
 
@@ -4065,17 +4145,17 @@ Until then such ingredients are left out and named. NuMa never goes online by it
 
 *Search terms: complements, protein combining, combine foods, pairing proteins, complementary proteins, protein pairing.*
 
-When a food, recipe, meal or day has an amino acid gap, NuMa suggests foods that would improve its protein quality, in up to three tiers, each worked out differently.
+When a food, recipe, meal or day has an [amino acid](#gloss-amino-acid) gap, NuMa suggests foods that would improve its protein quality, in up to three tiers, each worked out differently.
 
 ##### WHEN DOES NUMA SUGGEST PROTEIN COMPLEMENTS? {: #comp-threshold}
 
 *Search terms: when complements appear, no suggestions shown.*
 
-A meal's [DIAAS](#gloss-diaas) is its lowest amino acid ratio, the [limiting amino acid](#gloss-limiting-amino-acid)'s[^16]. So when the meal's DIAAS is 0.95 or more, every amino acid is at 0.95 or more, and no suggestions appear.
+A meal's [DIAAS](#gloss-diaas) is its lowest [amino acid](#gloss-amino-acid) ratio, the [limiting amino acid](#gloss-limiting-amino-acid)'s[^16]. So when the meal's DIAAS is 0.95 or more, every [amino acid](#gloss-amino-acid) is at 0.95 or more, and no suggestions appear.
 
 Below 0.95 is the threshold because smaller gaps would take only a gram or two of food to close, not worth suggesting. A DIAAS of 0.95–0.99 is a small real shortfall, still a "good" protein by the [FAO](#gloss-fao)'s scale (0.75 to 0.99)[^16].
 
-Below 0.95, NuMa suggests foods that supply the missing amino acid and raise the DIAAS toward or above 1.0.
+Below 0.95, NuMa suggests foods that supply the missing [amino acid](#gloss-amino-acid) and raise the DIAAS toward or above 1.0.
 
 To summarize:
 
@@ -4085,9 +4165,9 @@ To summarize:
     0.95-0.99   Minor limiting amino acid; negligible gap        None -- gap too small to address
     < 0.95      Meaningful amino acid gap                        Yes -- foods shown that close the gap
 
-See also [Amino Acid Gaps](#gap) for the same 0.95 threshold applied per amino acid rather than at the meal-composite level.
+See also [Amino Acid Gaps](#gap) for the same 0.95 threshold applied per [amino acid](#gloss-amino-acid) rather than at the meal-composite level.
 
-The amino acid completeness categories NuMa uses are derived from the work of the Food and Agriculture Organization of the United Nations.[^16]
+The [amino acid](#gloss-amino-acid) completeness categories NuMa uses are derived from the work of the Food and Agriculture Organization of the United Nations.[^16]
 
 ##### TIER 1 — GAP CLOSERS
 
@@ -4119,15 +4199,15 @@ Each suggestion shows:
   - **Greatest effect on amino acid gap**: most gaps closed, then the biggest rise in the limiting amino acid.
   - **Smallest addition (in grams).**
 
-In every order, an option that completes the amino acid profile comes first. (Two-food combinations get a similar promotion, only up to 50 g.)
+In every order, an option that completes the [amino acid](#gloss-amino-acid) profile comes first. (Two-food combinations get a similar promotion, only up to 50 g.)
 
 ##### TIER 2 — DIAAS-BOOSTING OPTIONS
 
 *Search terms: DIAAS booster, raise digestibility, improve protein quality.*
 
-Sometimes no practical amount of one food can close the gap, because the base food's amino acids are already near the reference and the shortfall comes from its low digestibility.
+Sometimes no practical amount of one food can close the gap, because the base food's [amino acids](#gloss-amino-acid) are already near the reference and the shortfall comes from its low digestibility.
 
-Then NuMa shows [DIAAS](#gloss-diaas)-boosting options: foods whose digestible amino acids raise the pooled DIAAS toward 0.90. Each food's own [ileal digestibility](#gloss-ileal-digestibility) is used, so a well-digested food like soy protein isolate (95%[^86]) counts for more than its raw content suggests.
+Then NuMa shows [DIAAS](#gloss-diaas)-boosting options: foods whose digestible [amino acids](#gloss-amino-acid) raise the pooled DIAAS toward 0.90. Each food's own [ileal digestibility](#gloss-ileal-digestibility) is used, so a well-digested food like soy protein isolate (95%[^86]) counts for more than its raw content suggests.
 
 Each shows a range of amounts (15, 30, 60, up to 120 g, about ½ cup; up to 300 g for a recipe batch), with the DIAAS before and after each, so you can choose a realistic portion.
 
@@ -4135,9 +4215,9 @@ Each shows a range of amounts (15, 30, 60, up to 120 g, about ½ cup; up to 300 
 
 *Search terms: two foods, pair of foods, second gap.*
 
-When one food closes the main gap but dilutes another borderline amino acid, a pair is offered:
+When one food closes the main gap but dilutes another borderline [amino acid](#gloss-amino-acid), a pair is offered:
 
-  Food A closes the primary (most-limiting) gap. It may open a smaller secondary gap by diluting a borderline amino acid that was already close to the threshold.
+  Food A closes the primary (most-limiting) gap. It may open a smaller secondary gap by diluting a borderline [amino acid](#gloss-amino-acid) that was already close to the threshold.
 
   Food B is chosen specifically to close whatever gap Food A left behind, without opening further gaps.
 
@@ -4170,9 +4250,9 @@ So a suggestion can look large (80 g or more of soy protein isolate for a 4-serv
 
 *Search terms: estimated amino acids, estimated tag.*
 
-A [complement suggestion](#comp) needs amino acid data for the suggested food to compute how much of it closes a gap. Most of the time that comes from the food's own real, measured data. When it doesn't, NuMa falls back to its built-in reference table of 25 common protein sources[^10] (soy protein isolate, nutritional yeast, oats, and the like) — the same last-resort data source described above in [Protein Complement Suggestions](#comp) — rather than leaving you with no suggestion at all. Two tags tell you when that fallback happened:
+A [complement suggestion](#comp) needs [amino acid](#gloss-amino-acid) data for the suggested food to compute how much of it closes a gap. Most of the time that comes from the food's own real, measured data. When it doesn't, NuMa falls back to its built-in reference table of 25 common protein sources[^10] (soy protein isolate, nutritional yeast, oats, and the like) — the same last-resort data source described above in [Protein Complement Suggestions](#comp) — rather than leaving you with no suggestion at all. Two tags tell you when that fallback happened:
 
-  "(estimated)" — the suggested food is a real item from your pantry, recipes, or food cache, but it has no amino acid panel of its own. NuMa matched its name against the built-in reference table and scaled that table's amino acid profile to this food's own protein content.
+  "(estimated)" — the suggested food is a real item from your pantry, recipes, or food cache, but it has no [amino acid](#gloss-amino-acid) panel of its own. NuMa matched its name against the built-in reference table and scaled that table's [amino acid](#gloss-amino-acid) profile to this food's own protein content.
 
   "([generic](#gloss-generic) estimate)" — no real food matched at all. The whole suggestion is the reference table entry itself, not any specific product you have.
 
@@ -4187,7 +4267,7 @@ For a food you rely on often, running the "estimate amino acids from another foo
 
 After the gap-closer and [DIAAS](#gloss-diaas)-boosting sections, NuMa offers to show two-step combinations. Each combination pairs one of the top gap-closers (Step 1) with the best [DIAAS](#gloss-diaas)-booster for the resulting protein pool (Step 2).
 
-Why two steps? A gap-closer fixes amino acid balance but may not raise digestibility. A [DIAAS](#gloss-diaas)-booster raises digestibility but cannot close a specific amino acid gap on its own. Together they address both problems: Step 1 corrects the [limiting amino acid](#gloss-limiting-amino-acid); Step 2 raises the overall [DIAAS](#gloss-diaas) of the now-balanced pool, increasing digestible [complete protein](#gloss-complete-protein) ([DCP](#gloss-dcp)) further.
+Why two steps? A gap-closer fixes [amino acid](#gloss-amino-acid) balance but may not raise digestibility. A [DIAAS](#gloss-diaas)-booster raises digestibility but cannot close a specific [amino acid](#gloss-amino-acid) gap on its own. Together they address both problems: Step 1 corrects the [limiting amino acid](#gloss-limiting-amino-acid); Step 2 raises the overall [DIAAS](#gloss-diaas) of the now-balanced pool, increasing digestible [complete protein](#gloss-complete-protein) ([DCP](#gloss-dcp)) further.
 
 Each combination shows:
   - Step 1: the gap-closer, its serving size, and the [DCP](#gloss-dcp) gain from the base
@@ -4207,20 +4287,20 @@ This appendix explains why certain nutritionally excellent protein sources — s
 
 DIGESTIBILITY-DRIVEN GAPS
 
-When a legume such as pinto beans has a low [DIAAS](#gloss-diaas) (e.g., 0.73), that low score is often not caused by a weak amino acid profile. Pinto beans' raw [Met+Cys](#gloss-met-cys) ratio is approximately 22 mg/g protein — right at the [FAO](#gloss-fao) reference of 22. The gap emerges only because its true [ileal digestibility](#gloss-ileal-digestibility) is 0.80: the body absorbs only 80% of the protein, which pulls every amino acid's effective contribution below the reference threshold.
+When a legume such as pinto beans has a low [DIAAS](#gloss-diaas) (e.g., 0.73), that low score is often not caused by a weak [amino acid](#gloss-amino-acid) profile. Pinto beans' raw [Met+Cys](#gloss-met-cys) ratio is approximately 22 mg/g protein — right at the [FAO](#gloss-fao) reference of 22. The gap emerges only because its true [ileal digestibility](#gloss-ileal-digestibility) is 0.80: the body absorbs only 80% of the protein, which pulls every [amino acid](#gloss-amino-acid)'s effective contribution below the reference threshold.
 
 The gap-closer formula accounts for this by raising the target threshold:
 
     Adjusted target = FAO reference ÷ base digestibility
                      = 22 mg/g ÷ 0.73 = 30.1 mg/g
 
-A gap closer must have an amino acid/protein ratio above 30.1 mg/g to mathematically close the [Met+Cys](#gloss-met-cys) gap. Most plant proteins are excluded:
+A gap closer must have an [amino acid](#gloss-amino-acid)/protein ratio above 30.1 mg/g to mathematically close the [Met+Cys](#gloss-met-cys) gap. Most plant proteins are excluded:
 
     Soy protein isolate  Met+Cys  =  23.0 mg/g  (below 30.1) → excluded
     Nutritional yeast    Met+Cys  =  21.2 mg/g  (below 30.1) → excluded
     Sesame seeds         Met+Cys  =  49.7 mg/g  (above 30.1) → qualifies
 
-This is mathematically correct: because pinto beans absorb poorly, you need a complement with a disproportionately high amino acid ratio to overcome the digestibility deficit in the gap-closer framework. Sesame qualifies; [SPI](#gloss-spi) and nutritional yeast do not.
+This is mathematically correct: because pinto beans absorb poorly, you need a complement with a disproportionately high [amino acid](#gloss-amino-acid) ratio to overcome the digestibility deficit in the gap-closer framework. Sesame qualifies; [SPI](#gloss-spi) and nutritional yeast do not.
 
 WHY [DIAAS](#gloss-diaas)-BOOSTING STILL WORKS FOR [SPI](#gloss-spi)
 
@@ -4232,19 +4312,19 @@ The [DIAAS](#gloss-diaas)-boosting formula takes a different view. Instead of as
     Pooled protein total = pinto's raw protein
                           + (SPI's raw protein per 100g × grams of SPI added ÷ 100)
 
-Because [SPI](#gloss-spi) has a much higher digestibility (0.95 vs. 0.80), its amino acids contribute more efficiently per gram than pinto's own amino acids do. At approximately 25-35 g of [SPI](#gloss-spi) added to 100 g of pinto beans, the pooled meal [DIAAS](#gloss-diaas) reaches 0.90 — a meaningful improvement from 0.73.
+Because [SPI](#gloss-spi) has a much higher digestibility (0.95 vs. 0.80), its [amino acids](#gloss-amino-acid) contribute more efficiently per gram than pinto's own [amino acids](#gloss-amino-acid) do. At approximately 25-35 g of [SPI](#gloss-spi) added to 100 g of pinto beans, the pooled meal [DIAAS](#gloss-diaas) reaches 0.90 — a meaningful improvement from 0.73.
 
-The reason [SPI](#gloss-spi) still can't be a gap closer is that its raw [Met+Cys](#gloss-met-cys) ratio (23 mg/g) is below the inflated 30.1 mg/g threshold the gap-closer formula requires. But in the [pooled DIAAS](#gloss-pooled-diaas) calculation, where each food's digestibility applies only to its own amino acids, [SPI](#gloss-spi)'s superior digestibility (0.95 vs. pinto's 0.80) is sufficient to lift the combined score above the target.
+The reason [SPI](#gloss-spi) still can't be a gap closer is that its raw [Met+Cys](#gloss-met-cys) ratio (23 mg/g) is below the inflated 30.1 mg/g threshold the gap-closer formula requires. But in the [pooled DIAAS](#gloss-pooled-diaas) calculation, where each food's digestibility applies only to its own [amino acids](#gloss-amino-acid), [SPI](#gloss-spi)'s superior digestibility (0.95 vs. pinto's 0.80) is sufficient to lift the combined score above the target.
 
 PRACTICAL INTERPRETATION
 
 From a dietary standpoint both tiers are useful, but they mean different things:
 
-Gap closers (sesame, Brazil nuts, hemp seeds): these close the specific amino acid deficiency. After adding them, the combined protein is mathematically complete per the gap-closer model. Required amounts are often small (8-30 g).
+Gap closers (sesame, Brazil nuts, hemp seeds): these close the specific [amino acid](#gloss-amino-acid) deficiency. After adding them, the combined protein is mathematically complete per the gap-closer model. Required amounts are often small (8-30 g).
 
-[DIAAS](#gloss-diaas) boosters (soy protein isolate, nutritional yeast, egg, whey): these are high-quality proteins with excellent digestibility. They raise the effective quality of the whole meal by contributing highly digestible amino acids. A meal [DIAAS](#gloss-diaas) of 0.90 means 90% of the meal's protein is both complete and bioavailable — a strong nutritional outcome even if the precise gap-closer criterion isn't met.
+[DIAAS](#gloss-diaas) boosters (soy protein isolate, nutritional yeast, egg, whey): these are high-quality proteins with excellent digestibility. They raise the effective quality of the whole meal by contributing highly digestible [amino acids](#gloss-amino-acid). A meal [DIAAS](#gloss-diaas) of 0.90 means 90% of the meal's protein is both complete and bioavailable — a strong nutritional outcome even if the precise gap-closer criterion isn't met.
 
-In practice, combining a gap closer (e.g., sesame tahini) with a [DIAAS](#gloss-diaas) booster (e.g., a small serving of Greek yogurt or egg) gives both a complete amino acid profile and high overall digestibility — the best outcome for protein quality from a high-legume meal.
+In practice, combining a gap closer (e.g., sesame tahini) with a [DIAAS](#gloss-diaas) booster (e.g., a small serving of Greek yogurt or egg) gives both a complete [amino acid](#gloss-amino-acid) profile and high overall digestibility — the best outcome for protein quality from a high-legume meal.
 
 THE REFERENCE VALUES
 
@@ -4351,11 +4431,11 @@ All nutrient values below are drawn directly from those pages as of June 2026. T
 | Vitamin K | mcg | 3.5 | 0.0 |
 | Choline | mg | — | 23.0 |
 
-**Table I-2. Indispensable amino acids (IAAs) per 100 g**
+**Table I-2. [Indispensable amino acids](#gloss-indispensable-amino-acid) (IAAs) per 100 g**
 
 Amounts are in grams. Note that [Met+Cys](#gloss-met-cys) and [Phe+Tyr](#gloss-phe-tyr) are scored as *pairs* in the [DIAAS](#gloss-diaas) methodology (see Step 3).
 
-| Amino acid | Pinto beans | Quinoa |
+| [Amino acid](#gloss-amino-acid) | Pinto beans | Quinoa |
 |------------|------------:|-------:|
 | Histidine | 0.232 | 0.127 |
 | Isoleucine | 0.368 | 0.157 |
@@ -4392,7 +4472,7 @@ To pool, simply add the values from the two 100 g servings. The totals below rep
 
 **Table I-4. Pooled [IAA](#gloss-iaa) totals for the meal (g)**
 
-| Amino acid | Pinto 100 g | Quinoa 100 g | Meal total |
+| [Amino acid](#gloss-amino-acid) | Pinto 100 g | Quinoa 100 g | Meal total |
 |------------|------------:|-------------:|-----------:|
 | Histidine | 0.232 | 0.127 | 0.359 |
 | Isoleucine | 0.368 | 0.157 | 0.525 |
@@ -4408,7 +4488,7 @@ To pool, simply add the values from the two 100 g servings. The totals below rep
 
 ##### Step 3 — Applying digestibility to get digestible IAA amounts
 
-Raw amino acid values from [USDA](#gloss-usda) are not all absorbed. The [DIAAS](#gloss-diaas) methodology requires multiplying each food's [IAA](#gloss-iaa) amounts by that food's *true [ileal digestibility](#gloss-ileal-digestibility) coefficient* — a value between 0 and 1 representing the fraction of each IAA that actually reaches the bloodstream.
+Raw [amino acid](#gloss-amino-acid) values from [USDA](#gloss-usda) are not all absorbed. The [DIAAS](#gloss-diaas) methodology requires multiplying each food's [IAA](#gloss-iaa) amounts by that food's *true [ileal digestibility](#gloss-ileal-digestibility) coefficient* — a value between 0 and 1 representing the fraction of each IAA that actually reaches the bloodstream.
 
 [NuMa](#gloss-numa)'s digestibility values come from the [FAO](#gloss-fao) 2013 report and published literature. For these two foods:
 
@@ -4421,7 +4501,7 @@ To apply: multiply each food's IAA total by its coefficient. For example, for pi
 
 **Table I-5. Digestible IAA amounts per food (g)**
 
-| Amino acid | Pinto × 0.80 | Quinoa × 0.85 | Pooled digestible |
+| [Amino acid](#gloss-amino-acid) | Pinto × 0.80 | Quinoa × 0.85 | Pooled digestible |
 |------------|-------------:|--------------:|------------------:|
 | Histidine | 0.232 × 0.80 = **0.18560** | 0.127 × 0.85 = **0.10795** | **0.29355** |
 | Isoleucine | 0.368 × 0.80 = **0.29440** | 0.157 × 0.85 = **0.13345** | **0.42785** |
@@ -4493,7 +4573,7 @@ For each [IAA](#gloss-iaa), divide the pooled digestible amount (from Table I-5)
 | Tryptophan | 0.12260 | 0.08851 | 1.385 | Yes |
 | Valine | 0.50525 | 0.53640 | 0.942 | No |
 
-The **composite [DIAAS](#gloss-diaas) score is the lowest ratio** — the *limiting* amino acid determines the ceiling for all the others, because when one IAA runs out, the others cannot be used for protein synthesis.
+The **composite [DIAAS](#gloss-diaas) score is the lowest ratio** — the *limiting* [amino acid](#gloss-amino-acid) determines the ceiling for all the others, because when one IAA runs out, the others cannot be used for protein synthesis.
 
     Composite DIAAS = the lowest ratio above = 0.921   (limited by Leucine)
 
@@ -4555,7 +4635,7 @@ Compare the values [NuMa](#gloss-numa) shows with those in Table I-7 above. They
 
 The steps above validate [DIAAS](#gloss-diaas)/[DCP](#gloss-dcp) for a fixed, user-chosen pair of foods. This bonus section validates the *other* half of NuMa's protein-quality math — how it decides which complement food to suggest, and how much of it — using the same quinoa (FDC 168917) from Step 1 as the starting point. See [Protein Complement Suggestions](#comp) for the plain-language version of this logic.
 
-**Quinoa alone has two amino acid gaps.** Using quinoa's own digestibility coefficient (0.85, Mathai et al. 2017 — same source as Step 3) and the Table I-2 amino acid values, quinoa's digestibility-adjusted scores are:
+**Quinoa alone has two amino acid gaps.** Using quinoa's own digestibility coefficient (0.85, Mathai et al. 2017 — same source as Step 3) and the Table I-2 [amino acid](#gloss-amino-acid) values, quinoa's digestibility-adjusted scores are:
 
 | [IAA](#gloss-iaa) | Adjusted score | Gap? (< 0.95) |
 |-----|---------------:|:--------------:|
@@ -4612,7 +4692,7 @@ This confirms NuMa's Tier 1 result exactly: `gaps_closed: 2`, `new_complete: Tru
                 = (base protein + protein added) × scale
                 = (4.40 g + 11.787 g) × 1.0 = 16.187 g  →  displayed as **16.2 g**
 
-The scale factor is capped at 1.0 because a food can never be "more than 100% complete" for DCP purposes — once the combination's weakest amino acid clears the reference, NuMa credits the *entire* combined raw protein pool as digestible and complete. This is a looser approximation than the exact pooled calculation in Steps 1–7 (which applies each food's own digestibility to each amino acid individually, then takes the true minimum ratio) — NuMa's own documentation of this trade-off notes that it can differ from the exact figure by 15–20 g on a real meal. It is used here only because a plain food page has nothing more granular to pool from; meal, recipe, and daily-summary contexts (which do have a real ingredient list) use the exact method instead.
+The scale factor is capped at 1.0 because a food can never be "more than 100% complete" for DCP purposes — once the combination's weakest [amino acid](#gloss-amino-acid) clears the reference, NuMa credits the *entire* combined raw protein pool as digestible and complete. This is a looser approximation than the exact pooled calculation in Steps 1–7 (which applies each food's own digestibility to each [amino acid](#gloss-amino-acid) individually, then takes the true minimum ratio) — NuMa's own documentation of this trade-off notes that it can differ from the exact figure by 15–20 g on a real meal. It is used here only because a plain food page has nothing more granular to pool from; meal, recipe, and daily-summary contexts (which do have a real ingredient list) use the exact method instead.
 
 **Reproduce this in NuMa:** open a food page for quinoa, cooked ([FDC](#gloss-fdc) 168917), and look at its [Protein Complement Suggestions](#comp) section. Black beans, cooked should appear in the "General" tier at 133 g, showing "Leucine: 0.83→1.00" and "Valine: 0.89→1.03" under "Amino acid score, now → after", "Adds: 8.8 g digestible protein (from 11.8 g raw protein in this addition)", and "Total digestible complete protein: 16.2 g" — matching every figure derived above.
 
@@ -4989,7 +5069,7 @@ For someone eating meat, eggs and dairy, it makes little difference: their poole
 
 **There's no separate protein target for vegetarians or vegans, on purpose.** NuMa raises iron and zinc targets for plant-based diets ([why](#diet-bioavailability)) because their absorption penalty is invisible in the data. Protein's isn't: it *is* the [DIAAS](#gloss-diaas), already measured from your foods and built into DCP, including for mixed diets ([how](#protein-scoring)). A higher target would count the penalty twice.
 
-DCP can only count foods with amino acid data. When some lack it, the DCP row has an asterisk and names them, so you know it's an understatement ([filling the gaps](#aa-note-web)).
+DCP can only count foods with [amino acid](#gloss-amino-acid) data. When some lack it, the DCP row has an asterisk and names them, so you know it's an understatement ([filling the gaps](#aa-note-web)).
 
 The nutrient comparison table, on food, recipe, meal and daily-summary pages, compares intake with targets.
 
@@ -5029,7 +5109,7 @@ Columns:
                            see <a href="#maxlimits">Maximum Nutrient Limits</a>.
 </pre>
 
-**Reading the two protein rows.** **Protein** and the indented **(Digestible Complete Protein)** share a target and a % column; the wider the gap between their percentages, the more protein quality is costing you. An asterisk on DCP means some foods lacked amino acid data (named below the table), so the real figure is higher.
+**Reading the two protein rows.** **Protein** and the indented **(Digestible Complete Protein)** share a target and a % column; the wider the gap between their percentages, the more protein quality is costing you. An asterisk on DCP means some foods lacked [amino acid](#gloss-amino-acid) data (named below the table), so the real figure is higher.
 
 The DCP row leaves **day total %** blank: a day's DCP isn't the sum of its meals' (foods in different meals still complement each other), so NuMa won't show a misleading sum. A day's real DCP is on the [Daily summary](#daily-summary).
 
@@ -5039,7 +5119,7 @@ The four colors on % of target: **green**, met (at or above a Minimum, or near a
 
 **Maximum and [UL](#gloss-ul) are different ceilings.** A Maximum (sodium) is a recommended not-to-exceed amount, more conservative; the **UL** column is the highest amount safe for nearly everyone. No nutrient has both. More in [Maximum Nutrient Limits](#maxlimits).
 
-Nutrients without a Dietary Reference Intake ([phytonutrients](#gloss-phytonutrients), amino acids) show only the amount. How each goal is worked out: [Daily Nutrient Goals](#goals).
+Nutrients without a Dietary Reference Intake ([phytonutrients](#gloss-phytonutrients), [amino acids](#gloss-amino-acid)) show only the amount. How each goal is worked out: [Daily Nutrient Goals](#goals).
 
 
 #### Daily Nutrient Goals {: #goals}
@@ -5157,7 +5237,7 @@ Minerals and vitamins use age- and sex-specific values from the US National Acad
 | Vitamin B12 | 2.4 mcg | 2.4 mcg | 2.4 mcg | No |
 | Choline | 550 mg | 425 mg | 487.5 mg | No |
 
-Nutrients without [DRIs](#gloss-dri) ([phytonutrients](#gloss-phytonutrients), amino acids) have no goal.
+Nutrients without [DRIs](#gloss-dri) ([phytonutrients](#gloss-phytonutrients), [amino acids](#gloss-amino-acid)) have no goal.
 
 See also: [RDA](#rda) for where the values come from, [Revised Optimal Targets](#optimal) for a different target, [Maximum Nutrient Limits](#maxlimits) for a cap, [Nutrient Averages Across Days](#trend) for shortfalls over time, and the [Full Nutrient Key](#nutrient-key) for each nutrient by name.
 
@@ -5170,7 +5250,7 @@ See also: [RDA](#rda) for where the values come from, [Revised Optimal Targets](
 
 Vitamin D shows how this tier changes. The RDA is 15–20 mcg a day. A 2011 Endocrine Society guideline recommended 37.5–50 mcg for adults at risk of deficiency[^12], and NuMa used 50 mcg. The Society's 2024 guideline replaced it: for healthy adults under 75 it advises *against* going above the reference intakes, suggesting more only from 75 (and for children, pregnancy and high-risk prediabetes)[^101]. NuMa follows the 2024 guideline. You can set your own **Revised Optimal target** for any nutrient, tracked beside the RDA.
 
-Set them in **Settings → 5. Nutrient Targets - Researched**: pick a nutrient, enter the amount in its usual unit, save (blank and save to clear). Any nutrient works, including those without an official [DRI](#gloss-dri) (amino acids, [EPA](#gloss-epa)/DHA, [phytonutrients](#gloss-phytonutrients)). For amino acids, NuMa's [DIAAS](#diaas)-based protein scoring is the better measure; a flat gram target is only a simple tripwire.
+Set them in **Settings → 5. Nutrient Targets - Researched**: pick a nutrient, enter the amount in its usual unit, save (blank and save to clear). Any nutrient works, including those without an official [DRI](#gloss-dri) ([amino acids](#gloss-amino-acid), [EPA](#gloss-epa)/DHA, [phytonutrients](#gloss-phytonutrients)). For [amino acids](#gloss-amino-acid), NuMa's [DIAAS](#diaas)-based protein scoring is the better measure; a flat gram target is only a simple tripwire.
 
 **Loading recommended targets.** **Load recommended Revised Optimal targets** fills in a small set of commonly cited targets, for nutrients you haven't set yourself:
 
@@ -5489,9 +5569,9 @@ Two reference lists: common plant protein sources, with notes on each, and every
 
 ("pantry" here has two meanings: your actual pantry, and the pantry [database](#gloss-database) that is in NuMa (see the Foods dropdown menu), which is a list of foods in your actual pantry.)
 
-This appendix profiles the plant protein sources currently kept in a typical [NuMa](#gloss-numa) pantry, including nutritional yeast, which is not a plant but is grouped here because it fills the same dietary role. For each source: what form it takes, where it comes from, its essential amino acid ([EAA](#gloss-eaa)) strengths and weaknesses relative to the [FAO](#gloss-fao) reference values described in [Raw protein, protein quality, and protein digestibility](#appendix-protein-quality), and its typical role in cooking.
+This appendix profiles the plant protein sources currently kept in a typical [NuMa](#gloss-numa) pantry, including nutritional yeast, which is not a plant but is grouped here because it fills the same dietary role. For each source: what form it takes, where it comes from, its [essential amino acid](#gloss-essential-amino-acid) ([EAA](#gloss-eaa)) strengths and weaknesses relative to the [FAO](#gloss-fao) reference values described in [Raw protein, protein quality, and protein digestibility](#appendix-protein-quality), and its typical role in cooking.
 
-The [EAA](#gloss-eaa) notes below describe general tendencies for each food, not a substitute for running the food itself through [NuMa](#gloss-numa). Growing conditions, processing, and the specific [USDA](#gloss-usda) or Open Food Facts[^3] record behind a given entry all shift the exact numbers — use [NuMa](#gloss-numa)'s own amino acid ratio and [DIAAS](#gloss-diaas) output for precise figures. Sourcing and cost information for these foods is addressed separately, not here.
+The [EAA](#gloss-eaa) notes below describe general tendencies for each food, not a substitute for running the food itself through [NuMa](#gloss-numa). Growing conditions, processing, and the specific [USDA](#gloss-usda) or Open Food Facts[^3] record behind a given entry all shift the exact numbers — use [NuMa](#gloss-numa)'s own [amino acid](#gloss-amino-acid) ratio and [DIAAS](#gloss-diaas) output for precise figures. Sourcing and cost information for these foods is addressed separately, not here.
 
 *The figures quoted below (checked 14 October 2026) are each food's [USDA](#gloss-usda) record[^2], scored by NuMa against the [FAO](#gloss-fao) 2013 reference values[^16], before digestibility: 1.00 means exactly the reference amount. Where a claim isn't one NuMa can compute (storage, cooking, food safety), it's general food knowledge.*
 
@@ -5519,7 +5599,7 @@ BEFORE GOING ANY FURTHER: You should know that the two most useful foods below (
 
 - *Form:* small, soft, pale green-to-tan kernels (already shelled).
 - *Source:* *Cannabis sativa* (non-psychoactive hemp variety).
-- *[EAA](#gloss-eaa) profile:* a protein-dense seed (about 32 g per 100 g) — good in the sulfur amino acids (methionine + cysteine), a category where legumes are typically weak, with lysine as its [limiting amino acid](#gloss-limiting-amino-acid) (0.84).
+- *[EAA](#gloss-eaa) profile:* a protein-dense seed (about 32 g per 100 g) — good in the sulfur [amino acids](#gloss-amino-acid) (methionine + cysteine), a category where legumes are typically weak, with lysine as its [limiting amino acid](#gloss-limiting-amino-acid) (0.84).
 - *Culinary role:* a standalone protein/texture addition to smoothies, granola, salads, and oatmeal; its nutty flavor and sulfur-amino-acid strength make it a good complement to legume-heavy meals.
 - *Also worth knowing:* eaten raw with no preparation needed — it digests readily as sold.
 
@@ -5561,9 +5641,9 @@ BEFORE GOING ANY FURTHER: You should know that the two most useful foods below (
 
 - *Form:* fine tan-brown powder (whole grain milled, bran and germ retained).
 - *Source:* *Triticum aestivum*.
-- *[EAA](#gloss-eaa) profile:* lysine is severely limiting (0.57) — wheat protein (gluten) is notably poor in lysine; with cornmeal's, the sharpest deficiency among the grains in this pantry. Every other amino acid clears its floor.
+- *[EAA](#gloss-eaa) profile:* lysine is severely limiting (0.57) — wheat protein (gluten) is notably poor in lysine; with cornmeal's, the sharpest deficiency among the grains in this pantry. Every other [amino acid](#gloss-amino-acid) clears its floor.
 - *Culinary role:* a base ingredient for baked goods, and a major contributor to daily protein for anyone eating bread-based meals regularly — its lysine gap matters more in practice than seeds used only as garnish.
-- *Also worth knowing:* "unenriched" means it lacks the iron/B-vitamin fortification added to most commercial white flour — a micronutrient note, not an amino acid one.
+- *Also worth knowing:* "unenriched" means it lacks the iron/B-vitamin fortification added to most commercial white flour — a micronutrient note, not an [amino acid](#gloss-amino-acid) one.
 
 ##### Tree Nuts & Peanuts
 
@@ -5571,7 +5651,7 @@ BEFORE GOING ANY FURTHER: You should know that the two most useful foods below (
 
 - *Form:* fine off-white powder (blanched almonds, ground).
 - *Source:* *Prunus dulcis*.
-- *[EAA](#gloss-eaa) profile:* the most protein-dense nut here (about 21 g per 100 g, almonds' own figure), but short in two amino acids: lysine (0.56) and methionine + cysteine (0.76).
+- *[EAA](#gloss-eaa) profile:* the most protein-dense nut here (about 21 g per 100 g, almonds' own figure), but short in two [amino acids](#gloss-amino-acid): lysine (0.56) and methionine + cysteine (0.76).
 - *Culinary role:* a base flour substitute in gluten-free/low-carb baking rather than a protein-boosting addition — its protein contribution is secondary to its role as a wheat-flour replacement.
 - *Also worth knowing:* high fat content means a shorter shelf life than wheat flour — refrigerate or freeze.
 
@@ -5603,7 +5683,7 @@ BEFORE GOING ANY FURTHER: You should know that the two most useful foods below (
 
 - *Form:* large, dense, hard, off-white kernels with a rough triangular cross-section.
 - *Source:* *Bertholletia excelsa*, native to the Amazon rainforest.
-- *[EAA](#gloss-eaa) profile:* the exception among tree nuts — unusually rich in the sulfur amino acids (methionine and cysteine), the opposite weakness pattern from most nuts; lysine remains their [limiting amino acid](#gloss-limiting-amino-acid) (0.71).
+- *[EAA](#gloss-eaa) profile:* the exception among tree nuts — unusually rich in the sulfur [amino acids](#gloss-amino-acid) (methionine and cysteine), the opposite weakness pattern from most nuts; lysine remains their [limiting amino acid](#gloss-limiting-amino-acid) (0.71).
 - *Culinary role:* snack, or a minor addition to trail mixes and baked goods — valuable precisely because it complements legume-heavy meals that tend to be sulfur-amino-acid-poor.
 - *Also worth knowing:* extraordinarily rich in selenium — about 1,900 mcg per 100 g in [USDA](#gloss-usda)'s record, so a single 5 g nut holds nearly twice the 55 mcg daily [RDA](#gloss-rda), and four or five reach the 400 mcg upper limit NuMa uses[^9]. In one trial, two Brazil nuts a day raised selenium levels as well as a 100 mcg supplement[^111]. The amount varies a great deal with where the nuts grew. Eating many daily risks selenium toxicity, a separate issue from protein content worth tracking alongside it.
 
@@ -5613,7 +5693,7 @@ BEFORE GOING ANY FURTHER: You should know that the two most useful foods below (
 - *Source:* *Arachis hypogaea*.
 - *[EAA](#gloss-eaa) profile:* despite being a legume, lysine is its [limiting amino acid](#gloss-limiting-amino-acid) (0.75), with valine and leucine only just above their floors; methionine + cysteine, the usual legume weak point, are not short.
 - *Culinary role:* snack, peanut butter, sauces; a substantial protein contributor at typical serving sizes, comparable to some legumes.
-- *Also worth knowing:* raw peanuts are susceptible to aflatoxin-producing mold in storage — buy from a source with good turnover and store cool and dry. This is a food-safety note, not an amino acid one.
+- *Also worth knowing:* raw peanuts are susceptible to aflatoxin-producing mold in storage — buy from a source with good turnover and store cool and dry. This is a food-safety note, not an [amino acid](#gloss-amino-acid) one.
 
 ##### Soy-Based Foods
 
@@ -5629,9 +5709,9 @@ BEFORE GOING ANY FURTHER: You should know that the two most useful foods below (
 
 - *Form:* a fine, pale tan powder — dried and milled okara, the fibrous pulp left over from making soy milk and tofu.
 - *Source:* a byproduct of soy milk production, from *Glycine max*.
-- *[EAA](#gloss-eaa) profile:* a similar amino acid pattern to whole soy (methionine/cysteine mildly limiting), but the retained fiber and cell-wall material reduce digestibility relative to tofu or soy protein isolate — expect a lower [DIAAS](#gloss-diaas) despite a similar raw amino acid pattern.
+- *[EAA](#gloss-eaa) profile:* a similar [amino acid](#gloss-amino-acid) pattern to whole soy (methionine/cysteine mildly limiting), but the retained fiber and cell-wall material reduce digestibility relative to tofu or soy protein isolate — expect a lower [DIAAS](#gloss-diaas) despite a similar raw [amino acid](#gloss-amino-acid) pattern.
 - *Culinary role:* a flour substitute or booster in baked goods, veggie burgers, and pancakes — a byproduct-recycling ingredient rather than a dedicated protein powder.
-- *Also worth knowing:* the reduced digestibility, not reduced amino acid content, is the thing to watch — check [NuMa](#gloss-numa)'s digestibility-adjusted ([DIAAS](#gloss-diaas)) figures rather than raw [AA](#gloss-aa) ratios for this one.
+- *Also worth knowing:* the reduced digestibility, not reduced [amino acid](#gloss-amino-acid) content, is the thing to watch — check [NuMa](#gloss-numa)'s digestibility-adjusted ([DIAAS](#gloss-diaas)) figures rather than raw [AA](#gloss-aa) ratios for this one.
 
 **Soy protein isolate**
 
@@ -5648,15 +5728,15 @@ BEFORE GOING ANY FURTHER: You should know that the two most useful foods below (
 - *Form:* a fine, off-white to pale yellow powder.
 - *Source:* yellow split peas (*Pisum sativum*), protein-extracted and concentrated.
 - *[EAA](#gloss-eaa) profile:* notably good lysine content — peas are a classic lysine-rich legume — but methionine + cysteine are limiting (0.88 in [USDA](#gloss-usda)'s split peas; a protein powder's own label or record may differ), the reason pea protein is so often blended commercially with rice protein, which has the opposite pattern.
-- *Culinary role:* a concentrated protein-boosting addition, the same role as soy protein isolate — smoothies, baking, general protein boosting — and it is a particularly effective complement to a grain-based meal (cereal, rice, wheat) that is itself lysine-poor but has adequate sulfur amino acids.
+- *Culinary role:* a concentrated protein-boosting addition, the same role as soy protein isolate — smoothies, baking, general protein boosting — and it is a particularly effective complement to a grain-based meal (cereal, rice, wheat) that is itself lysine-poor but has adequate sulfur [amino acids](#gloss-amino-acid).
 - *Also worth knowing:* the single best complement in this pantry for grain-heavy meals (bread, oats, cornbread), specifically because its strength (lysine) matches their specific weakness.
 
 **Vital wheat gluten**
 
 - *Form:* a fine, tan powder — nearly pure wheat protein with the starch washed out.
 - *Source:* wheat flour (*Triticum aestivum*), processed to isolate the gluten protein fraction.
-- *[EAA](#gloss-eaa) profile:* the most lysine-poor protein in this pantry — gluten is very low in lysine, and concentrating the protein by removing the starch does not fix this; it simply delivers more of the same imbalanced amino acid pattern per gram. (USDA's vital wheat gluten record has no amino acid figures, so NuMa can't score it unless you add them.)
-- *Culinary role:* as much a structural/textural ingredient (seitan base, bread dough strengthener) as a protein source — it is often eaten as a primary "meat analog" ingredient (seitan) despite its poor amino acid balance, so it especially needs deliberate complementing with a lysine-rich food (legumes, pea protein) in the same meal or day.
+- *[EAA](#gloss-eaa) profile:* the most lysine-poor protein in this pantry — gluten is very low in lysine, and concentrating the protein by removing the starch does not fix this; it simply delivers more of the same imbalanced [amino acid](#gloss-amino-acid) pattern per gram. (USDA's vital wheat gluten record has no [amino acid](#gloss-amino-acid) figures, so NuMa can't score it unless you add them.)
+- *Culinary role:* as much a structural/textural ingredient (seitan base, bread dough strengthener) as a protein source — it is often eaten as a primary "meat analog" ingredient (seitan) despite its poor [amino acid](#gloss-amino-acid) balance, so it especially needs deliberate complementing with a lysine-rich food (legumes, pea protein) in the same meal or day.
 - *Also worth knowing:* because seitan dishes are sometimes treated as a standalone "meat" replacement, this is the food in the pantry most likely to create an unnoticed lysine gap if eaten alone in quantity.
 
 ##### Nutritional Yeast
@@ -5665,7 +5745,7 @@ BEFORE GOING ANY FURTHER: You should know that the two most useful foods below (
 
 - *Form:* yellow flakes of deactivated, dried yeast. Flakes are less dense than powder, so measure by weight rather than volume when precision matters — a point already flagged in this pantry's notes for this item.
 - *Source:* *Saccharomyces cerevisiae*, grown on a sugar-based medium, then deactivated (killed) and dried. Deactivation means it will not leaven anything or grow in the gut, unlike active baker's or brewer's yeast.
-- *[EAA](#gloss-eaa) profile:* a good-quality protein for a non-legume source, though not quite complete: in NuMa's built-in profile, methionine + cysteine (0.92) and phenylalanine + tyrosine (0.94) fall just short — the sulfur amino acids being its weak point, as for soy and legumes generally.
+- *[EAA](#gloss-eaa) profile:* a good-quality protein for a non-legume source, though not quite complete: in NuMa's built-in profile, methionine + cysteine (0.92) and phenylalanine + tyrosine (0.94) fall just short — the sulfur [amino acids](#gloss-amino-acid) being its weak point, as for soy and legumes generally.
 - *Culinary role:* usually an addition rather than a primary ingredient — its concentrated umami (glutamate-driven) flavor makes it a savory, cheese-like flavoring for popcorn, pasta, sauces, and roasted vegetables, and it thickens liquids when whisked into a roux-based sauce (as in "nooch" cheese sauce). It can also become a primary ingredient in dishes built around it, such as cashew-and-nutritional-yeast "yeast cheese," where it supplies both flavor and a meaningful protein contribution.
 - *Also worth knowing:* most commercial brands are fortified with B12 (and sometimes other B vitamins) — worth checking the label, since this is often the primary reason vegans include it in their diet, independent of its protein content.
 
@@ -5673,7 +5753,7 @@ BEFORE GOING ANY FURTHER: You should know that the two most useful foods below (
 
 *Search terms: nutrient definitions, what each nutrient does, internal names, column names.*
 
-All the nutrient groups from the Nutrient Analysis table are covered below. Each entry gives a plain-language description of one nutrient NuMa tracks, links to where it's discussed elsewhere in this manual, a link to a respected outside source for anyone who wants to go deeper than a nutrient table can show, and, under **Where to find it**, where to get a value a food is missing. Amino acids aren't repeated here — they already have their own extensive treatment; start at [Essential Amino Acids](#aa).
+All the nutrient groups from the Nutrient Analysis table are covered below. Each entry gives a plain-language description of one nutrient NuMa tracks, links to where it's discussed elsewhere in this manual, a link to a respected outside source for anyone who wants to go deeper than a nutrient table can show, and, under **Where to find it**, where to get a value a food is missing. [Amino acids](#gloss-amino-acid) aren't repeated here — they already have their own extensive treatment; start at [Essential Amino Acids](#aa).
 
 Each entry ends with the nutrient's **[data key](#gloss-data-key)**, the name NuMa uses for it internally. You never need it to use NuMa; it's there so a technically inclined reader can find the nutrient in the program's data files or code.
 
@@ -5689,12 +5769,12 @@ A food with no figure for a nutrient adds nothing to a meal's or recipe's total 
 
 1. **The same food in [USDA](#gloss-usda)**, in a Foundation or [SR](#gloss-sr) Legacy record — the most complete records there are. Branded USDA records list only what's on the package label. *In NuMa:* **Find this data** (or **Fill in nutrients from another food** on the food's page) searches for the food's own name; pick a USDA match and copy the values it lacks. For a food that is already a USDA food, try **Refresh from USDA** on its page first: USDA sometimes adds values.
 2. **Another national food database**: the Canadian Nutrient File (searched online), and the UK CoFID, Australian AFCD and French CIQUAL databases bundled with NuMa. *In NuMa:* the same search covers all four; their codes say which a result came from: CNF (Canadian Nutrient File), [CoFID](#gloss-cofid), [AFCD](#gloss-afcd) and [CIQUAL](#gloss-ciqual).
-3. **The package label**, for a packaged food: calories, fat, saturated fat, carbohydrate, sugar, fiber, protein and sodium, and on US labels also calcium, iron, potassium and vitamin D. Open Food Facts holds many labels; the same search includes it (code [OFF](#gloss-off)). A label never lists water, amino acids, carotenoids or most vitamins.
+3. **The package label**, for a packaged food: calories, fat, saturated fat, carbohydrate, sugar, fiber, protein and sodium, and on US labels also calcium, iron, potassium and vitamin D. Open Food Facts holds many labels; the same search includes it (code [OFF](#gloss-off)). A label never lists water, [amino acids](#gloss-amino-acid), carotenoids or most vitamins.
 4. **A close, similar food** — tomato purée for a tomato sauce, another bean for a bean. Same search; a value borrowed this way is marked *estimated* on the food's page. A homemade dish is usually better entered as a [recipe](#recipes-menu-web) of its ingredients, so its values come from them.
 5. **Claude AI.** On the food's Edit page, use **Ask Claude AI for help** ([Workflow 12](#fix-food-data)), or on Foods → 9 tick the food's group in *Missing nutrient data* and [fetch the missing values from Claude](#fetch). Last, because the figures need checking: ask for the source and look at it. An import only fills blanks.
 6. **Nobody has it.** Some nutrients are measured for few foods anywhere (several phytonutrients, below). Then the honest answer is that the total is a minimum. Marking the gap **not needed**, from the Top Contributors list ([how](#contrib-no-data-answers)) or for its whole group in Foods → 9's *Missing nutrient data* list, stops NuMa asking about it and leaves it out of Claude prompts. The total is still a minimum. If you know the food has none, **Has none — record 0** says so instead.
 
-**Amino acids.**{: #key-sources-aa} The same order, with these differences. USDA SR Legacy has full amino acid profiles for thousands of foods, and the Canadian Nutrient File for many; the Australian database has them for about one food in eight; the UK and French databases have none, and labels never list them. When you copy amino acids from a similar food, NuMa scales them to this food's own protein rather than copying them raw (see [Fill in nutrients from another food](#review-incoming)). A food with very little protein can simply be marked **Amino acids not needed** (see [Missing Amino Acid Profiles](#missing-aa-off)).
+**Amino acids.**{: #key-sources-aa} The same order, with these differences. USDA SR Legacy has full [amino acid](#gloss-amino-acid) profiles for thousands of foods, and the Canadian Nutrient File for many; the Australian database has them for about one food in eight; the UK and French databases have none, and labels never list them. When you copy [amino acids](#gloss-amino-acid) from a similar food, NuMa scales them to this food's own protein rather than copying them raw (see [Fill in nutrients from another food](#review-incoming)). A food with very little protein can simply be marked **Amino acids not needed** (see [Missing Amino Acid Profiles](#missing-aa-off)).
 
 ---
 
@@ -5712,7 +5792,7 @@ The energy a food provides, from protein, carbohydrate, fat, and alcohol combine
 **[Data key](#gloss-data-key):** *calories*
 
 ###### Protein {: #key-protein}
-Builds and repairs every cell in the body and is the nutrient NuMa focuses on most closely, since how much of it your body can actually *use* depends on both digestibility and amino acid completeness, not just the gram total on a label. See [Digestible Complete Protein](#dcp) and [Essential Amino Acids](#aa) for how NuMa scores protein quality beyond this raw figure, and [Recommended Dietary Allowances](#rda) for how your target is set. For more, see *Dietary Proteins* from MedlinePlus[^17].
+Builds and repairs every cell in the body and is the nutrient NuMa focuses on most closely, since how much of it your body can actually *use* depends on both digestibility and [amino acid](#gloss-amino-acid) completeness, not just the gram total on a label. See [Digestible Complete Protein](#dcp) and [Essential Amino Acids](#aa) for how NuMa scores protein quality beyond this raw figure, and [Recommended Dietary Allowances](#rda) for how your target is set. For more, see *Dietary Proteins* from MedlinePlus[^17].
 
 **Where to find it:** the [six data sources](#key-sources) NuMa uses, tried in the order listed; every food database has it.
 
@@ -5887,7 +5967,7 @@ The water a food or drink contains, measured as its moisture. NuMa adds it up fr
 - **Niacin (B3)**{: #key-niacin} — Involved in energy metabolism and [DNA](#gloss-dna) repair. Corn-based diets can carry a deficiency risk (pellagra) unless the corn is nixtamalized — see **Bound niacin** under [Antinutrients](#antinutrients). For more, see *Niacin* from the Linus Pauling Institute[^40].
     - **Where to find it:** the [six data sources](#key-sources) NuMa uses, tried in the order listed, but not from a label (except an enriched or fortified food's).
     - **[Data key](#gloss-data-key):** *niacin_mg*
-- **Vitamin B6**{: #key-b6} — Involved in amino acid metabolism and neurotransmitter synthesis. One of the few water-soluble vitamins where very high long-term supplemental doses (not food intake) carry a real toxicity risk (nerve damage). For more, see *Vitamin B6* from the Linus Pauling Institute[^41].
+- **Vitamin B6**{: #key-b6} — Involved in [amino acid](#gloss-amino-acid) metabolism and neurotransmitter synthesis. One of the few water-soluble vitamins where very high long-term supplemental doses (not food intake) carry a real toxicity risk (nerve damage). For more, see *Vitamin B6* from the Linus Pauling Institute[^41].
     - **Where to find it:** the [six data sources](#key-sources) NuMa uses, tried in the order listed, but not from a label.
     - Has a built-in Tolerable Upper Intake Level (UL) — see [Maximum Nutrient Limits](#maxlimits)[^9].
     - Risk of excess: people almost never get too much B6 from food. Taking high-dose supplements for a year or longer can cause severe, sometimes irreversible nerve damage (loss of control of body movements), along with painful skin patches and extreme sun sensitivity[^58].
@@ -5950,12 +6030,12 @@ Where NuMa's food data comes from, what NuMa keeps on your computer, how to back
 
 NuMa's food data comes from six large databases:
 
-- **[USDA](#gloss-usda) FoodData Central** — the U.S. government's nutrition [database](#gloss-database), covering hundreds of thousands of whole foods, ingredients, and branded products. This is NuMa's primary source. ([FoodData Central FAQ](https://fdc.nal.usda.gov/faq/)) NuMa also carries its own copy of two parts of it, about 8,200 foods, on your computer: [SR](#gloss-sr) Legacy (USDA's long-standing reference table of everyday foods, last updated in 2018) and Foundation Foods (a smaller, newer set USDA updates about twice a year). Most of them have amino acid data. NuMa always uses this copy for these foods, in searches and everywhere else, so they need no internet connection and no API key; each new version of NuMa brings USDA's latest Foundation Foods. A food taken from it has the same values and the same ID it would have from USDA's website. [Foods Rich In](#rich-in) ranks it too. Only USDA's branded foods are still looked up online.
+- **[USDA](#gloss-usda) FoodData Central** — the U.S. government's nutrition [database](#gloss-database), covering hundreds of thousands of whole foods, ingredients, and branded products. This is NuMa's primary source. ([FoodData Central FAQ](https://fdc.nal.usda.gov/faq/)) NuMa also carries its own copy of two parts of it, about 8,200 foods, on your computer: [SR](#gloss-sr) Legacy (USDA's long-standing reference table of everyday foods, last updated in 2018) and Foundation Foods (a smaller, newer set USDA updates about twice a year). Most of them have [amino acid](#gloss-amino-acid) data. NuMa always uses this copy for these foods, in searches and everywhere else, so they need no internet connection and no API key; each new version of NuMa brings USDA's latest Foundation Foods. A food taken from it has the same values and the same ID it would have from USDA's website. [Foods Rich In](#rich-in) ranks it too. Only USDA's branded foods are still looked up online.
 - **Open Food Facts** — a community-maintained [database](#gloss-database) of packaged and processed food products, especially useful for branded items not found in the [USDA](#gloss-usda) table. ([Open Food Facts](https://world.openfoodfacts.org/discover))
-- **Canadian Nutrient File** — Health Canada's reference [database](#gloss-database), particularly good on amino acid coverage. ([Canadian Nutrient File](https://food-nutrition.canada.ca/cnf-fce/?lang=eng))
-- **UK CoFID** — ~2,900 UK foods from Public Health England/[DHSC](#gloss-dhsc), bundled into NuMa directly rather than looked up live (it has no [API](#gloss-api) of its own). No amino acid data. ([CoFID](https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid))
-- **Australian [AFCD](#gloss-afcd)** — ~1,600 Australian foods from [FSANZ](#gloss-fsanz), also bundled directly. Has real amino acid data, unlike CoFID. ([AFCD](https://www.foodstandards.gov.au/science-data/monitoringnutrients/afcd))
-- **French [CIQUAL](#gloss-ciqual)** — ~3,500 French/European foods from [ANSES](#gloss-anses), also bundled directly. No amino acid data. ([CIQUAL](https://ciqual.anses.fr/))
+- **Canadian Nutrient File** — Health Canada's reference [database](#gloss-database), particularly good on [amino acid](#gloss-amino-acid) coverage. ([Canadian Nutrient File](https://food-nutrition.canada.ca/cnf-fce/?lang=eng))
+- **UK CoFID** — ~2,900 UK foods from Public Health England/[DHSC](#gloss-dhsc), bundled into NuMa directly rather than looked up live (it has no [API](#gloss-api) of its own). No [amino acid](#gloss-amino-acid) data. ([CoFID](https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid))
+- **Australian [AFCD](#gloss-afcd)** — ~1,600 Australian foods from [FSANZ](#gloss-fsanz), also bundled directly. Has real [amino acid](#gloss-amino-acid) data, unlike CoFID. ([AFCD](https://www.foodstandards.gov.au/science-data/monitoringnutrients/afcd))
+- **French [CIQUAL](#gloss-ciqual)** — ~3,500 French/European foods from [ANSES](#gloss-anses), also bundled directly. No [amino acid](#gloss-amino-acid) data. ([CIQUAL](https://ciqual.anses.fr/))
 
 <span id="usda-api-key"></span>**Your own [USDA](#gloss-usda) API key.** NuMa reaches FoodData Central's branded foods through USDA's public API (its SR Legacy and Foundation foods are on your computer and need no key). Without your own key it uses USDA's demonstration key (DEMO_KEY), allowed about 30 requests an hour and 50 a day on your internet connection (shared by everyone using the same connection, such as a household). Most people never reach that, so you don't need a key unless NuMa tells you: when a search reaches the limit, a box at the top of the page says USDA's branded foods couldn't be searched, and links here. Until then, or if you'd rather not get a key, waiting an hour is enough. A key is free and takes a minute:
 
@@ -5996,9 +6076,9 @@ Filling in changes the food itself, so every meal and recipe using it updates, a
 
 **Keeping the old version for past meals.**{: #keep-version} A Refresh normally changes the food everywhere, past meals included. If the food itself changed (a reformulated product, revised USDA figures), tick **Keep this food's current values for meals logged before** and pick a date. The current values become an *older version* with its own [code](#gloss-code) (**U171477.1**, type "Branded · 2025-07-13"); earlier meals switch to it and keep their totals, while later meals and all recipes get the new values. The food's page lists its older versions; they stay out of searches. To merge one back, use **Substitute** on Food and Recipe Use in Meals.
 
-**Amino acids from another food are scaled, not copied**, to this food's protein (or to the source's protein if you tick that too); a food with no protein value needs one first. The notes record the source. Filling only some amino acids mixes two sources, and the screen says so.
+**Amino acids from another food are scaled, not copied**, to this food's protein (or to the source's protein if you tick that too); a food with no protein value needs one first. The notes record the source. Filling only some [amino acids](#gloss-amino-acid) mixes two sources, and the screen says so.
 
-**Estimates give way to measured values:** a later Refresh with USDA's measured figure ticks it, even on an edited food, and a meal's **Refresh from USDA** replaces estimated amino acids with measured ones automatically.
+**Estimates give way to measured values:** a later Refresh with USDA's measured figure ticks it, even on an edited food, and a meal's **Refresh from USDA** replaces estimated [amino acids](#gloss-amino-acid) with measured ones automatically.
 
 A meal page's **Refresh from USDA** handles all its foods at once without asking: it only fills blanks, then lists foods whose USDA copy differs elsewhere, linked to this review.
 
@@ -6018,7 +6098,7 @@ A name-only pantry entry isn't cached until you **Link a food** ([why](#pantry-n
 **[Food Annotations](#gloss-food-annotation)** hold what you add about a food that no database has:
 
 - **Glycemic index ([GI](#gloss-gi))** (0–100), which neither USDA nor Open Food Facts provides.
-- **A [DIAAS](#gloss-diaas) estimate** (0–2.0), for a food without amino acid data ([estimating one](#diaas-estimate-table)).
+- **A [DIAAS](#gloss-diaas) estimate** (0–2.0), for a food without [amino acid](#gloss-amino-acid) data ([estimating one](#diaas-estimate-table)).
 - **A preparation note** ("boiled 20 minutes").
 
 Each belongs to one cached food, and goes if the food is deleted.
@@ -6040,7 +6120,7 @@ Both folders are kept apart from the program itself, so updating NuMa never touc
 
 *Search terms: missing amino acids, AA data, refresh food, no amino acid data.*
 
-Foods are cached automatically when you first pick them. A food missing amino acid data has **Refresh** (Food Cache) or **Refresh from [USDA](#gloss-usda)** (a meal's protein section), which [fill in only what's missing unless you choose otherwise](#review-incoming); where data is missing NuMa usually suggests a Foundation or [SR](#gloss-sr) Legacy equivalent. [GI](#gloss-gi) and [DIAAS](#gloss-diaas) estimates go in on **Foods → Annotate**.
+Foods are cached automatically when you first pick them. A food missing [amino acid](#gloss-amino-acid) data has **Refresh** (Food Cache) or **Refresh from [USDA](#gloss-usda)** (a meal's protein section), which [fill in only what's missing unless you choose otherwise](#review-incoming); where data is missing NuMa usually suggests a Foundation or [SR](#gloss-sr) Legacy equivalent. [GI](#gloss-gi) and [DIAAS](#gloss-diaas) estimates go in on **Foods → Annotate**.
 
 ---
 
@@ -6066,6 +6146,7 @@ NuMa puts only a handful of files on your computer. The program itself is one fi
 | `prefs.json` (data folder) | How you like the pages: sort orders, chosen columns, dismissed notices. |
 | `demo_data.json`, `demo_data_seed_attempted`, `starter_versions.json` (data folder) | Small notes about the [starter foods and recipes](#starter-data): which were loaded, and which version of them you have. |
 | `manual/` (data folder) | Only if you've clicked **Update manual now**: a newer User Manual than the one inside the program. |
+| `starter/` (data folder) | Only if you've clicked **Get the new starter foods**: a newer set of [starter foods and recipes](#starter-updates) than the one inside the program. |
 | `numa-errors.log` (data folder) | Only once something has gone wrong: the details of each error, for [reporting a problem](#error-log). |
 | `numa-restart.log` (data folder) | Only once you've used **Restart NuMa now** (running from source): what each restart reported. |
 | `gi_data_local.json` (data folder) | Only if you've built it in Settings → 7: your own copy of the 2021 glycemic index tables. |
@@ -6103,10 +6184,10 @@ A [CSV](#gloss-csv) export from the Food Cache or Recipes pages is *not* a full 
 
 - **[USDA](#gloss-usda) FoodData Central**[^2] — the primary nutrient [database](#gloss-database), one of the most comprehensive public nutrition sources in the world. Used for most food searches.
 - **Open Food Facts**[^3] — supplements [USDA](#gloss-usda) for branded and international foods, especially packaged products with a barcode.
-- **Canadian Nutrient File** — Health Canada's reference [database](#gloss-database); particularly good amino acid coverage, which helps with [DIAAS](#gloss-diaas) calculations.
-- **UK CoFID** (Composition of Foods Integrated Dataset) — ~2,900 UK foods from Public Health England/[DHSC](#gloss-dhsc); strong on macros, minerals, and vitamins, but has no amino acid data of its own.
-- **Australian AFCD** (Australian Food Composition Database) — ~1,600 Australian foods from [FSANZ](#gloss-fsanz); also has real amino acid coverage, like Canadian Nutrient File.
-- **French [CIQUAL](#gloss-ciqual)** — ~3,480 French/European foods from [ANSES](#gloss-anses) (2025 edition); like CoFID, no amino acid data. 
+- **Canadian Nutrient File** — Health Canada's reference [database](#gloss-database); particularly good [amino acid](#gloss-amino-acid) coverage, which helps with [DIAAS](#gloss-diaas) calculations.
+- **UK CoFID** (Composition of Foods Integrated Dataset) — ~2,900 UK foods from Public Health England/[DHSC](#gloss-dhsc); strong on macros, minerals, and vitamins, but has no [amino acid](#gloss-amino-acid) data of its own.
+- **Australian AFCD** (Australian Food Composition Database) — ~1,600 Australian foods from [FSANZ](#gloss-fsanz); also has real [amino acid](#gloss-amino-acid) coverage, like Canadian Nutrient File.
+- **French [CIQUAL](#gloss-ciqual)** — ~3,480 French/European foods from [ANSES](#gloss-anses) (2025 edition); like CoFID, no [amino acid](#gloss-amino-acid) data. 
 
 See [Food data — where it comes from and how it is stored](#food-data) for more on all six of NuMa's sources.
 
@@ -6186,11 +6267,11 @@ Abbreviations and key terms used in NuMa output and this manual.
 
 ---
 
-**AA**{: #gloss-aa}  —  Amino acid. The molecular building blocks of all proteins. See [essential amino acids](#aa).
+**AA**{: #gloss-aa}  —  Short for [amino acid](#gloss-amino-acid). See [essential amino acids](#gloss-essential-amino-acid).
 
 **ADA**{: #gloss-ada}  —  American Dietetic Association, now the Academy of Nutrition and Dietetics. Co-author, with Dietitians of Canada, of the omega-3 position paper behind NuMa's suggested EPA/DHA targets. See [Omega-3 Fatty Acids](#omega3).
 
-**AFCD**{: #gloss-afcd}  —  Australian Food Composition Database. ~1,600 Australian foods published by [FSANZ](#gloss-fsanz), one of the bundled datasets NuMa searches; it does carry amino acid data. See [Food data](#food-data).
+**AFCD**{: #gloss-afcd}  —  Australian Food Composition Database. ~1,600 Australian foods published by [FSANZ](#gloss-fsanz), one of the bundled datasets NuMa searches; it does carry [amino acid](#gloss-amino-acid) data. See [Food data](#food-data).
 
 **AI**{: #gloss-ai}  —  Adequate Intake. A nutrient reference value used when a full RDA cannot be established; considered sufficient for most healthy people. Used for fiber in NuMa. See [RDA](#rda).
 
@@ -6198,25 +6279,27 @@ Abbreviations and key terms used in NuMa output and this manual.
 
 **ALA**{: #gloss-ala}  —  Alpha-Linolenic Acid. The plant-based omega-3 fatty acid — found in flaxseed, walnuts, and chia — that NuMa tracks alongside EPA and DHA. See [Omega-3 Fatty Acids](#omega3).
 
+**Amino acid**{: #gloss-amino-acid}  —  One of the small building blocks every protein is made of. A protein is a long chain of amino acids linked together, like beads on a string, and there are about twenty different kinds of bead. Digestion breaks the protein you eat back into separate amino acids. Your body absorbs them and links them up again, in new orders, to build the proteins it needs: muscle, skin, blood, the enzymes that run your body's chemistry, the antibodies that fight infection. Your body can make most kinds itself, but nine it can't; those, the [essential amino acids](#gloss-essential-amino-acid), must come from food. How much of each of the nine a food has decides how useful its protein is: see [DIAAS](#diaas) and [digestible complete protein](#dcp).
+
 **ANSES**{: #gloss-anses}  —  Agence nationale de sécurité sanitaire de l'alimentation (French food safety agency). Publisher of the [CIQUAL](#gloss-ciqual) food composition table bundled with NuMa.
 
 **Antinutrient**{: #gloss-antinutrient}  —  A naturally occurring plant compound that partially blocks the absorption or use of a nutrient. Common examples: phytates (reduce mineral absorption), oxalates (reduce calcium absorption), lectins (interfere with digestion in raw legumes), bound niacin in corn. All can be reduced by appropriate preparation. See [antinutrients](#antinutrients).
 
 **API**{: #gloss-api}  —  Application Programming Interface. A doorway one program uses to fetch data directly from another over the internet, with nobody clicking anything. NuMa uses [USDA](#gloss-usda) FoodData Central's API to look up foods. See [Food data](#food-data).
 
-**Bioavailable protein**{: #gloss-bioavailable-protein}  —  Protein the body can actually absorb and use, accounting for both digestibility and amino acid completeness. More meaningful than the raw protein figure on a nutrition label.
+**Bioavailable protein**{: #gloss-bioavailable-protein}  —  Protein the body can actually absorb and use, accounting for both digestibility and [amino acid](#gloss-amino-acid) completeness. More meaningful than the raw protein figure on a nutrition label.
 
 **CGM**{: #gloss-cgm}  —  Continuous Glucose Monitoring. A wearable device that measures blood glucose every few minutes. Discussed in [Glycemic load (GL) and Blood Glucose Comparison](#appendix-gl-comparison) as the most accurate way to track individual glycemic response.
 
-**CIQUAL**{: #gloss-ciqual}  —  The French food composition table published by [ANSES](#gloss-anses); ~3,480 French and European foods bundled with NuMa. No amino acid data. See [Food data](#food-data).
+**CIQUAL**{: #gloss-ciqual}  —  The French food composition table published by [ANSES](#gloss-anses); ~3,480 French and European foods bundled with NuMa. No [amino acid](#gloss-amino-acid) data. See [Food data](#food-data).
 
 **Code**{: #gloss-code}  —  The short identifier every food and recipe gets, in one pattern: a few letters saying what kind of item it is, then a number. **U** = USDA FoodData Central food (U171477 — the number is its [FDC ID](#gloss-fdc-id)); **UD** = user-drafted food, one you entered yourself (UD4); **R** = recipe (R21); **OFF**, **CNF**, **CoFID**, **AFCD**, **CIQUAL** = a food from one of the other food databases, numbered 1, 2, 3… in the order you added them (OFF3). A **.1**, **.2** … on the end is an older version of that food, kept for past meals at a Refresh (U171477.1 — see [Keeping the old version](#keep-version)). A food's code never changes, even when you rename or edit it; a small **edited** tag after a code (U175237 `edited`) means you've changed that food's data since it came from its source (it is *user-edited* — see [Custom Food Profiles](#drafted-foods)). The Substitute tool accepts codes typed in either upper or lower case, and so does every search box ([search by code](#search-by-code)). Shown in Code columns, or, where a table has no Code column, in parentheses under a food or recipe name — hover over it to see the kind spelled out. Every table with a Code column has a one-line key under it explaining the letters and the edited tag. See also [ID](#gloss-id).
 
-**CoFID**{: #gloss-cofid}  —  Composition of Foods Integrated Dataset. The UK's national food composition table, ~2,900 foods, published by Public Health England/[DHSC](#gloss-dhsc) and bundled with NuMa. No amino acid data. See [Food data](#food-data).
+**CoFID**{: #gloss-cofid}  —  Composition of Foods Integrated Dataset. The UK's national food composition table, ~2,900 foods, published by Public Health England/[DHSC](#gloss-dhsc) and bundled with NuMa. No [amino acid](#gloss-amino-acid) data. See [Food data](#food-data).
 
-**Complete protein**{: #gloss-complete-protein}  —  A protein source that supplies all nine essential amino acids at or above FAO reference levels after digestibility adjustment. See [protein completeness](#complete).
+**Complete protein**{: #gloss-complete-protein}  —  A protein source that supplies all nine [essential amino acids](#gloss-essential-amino-acid) at or above FAO reference levels after digestibility adjustment. See [protein completeness](#complete).
 
-**Complement food**{: #gloss-complement-food}  —  A food added to a meal specifically to supply the amino acids that other ingredients are short in. See [complement suggestions](#comp).
+**Complement food**{: #gloss-complement-food}  —  A food added to a meal specifically to supply the [amino acids](#gloss-amino-acid) that other ingredients are short in. See [complement suggestions](#comp).
 
 **CSV**{: #gloss-csv}  —  Comma-Separated Values. A plain-text spreadsheet format — one line per row, commas between columns — that Excel, Google Sheets, and most spreadsheet programs can open directly. NuMa uses it for exporting and importing Food Cache and recipe data. See [Food Cache](#food-cache-web).
 
@@ -6224,13 +6307,13 @@ Abbreviations and key terms used in NuMa output and this manual.
 
 **Data key**{: #gloss-data-key}  —  The name NuMa uses internally for a nutrient, such as *protein_g* for protein or *iron_mg* for iron: the nutrient's name, then the unit its amounts are stored in (g, mg, mcg). It's how the nutrient is labeled in NuMa's stored data and program code, and it's the column heading you'll see when you export your Food Cache as a [CSV](#gloss-csv) file. You never need to type or know one to use NuMa. Each entry in the [Full Nutrient Key](#nutrient-key) ends with its nutrient's data key.
 
-**DCP**{: #gloss-dcp}  —  Digestible Complete Protein. Grams of protein in a food or meal that are both digestible (absorbed by the body) and complete (all essential amino acids present at adequate levels). See [digestible complete protein](#dcp).
+**DCP**{: #gloss-dcp}  —  Digestible Complete Protein. Grams of protein in a food or meal that are both digestible (absorbed by the body) and complete (all [essential amino acids](#gloss-essential-amino-acid) present at adequate levels). See [digestible complete protein](#dcp).
 
 **DHA**{: #gloss-dha}  —  Docosahexaenoic Acid. A marine omega-3 fatty acid — found in fish and seafood — that NuMa tracks alongside ALA and EPA. See [Omega-3 Fatty Acids](#omega3).
 
 **DHSC**{: #gloss-dhsc}  —  Department of Health and Social Care, the UK government department that (with Public Health England) publishes [CoFID](#gloss-cofid), the UK food composition dataset bundled with NuMa.
 
-**DIAAS**{: #gloss-diaas}  —  Digestible Indispensable Amino Acid Score. A score from 0 to 1.5+ measuring how much of a food's protein the body can actually use, accounting for digestibility and amino acid completeness. 1.0 = meets the FAO reference exactly; above 1.0 = excellent; below 1.0 = one or more amino acids are limiting. See [DIAAS](#diaas).
+**DIAAS**{: #gloss-diaas}  —  Digestible Indispensable Amino Acid Score. A score from 0 to 1.5+ measuring how much of a food's protein the body can actually use, accounting for digestibility and [amino acid](#gloss-amino-acid) completeness. 1.0 = meets the FAO reference exactly; above 1.0 = excellent; below 1.0 = one or more [amino acids](#gloss-amino-acid) are limiting. See [DIAAS](#diaas).
 
 **Digestibility coefficient**{: #gloss-digestibility-coefficient}  —  A number between 0 and 1 representing the fraction of a nutrient that reaches the bloodstream after digestion. NuMa uses true ileal digestibility values from published literature. Eggs and dairy sit near 1.0; whole legumes are typically 0.79–0.85.
 
@@ -6238,7 +6321,7 @@ Abbreviations and key terms used in NuMa output and this manual.
 
 **DRI**{: #gloss-dri}  —  Dietary Reference Intakes. The system of nutritional reference values published by the U.S. National Academies of Sciences[^9]; the source for RDAs, AIs, and upper intake levels used in NuMa.
 
-**EAA**{: #gloss-eaa}  —  Essential Amino Acid. One of nine amino acids the human body cannot make and must get from food every day: Histidine, Isoleucine, Leucine, Lysine, Methionine, Phenylalanine, Threonine, Tryptophan, Valine. See [essential amino acids](#aa).
+**EAA**{: #gloss-eaa}  —  Short for [essential amino acid](#gloss-essential-amino-acid).
 
 **EAN**{: #gloss-ean}  —  European Article Number, the 13-digit barcode standard used outside North America. Typing one into food search goes straight to an Open Food Facts lookup. See [Setting up a Food or Recipe search](#search-ranking).
 
@@ -6248,7 +6331,9 @@ Abbreviations and key terms used in NuMa output and this manual.
 
 **EPA**{: #gloss-epa}  —  Eicosapentaenoic Acid. A marine omega-3 fatty acid — found in fish and seafood — that NuMa tracks alongside ALA and DHA. See [Omega-3 Fatty Acids](#omega3).
 
-**FAO**{: #gloss-fao}  —  Food and Agriculture Organization of the United Nations. The body that published the 2013 amino acid reference standard used for all protein quality scoring in NuMa. See [FAO reference values](#fao).
+**Essential amino acid**{: #gloss-essential-amino-acid}  —  One of the nine [amino acids](#gloss-amino-acid) your body can't make for itself, so they must come from food: histidine, isoleucine, leucine, lysine, methionine, phenylalanine, threonine, tryptophan and valine. Your body can make the other amino acids it needs (the *non-essential* ones) out of other material, but it needs all nine essential ones, in roughly fixed proportions, to build its own protein. A food's protein is only as useful as its scarcest essential amino acid allows: see [limiting amino acid](#gloss-limiting-amino-acid) and [DIAAS](#diaas). **Two names, one thing:** scientists, and the [FAO](#gloss-fao) standard NuMa follows, call these same nine *[indispensable amino acids](#gloss-indispensable-amino-acid)* (it's the "I" in DIAAS), and NuMa's more technical tables sometimes say [IAA](#gloss-iaa). The two words mean exactly the same; this manual uses "essential". Abbreviated [EAA](#gloss-eaa). Full explanation: [Essential Amino Acids](#aa).
+
+**FAO**{: #gloss-fao}  —  Food and Agriculture Organization of the United Nations. The body that published the 2013 [amino acid](#gloss-amino-acid) reference standard used for all protein quality scoring in NuMa. See [FAO reference values](#fao).
 
 **FDC**{: #gloss-fdc}  —  FoodData Central. The USDA's online nutrition [database](#gloss-database) and NuMa's primary food data source. Each food has a unique numeric FDC ID. Website: https://fdc.nal.usda.gov/
 
@@ -6270,11 +6355,13 @@ Abbreviations and key terms used in NuMa output and this manual.
 
 **GUI**{: #gloss-gui}  —  Graphical User Interface. A visual, point-and-click interface — this is what NuMa provides (see [Part 4 — Menu by menu](#part-3-using-numa)).
 
-**IAA**{: #gloss-iaa}  —  Indispensable Amino Acid. The FAO's own term for what this manual calls [EAA](#gloss-eaa) (Essential Amino Acid) — both refer to the same nine amino acids. See [essential amino acids](#aa).
+**IAA**{: #gloss-iaa}  —  Short for [indispensable amino acid](#gloss-indispensable-amino-acid), which is another name for an [essential amino acid](#gloss-essential-amino-acid).
 
 **ID**{: #gloss-id}  —  Identifier. A number that refers to exactly one thing — one food, recipe, or meal — and never changes, even when you rename that thing. NuMa shows IDs in list columns and page titles so you can tell two similarly-named items apart. Foods and recipes show theirs as a [code](#gloss-code) (U171477, UD4, R21, OFF3). See also [FDC ID](#gloss-fdc-id).
 
-**Ileal digestibility**{: #gloss-ileal-digestibility}  —  The fraction of an amino acid absorbed by the end of the small intestine (ileum). DIAAS uses true ileal digestibility, which is more accurate than fecal digestibility for measuring protein available to the body.
+**Ileal digestibility**{: #gloss-ileal-digestibility}  —  The fraction of an [amino acid](#gloss-amino-acid) absorbed by the end of the small intestine (ileum). DIAAS uses true ileal digestibility, which is more accurate than fecal digestibility for measuring protein available to the body.
+
+**Indispensable amino acid**{: #gloss-indispensable-amino-acid}  —  Another name for an [essential amino acid](#gloss-essential-amino-acid): the same nine amino acids, which your body can't make and must get from food. Scientists and the [FAO](#gloss-fao) prefer "indispensable", which is why it's the "I" in [DIAAS](#gloss-diaas) (Digestible Indispensable Amino Acid Score); this manual uses "essential". Abbreviated [IAA](#gloss-iaa).
 
 **IOM**{: #gloss-iom}  —  Institute of Medicine. The US body whose 2005 report set the Dietary Reference Intakes NuMa uses, including the 0.8 g/kg protein figure; renamed the National Academy of Medicine in 2015. See [The protein target assumes high-quality protein](#protein-rda-quality).
 
@@ -6286,9 +6373,9 @@ Abbreviations and key terms used in NuMa output and this manual.
 
 **LDL**{: #gloss-ldl}  —  Low-Density Lipoprotein. The particle that carries cholesterol in the blood; high levels of this "LDL cholesterol" are linked to heart disease. Mentioned in the [Full Nutrient Key](#nutrient-key).
 
-**Limiting amino acid**{: #gloss-limiting-amino-acid}  —  The essential amino acid in shortest supply relative to the FAO reference, which caps how much of a food's protein can be incorporated into tissue. The overall DIAAS score equals the ratio for the limiting amino acid. See [limiting amino acid](#gap).
+**Limiting amino acid**{: #gloss-limiting-amino-acid}  —  The [essential amino acid](#gloss-essential-amino-acid) in shortest supply relative to the FAO reference, which caps how much of a food's protein can be incorporated into tissue. The overall DIAAS score equals the ratio for the limiting amino acid. See [limiting amino acid](#gap).
 
-**Met+Cys**{: #gloss-met-cys}  —  Methionine + Cystine. These two amino acids are scored as a combined pair in DIAAS calculations, following FAO 2013 guidelines, because the body can convert Methionine into Cystine.
+**Met+Cys**{: #gloss-met-cys}  —  Methionine + Cystine. These two [amino acids](#gloss-amino-acid) are scored as a combined pair in DIAAS calculations, following FAO 2013 guidelines, because the body can convert Methionine into Cystine.
 
 **My Pantry**{: #gloss-my-pantry}  —  A personal list of protein sources you currently have on hand. NuMa checks this list first when suggesting complement foods, so suggestions reflect what you can actually use.
 
@@ -6304,7 +6391,7 @@ Abbreviations and key terms used in NuMa output and this manual.
 
 **Oxalate**{: #gloss-oxalate}  —  A naturally occurring compound (oxalic acid / oxalate ion) found in many plant foods, especially spinach, beets, nuts, and chocolate. At high dietary levels it can promote calcium-oxalate kidney stones in susceptible individuals. NuMa can optionally display oxalate content using the Harvard T.H. Chan School of Public Health reference table. Enable it under Settings → Oxalate data. See [oxalate data](#oxalate).
 
-**PDCAAS**{: #gloss-pdcaas}  —  Protein Digestibility-Corrected Amino Acid Score. The older protein-quality score (FAO/WHO, 1991) that [DIAAS](#gloss-diaas) replaced. It scales a food's most limiting amino acid by how well its protein *as a whole* is digested, measured over the whole gut, and cuts every score off at 1.0, so it can't tell a good protein from an excellent one. In 2013 the FAO recommended DIAAS instead, which measures how well *each* amino acid is digested by the end of the small intestine, and isn't cut off. NuMa uses DIAAS throughout; a PDCAAS figure in a food's notes came from that food's source, and doesn't convert one-to-one into a DIAAS. See [DIAAS](#diaas).
+**PDCAAS**{: #gloss-pdcaas}  —  Protein Digestibility-Corrected Amino Acid Score. The older protein-quality score (FAO/WHO, 1991) that [DIAAS](#gloss-diaas) replaced. It scales a food's most limiting amino acid by how well its protein *as a whole* is digested, measured over the whole gut, and cuts every score off at 1.0, so it can't tell a good protein from an excellent one. In 2013 the FAO recommended DIAAS instead, which measures how well *each* [amino acid](#gloss-amino-acid) is digested by the end of the small intestine, and isn't cut off. NuMa uses DIAAS throughout; a PDCAAS figure in a food's notes came from that food's source, and doesn't convert one-to-one into a DIAAS. See [DIAAS](#diaas).
 
 **PDF**{: #gloss-pdf}  —  Portable Document Format. A file that keeps its exact page layout wherever it is opened or printed. Every printable page in NuMa can be saved as one through your browser's own Print dialog.
 
@@ -6314,17 +6401,17 @@ Abbreviations and key terms used in NuMa output and this manual.
 
 **PNG**{: #gloss-png}  —  Portable Network Graphics. An image file made of a fixed grid of dots, so it blurs if enlarged a lot. The friendlier of the two plot download formats — it opens anywhere. See [Plot File Formats](#plot-file-formats).
 
-**Pooled DIAAS**{: #gloss-pooled-diaas}  —  The meal-level protein quality score computed by summing digestible amino acids across all ingredients before scoring. This captures how foods complement each other in a way that single-food DIAAS cannot. See the section [How NuMa scores meal and recipe protein quality](#protein-scoring).
+**Pooled DIAAS**{: #gloss-pooled-diaas}  —  The meal-level protein quality score computed by summing digestible [amino acids](#gloss-amino-acid) across all ingredients before scoring. This captures how foods complement each other in a way that single-food DIAAS cannot. See the section [How NuMa scores meal and recipe protein quality](#protein-scoring).
 
 **PROT-AGE**{: #gloss-prot-age}  —  The PROT-AGE Study Group: an international group of experts in geriatrics and nutrition whose 2013 position paper set out protein recommendations for people over 65 — at least 1.0–1.2 g per kg of body weight a day, and a higher amount per meal than younger adults need. NuMa uses its daily and per-meal figures for profiles aged 65 and over. See [Protein per meal](#protein-per-meal).
 
 **RDA**{: #gloss-rda}  —  Recommended Dietary Allowance. The average daily intake sufficient to meet the needs of most healthy adults in a given age and sex group. See [RDA](#rda).
 
-**Reference value**{: #gloss-reference-value}  —  Short for [FAO](#gloss-fao) reference value: how many mg of one specific essential amino acid a person needs per gram of dietary protein, established independently for each of the nine [EAAs](#gloss-eaa). Dividing a food's own mg-of-that-amino-acid-per-gram-of-protein by its reference value produces that amino acid's [DIAAS](#gloss-diaas)-basis score. See [FAO reference values](#fao).
+**Reference value**{: #gloss-reference-value}  —  Short for [FAO](#gloss-fao) reference value: how many mg of one specific [essential amino acid](#gloss-essential-amino-acid) a person needs per gram of dietary protein, established independently for each of the nine [EAAs](#gloss-eaa). Dividing a food's own mg-of-that-amino-acid-per-gram-of-protein by its reference value produces that [amino acid](#gloss-amino-acid)'s [DIAAS](#gloss-diaas)-basis score. See [FAO reference values](#fao).
 
 **Standard error**{: #gloss-standard-error}  —  A measure of how much the individual people in a study disagreed with each other, reported alongside an average as "±3" or "±15". A small figure means their results clustered tightly around the average, so that average is a dependable estimate; a large one means they scattered widely, so the average is shaky and could easily have come out differently with a different handful of subjects. It is written **SEM** in the published glycemic index tables (standard error of the mean). See [How to read a lookup result](#gi-result-row).
 
-**SR**{: #gloss-sr}  —  Standard Reference, as in "SR Legacy" — the [USDA](#gloss-usda)'s pre-2019 food composition [database](#gloss-database). Along with Foundation foods, it is the [USDA](#gloss-usda) data type most likely to carry a full amino acid profile. See [Food data](#food-data).
+**SR**{: #gloss-sr}  —  Standard Reference, as in "SR Legacy" — the [USDA](#gloss-usda)'s pre-2019 food composition [database](#gloss-database). Along with Foundation foods, it is the [USDA](#gloss-usda) data type most likely to carry a full [amino acid](#gloss-amino-acid) profile. See [Food data](#food-data).
 
 **Sub-recipe**{: #gloss-sub-recipe}  —  A saved recipe used as one ingredient of another recipe — a sauce inside a pasta dish, a spice blend inside a stew. Its amount is given in servings, not grams, and its nutrients are worked out from its own ingredients and folded into the parent, however many levels deep the nesting goes. See [Recipes: Servings Instead of `pN`](#portions-vs-servings) for how a serving's weight is derived.
 
@@ -6346,7 +6433,7 @@ Abbreviations and key terms used in NuMa output and this manual.
 
 **What-if**{: #gloss-what-if}  —  NuMa's Analysis pages for trying a change before making it: remove, add, replace or scale a food across a set of meals or recipes and see the nutrition before and after, with nothing saved unless you apply it. See [What-if: Meals](#whatif) and [What-if: Recipes](#whatif-recipes).
 
-**WHO**{: #gloss-who}  —  World Health Organization. The United Nations health agency; co-publisher, with the [FAO](#gloss-fao), of the protein and amino acid requirement guidance NuMa's protein quality scoring follows.
+**WHO**{: #gloss-who}  —  World Health Organization. The United Nations health agency; co-publisher, with the [FAO](#gloss-fao), of the protein and [amino acid](#gloss-amino-acid) requirement guidance NuMa's protein quality scoring follows.
 
 ### B. Internet resources {: #internet-resources}
 
@@ -6412,13 +6499,13 @@ This is basic. Claims must be backed up, and source citations are how it's done.
 - [Digestible complete protein](#dcp).
 - The [glycemic index tables](#gi) and their subject populations, the [definition of glycemic load](#gl), and [choosing a daily GL target](#gl-target-choose).
 - [Protein per meal](#protein-per-meal) and [when to eat protein](#protein-timing).
-- [Essential amino acids](#aa) — the nine essential amino acids, and the Met+Cys and Phe+Tyr pairings.
+- [Essential amino acids](#aa) — the nine [essential amino acids](#gloss-essential-amino-acid), and the Met+Cys and Phe+Tyr pairings.
 - [Protein complement suggestions](#comp) — the "lowest ratio" definition, the FAO quality band, soy protein isolate's digestibility, and complements not needing to share a meal.
 - [Omega-3 fatty acids](#omega3) — the Adequate Intakes, and how poorly [ALA](#gloss-ala) converts to [EPA](#gloss-epa) and [DHA](#gloss-dha).
 - [Glycemic load](#gl) caveats — fat, protein, fiber and acid blunting the blood-glucose response of a mixed meal, and the evidence for and against predicting a meal's response from table values.
 - [Antinutrients](#antinutrients) — phytate's mineral binding and its reduction by soaking, sprouting and sourdough; vitamin C against phytate; spinach's calcium; raw kidney beans and how long to boil them; trypsin inhibitors; bound niacin and nixtamalization (sourced 2026-10-14, and corrected where the sources disagreed: sourdough's reduction, the bean boiling time, and phytate not being a plant defense).
 - [Oxalate data](#oxalate) — the Harvard table itself, and the 40–50 mg a day figure for people who form kidney stones (2026-10-14). The five oxalate bands are labeled as NuMa's own cut-offs.
-- The [protein-quality primer](#appendix-protein-quality), [Plant protein sources](#appendix-plant-proteins) and [GL and blood glucose](#appendix-gl-comparison) sections — checked claim by claim 2026-10-14. The primer's cocoa example had used older reference values, which made cocoa look complete when it falls just short; its chia figures were out of date. The plant-protein section's amino acid notes for each food are now checked against that food's [USDA](#gloss-usda) record, which corrected almonds, cashews, pecans, walnuts, peanuts and tofu. The blood-glucose section's points on glucose-response variation, prediction apps and carbohydrate counting are sourced.
+- The [protein-quality primer](#appendix-protein-quality), [Plant protein sources](#appendix-plant-proteins) and [GL and blood glucose](#appendix-gl-comparison) sections — checked claim by claim 2026-10-14. The primer's cocoa example had used older reference values, which made cocoa look complete when it falls just short; its chia figures were out of date. The plant-protein section's [amino acid](#gloss-amino-acid) notes for each food are now checked against that food's [USDA](#gloss-usda) record, which corrected almonds, cashews, pecans, walnuts, peanuts and tofu. The blood-glucose section's points on glucose-response variation, prediction apps and carbohydrate counting are sourced.
 
 **☐ Still to source** — research claims stated without a reference: none known at the last review. New sections are checked as they're written.
 
@@ -6427,7 +6514,7 @@ This is basic. Claims must be backed up, and source citations are how it's done.
 - The 0.95 "near-adequate" floor below which a complement is suggested ([Amino Acid Gaps](#gap)).
 - The absorbed-protein ceiling on [DCP](#dcp-cap).
 - The default digestibility used when a food has no measured value.
-- The 1 g floors below which a food's missing amino acid data, or missing [GI](#gloss-gi), is ignored.
+- The 1 g floors below which a food's missing [amino acid](#gloss-amino-acid) data, or missing [GI](#gloss-gi), is ignored.
 
 #### Antinutrient notes with amounts {: #antinutrient-amounts}
 
@@ -6469,6 +6556,48 @@ What changed in each release of NuMa, newest first, one line per change. The new
 <!-- Insert new updates below here -->
 
 #### Next release summary to this point
+
+Version overview:
+
+SUMMARY:
+
+* New starter foods and recipes can arrive without a program update: the home page offers them, and you choose what to add
+* A Claude AI reply that leaves out a food's ID is no longer skipped on import: you choose which food it fills in
+* Food Cache and My Pantry show each food's usable protein (DCP per 100 g), and DIAAS now comes from the food's own amino acids; estimates are flagged
+* Recipes are easier to put in My Pantry, and NuMa asks for a serving weight when one is missing
+
+DETAILS:
+
+* Food Cache, My Pantry and Archived have a new DCP per 100 g column (digestible complete protein: the grams your body can use), sortable most first.
+* Their DIAAS column is now worked out from the food's own amino acid data, as a meal's is; before, it showed a value matched from a reference table by the food's name, which differed by more than 0.15 for about a third of foods.
+* A food with no amino acid data gets an estimate, flagged with a star (your saved DIAAS estimate) or "est." (NuMa's reference table), explained in a note under the table; meal and day totals never count it.
+* My Pantry's Recipes on hand is always shown now, with an Add a recipe picker, each recipe's serving and DCP per serving; a recipe there with no serving weight is flagged there, on its page and in the Recipes list, with a link to set its total yield weight.
+* On the Recipes list, the Pantry column, whose header scrolled out of sight, is now an Add to pantry / In pantry button at the start of each row's buttons.
+* New starter foods and recipes can now be published on their own, between program updates, the way a newer User Manual can.
+* When a newer set would add something you don't have, or improve a starter item you do, the home page shows NEW STARTER FOODS AVAILABLE and says what it adds (not while a program update is waiting, since that brings its own set).
+* Get the new starter foods downloads it and checks that it comes from NuMa's author, arrived complete, and suits your version of NuMa; if anything is wrong nothing is installed.
+* Getting it changes nothing in your foods or recipes: the NEW STARTER ITEMS message then lists what's new, and you choose what to add or update in Settings → 12, exactly as after a program update.
+* Don't show this again for this set hides the message until a newer set is published.
+* Settings → 12 says which starter set is in use, the one built into the program or a newer downloaded one, with its date; a later program update with an even newer set takes over by itself.
+* Importing a Claude AI reply no longer skips a food whose ID Claude left out (the error "missing/invalid 'fdc_id'").
+* The review table's Code column shows a menu instead, listing your foods whose names match and "a new custom food", with the likeliest already chosen: a food of the same name, or one whose name words all appear in Claude's.
+* Claude now also gets told to copy each food's ID exactly, since it tended to drop a custom food's negative ID.
+* The manual has a new section on getting a whole nutrient profile from Claude for a food no database has.
+* On a meal's page and its Full Day page, the title at the top of the Contents sidebar now shows the digestible complete protein so far, such as "all day — 78.5 g DCP", the same figure as the Protein Summary.
+
+**Every change in this release, newest first:**
+
+- **9.** A meal's name at the top of its Contents sidebar shows the DCP eaten so far ("all day — 78.5 g DCP"); the Full Day page shows the day's total [learn more...](#meal-detail)
+- **8.** Recipes are easier to put in My Pantry: **Recipes on hand** is always shown, with an **Add a recipe** picker and each recipe's serving and DCP; a recipe there with no serving weight is flagged, with a link to fix it. On the Recipes list, the **Pantry** column (whose header scrolled out of sight) is now an **Add to pantry** / **✓ In pantry** button at the start of each row's buttons [learn more...](#pantry-recipes)
+- **7.** Food Cache, My Pantry and Archived show **DCP per 100 g**, and their DIAAS is now worked out from the food's own amino acids; estimates, for foods without them, are flagged ★ or est. [learn more...](#cached)
+- **6.** MANUAL: How to read this manual now explains footnotes: click the number to read the note, then **← Back one step** to return to where you were
+- **5.** MANUAL: "Essential amino acid" and "indispensable amino acid" explained as two names for the same nine, each with a Glossary entry ("essential" is the main one), and every mention linked to it
+- **4.** MANUAL: A plain-language definition of "amino acid" (Glossary), linked from every mention; and a worked example in Part 2 B (peanut butter vs. black beans) showing how DIAAS and DCP relate; three passages that disagreed with it corrected
+- **3.** A Claude AI reply that leaves out a food's ID is no longer skipped on import: you choose which food it fills in
+- **2.** MANUAL: New section on getting a whole nutrient profile from Claude AI for a food no database has, under Custom food profiles
+- **1.** New starter foods and recipes can arrive without a program update: the home page offers them, and you choose what to add in Settings → 12
+
+#### Release v2026-11-29-1911 summary
 
 Version overview:
 

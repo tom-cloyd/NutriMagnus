@@ -2,7 +2,7 @@
 
 A nutritional analysis web app written in Python (FastAPI). Analyzes individual food portions, recipes, and complete meals using data pooled from six nutrition databases — USDA FoodData Central, Open Food Facts, the Canadian Nutrient File, and the UK CoFID, Australian AFCD, and French CIQUAL static datasets. The program presents itself to users as **NutriMagnus ("nutrition wizard")**.
 
-UPDATED: 2026-11-29:1911
+UPDATED: 2026-12-01:2052
 
 Last monthly accuracy check: 2026-11-10 (README and full manual audit).
 
@@ -119,6 +119,7 @@ numa/
     build_gi_data_2008.py          — Superseded 2008-edition GI ingest, kept, not part of a build
     export_starter_data.py         — Rebuild starter_data.json from "* "-prefixed content in a real DB
     refresh_starter_data.py        — Sync existing starter_data.json entries against the live cache
+    publish_starter_data.py        — Publish starter_data.json on its own (signed) to the "starter-latest" release
     record_source_fixtures.py      — Record real USDA/OFF/CNF responses as test fixtures
     complement_worksheet.py        — Print every number behind one food's complement suggestions
     repair_usda_portions.py        — One-off: re-read USDA portions an older NuMa misread
@@ -228,6 +229,8 @@ numa/
       search_suggest.py              — "did you mean" suggestions (difflib) for a search with no results
       self_update.py                 — replace the running packaged Linux binary with the latest
                                       release, for the home page's "Update Now" button
+      starter_update.py              — check for, download (Ed25519-verified) and keep a newer starter
+                                       set than the built-in one, independent of program updates
       static_source_lookup.py        — StaticSource class: shared local-search/lookup machinery
                                        for bundled static datasets (CoFID/AFCD/CIQUAL);
                                        cofid_lookup.py etc. are thin wrappers around it
@@ -244,6 +247,11 @@ numa/
                                       source_anchor() maps a nutrient to its Full Nutrient Key
                                       "Where to find it" entry and fill_url() builds each
                                       row's "Find this data" link (Fill in from another food)
+      food_protein.py                — one food's DIAAS and DCP per 100 g for the Food Cache, My
+                                      Pantry and Archived lists (_protein_cells.html): from its own
+                                      amino acids via diaas.meal_level_diaas() when it has them, else
+                                      a flagged estimate (saved annotation ★, keyword table "est.");
+                                      computed per page load (~0.05 ms a food), never stored
       protein_per_meal.py            — per-meal protein amount from the profile (0.25-0.4 g/kg under
                                       65, 25-30 g at 65+, 20-40 g with no profile; leucine too) and
                                       meal_check() on DCP (raw protein if no DCP); meal page line and
@@ -441,7 +449,7 @@ Dependencies (`requirements.txt`):
 | `Jinja2`          | Template rendering                         |
 | `Markdown`        | Renders the manual and other markdown text |
 | `python-multipart`| Form-data parsing (FastAPI dependency)     |
-| `cryptography`    | Ed25519 signature check on downloaded manuals (manual_update.py) |
+| `cryptography`    | Ed25519 signature check on downloaded manuals and starter sets (manual_update.py, starter_update.py) |
 | `matplotlib`      | Nutrient Plot rendering (plotting.py)      |
 | `pdfminer.six`    | Reading the 2021 GI table PDFs (gi_table_build.py) |
 | `pytest`, `httpx`, `hypothesis`, `playwright` | Test suite / test client / property-based tests / browser tests (test/dev only) |
@@ -753,7 +761,7 @@ Builds a *targeted* prompt and shows it on its own page with a **Copy prompt to 
 - **Metadata keys**: `name`, `fdc_id`, `fdc_type`, `source`, `confidence_note`
 - **Nutrient keys**: the keys requested for that food, per 100 g edible portion
 
-Key rules embedded in the prompt: amino acid values must be in grams per 100 g food (not per g protein, not mg); `aa_methionine_g`/`aa_cystine_g` and `aa_phenylalanine_g`/`aa_tyrosine_g` must always be separate keys; unknown values must be omitted entirely (never zero-filled); true zeros may be included explicitly; source hierarchy is USDA FDC → SR Legacy → peer-reviewed literature → estimate.
+Key rules embedded in the prompt: amino acid values must be in grams per 100 g food (not per g protein, not mg); `aa_methionine_g`/`aa_cystine_g` and `aa_phenylalanine_g`/`aa_tyrosine_g` must always be separate keys; unknown values must be omitted entirely (never zero-filled); true zeros may be included explicitly; source hierarchy is USDA FDC → SR Legacy → peer-reviewed literature → estimate; rule 7b says to copy each food's listed ID into `fdc_id` exactly, minus sign included (a custom food's negative ID was being dropped as a mistake, leaving `null`).
 
 The page instructs the user to open a **new** claude.ai chat, paste the prompt and send, then copy Claude's entire reply back into NuMa's **Import Claude response** page.
 
@@ -761,7 +769,7 @@ The page instructs the user to open a **new** claude.ai chat, paste the prompt a
 
 `parse_response()` extracts fenced (` ```json ``` `) and bare JSON objects from the pasted reply. Any non-JSON text trailing the last JSON block is collected as **curator text** — Claude's methodological caveats, confidence statements, and batch-level notes.
 
-Each block is validated by `validate_block()`: it must have `name` (string), `fdc_id` (integer or integer-string), and a valid `fdc_type`; unrecognized nutrient keys are stripped silently; blocks that fail validation are reported and skipped.
+Each block is validated by `validate_block()`: it must have `name` (string); `fdc_id` should be an integer or integer-string; an unknown `fdc_type` falls back to "User Drafted"; unrecognized nutrient keys are stripped and reported; a block with no name is reported and skipped. A block whose `fdc_id` is missing, `null` or garbled is kept with `fdc_id` None, and `resolve_missing_ids()` picks its target: `id_candidates()` ranks cached foods by an exact name match, then the share of the food's distinctive name words (`_name_words()`, which drops generic words like "cooked" and "boiled") found in the reply's name (at least half), then custom foods first, then the emptiest. The default is an exact match or a candidate whose every distinctive word matches, else "new" (`import_foods()` then creates a new custom food). The review table's Code cell becomes a menu (`assign` = "position:fdc_id" or "position:new") that re-reviews on change. The bare-JSON fallback accepts an object without `fdc_id` when it has a name and nutrient keys (`_looks_like_food()`).
 
 Passing blocks are shown in a review table — name, FDC ID, calories, protein, AA count out of 11, and what importing will do (`claude_fetch.plan_import()`) — before the user clicks **Import**.
 
@@ -883,7 +891,7 @@ DIAAS scores are not available from any API — they come from controlled digest
 
 **Per-food DIAAS via annotations.** If you have a primary-literature DIAAS value for a specific food, you can save it via **Foods → Annotate a cached food** or the inline prompt during analysis. A saved annotation in `food_annotations.diaas_estimate` takes priority over the keyword table for that food. This is the only path to storing a DIAAS value per-food in the database.
 
-This same saved-value-takes-priority rule applies to the DIAAS column shown in the web app's Food Cache and My Pantry list views (`food_cache.html`, `pantry.html`): a saved annotation is marked with ★, otherwise the list falls back to the keyword-table value when the food has amino acid data.
+The web app's Food Cache, My Pantry and Archived lists (`food_cache.html`, `pantry.html`, via `_protein_cells.html`) work differently since 2026-11-30: their DIAAS and **DCP per 100 g** columns come from `numa_app/services/food_protein.py`, which uses the food's own amino acids (`diaas.meal_level_diaas()` on 100 g, as a meal would) whenever it has them, ignoring any saved annotation, so the list agrees with meal pages. Only a food with no amino acid data gets an estimate, flagged: the saved annotation (★), else the keyword table ("est."); its DCP is protein × min(DIAAS, 1). Until then the lists showed the annotation or keyword-table value even for foods with amino acid data, and it differed from the computed DIAAS by more than 0.15 for about a third of them.
 
 ### Meal-level DIAAS analysis
 
@@ -1514,7 +1522,7 @@ Top to bottom: the not-medical-advice disclaimer box, the conditional banners, t
 
 **Per-release dismissal.** Even when `check_for_update()` reports a real update, `index()` only lets the **UPDATE AVAILABLE** banner through if `_should_show_update_notice(tag)` (`web/backend.py`) says so — otherwise it sets `update_available = None` before rendering, same as the post-update suppression case. The banner shows on every page load for a given release, so it can't silently disappear before you've acted on it, unless you've ticked its "Don't show this again for this version" checkbox, which saves that release's tag as `update_notice_dismissed_tag` in `prefs.json`. A newer release always gets through. This is a display gate only — it never affects the 6-hour network-cache TTL above. (It replaced an earlier daily/weekly/monthly notification-frequency setting, removed because the banner could vanish on its own.)
 
-**Manual updates (separate from program updates).** `numa_app/services/manual_update.py` checks a rolling prerelease, `manual-latest`, on GitHub for a newer signed `user-manual.html`; `scripts/publish_manual.py` builds, signs (Ed25519, key in `~/.config/numa-signing/`, public key baked into the module), and uploads it. Home shows its own banner (own dismissal pref, `manual_notice_dismissed_stamp`); `POST /manual-update-now` verifies and installs into `<data dir>/manual/`. `/manual` serves the downloaded copy only if it re-verifies and its stamp is newer than the baked-in manual's; the `rebuild_manual_if_stale()` step applies only to the baked-in copy. The manifest's `requires_program` drives the "describes newer features" warning. Never remove or rename a manual anchor (older programs link into newer manuals).
+**Manual updates (separate from program updates).** `numa_app/services/manual_update.py` checks a rolling prerelease, `manual-latest`, on GitHub for a newer signed `user-manual.html`; `scripts/publish_manual.py` builds, signs (Ed25519, key in `~/.config/numa-signing/`, public key baked into the module), and uploads it. Home shows its own banner (own dismissal pref, `manual_notice_dismissed_stamp`); `POST /manual-update-now` verifies and installs into `<data dir>/manual/`. `/manual` serves the downloaded copy only if it re-verifies and its stamp is newer than the baked-in manual's; the `rebuild_manual_if_stale()` step applies only to the baked-in copy. The manifest's `requires_program` drives the "describes newer features" warning. Never remove or rename a manual anchor (older programs link into newer manuals). Starter sets are published the same way, between releases: Maintenance → Publishing the starter set on its own.
 
 **Search terms lines.** A manual section can carry one line `*Search terms: a, b, c.*` listing words a reader might search for that the section doesn't itself use (rule: `docs/claude/manual-search-terms.md`). `scripts/build_manual.py` turns each into `<span class="search-terms" hidden>` (`hide_search_terms()`), so it is invisible but still in the section's `textContent`, which the sidebar search indexes; the search's highlighter skips `.search-terms`, and opening a section that matched only through its terms says "this section is listed under that search". `check_search_terms()` fails the build on a line that starts like one but isn't in the exact form (it would otherwise render as visible text), and `count_words()` leaves the lines out of reading time. `user-manual.md` itself keeps the readable line.
 
@@ -1558,7 +1566,7 @@ Portion ↔ weight conversion. Phase 1: search for a food. Phase 2: shows the fo
 
 #### `food_cache.html`
 
-Browsable/searchable table of all cached foods. Columns: FDC ID, name, data type, brand, AA data flag, GI annotation, DIAAS, notes. The DIAAS column shows your saved annotation (marked ★) when one exists, otherwise the keyword-matched reference-table value (see "Per-food DIAAS via annotations" above) for foods with amino acid data — blank otherwise. Each row links to `/food/{fdc_id}` and `/food/annotate/{fdc_id}`. Supports deletion, archive/restore, CSV export, and links to prune/import-CSV/db-check sub-pages.
+Browsable/searchable table of all cached foods. Columns: FDC ID, name, data type, brand, AA data flag, GI annotation, DIAAS, DCP per 100 g, notes. DIAAS and DCP are worked out from the food's own amino acids, or flagged as estimates (★ saved annotation, "est." keyword table) for a food without them — see "Per-food DIAAS via annotations" above. Each row links to `/food/{fdc_id}` and `/food/annotate/{fdc_id}`. Supports deletion, archive/restore, CSV export, and links to prune/import-CSV/db-check sub-pages.
 
 #### `food_custom_profiles.html`
 
@@ -1570,7 +1578,7 @@ Two-mode template. In list mode: browsable/searchable table of cached foods show
 
 #### `pantry.html`
 
-Table of pantry items. Columns match `food_cache.html`: food name, FDC ID link (if available), data type, AA data flag, GI annotation, DIAAS (same saved-annotation-or-reference-table logic, ★ marks a saved value), notes, added date. Add-by-name form at top. Per-row remove button.
+Table of pantry items. Columns match `food_cache.html`: food name, FDC ID link (if available), data type, AA data flag, GI annotation, DIAAS and DCP per 100 g (same `food_protein.py` logic and flags), notes, added date. Add-by-name form at top. Per-row remove button. **Recipes on hand** (`recipes.on_hand`) is always shown, even empty: an "Add a recipe" picker (`POST /pantry/recipes/add`), each recipe's serving (size text and grams from `recipe_serving_grams()`) and saved per-serving DCP, and a warning listing any with no serving weight, linked to Edit Recipe's `#total_weight`. The same warning shows on the recipe page under In My Pantry, as "⚠ weight" beside the Recipes list's "Add to pantry" / "✓ In pantry" row button (the first of each row's buttons; the list has no Pantry column, whose header scrolled away), and in the JSON reply of `POST /recipe/{id}/on-hand` (`on_hand`, `warning`, `fix_url`), which base.html's js-row-pantry script uses to flip that button and show the warning beside it.
 
 #### `meals.html`
 
@@ -1800,6 +1808,7 @@ The `drive.file` scope means the script can see only files it created itself —
 | `~/.local/share/numa/prefs.json` | Web preferences: dietary preference (`diet_pref`), remembered sorts, column choices, show-archived toggles, dismissed notices, data-check state, GI opt-out |
 | `~/.local/share/numa/gi_data_local.json` | The user's own 2021 GI table, built from Settings (never shipped — licence) |
 | `~/.local/share/numa/manual/` | A downloaded newer User Manual (manual_update.py), served instead of the built-in one when its stamp is newer |
+| `~/.local/share/numa/starter/` | A downloaded newer starter set (starter_update.py), the active one while it verifies and its stamp is newer than the built-in set's |
 | `~/.local/share/numa/demo_data.json`, `demo_data_seed_attempted`, `starter_versions.json` | Starter-data markers: what was loaded, whether first-run seeding was tried, which starter set each version shipped |
 | `~/.config/numa/config.json` | USDA API key, search result depth (`search_boost_page_size`) |
 | `~/.config/numa/profiles/`, `active_profile.txt` | Named user profiles (age, sex, weight, height, activity level, targets) and which one is active; a pre-profiles `profile.json` is migrated and kept as `profile.json.bak` |
@@ -1810,7 +1819,7 @@ Paths shown are Linux; `platform_utils.py` maps them to `%LOCALAPPDATA%\numa` (d
 
 ## Test Suite
 
-**2,803 tests**, all passing (2,739 in the default run plus 64 browser-level end-to-end tests, which are excluded from it — see "Browser-level end-to-end tests" below).
+**2,850 tests**, all passing (2,786 in the default run plus 64 browser-level end-to-end tests, which are excluded from it — see "Browser-level end-to-end tests" below).
 
 `tests/test_packaging_spec.py` keeps the file table below honest (every test file has a row, no row for a deleted file). It does not check the count above — update that by hand at each monthly check (`pytest --collect-only -q` for the default run, `-m e2e` for the browser tests).
 
@@ -1834,6 +1843,7 @@ Run with: `pytest` (uses `pytest.ini` which sets `testpaths = tests` and `python
 | `tests/test_recipe_edit_effects.py` | `numa_app/services/recipe_edit_effects.py` and its Edit page routes: the offer after an add, remove or amount change (shown once), one report covering every change since the last, appending within a session and replacing the file at a new session's first report, remembered nutrient choice, the 5% filter, the Show button's HTML, the food-details panel |
 | `tests/test_recipe_csv.py` | `numa_app/services/recipe_csv.py`: recipe CSV export/import, sub-recipe closure collection, two-pass dedup-and-create import |
 | `tests/test_meal_item_views.py` | `numa_app/services/meal_item_views.py`: Foods view (recipes broken down, sub-recipes scaled, one food combined with its sources), Foods & recipes view (separately logged ingredients gathered under their recipe), sorting; the meal page's View selector, remembered choice and fallback; each row's removable item ids, Edit and Undo on the "Added" line, Edit and remove in every view, and the remove-items and scale-items routes (meal-scoped) |
+| `tests/test_food_protein.py` | `numa_app/services/food_protein.py`: DIAAS/DCP per 100 g from the food's own amino acids (matching a meal), a saved estimate ignored then; otherwise saved estimate, then keyword table; DIAAS over 1 counts as 1 for DCP; supplements and unknown foods get nothing |
 | `tests/test_protein_per_meal.py` | `numa_app/services/protein_per_meal.py`: per-meal amount by age/weight (adult g/kg, 65+ PROT-AGE, no-profile general), DCP preferred over raw protein, a large meal never flagged; meal page line and day page per-meal table |
 | `tests/test_gl_swaps.py` | `top_contributors.rank_contributors_by_gl()` (sums to the meal GL, merges a food reached twice, names no-GI foods, coverage) and `numa_app/services/gl_swaps.py` (shared-name-words ordering, carbohydrate-similarity and minimum-GI-drop filters, archived foods excluded); meal and recipe pages' "rank by glycemic load" view, swap links that open a working What-if (this meal and last 30 days; recipe); the swap notes' count of foods with a GI and link to Foods → 9's no-GI list; `data_quality.missing_gi_in_use()` and its "not needed" (GI "don't prompt me") save; `data_quality.gi_not_needed()` and the section's "Also list foods for which the GI is marked 'not needed'" button (retitled section, remembered, undo by unticking); impaired-tolerance GI values marked on the food, Annotate and meal pages and in swaps; Compare's glycemic table (GI, GL per 100 g, lowest complete GL highlighted, "≥" with coverage for a recipe missing a GI); Recent Days' Day GL column; links from every impaired-tolerance mark to `#gi-impaired`; the daily GL target (Settings save keeps the active profile's name; day page line, Recent Days colour, trend days-over, blank turns it off; Settings' "Help me choose" panel and its manual link) |
 | `tests/test_glycemic_load.py` | `numa_app/services/glycemic_load.py`: food/recipe line items, recipe GL worked out live through sub-recipes (cycles, deleted sub-recipes), partial totals with gaps and their reasons (no GI / "don't prompt" / no data), the 1 g negligible-carbohydrate floor, impaired-tolerance GI values named (`impaired`), carbohydrate coverage (`coverage_pct`, summed by `combine_gl()`), daily GL target suggestions (`gl_target_options()`), `gl_for_leaves()` matching `gl_for_items()`, available carbohydrate by source (`available_carbs_100g()`), the estimated mixture GI (weighting, 10 g floor, coverage, band closeness, day combination) and uncooked recipe ingredients (`looks_uncooked()`, `recipes.gi_as_eaten`, per-recipe scope), serving-vs-day band boundaries, day totals and multi-day averaging; multi-item accumulation, items after each blocker kind, and `meal_line_items()` shape (from the 2026-09-30 mutation run) |
@@ -1889,6 +1899,7 @@ Run with: `pytest` (uses `pytest.ini` which sets `testpaths = tests` and `python
 | `tests/test_update_check.py` | `numa_app/services/update_check.py`: the GitHub latest-release check behind the home-page update banner, including its offline silence and the release's starter-manifest fetch |
 | `tests/test_create_release_manifest.py` | `scripts/create_release.py`: the starter-set manifest it writes and uploads, under the asset name `update_check.py` fetches; the real manual's release notes are just the SUMMARY and the pointer line |
 | `tests/test_self_update.py` | `numa_app/services/self_update.py`: `perform_update()` self-replacing the packaged Linux binary, and `is_available()` gating it to a packaged install |
+| `tests/test_starter_update.py` | Starter sets published on their own: `starter_update.py`'s signed download, `demo_data.validate_starter_set()`, `write_starter_file()`'s stamp keeping, `activate_best_set()`, the home banner and `/starter-update-now`, and `publish_starter_data.py`'s signing |
 | `tests/test_manual_update.py` | `numa_app/services/manual_update.py`: Ed25519-verified manual downloads, stamp comparison, and refusal of anything that fails verification |
 | `tests/test_manual_format.py` | `user-manual.md`'s own structure: changelog entry format, hidden Scope blocks, heading conventions |
 | `tests/test_manual_search_js.py` | The manual search box's **Match case** / **Whole words only** checkboxes: runs `build_manual.JS`'s `wordRegex()` under Node with stubbed checkboxes (skipped when Node is absent) |
@@ -1983,6 +1994,16 @@ Both scripts call `db.init_db()` first so these columns exist in the curator's d
 - **The curator sees none of this:** from source (`backend._is_curator()`), `pending_changes(conn, silent=True)` → `record_version_changes(silent=True)` records the bundled set as seen and drops pending changes. The curator's set is exported from their own database, so its "improved" items are older copies of their live originals.
 
 Tests redirect `starter_versions.json` via the autouse `use_test_starter_versions` fixture in `tests/conftest.py`, since every home and Settings page load writes it.
+
+### Publishing the starter set on its own
+
+Added 2026-11-29. New starter foods and recipes can reach users without a program release, the same way the manual does (Web app section → Manual updates), and with the same signing key.
+
+- **`starter_data.json` carries `"format"` and `"stamp"`.** `format` (`demo_data.STARTER_FORMAT`, now 1) is the file layout; raise it whenever the file gains something an older NuMa would misread, so older programs refuse that set instead of misloading it. `stamp` ("YYYY-MM-DD:HHMM") is when the content last changed: `demo_data.write_starter_file()`, used by both `export_starter_data.py` and `refresh_starter_data.py`, keeps the old stamp when nothing else changed, so `make starter-data`'s "did it change?" check still works.
+- **Publishing:** commit the exported file, then `make upload-starter` (`scripts/publish_starter_data.py`; `DRY=1` checks and signs only). It refuses an uncommitted file, a set failing `demo_data.validate_starter_set()`, or failing `tests/test_demo_data.py` (the shipped-file tests: empty pantry, no 2021 GI values, no data problems after loading). It uploads `starter_data.json`, `starter-manifest.json` (stamp, `starter_format`, SHA-256, size, and `items`, the `starter_manifest()` summary) and its `.sig` to the rolling `starter-latest` prerelease.
+- **In the program:** `starter_update.check_for_update()` reads only the signed manifest. Home shows NEW STARTER FOODS AVAILABLE when the set is newer than the active one, of a format this program reads, not dismissed (`starter_update_dismissed_stamp`), no program update is waiting, and `preview_changes()` finds something relevant to this user. `POST /starter-update-now` downloads, verifies, runs `validate_starter_set()` (a nutrient key this program doesn't know counts as "needs a newer NuMa"), writes `<data dir>/starter/`, and calls `demo_data.activate_best_set()`.
+- **Which set is active:** `activate_best_set()` (run at import and after an install) makes `DEMO_FOODS`/`DEMO_PANTRY`/`DEMO_RECIPES` the downloaded set when it re-verifies, passes the content check, and its stamp is newer than `BUNDLED`'s; otherwise the built-in set. `demo_data.ACTIVE` says which (Settings → 12 shows it). Every caller reads the lists as `demo_data.DEMO_FOODS`, never `from demo_data import DEMO_FOODS`, so the swap needs no restart; keep it that way. From that point everything is the existing machinery: `record_version_changes()` sees a changed set and the NEW STARTER ITEMS notice and Settings → 12 list its new and improved items for the user to choose.
+- **Never from source:** `_downloads_allowed()` is true only in the packaged program, so the curator, the export/refresh scripts, `create_release.py`'s manifest and the test suite always use the built-in file. Tests that need a download switch it with monkeypatch; `tests/conftest.py` redirects `starter_update.installed_dir()` and stubs `_fetch`.
 
 ### Database-upgrade smoke test before a release
 

@@ -2475,8 +2475,21 @@
       fetch(form.action, { method: 'POST', headers: { 'X-Numa-Ajax': '1' }, body: new FormData(form) })
         .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
         .then(function (data) {
-          if (!data.ok) form.submit();
-          else if (form.hasAttribute('data-reload')) location.reload();
+          if (!data.ok) { form.submit(); return; }
+          // A warning about what was just saved (a recipe put in My Pantry
+          // with no serving weight): a link beside the box, to fix it.
+          var cell = form.parentNode;
+          var old = cell && cell.querySelector('.js-row-warning');
+          if (old) old.remove();
+          if (data.warning && cell) {
+            var a = document.createElement('a');
+            a.className = 'js-row-warning text-warning small';
+            a.href = data.fix_url || '#';
+            a.title = data.warning + ' Click to fix.';
+            a.textContent = '\u26A0 weight';
+            cell.appendChild(a);
+          }
+          if (form.hasAttribute('data-reload')) location.reload();
         })
         .catch(function () { form.submit(); });
     });
@@ -2485,6 +2498,32 @@
       handleRowForm(form, function () {
         var row = form.closest('tr') || form.closest('[data-row]');
         if (row) row.remove();
+      });
+    });
+
+    // The Recipes list's "Add to pantry" / "In pantry" button (recipes.html):
+    // saved in place, then the button flips; a recipe put in the pantry with
+    // no serving weight gets a "⚠ weight" link beside it, to fix that.
+    document.querySelectorAll('form.js-row-pantry').forEach(function (form) {
+      handleRowForm(form, function (data) {
+        var on = !!data.on_hand;
+        form.elements.on_hand.value = on ? '' : '1';
+        var btn = form.querySelector('button[type=submit]');
+        btn.className = 'btn btn-sm ' + (on ? 'btn-success' : 'btn-outline-secondary');
+        btn.textContent = on ? '\u2713 In pantry' : 'Add to pantry';
+        btn.title = on
+          ? 'In My Pantry: a batch is made and on hand. Click to take it out'
+          : 'Put in My Pantry once a batch is made: complement suggestions then offer it as something you have';
+        var old = form.nextElementSibling;
+        if (old && old.classList.contains('js-row-warning')) old.remove();
+        if (data.warning) {
+          var a = document.createElement('a');
+          a.className = 'js-row-warning text-warning small me-1';
+          a.href = data.fix_url || '#';
+          a.title = data.warning + ' Click to fix.';
+          a.textContent = '\u26A0 weight';
+          form.insertAdjacentElement('afterend', a);
+        }
       });
     });
 

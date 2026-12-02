@@ -196,7 +196,8 @@ def main() -> int:
                 recipe.update(new_recipe)
                 updated_recipes += 1
 
-    STARTER_DATA_FILE.write_text(json.dumps(data, indent=2) + "\n")
+    # Restamps the file only if something actually changed.
+    _demo_data.write_starter_file(STARTER_DATA_FILE, data)
     try:
         display_path = STARTER_DATA_FILE.relative_to(REPO_ROOT)
     except ValueError:

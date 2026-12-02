@@ -142,6 +142,12 @@
       <small class="muted">(a batch is made and on hand, so complement suggestions offer it as something you have; untick when it&rsquo;s used up)</small>
       {{ manual_link("pantry-recipes") }}</label>
   </div>
+  {% if pantry_no_weight %}
+  <div class="alert alert-warning py-1 px-2 mt-1 mb-0 small" role="alert">
+    <strong>This recipe has no serving weight,</strong> so NuMa can&rsquo;t say how much of it to eat as a complement, or how much protein a serving gives.
+    <a href="/recipe/{{ recipe.id }}/edit#total_weight">Set its total yield weight</a> (weigh the finished batch), or give every ingredient a weight.
+  </div>
+  {% endif %}
   <noscript><button type="submit" class="btn btn-sm btn-outline-secondary mt-1">Save the pantry setting</button></noscript>
 </form>
 {% if drink_water %}

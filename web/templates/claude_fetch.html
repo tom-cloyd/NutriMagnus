@@ -78,6 +78,12 @@ for the values each food is missing, so importing the reply fills gaps without t
 </ul>
 {% endif %}
 
+{% if selected|length > max_prompt_foods %}
+<div class="alert alert-warning py-2" id="too-many-foods">This prompt asks about {{ selected|length }} foods. A reply covering more than
+about {{ max_prompt_foods }} is usually cut off partway, or comes back with values left out. Consider going back and
+ticking {{ max_prompt_foods }} or fewer, then doing the rest in later rounds.</div>
+{% endif %}
+
 <ol>
   <li class="mb-1">Copy the prompt below (button provided).</li>
   <li class="mb-1">Go to <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a> — open a

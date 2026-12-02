@@ -54,6 +54,7 @@ from numa_app.services.food_ids import source_key as _food_ids_source_key
 from numa_app.services import rich_in as _rich_in
 from numa_app.services import diet_filter as _diet_filter
 from numa_app.services import complements as _complements
+from numa_app.services import food_protein as _food_protein
 from numa_app.services import csv_export as _csv_export
 from numa_app.services import csv_import as _csv_import
 from numa_app.services import recipe_csv as _recipe_csv
@@ -89,6 +90,7 @@ from numa_app.services.portions import _UNIT_TO_GRAMS as _PORTION_UNIT_TO_G
 from version import VERSION, RELEASE_VERSION
 from numa_app.services import update_check as _update_check
 from numa_app.services import manual_update as _manual_update
+from numa_app.services import starter_update as _starter_update
 from numa_app.services import entry_parse as _entry_parse
 from numa_app.services import self_update as _self_update
 from numa_app.services.portions import _VOLUME_TO_ML as _PORTION_VOL_TO_ML
@@ -1605,6 +1607,7 @@ def _manual_link(anchor: str, text: str = "Learn more") -> str:
     )
 
 templates.env.globals["manual_link"] = _manual_link
+templates.env.globals["max_prompt_foods"] = _claude_fetch.MAX_PROMPT_FOODS
 templates.env.globals["new_tab_notice_on"] = _new_tab_notice_on
 templates.env.globals["contrib_source_anchor"] = _contrib_source_anchor
 
@@ -2866,7 +2869,8 @@ def _gi_table_home_notice() -> dict | None:
 
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request, updated: int = 0, update_error: str = "",
-                manual_updated: int = 0, manual_update_error: str = ""):
+                manual_updated: int = 0, manual_update_error: str = "",
+                starter_updated: int = 0, starter_update_error: str = ""):
     diet_pref = _current_diet_pref()
     diet_label = _DIET_LABELS.get(diet_pref, diet_pref)
     profile = _profile.load_profile()
@@ -2911,6 +2915,18 @@ async def index(request: Request, updated: int = 0, update_error: str = "",
         _manual_update.check_for_manual_update, active_manual["stamp"], VERSION)
     if manual_update_available and _load_prefs_file().get("manual_notice_dismissed_stamp") == manual_update_available["stamp"]:
         manual_update_available = None
+    # A newer starter set published on its own (starter_update.py), offered
+    # only when it would add or improve something for this user, and not
+    # alongside a program update (which brings its own set).
+    starter_update_available = None
+    if not starter_updated and not update_available and _demo_data._downloads_allowed():
+        _published = await run_in_threadpool(
+            _starter_update.check_for_update, _demo_data.ACTIVE["stamp"], _demo_data.STARTER_FORMAT)
+        if _published and _load_prefs_file().get("starter_update_dismissed_stamp") != _published["stamp"]:
+            with _db.get_db() as conn:
+                _would = _demo_data.preview_changes(conn, _published["items"])
+            if _would:
+                starter_update_available = {**_published, "text": _demo_data.describe_changes(_would)}
     prefs = _load_prefs_file()
     home_plot_qs = prefs.get("home_nutrient_plot_qs") if prefs.get("home_nutrient_plot_enabled") else None
     # "Roll to last complete day" (see _nutrient_plot_params) truncates the
@@ -2957,6 +2973,10 @@ async def index(request: Request, updated: int = 0, update_error: str = "",
             "manual_update_available": manual_update_available,
             "manual_updated": manual_updated,
             "manual_update_error": manual_update_error,
+            "starter_update_available": starter_update_available,
+            "starter_updated": starter_updated,
+            "starter_update_error": starter_update_error,
+            "starter_active": _demo_data.ACTIVE,
             "gi_table_notice": _gi_table_home_notice(),
         }
     )
@@ -3077,6 +3097,29 @@ def profile_notice_ack_banner():
     """'Don't remind me about this again' on the home-page profile-not-set
     banner."""
     _save_prefs_file({"profile_notice_dismissed": True})
+    return RedirectResponse("/", status_code=303)
+
+
+@app.post("/starter-update-now")
+async def starter_update_now():
+    """Download, verify, and keep the newest published starter set —
+    independent of program updates; see numa_app/services/starter_update.py.
+    It becomes the active set at once; nothing in the user's foods or recipes
+    changes until they choose items in Settings → 12."""
+    from numa_app.services import demo_data as _demo_data
+    result = await run_in_threadpool(
+        _starter_update.install_update, _demo_data.ACTIVE["stamp"], _demo_data.validate_starter_set)
+    if result["ok"]:
+        _demo_data.activate_best_set()
+        return RedirectResponse("/?starter_updated=1", status_code=303)
+    return RedirectResponse(f"/?{urlencode({'starter_update_error': result['error']})}", status_code=303)
+
+
+@app.post("/starter-update/ack-banner", response_class=RedirectResponse)
+def starter_update_ack_banner(stamp: str = Form(...)):
+    """'Don't show this again' on the home-page new-starter-foods banner —
+    dismisses only that exact published set."""
+    _save_prefs_file({"starter_update_dismissed_stamp": stamp})
     return RedirectResponse("/", status_code=303)
 
 
@@ -4233,6 +4276,8 @@ _FOOD_CACHE_SORT_KEYS = {
     "id":    lambda f: _code_sort_key((_classify_food_id(f["fdc_id"]) or ("",))[0]),
     "type":  lambda f: ((f["data_type"] or "").lower(), (f["name"] or "").lower()),
     "diaas": lambda f: (f["diaas"] is None, -(f["diaas"] or 0), (f["name"] or "").lower()),
+    # Most usable protein first: finds the best protein sources.
+    "dcp":   lambda f: (f["dcp_100g"] is None, -(f["dcp_100g"] or 0), (f["name"] or "").lower()),
     "gi":    lambda f: (f["gi"] is None, -(f["gi"] or 0), (f["name"] or "").lower()),
     # Most-used first: recipes + meals using the food directly.
     "used":  lambda f: (-(f["use"]["recipes"] + f["use"]["meals"]), (f["name"] or "").lower()),
@@ -4270,10 +4315,10 @@ def _food_cache_rows(conn, rows) -> list[dict]:
         ann = annotations.get(row["fdc_id"])
         nuts = json.loads(row["nutrients_json"]) if row["nutrients_json"] else {}
         has_aa = _usda.has_confirmed_aa_data(nuts)
-        # A saved annotation always takes priority over the keyword-matched
-        # reference table (see README "Per-food DIAAS via annotations").
-        diaas_saved = ann["diaas_estimate"] if ann else None
-        diaas = diaas_saved if diaas_saved is not None else (_usda.get_diaas(row["name"]) if has_aa else None)
+        # Worked out from the food's own amino acids when it has them, as a
+        # meal would; otherwise an estimate, flagged (food_protein.py).
+        pq = _food_protein.food_protein_quality(
+            row["name"], nuts, ann["diaas_estimate"] if ann else None, conn, bool(row["is_supplement"]))
         foods.append({
             "fdc_id":         row["fdc_id"],
             "name":           row["name"],
@@ -4282,8 +4327,9 @@ def _food_cache_rows(conn, rows) -> list[dict]:
             "has_aa":         has_aa,
             "gi":             ann["gi_estimate"] if ann else None,
             "gi_source":      _ann_source(ann),
-            "diaas":          diaas,
-            "diaas_saved":    diaas_saved is not None,
+            "diaas":          pq["diaas"],
+            "dcp_100g":       pq["dcp_100g"],
+            "pq_source":      pq["source"],
             "other_missing":  _other_nutrients(nuts, row["fdc_id"], ignores, row["is_supplement"], track_water),
             "notes":          row["notes"] or "",
             "curator_notes":  row["curator_notes"] or "" if "curator_notes" in row.keys() else "",
@@ -4613,9 +4659,20 @@ def food_cache_claude_import_post(request: Request,
                                          response_text: str = Form(...),
                                          action: str = Form("preview"),
                                          overwrite: int = Form(0),
-                                         replace: int = Form(0)):
+                                         replace: int = Form(0),
+                                         assign: list[str] = Form(default=[])):
+    """`assign` ("position:fdc_id" or "position:new", the review table's
+    menus) says which food a block with no usable fdc_id belongs to — see
+    claude_fetch.resolve_missing_ids()."""
     raw_blocks, curator_text, parse_warnings = _claude_fetch.parse_response(response_text)
     valid, validate_warnings = _claude_fetch.validate_all(raw_blocks)
+    chosen = {}
+    for cell in assign:
+        pos, _, target = cell.partition(":")
+        if pos.isdigit():
+            chosen[int(pos)] = target
+    with _db.get_db() as conn:
+        _claude_fetch.resolve_missing_ids(conn, valid, chosen)
     # Bare JSON (no ```json fences) isn't a problem when food data was found
     # anyway — the page explains it plainly instead of listing it as a warning.
     unfenced = _claude_fetch.UNFENCED_NOTE in parse_warnings
@@ -4623,7 +4680,7 @@ def food_cache_claude_import_post(request: Request,
     warnings = parse_warnings + validate_warnings
 
     if action == "confirm" and valid:
-        targets = _impact_targets([f["fdc_id"] for f in valid])
+        targets = _impact_targets([f["fdc_id"] for f in valid if f["fdc_id"] is not None])
         before = _impact_snapshot(*targets)
         with _db.get_db() as conn:
             _claude_fetch.import_foods(conn, valid, curator_text, overwrite=bool(overwrite))
@@ -4640,9 +4697,13 @@ def food_cache_claude_import_post(request: Request,
     with _db.get_db() as conn:
         plans = _claude_fetch.plan_import(conn, valid)
     review_rows = []
-    for f, plan in zip(valid, plans):
+    for i, (f, plan) in enumerate(zip(valid, plans)):
         n = f["nutrients"]
         review_rows.append({
+            "pos":        i,
+            # Set only for a block with no usable fdc_id: the menu choosing its food.
+            "id_choices": f.get("id_choices"),
+            "id_choice":  f.get("id_choice"),
             "name":      f["name"],
             "fdc_id":    f["fdc_id"],
             "calories":  int(n["calories"]) if "calories" in n else None,
@@ -4660,6 +4721,7 @@ def food_cache_claude_import_post(request: Request,
         "response_text": response_text,
         "review":        review_rows,
         "any_keep":      any(r["keep"] or r["ann_keep"] for r in review_rows),
+        "any_no_id":     any(r["id_choices"] is not None for r in review_rows),
         "any_estimates": any(r["gi"] is not None or r["diaas"] is not None for r in review_rows),
         "warnings":      warnings,
         "curator_text":  curator_text,
@@ -5662,6 +5724,24 @@ def food_cache_refresh(request: Request, fdc_id: int):
     return RedirectResponse(f"/food/{fdc_id}?refreshed=1", status_code=303)
 
 
+def _pantry_recipe_rows(conn) -> list[dict]:
+    """My Pantry's Recipes on hand: each recipe with its serving (size as
+    typed, and weight in grams, or None when NuMa can't weigh a serving) and
+    its saved per-serving DCP. A recipe in the pantry needs a serving weight:
+    without it, complement suggestions can't say how much of it to eat, so
+    the page asks for one (recipes_no_weight)."""
+    rows = []
+    for r in _db.recipes_on_hand(conn):
+        full = _db.recipe_get(conn, r["id"])
+        rows.append({
+            **dict(r),
+            "serving_size": full["serving_size"] or "",
+            "serving_g":    recipe_serving_grams(r["id"], conn),
+            "dcp_g":        full["dcp_g"],
+        })
+    return rows
+
+
 @app.get("/pantry", response_class=HTMLResponse)
 def pantry_get(request: Request, added: str = "", linked: str = "",
                       link_id: int = 0, filter: str = "", sort: str | None = None,
@@ -5683,15 +5763,18 @@ def pantry_get(request: Request, added: str = "", linked: str = "",
             nuts = json.loads(cached["nutrients_json"]) if cached and cached["nutrients_json"] else {}
             has_aa = _usda.has_confirmed_aa_data(nuts)
             ann = annotations.get(r["fdc_id"])
-            diaas_saved = ann["diaas_estimate"] if ann else None
-            diaas = diaas_saved if diaas_saved is not None else (_usda.get_diaas(r["food_name"]) if has_aa else None)
+            pq = (_food_protein.food_protein_quality(
+                      cached["name"], nuts, ann["diaas_estimate"] if ann else None, conn,
+                      bool(cached["is_supplement"]))
+                  if cached else {"diaas": None, "dcp_100g": None, "source": None})
             item.update({
                 "data_type":   cached["data_type"] if cached else "",
                 "has_aa":      has_aa,
                 "gi":          ann["gi_estimate"] if ann else None,
                 "gi_source":   _ann_source(ann),
-                "diaas":       diaas,
-                "diaas_saved": diaas_saved is not None,
+                "diaas":       pq["diaas"],
+                "dcp_100g":    pq["dcp_100g"],
+                "pq_source":   pq["source"],
                 "other_missing": (_other_nutrients(nuts, r["fdc_id"], ignores, cached["is_supplement"], track_water)
                                   if cached else None),
                 "use":         usage.get(r["fdc_id"], {"recipes": 0, "meals": 0}),
@@ -5717,7 +5800,10 @@ def pantry_get(request: Request, added: str = "", linked: str = "",
 
     link_name = next((i["food_name"] for i in all_items if i["id"] == link_id), None) if link_id else None
     with _db.get_db() as conn:
-        recipes_on_hand = [dict(r) for r in _db.recipes_on_hand(conn)]
+        recipes_on_hand = _pantry_recipe_rows(conn)
+        on_hand_ids = {r["id"] for r in recipes_on_hand}
+        recipes_to_add = [{"id": r["id"], "name": r["name"], "code": f"R{r['id']}"} for r in _db.recipe_list(conn)
+                          if r["id"] not in on_hand_ids]
 
     return templates.TemplateResponse(request, "pantry.html", {
         "items": items,
@@ -5735,7 +5821,19 @@ def pantry_get(request: Request, added: str = "", linked: str = "",
         "restored": restored,
         "sort": sort,
         "recipes_on_hand": recipes_on_hand,
+        "recipes_no_weight": [r for r in recipes_on_hand if r["serving_g"] is None],
+        "recipes_to_add": recipes_to_add,
     })
+
+
+@app.post("/pantry/recipes/add", response_class=RedirectResponse)
+def pantry_add_recipe(recipe_id: int = Form(0)):
+    """My Pantry's "Add a recipe" picker: put a recipe in the pantry (a
+    batch is made). The page then asks for a serving weight if it has none."""
+    with _db.get_db() as conn:
+        if recipe_id and _db.recipe_get(conn, recipe_id):
+            _db.set_recipe_on_hand(conn, recipe_id, True)
+    return RedirectResponse("/pantry#recipes-on-hand", status_code=303)
 
 
 @app.post("/pantry/add", response_class=RedirectResponse)
@@ -9818,6 +9916,7 @@ def settings_get(request: Request, saved: str = "", recompute_retry: str = "", k
         "meal_list_nutrients_max": MAX_MEAL_LIST_NUTRIENTS,
         "oxalate_available":    oxalate_available,
         "starter_data_loaded":  demo_data_loaded,
+        "starter_active":       _demo_data.ACTIVE,
         "starter_food_count":   len(_demo_data.DEMO_FOODS),
         "starter_pantry_count": len(_demo_data.DEMO_PANTRY),
         "starter_recipe_count": len(_demo_data.DEMO_RECIPES),
@@ -9985,7 +10084,9 @@ def check_for_updates_now():
     doesn't want to wait for the periodic check's cache to refresh."""
     _update_check.clear_cache()
     _manual_update.clear_cache()
-    _save_prefs_file({"update_notice_dismissed_tag": "", "manual_notice_dismissed_stamp": ""})
+    _starter_update.clear_cache()
+    _save_prefs_file({"update_notice_dismissed_tag": "", "manual_notice_dismissed_stamp": "",
+                      "starter_update_dismissed_stamp": ""})
     return RedirectResponse("/", status_code=303)
 
 
@@ -10406,6 +10507,9 @@ def recipes_list(request: Request, q: str = "", sort: str | None = None,
             else _db.recipe_list_recent(conn, limit=200, include_archived=show_archived))]
         meal_use = _db.recipe_meal_use(conn)
         sub_users = _db.recipe_subrecipe_users(conn)
+        # A recipe in My Pantry needs a serving weight: its Pantry box asks.
+        for r in all_recipes:
+            r["pantry_no_weight"] = bool(r["on_hand"]) and recipe_serving_grams(r["id"], conn) is None
     for r in all_recipes:
         r["delete_warning"] = _recipe_delete_warning(
             r["name"], meal_use.get(r["id"]), sub_users.get(r["id"], []), archive_here=True)
@@ -11448,6 +11552,9 @@ def recipe_detail(request: Request, recipe_id: int, servings: float | None = Non
         return RedirectResponse("/recipes", status_code=303)
     with _db.get_db() as conn:
         ctx["translations"] = _db.recipe_translation_list(conn, recipe_id)
+        # In My Pantry with no serving weight: the box asks for one.
+        ctx["pantry_no_weight"] = (bool(ctx["recipe"]["on_hand"])
+                                   and recipe_serving_grams(recipe_id, conn) is None)
     # Notice after the page's own Archive/Restore button (recipe_archive's flags).
     ctx.update(just_archived=bool(archived), just_restored=bool(restored),
                still_used=bool(still_used), cooked_water_error=cooked_water_error)
@@ -12167,18 +12274,27 @@ def recipe_set_complete(request: Request, recipe_id: int, complete: str = Form("
     return RedirectResponse(_list_return(next, "/recipes"), status_code=303)
 
 
+# A recipe in My Pantry needs a serving weight (see _pantry_recipe_rows).
+_NO_SERVING_WEIGHT = ("No serving weight: NuMa can't tell how much of this recipe to suggest. "
+                      "Set its total yield weight.")
+
+
 @app.post("/recipe/{recipe_id}/on-hand", response_class=RedirectResponse)
 def recipe_set_on_hand(request: Request, recipe_id: int, on_hand: str = Form(""), next: str = Form("")):
     """Put a recipe in My Pantry (a batch is made) or take it out: the
-    recipe page's box, the Recipes list's Pantry column, My Pantry's
+    recipe page's box, the Recipes list's Add to pantry / In pantry button, My Pantry's
     search results and its Recipes on hand list. Saved in place (JSON) from a list."""
     found = False
+    no_weight = False
     with _db.get_db() as conn:
         if _db.recipe_get(conn, recipe_id):
             found = True
             _db.set_recipe_on_hand(conn, recipe_id, bool(on_hand))
+            no_weight = bool(on_hand) and recipe_serving_grams(recipe_id, conn) is None
     if _is_ajax_row_action(request):
-        return JSONResponse({"ok": found})
+        # A list's in-place box shows this beside itself (base.html).
+        return JSONResponse({"ok": found, "on_hand": bool(on_hand), "warning": _NO_SERVING_WEIGHT if no_weight else "",
+                             "fix_url": f"/recipe/{recipe_id}/edit#total_weight" if no_weight else ""})
     return RedirectResponse(_local_next(next, f"/recipe/{recipe_id}#pantry-toggle"), status_code=303)
 
 

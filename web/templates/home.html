@@ -195,7 +195,7 @@
 {% endif %}
 {% if starter_changes_text %}
 <div class="alert alert-info mt-4">
-  <strong>NEW STARTER ITEMS:</strong> This version of NuMa {{ starter_changes_text }}.
+  <strong>NEW STARTER ITEMS:</strong> NuMa's starter set has changed: it {{ starter_changes_text }}.
   Nothing in your data has been changed — you choose which ones you want in
   <a href="/settings#starter-data">Settings → 12. Starter Data</a>.
   <form method="post" action="/starter-notice/ack" class="mt-2 mb-0">
@@ -220,6 +220,31 @@
 {% endif %}
 {# A program update brings its own manual, so a separate manual-update
    banner beside it would only repeat the news. #}
+{% if starter_updated %}
+<div class="alert alert-success mt-4"><strong>Starter foods updated</strong> to the set dated {{ starter_active.stamp }}. Nothing in your foods or recipes has changed: choose what you want in <a href="/settings#starter-data">Settings → 12. Starter Data</a>.</div>
+{% endif %}
+{% if starter_update_error %}
+<div class="alert alert-warning mt-4">
+  <strong>STARTER FOODS UPDATE FAILED:</strong> {{ starter_update_error }} Nothing was changed.
+</div>
+{% endif %}
+{% if starter_update_available %}
+<div class="alert alert-info mt-4">
+  <strong>NEW STARTER FOODS AVAILABLE:</strong> a newer set of starter foods and recipes (dated {{ starter_update_available.stamp }}) {{ starter_update_available.text }}.
+  This is separate from program updates, and getting it changes nothing in your data: afterwards you choose which items you want in Settings → 12. {{ manual_link("starter-updates") }}
+  <form method="post" action="/starter-update-now" class="mt-2 mb-0">
+    <button type="submit" class="btn btn-sm btn-primary">Get the new starter foods</button>
+    <a href="{{ starter_update_available.url }}" target="_blank" rel="noopener" class="ms-2">details</a>
+  </form>
+  <form method="post" action="/starter-update/ack-banner" class="mt-2 mb-0">
+    <input type="hidden" name="stamp" value="{{ starter_update_available.stamp }}">
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" id="starter-update-dismiss-checkbox" onchange="if(this.checked) this.form.requestSubmit();">
+      <label class="form-check-label" for="starter-update-dismiss-checkbox">Don't show this again for this set.</label>
+    </div>
+  </form>
+</div>
+{% endif %}
 {% if manual_update_available and not update_available %}
 <div class="alert alert-info mt-4">
   <strong>NEW USER MANUAL AVAILABLE:</strong> version {{ manual_update_available.stamp }}

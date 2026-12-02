@@ -125,7 +125,7 @@
 {# ── Sidebar ───────────────────────────────────────────────────────────── #}
 {% block sidebar_nav %}
 <nav class="analysis-sidebar" id="analysis-sidebar" aria-label="Page sections">
-<a class="sb-page-title" href="#analysis-content">{{ meal.name }}</a>
+<a class="sb-page-title" href="#analysis-content">{{ meal.name }}{% if diaas and diaas.dcp_g is not none %} <span class="sb-page-dcp" title="Digestible complete protein in this meal so far">&mdash; {{ diaas.dcp_g }}&thinsp;g DCP</span>{% endif %}</a>
 <div class="sb-title">Contents</div>
 <ul class="sb-list">
   {% if diaas %}
@@ -740,7 +740,26 @@
     </form>
   </div>
   {% if item_view_rows is not none %}
-  <p class="muted mb-0 mt-1"><small>{% if item_view == "foods" %}Every food in this meal, recipes broken down to their foods; a food reached more than once is one row.{% else %}Each recipe kept whole, including one whose ingredients you logged separately.{% endif %} {% if item_view == "foods" %}&#x2715; removes what you logged of a food yourself; a food inside a recipe logged whole goes only with the recipe, or by changing it.{% else %}&#x2715; on a recipe logged as separate ingredients removes all of them.{% endif %} <strong>Edit</strong> on a row that stands for several logged foods changes their total amount, keeping their proportions.</small></p>
+  {# The note explains only the controls this table actually shows: in the
+     Foods view a food reached only through a recipe logged whole has no
+     Edit or ✕ ("in a recipe"), so a meal of whole recipes has none at all. #}
+  {%- set _n = namespace(own=false, repeated=false, shared=false, in_recipe=false, gathered=false) %}
+  {%- for row in item_view_rows %}
+    {%- if row.gathered %}{% set _n.gathered = true %}{% endif %}
+    {%- if item_view == "foods" %}
+      {%- if row.item_ids %}{% set _n.own = true %}{% else %}{% set _n.in_recipe = true %}{% endif %}
+      {%- if row.item_ids | length > 1 %}{% set _n.repeated = true %}{% endif %}
+      {%- if row.item_ids and row.whole_recipes %}{% set _n.shared = true %}{% endif %}
+    {%- endif %}
+  {%- endfor %}
+  <p class="muted mb-0 mt-1"><small>
+  {%- if item_view == "foods" %}Every food in this meal, with recipes broken down into their foods. A food that appears more than once is shown as one row, with its total amount.
+    {%- if _n.in_recipe %} A food marked <em>in a recipe</em> came in a recipe you logged whole, so it can&rsquo;t be changed here: change or remove the recipe instead (switch to <em>As logged</em>).{% endif %}
+    {%- if _n.shared %} Where a food came both ways, <strong>Edit</strong> and &#x2715; change only the part you logged yourself.{% endif %}
+    {%- if _n.repeated %} <strong>Edit</strong> on a food you logged more than once sets their combined amount.{% endif %}
+  {%- else %}Each recipe as one row, including one whose ingredients you logged one by one.
+    {%- if _n.gathered %} For such a recipe (marked <em>logged as separate ingredients</em>), <strong>Edit</strong> sets the ingredients&rsquo; combined amount, scaling each one to keep the recipe&rsquo;s proportions, and &#x2715; removes them all.{% endif %}
+  {%- endif %}</small></p>
   <table class="nutrient-table list-table meal-items-table mt-2">
     <thead>
       <tr>

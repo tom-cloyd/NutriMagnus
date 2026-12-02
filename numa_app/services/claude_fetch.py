@@ -26,6 +26,12 @@ ANNOTATION_KEYS = ("gi", "diaas")
 
 AA_KEYS = {k for k in VALID_NUTRIENT_KEYS if k.startswith("aa_")}
 
+# Most foods one prompt should ask about. Each food's reply block runs to
+# dozens of values, and a claude.ai reply long enough for many more gets cut
+# off or comes back with values skipped. The Food Cache's "Select all missing
+# AA data" ticks no more than this; the prompt page warns above it.
+MAX_PROMPT_FOODS = 10
+
 VALID_FDC_TYPES = {
     "Foundation", "SR Legacy", "Branded", "Survey (FNDDS)", "User Drafted", "OFF",
 }
@@ -71,13 +77,14 @@ Critical rules:
 5. For true zeros (e.g. vitamin B12 in plant foods), include the key explicitly with value 0.
 6. Source hierarchy: prefer USDA FoodData Central (cite FDC ID), then USDA SR Legacy (cite FDC ID), then peer-reviewed literature (cite paper), then estimate (flag clearly in confidence_note). Note: direct access to the USDA database is not possible — use your training data, which mirrors these sources. Where USDA has no value for a key, do a literature review for it — food-composition studies, other national food tables (e.g. UK CoFID, Australian AFCD, French CIQUAL, Canadian CNF), values for the same food prepared differently, adjusted for moisture — before deciding it is unknown. Omit a key only after that search comes up empty, and say in confidence_note which keys were left out and why.
 7. fdc_type must be exactly one of: "Foundation", "SR Legacy", "Branded", "Survey (FNDDS)", "User Drafted".
+7b. fdc_id: copy the number shown before each food's name in the Foods list below, exactly as shown, including any minus sign. Negative numbers are the app's own IDs for foods that aren't from USDA, and they are correct. Never drop, change or replace an ID, even if you know the food under a different USDA FDC ID (cite that in "source" instead). Only for a food listed as "(no FDC ID)", use null.
 8. If scaling from a non-100 g reference portion, show the calculation in confidence_note — UNLESS rule 9 applies.
 {targeted_rule}9. For a packaged/branded product where you have the manufacturer's Nutrition Facts label (per-serving values), do NOT do the per-100g arithmetic yourself. Instead replace the flat nutrient keys with:
      "serving_size_g": 28,
      "nutrition_per_serving": {{ "calories": 120, "protein_g": 3, ... }}
    NuMa converts this to per-100g automatically, which is more reliable than an LLM doing the scaling in prose. Use the same key names as above inside nutrition_per_serving.
 {annotation_rule}
-Foods ({n} total — USDA FDC IDs provided where known{list_note}):
+Foods ({n} total — each food's ID comes first; copy it into fdc_id exactly{list_note}):
 {food_list}"""
 
 _INTRO_FULL = "I need complete nutritional data for {n} food(s), formatted as JSON for direct import into a Python nutrition app."
@@ -213,7 +220,7 @@ def parse_response(text: str) -> tuple[list[dict], str | None, list[str]]:
                         if depth == 0:
                             try:
                                 obj = json.loads(text[i : j + 1])
-                                if isinstance(obj, dict) and "fdc_id" in obj:
+                                if isinstance(obj, dict) and _looks_like_food(obj):
                                     blocks.append(obj)
                                     spans.append((i, j + 1))
                             except json.JSONDecodeError:
@@ -239,6 +246,17 @@ def parse_response(text: str) -> tuple[list[dict], str | None, list[str]]:
     return blocks, curator_text, warnings
 
 
+def _looks_like_food(obj: dict) -> bool:
+    """Whether a bare JSON object in a reply is a food block, not incidental
+    JSON-looking text: it has an fdc_id, or a name and nutrient figures (a
+    block whose fdc_id Claude left out — the import review then asks which
+    food it is)."""
+    if "fdc_id" in obj:
+        return True
+    return bool(obj.get("name")) and (
+        "nutrition_per_serving" in obj or any(k in VALID_NUTRIENT_KEYS for k in obj))
+
+
 def validate_block(block: dict, idx: int) -> tuple[dict | None, list[str]]:
     """Validate and clean one food block. Returns (cleaned dict or None, warnings)."""
     warnings: list[str] = []
@@ -254,9 +272,10 @@ def validate_block(block: dict, idx: int) -> tuple[dict | None, list[str]]:
             fdc_id = int(fdc_id)
         except ValueError:
             fdc_id = None
-    if not isinstance(fdc_id, int):
-        warnings.append(f"Block {idx} ({name!r}): missing/invalid 'fdc_id' — skipped.")
-        return None, warnings
+    if not isinstance(fdc_id, int) or isinstance(fdc_id, bool):
+        # Kept, not skipped: resolve_missing_ids() finds the food it most
+        # likely belongs to, and the review table lets the user choose.
+        fdc_id = None
 
     fdc_type = block.get("fdc_type", "User Drafted")
     if fdc_type not in VALID_FDC_TYPES:
@@ -348,6 +367,85 @@ def validate_all(raw_blocks: list[dict]) -> tuple[list[dict], list[str]]:
     return valid, warnings
 
 
+# Words too general to tell one food from another ("Beans, kidney, boiled"
+# and "Beans, pinto, boiled" share "beans" and "boiled" but are different
+# foods; "boiled" says nothing about which). Ignored when matching a reply's
+# food name to the cache.
+_GENERIC_WORDS = {
+    "raw", "cooked", "boiled", "drained", "without", "with", "salt", "and",
+    "the", "for", "from", "mature", "seeds", "seed", "dry", "dried", "fresh",
+    "soaked", "canned", "frozen", "whole", "plain", "unsalted", "salted",
+    "added", "prepared", "ready", "eat", "style", "type", "kind", "made",
+    "home", "homemade", "generic", "average", "unenriched", "enriched",
+}
+
+
+def _name_words(name: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z]+", _strip_starter_marker(name).lower())
+            if len(w) >= 3 and w not in _GENERIC_WORDS}
+
+
+def id_candidates(conn, name: str, limit: int = 5) -> list[dict]:
+    """Cached foods a reply's food block (one with no usable fdc_id) most
+    likely belongs to, best first: {"fdc_id", "name", "exact", "score"}.
+
+    A food qualifies when at least half its distinctive words (_name_words)
+    are in the reply's name; "score" is that share. An exact name match
+    (ignoring case and the starter marker) comes first, then by score, then
+    custom foods (the usual target: an empty food made to be filled in),
+    then foods with the fewest values."""
+    want_name = _strip_starter_marker(name).strip().lower()
+    want = _name_words(name)
+    rows = conn.execute(
+        "SELECT fdc_id, name, user_drafted, nutrients_json FROM foods "
+        "WHERE COALESCE(archived, 0) = 0").fetchall()
+    found = []
+    for r in rows:
+        exact = _strip_starter_marker(r["name"]).strip().lower() == want_name
+        have = _name_words(r["name"])
+        score = len(have & want) / len(have) if have else 0.0
+        if not exact and score < 0.5:
+            continue
+        n_values = len(json.loads(r["nutrients_json"])) if r["nutrients_json"] else 0
+        found.append(((not exact, -score, not r["user_drafted"], n_values, r["name"]),
+                      {"fdc_id": r["fdc_id"], "name": r["name"],
+                       "exact": exact, "score": score}))
+    found.sort(key=lambda x: x[0])
+    return [c for _, c in found[:limit]]
+
+
+def resolve_missing_ids(conn, valid: list[dict], assign: dict[int, str] | None = None) -> None:
+    """Give each validated food that has no fdc_id (Claude left it out or
+    garbled it) a target, in place.
+
+    Sets f["id_choices"] (id_candidates()) and f["id_choice"]: a cached
+    food's fdc_id, or "new" (import it as a new custom food). `assign`
+    (position in `valid` -> "new" or an fdc_id, the review table's
+    choices) wins when it names "new" or one of the candidates; otherwise
+    the default is an exact name match, else a candidate all of whose
+    distinctive words are in the reply's name, else "new". f["fdc_id"] is
+    set to the chosen food, or left None for "new" (import_foods() then
+    creates it)."""
+    assign = assign or {}
+    for i, f in enumerate(valid):
+        if f["fdc_id"] is not None:
+            continue
+        choices = id_candidates(conn, f["name"])
+        ids = {c["fdc_id"] for c in choices}
+        picked = assign.get(i)
+        if picked == "new":
+            choice = "new"
+        elif picked is not None and picked.lstrip("-").isdigit() and int(picked) in ids:
+            choice = int(picked)
+        elif choices and (choices[0]["exact"] or choices[0]["score"] >= 1.0):
+            choice = choices[0]["fdc_id"]
+        else:
+            choice = "new"
+        f["id_choices"] = choices
+        f["id_choice"] = choice
+        f["fdc_id"] = None if choice == "new" else choice
+
+
 def build_notes(food: dict) -> str | None:
     """Build the source/confidence notes string stored with an imported food."""
     parts = []
@@ -367,7 +465,7 @@ def plan_import(conn, valid: list[dict], overwrite: bool = False) -> list[dict]:
     from .data_completeness import is_blank
     plans = []
     for f in valid:
-        row = _db.get_cached_food(conn, f["fdc_id"])
+        row = _db.get_cached_food(conn, f["fdc_id"]) if f["fdc_id"] is not None else None
         ann_add, ann_keep = _annotation_plan(conn, f, overwrite)
         if row is None:
             plans.append({"existing": False, "add": list(f["nutrients"]), "keep": [],
@@ -386,7 +484,7 @@ def _annotation_plan(conn, food: dict, overwrite: bool) -> tuple[list[str], list
     which the food's saved annotation already has a different value for
     ("keep" — left alone unless overwrite=True)."""
     import db as _db
-    ann = _db.get_food_annotation(conn, food["fdc_id"])
+    ann = _db.get_food_annotation(conn, food["fdc_id"]) if food["fdc_id"] is not None else None
     add, keep = [], []
     for key, col in (("gi", "gi_estimate"), ("diaas", "diaas_estimate")):
         if food.get(key) is None:
@@ -407,9 +505,23 @@ def import_foods(conn, valid: list[dict], curator_text: str | None,
     A food not yet cached is stored whole. A food already cached only gains
     the values it was missing (overwrite=True replaces existing values too);
     its name, type, portions, and everything else stay as they are — a reply
-    is a fill-in, not a replacement record."""
+    is a fill-in, not a replacement record.
+
+    A food with no fdc_id (resolve_missing_ids() chose "new") becomes a new
+    custom food; its new id is written back into the dict, so the caller
+    can follow it up (DCP cascade)."""
     import db as _db
     for f in valid:
+        if f["fdc_id"] is None:
+            f["fdc_id"] = _db.next_user_drafted_fdc_id(conn)
+            _db.cache_food(
+                conn, fdc_id=f["fdc_id"], name=f["name"], data_type="User Drafted",
+                brand=None, serving_size=None, serving_unit=None,
+                nutrients=f["nutrients"], portions=[], user_drafted=True,
+                notes=build_notes(f), curator_notes=curator_text,
+            )
+            _import_annotations(conn, f, overwrite)
+            continue
         if _db.get_cached_food(conn, f["fdc_id"]) is not None:
             _db.merge_user_supplied_nutrients(
                 conn, f["fdc_id"], f["nutrients"], overwrite=overwrite,

@@ -48,10 +48,23 @@ if getattr(sys, "frozen", False):
     _STARTER_DATA_FILE = pathlib.Path(sys._MEIPASS) / "numa_app" / "services" / "starter_data.json"
 else:
     _STARTER_DATA_FILE = pathlib.Path(__file__).parent / "starter_data.json"
-_starter = json.loads(_STARTER_DATA_FILE.read_text())
-DEMO_FOODS: list[dict] = _starter["foods"]
-DEMO_PANTRY: list[str] = _starter["pantry"]
-DEMO_RECIPES: list[dict] = _starter["recipes"]
+# The starter set built into this program. A newer one published on its own
+# (starter_update.py) may replace it as the active set: DEMO_FOODS /
+# DEMO_PANTRY / DEMO_RECIPES below always hold the active set (see
+# activate_best_set() at the end of this module), and everyone reads them as
+# demo_data.DEMO_FOODS, so swapping the set needs no restart.
+BUNDLED: dict = json.loads(_STARTER_DATA_FILE.read_text())
+DEMO_FOODS: list[dict] = BUNDLED["foods"]
+DEMO_PANTRY: list[str] = BUNDLED["pantry"]
+DEMO_RECIPES: list[dict] = BUNDLED["recipes"]
+# Which set is active: {'source': 'built-in'|'downloaded', 'stamp'}.
+ACTIVE: dict = {"source": "built-in", "stamp": BUNDLED.get("stamp")}
+
+# The starter_data.json layout this program reads. Raise it when the file
+# gains something an older NuMa would misread, so an older NuMa refuses a
+# separately published set it can't use (validate_starter_set()).
+STARTER_FORMAT = 1
+_STAMP_RE = re.compile(r"^\d{4}-\d{2}-\d{2}:\d{4}$")
 
 
 # ── Glycemic index values in starter foods ────────────────────────────────
@@ -1165,3 +1178,148 @@ def describe_changes(changes: dict) -> str:
     if improved:
         parts.append("has improved versions of " + " and ".join(improved) + " you already have")
     return ", and ".join(parts)
+
+
+# ── Which starter set is active: built-in, or a newer downloaded one ──────
+# A starter set can be published on its own, between program releases
+# (scripts/publish_starter_data.py, starter_update.py). Everything above reads
+# the active set through DEMO_FOODS / DEMO_PANTRY / DEMO_RECIPES, so the
+# per-version change tracking (record_version_changes) treats a downloaded set
+# exactly like one a program update brought: its new and improved items are
+# listed for the user to choose from, and nothing changes on its own.
+
+def validate_starter_set(data) -> tuple[str, str] | None:
+    """None if `data` is a starter set this program can load, else
+    (code, plain-language detail): code "newer" when it needs a newer NuMa
+    (a later file format, or a nutrient this NuMa doesn't know), "invalid"
+    otherwise. Checked on a downloaded set before it is kept and every time
+    it is made active, and by scripts/publish_starter_data.py before
+    publishing — including the rules the shipped-file tests enforce: an
+    empty pantry and only GI values NuMa may share."""
+    import usda as _usda
+
+    def num(v) -> bool:
+        return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+    if not isinstance(data, dict):
+        return ("invalid", "not a starter set")
+    fmt = data.get("format")
+    if not isinstance(fmt, int) or isinstance(fmt, bool) or fmt < 1:
+        return ("invalid", "no file format number")
+    if fmt > STARTER_FORMAT:
+        return ("newer", f"file format {fmt}")
+    if not _STAMP_RE.match(str(data.get("stamp", ""))):
+        return ("invalid", "no date stamp")
+    foods, pantry, recipes = data.get("foods"), data.get("pantry"), data.get("recipes")
+    if not isinstance(foods, list) or not isinstance(recipes, list) or not foods:
+        return ("invalid", "no foods or recipes list")
+    if pantry != []:
+        return ("invalid", "the pantry isn't empty")
+    known = {v[0] for v in _usda.NUTRIENT_MAP.values()}
+    names: set[str] = set()
+    ids: set[int] = set()
+    for f in foods:
+        if not (isinstance(f, dict) and isinstance(f.get("fdc_id"), int) and isinstance(f.get("name"), str)
+                and isinstance(f.get("data_type"), str) and isinstance(f.get("nutrients"), dict)
+                and isinstance(f.get("portions") or [], list)):
+            return ("invalid", "a food is missing its id, name, type or nutrients")
+        if f["name"] in names or f["fdc_id"] in ids:
+            return ("invalid", f"two foods share the name or id of {f['name']!r}")
+        names.add(f["name"])
+        ids.add(f["fdc_id"])
+        unknown = set(f["nutrients"]) - known
+        if unknown:
+            return ("newer", f"nutrient {sorted(unknown)[0]!r}")
+        if not all(v is None or num(v) for v in f["nutrients"].values()):
+            return ("invalid", f"a nutrient value of {f['name']!r} isn't a number")
+        if not all(isinstance(p, dict) and isinstance(p.get("description"), str) and num(p.get("gram_weight"))
+                   for p in f["portions"] or []):
+            return ("invalid", f"a portion of {f['name']!r} is malformed")
+        if not isinstance(f.get("ignores", []), list):
+            return ("invalid", f"the data-check choices of {f['name']!r} are malformed")
+        gi = f.get("gi")
+        if gi is not None:
+            if not (isinstance(gi, dict) and num(gi.get("estimate"))
+                    and shippable_gi({"gi_estimate": gi["estimate"], "gi_source": gi.get("source")})):
+                return ("invalid", f"{f['name']!r} carries a GI value NuMa may not share")
+    recipe_names: set[str] = set()
+    for r in recipes:
+        if not (isinstance(r, dict) and isinstance(r.get("name"), str) and isinstance(r.get("ingredients"), list)
+                and num(r.get("servings")) and isinstance(r.get("description", ""), str)
+                and isinstance(r.get("instructions", ""), str)):
+            return ("invalid", "a recipe is missing its name, servings or ingredients")
+        if r["name"] in recipe_names:
+            return ("invalid", f"two recipes are both named {r['name']!r}")
+        for entry in r["ingredients"]:
+            if not (isinstance(entry, list) and len(entry) in (3, 4) and isinstance(entry[0], str)
+                    and (entry[1] is None or num(entry[1])) and isinstance(entry[2], str)):
+                return ("invalid", f"an ingredient of {r['name']!r} is malformed")
+            name, _amount, _unit, kind = _ingredient_parts(entry)
+            if kind == "recipe":
+                if name not in recipe_names:
+                    return ("invalid", f"{r['name']!r} uses a recipe listed after it, or missing")
+            elif kind != "food" or name not in names:
+                return ("invalid", f"{r['name']!r} uses a food that isn't in the set")
+        if not isinstance(r.get("kept", []), list):
+            return ("invalid", f"the kept amounts of {r['name']!r} are malformed")
+        recipe_names.add(r["name"])
+    return None
+
+
+def _now_stamp() -> str:
+    import datetime
+    return datetime.datetime.now().strftime("%Y-%m-%d:%H%M")
+
+
+def write_starter_file(path: pathlib.Path, data: dict) -> None:
+    """Write a starter_data.json (scripts/export_starter_data.py and
+    refresh_starter_data.py), adding the current file format and a date
+    stamp. The stamp says when the set's content last changed, so it is kept
+    when the content is the same as the file already there: re-exporting an
+    unchanged set leaves the file byte-for-byte unchanged, which `make
+    starter-data` relies on."""
+    content = {k: v for k, v in data.items() if k not in ("format", "stamp")}
+    stamp = None
+    try:
+        old = json.loads(path.read_text())
+        if {k: v for k, v in old.items() if k not in ("format", "stamp")} == content:
+            stamp = old.get("stamp")
+    except (OSError, ValueError, AttributeError):
+        pass
+    out = {"format": STARTER_FORMAT, "stamp": stamp or _now_stamp(), **content}
+    path.write_text(json.dumps(out, indent=2) + "\n")
+
+
+def _downloads_allowed() -> bool:
+    """A downloaded starter set is used only by the packaged program. From
+    source (the curator, see backend._is_curator) the set is always the one
+    exported from the curator's own database. A function so tests can switch
+    it."""
+    return bool(getattr(sys, "frozen", False))
+
+
+def activate_best_set() -> dict:
+    """Make the newest usable starter set the active one: a downloaded set
+    (starter_update.load_installed()) if it verifies, passes
+    validate_starter_set(), and is newer than the built-in set; otherwise the
+    built-in set. Returns ACTIVE. Safe to call any time; the next page load's
+    record_version_changes() notices the switch."""
+    global DEMO_FOODS, DEMO_PANTRY, DEMO_RECIPES, ACTIVE
+    chosen, active = BUNDLED, {"source": "built-in", "stamp": BUNDLED.get("stamp")}
+    if _downloads_allowed():
+        from numa_app.services import starter_update as _starter_update
+        installed = _starter_update.load_installed()
+        if installed:
+            data, manifest = installed
+            try:
+                usable = validate_starter_set(data) is None
+            except Exception:
+                usable = False
+            if usable and manifest["stamp"] > (BUNDLED.get("stamp") or ""):
+                chosen, active = data, {"source": "downloaded", "stamp": manifest["stamp"]}
+    DEMO_FOODS, DEMO_PANTRY, DEMO_RECIPES = chosen["foods"], chosen["pantry"], chosen["recipes"]
+    ACTIVE = active
+    return ACTIVE
+
+
+activate_best_set()

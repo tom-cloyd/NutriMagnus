@@ -179,6 +179,9 @@ def use_test_prefs(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> N
     # in place of the one they set up.
     from numa_app.services import manual_update as _manual_update
     monkeypatch.setattr(_manual_update, "installed_dir", lambda: tmp_path / "manual")
+    # Same for a downloaded starter set (starter_update.py).
+    from numa_app.services import starter_update as _starter_update
+    monkeypatch.setattr(_starter_update, "installed_dir", lambda: tmp_path / "starter")
 
 
 @pytest.fixture(autouse=True)
@@ -265,6 +268,9 @@ def no_update_check(monkeypatch: pytest.MonkeyPatch) -> None:
     from numa_app.services import manual_update as _manual_update
     monkeypatch.setattr(_manual_update, "_fetch", lambda *a, **kw: None)
     _manual_update.clear_cache()
+    from numa_app.services import starter_update as _starter_update
+    monkeypatch.setattr(_starter_update, "_fetch", lambda *a, **kw: None)
+    _starter_update.clear_cache()
     # The home page (like /manual) rebuilds a stale user-manual.html — never
     # let a test rewrite the real one in the repo.
     from numa_app.services import manual_build as _manual_build

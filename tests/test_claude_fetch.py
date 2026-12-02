@@ -25,6 +25,12 @@ class TestBuildPrompt:
         assert "123  Chicken breast" in prompt
         assert "* Chicken breast" not in prompt
 
+    def test_tells_claude_to_copy_ids_exactly_even_negative(self):
+        prompt = _cf.build_prompt([(-12, "Scarlet runner beans, cooked")])
+        assert "-12  Scarlet runner beans, cooked" in prompt
+        assert "7b. fdc_id: copy the number" in prompt
+        assert "including any minus sign" in prompt
+
     def test_strips_starter_food_marker_missing_space(self):
         prompt = _cf.build_prompt([(123, "*Chicken breast")])
         assert "123  Chicken breast" in prompt
@@ -97,6 +103,12 @@ class TestParseResponse:
         blocks, _curator, _warnings = _cf.parse_response(text)
         assert blocks == []
 
+    def test_bare_json_without_fdc_id_but_with_nutrients_is_found(self):
+        """A food block whose fdc_id Claude left out is still a food block."""
+        text = 'Here: {"name": "Scarlet runner beans", "protein_g": 7.0} — done.'
+        blocks, _curator, _warnings = _cf.parse_response(text)
+        assert [b["name"] for b in blocks] == ["Scarlet runner beans"]
+
     def test_no_json_at_all(self):
         blocks, curator_text, warnings = _cf.parse_response("Sorry, I don't have data for that food.")
         assert blocks == []
@@ -119,20 +131,21 @@ class TestValidateBlock:
         assert result is None
         assert any("missing 'name'" in w for w in warnings)
 
-    def test_missing_fdc_id_skipped(self):
-        result, warnings = _cf.validate_block({"name": "X", "protein_g": 1}, 1)
-        assert result is None
-        assert any("missing/invalid 'fdc_id'" in w for w in warnings)
+    def test_missing_fdc_id_kept_for_the_review_to_resolve(self):
+        """Not skipped: resolve_missing_ids() finds the food it belongs to."""
+        result, warnings = _cf.validate_block({"name": "X", "fdc_id": None, "protein_g": 1}, 1)
+        assert result["fdc_id"] is None
+        assert result["nutrients"] == {"protein_g": 1.0}
+        assert warnings == []
 
     def test_string_fdc_id_coerced_to_int(self):
         result, warnings = _cf.validate_block({"name": "X", "fdc_id": "171477", "protein_g": 1}, 1)
         assert result["fdc_id"] == 171477
         assert warnings == []
 
-    def test_non_numeric_string_fdc_id_skipped(self):
-        result, warnings = _cf.validate_block({"name": "X", "fdc_id": "not-a-number", "protein_g": 1}, 1)
-        assert result is None
-        assert any("missing/invalid 'fdc_id'" in w for w in warnings)
+    def test_non_numeric_string_fdc_id_treated_as_missing(self):
+        result, _ = _cf.validate_block({"name": "X", "fdc_id": "not-a-number", "protein_g": 1}, 1)
+        assert result["fdc_id"] is None
 
     def test_invalid_fdc_type_falls_back_to_user_drafted(self):
         result, warnings = _cf.validate_block(
@@ -288,3 +301,59 @@ def test_build_prompt_replace_asks_to_check_every_key_listed() -> None:
     assert "may be wrong or estimated" in text
     assert "specific missing nutrient values" not in text
     assert "provide only: aa_lysine_g" in text
+
+
+class TestResolveMissingIds:
+    """A reply block with no usable fdc_id: matched to the likeliest cached
+    food, or imported as a new custom food; the review table can override."""
+
+    def _add(self, conn, fdc_id, name, nutrients=None, drafted=True):
+        _db.cache_food(conn, fdc_id=fdc_id, name=name, data_type="User Drafted" if drafted else "SR Legacy",
+                       brand=None, serving_size=None, serving_unit=None,
+                       nutrients=nutrients or {}, user_drafted=drafted)
+
+    def _food(self, name):
+        food, _ = _cf.validate_block({"name": name, "fdc_id": None, "protein_g": 7.8}, 1)
+        return food
+
+    def test_exact_name_match_is_chosen(self):
+        with _db.get_db() as conn:
+            self._add(conn, -12, "Scarlet runner beans")
+            valid = [self._food("scarlet runner beans")]
+            _cf.resolve_missing_ids(conn, valid)
+        assert valid[0]["fdc_id"] == -12 and valid[0]["id_choice"] == -12
+
+    def test_longer_reply_name_matches_the_custom_food(self):
+        """The real case: Claude's fuller name still holds every distinctive
+        word of the food's name ("cooked" is too general to count)."""
+        with _db.get_db() as conn:
+            self._add(conn, -12, "Scarlet runner beans, cooked")
+            self._add(conn, 170, "Beans, kidney, mature seeds, cooked", {"protein_g": 8.7}, drafted=False)
+            valid = [self._food("Scarlet runner beans (Phaseolus coccineus), mature seeds, "
+                                "soaked, boiled, drained, without salt")]
+            _cf.resolve_missing_ids(conn, valid)
+        assert valid[0]["fdc_id"] == -12
+        assert [c["fdc_id"] for c in valid[0]["id_choices"]] == [-12, 170]
+
+    def test_no_match_means_a_new_custom_food(self):
+        with _db.get_db() as conn:
+            self._add(conn, -12, "Chicken breast")
+            valid = [self._food("Scarlet runner beans")]
+            _cf.resolve_missing_ids(conn, valid)
+            assert valid[0]["id_choice"] == "new" and valid[0]["fdc_id"] is None
+            _cf.import_foods(conn, valid, None)
+            new_id = valid[0]["fdc_id"]
+            row = _db.get_cached_food(conn, new_id)
+        assert _db.is_custom_food_id(new_id)
+        assert row["name"] == "Scarlet runner beans" and row["user_drafted"] == 1
+
+    def test_users_choice_wins_but_only_among_the_candidates(self):
+        with _db.get_db() as conn:
+            self._add(conn, -12, "Scarlet runner beans")
+            self._add(conn, -13, "Chicken breast")
+            valid = [self._food("Scarlet runner beans")]
+            _cf.resolve_missing_ids(conn, valid, {0: "new"})
+            assert valid[0]["id_choice"] == "new"
+            valid = [self._food("Scarlet runner beans")]
+            _cf.resolve_missing_ids(conn, valid, {0: "-13"})   # not a candidate: ignored
+        assert valid[0]["fdc_id"] == -12

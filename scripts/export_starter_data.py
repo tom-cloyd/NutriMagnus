@@ -210,9 +210,8 @@ def main() -> int:
             return 1
         seen_names[food["name"]] = food["fdc_id"]
 
-    OUTPUT.write_text(json.dumps(
-        {"foods": foods, "pantry": pantry, "recipes": recipes}, indent=2,
-    ) + "\n")
+    # Adds the file format and a date stamp, kept as is when nothing changed.
+    _demo_data.write_starter_file(OUTPUT, {"foods": foods, "pantry": pantry, "recipes": recipes})
     try:
         display_path = OUTPUT.relative_to(REPO_ROOT)
     except ValueError:

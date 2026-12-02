@@ -1006,6 +1006,7 @@ table.no-first-indent th:first-child {
 }
 
 .sb-page-title:hover { color: #1d4ed8; }
+.sb-page-dcp { font-weight: 400; white-space: nowrap; }
 
 .sb-title {
   font-size: 0.75rem;

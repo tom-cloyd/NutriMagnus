@@ -2636,6 +2636,24 @@ def test_food_cache_fetch_column_labeled_and_button_colored_when_fetchable(
     assert "compare-cb" in resp.text
 
 
+def test_claude_fetch_warns_when_too_many_foods_ticked(client: TestClient, db_conn) -> None:
+    """One prompt about many foods gets a cut-off reply: the Food Cache's
+    Select all missing AA data ticks at most MAX_PROMPT_FOODS, and the prompt
+    page warns when more were ticked by hand."""
+    import json as _json
+    from numa_app.services import claude_fetch
+    n = claude_fetch.MAX_PROMPT_FOODS
+    ids = list(range(920001, 920002 + n))
+    for fid in ids:
+        db_conn.execute("INSERT INTO foods (fdc_id, name, data_type, nutrients_json, portions_json) "
+                        "VALUES (?, ?, 'SR Legacy', ?, '[]')",
+                        (fid, f"Gap food {fid}", _json.dumps({"protein_g": 8.0})))
+    db_conn.commit()
+    assert f"var MAX_PICKS = {n};" in client.get("/food/cache").text
+    assert 'id="too-many-foods"' in client.post("/food/cache/claude-fetch", data={"fdc_id": ids}).text
+    assert 'id="too-many-foods"' not in client.post("/food/cache/claude-fetch", data={"fdc_id": ids[:n]}).text
+
+
 def test_food_cache_fetch_button_not_colored_when_nothing_fetchable(client: TestClient, cached_food) -> None:
     """cached_food alone has full AA data -- with no food missing AA data,
     the Fetch button should not be styled as an actionable primary button."""
@@ -2733,6 +2751,36 @@ def test_claude_import_confirm_saves_to_cache(client: TestClient, db_conn) -> No
     row = db_conn.execute("SELECT * FROM foods WHERE fdc_id = 171477").fetchone()
     assert row is not None
     assert row["name"] == "Chicken breast"
+
+
+def _blank_custom_food(db_conn, fdc_id: int, name: str) -> None:
+    db_conn.execute("INSERT INTO foods (fdc_id, name, data_type, nutrients_json, portions_json, user_drafted)"
+                    " VALUES (?, ?, 'User Drafted', '{}', '[]', 1)", (fdc_id, name))
+    db_conn.commit()
+
+
+_NO_ID_REPLY = ('```json\n{"name": "Scarlet runner beans (Phaseolus coccineus), boiled", "fdc_id": null,'
+                ' "fdc_type": "User Drafted", "calories": 116, "protein_g": 7.8}\n```')
+
+
+def test_claude_import_without_id_offers_the_likeliest_food(client: TestClient, db_conn) -> None:
+    _blank_custom_food(db_conn, -12, "Scarlet runner beans, cooked")
+    resp = client.post("/food/cache/claude-import", data={"response_text": _NO_ID_REPLY, "action": "preview"})
+    assert "missing/invalid" not in resp.text
+    assert "Claude left out the ID" in resp.text
+    assert '<option value="0:-12" selected>' in resp.text
+    assert '<option value="0:new">a new custom food</option>' in resp.text
+
+
+def test_claude_import_without_id_fills_the_chosen_food(client: TestClient, db_conn) -> None:
+    _blank_custom_food(db_conn, -12, "Scarlet runner beans, cooked")
+    resp = client.post("/food/cache/claude-import", follow_redirects=False,
+                       data={"response_text": _NO_ID_REPLY, "action": "confirm", "assign": "0:-12"})
+    assert resp.status_code == 303
+    row = db_conn.execute("SELECT name, nutrients_json FROM foods WHERE fdc_id = -12").fetchone()
+    assert row["name"] == "Scarlet runner beans, cooked"
+    assert json.loads(row["nutrients_json"])["protein_g"] == 7.8
+    assert db_conn.execute("SELECT COUNT(*) FROM foods").fetchone()[0] == 1
 
 
 def test_claude_import_no_json_shows_no_blocks_error_not_crash(client: TestClient) -> None:
@@ -6486,6 +6534,37 @@ def test_food_detail_dcp_summary_line_percent_matches_grams(client: TestClient, 
     assert raw_g == 31.0  # SAMPLE_NUTRIENTS protein_g at a 100 g portion
     assert 0 < dcp_g < raw_g
     assert pct == round(100 * dcp_g / raw_g)
+
+
+def test_meal_and_day_sidebar_titles_show_the_running_dcp(client: TestClient, db_conn):
+    """The Contents sidebar's page title on a meal page and its Full Day page
+    carries the DCP so far ("all day — 23.4 g DCP"), and it is the same figure
+    the Protein Summary shows."""
+    import json as _json
+    fdc_id = 999006
+    db_conn.execute(
+        "INSERT INTO foods (fdc_id, name, data_type, brand, serving_size, serving_unit, nutrients_json, portions_json) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        (fdc_id, "Chicken, broilers or fryers, breast, meat only, raw", "SR Legacy", None, 100.0, "g",
+         _json.dumps(dict(SAMPLE_NUTRIENTS)), "[]"),
+    )
+    db_conn.commit()
+    resp = client.post("/meals/create", data={"name": "all day", "meal_date": "2026-11-30"},
+                       follow_redirects=False)
+    meal_id = int(resp.headers["location"].rsplit("/", 1)[-1])
+    pattern = r'sb-page-title[^>]*>{}\s*<span class="sb-page-dcp"[^>]*>&mdash; ([\d.]+)&thinsp;g DCP</span>'
+    # No items yet: no DCP, so the title stands alone.
+    assert "sb-page-dcp" not in client.get(f"/meal/{meal_id}").text
+    client.post(f"/meal/{meal_id}/add",
+                data={"fdc_id": fdc_id, "food_name": "Chicken breast", "portion_str": "100 g"},
+                follow_redirects=False)
+    html = client.get(f"/meal/{meal_id}").text
+    m = re.search(pattern.format("all day"), html)
+    assert m is not None
+    assert f'<span class="ps-value">{m.group(1)}&thinsp;g</span>' in html
+    day = client.get(f"/meal/{meal_id}/day").text
+    m_day = re.search(pattern.format("Full Day — 2026-11-30"), day)
+    assert m_day is not None and m_day.group(1) == m.group(1)
 
 
 def test_food_detail_explains_missing_dcp_without_aa_data(client: TestClient, db_conn):
@@ -10759,7 +10838,7 @@ def test_a_pantry_note_can_be_changed_from_the_list(client: TestClient) -> None:
 
 def test_recipe_in_pantry_from_its_page_list_and_pantry(client: TestClient, db_conn) -> None:
     """A made batch of a recipe is food on hand: it can be put in My Pantry
-    from the recipe's page, the Recipes list's Pantry column and My Pantry's
+    from the recipe's page, the Recipes list's row button and My Pantry's
     search, is listed under Recipes on hand, and can be taken out again."""
     db_conn.execute("INSERT INTO recipes (name, servings) VALUES ('Protein bread', 21)")
     db_conn.commit()
@@ -10780,16 +10859,90 @@ def test_recipe_in_pantry_from_its_page_list_and_pantry(client: TestClient, db_c
     section = page.split('id="recipes-on-hand"')[1].split("</table>")[0]
     assert "Protein bread" in section and f'action="/recipe/{rid}/on-hand"' in section
 
-    # The Recipes list's Pantry box, ticked; unticking it in place clears it.
+    # The Recipes list: no Pantry column (its header scrolls away), but an
+    # "In pantry" button first in each row's buttons; it takes the recipe
+    # out in place, and the reply says so, for the button to flip.
     page = client.get("/recipes", params={"q": "protein bread"}).text
-    box = page.split(f'action="/recipe/{rid}/on-hand"')[1].split("</form>")[0]
-    assert "js-row-toggle" in page and "checked" in box
-    assert client.post(f"/recipe/{rid}/on-hand", data={},
-                       headers={"X-Numa-Ajax": "1"}).json() == {"ok": True}
+    assert ">Pantry</th>" not in page
+    actions = page.split('class="js-row-pantry"')[1].split(f'/recipe/{rid}/edit"')[0]
+    assert 'name="on_hand" value=""' in actions and "In pantry" in actions
+    data = client.post(f"/recipe/{rid}/on-hand", data={}, headers={"X-Numa-Ajax": "1"}).json()
+    assert data["ok"] is True and data["on_hand"] is False
     assert on_hand() == 0
-    assert 'id="recipes-on-hand"' not in client.get("/pantry").text
+    actions = client.get("/recipes", params={"q": "protein bread"}).text.split('class="js-row-pantry"')[1]
+    assert 'name="on_hand" value="1"' in actions.split("</form>")[0] and "Add to pantry" in actions.split("</form>")[0]
+    # The section stays, empty, so it's plain that recipes can go there.
+    section = client.get("/pantry").text.split('id="recipes-on-hand"')[1].split("{# ")[0]
+    assert "No recipes in your pantry yet" in section
     assert client.post("/recipe/999999/on-hand", data={"on_hand": "1"},
-                       headers={"X-Numa-Ajax": "1"}).json() == {"ok": False}
+                       headers={"X-Numa-Ajax": "1"}).json()["ok"] is False
+
+
+def test_pantry_recipe_picker_and_serving_weight_prompt(client: TestClient, db_conn) -> None:
+    """My Pantry's "Add a recipe" picker puts a recipe in the pantry. A
+    recipe there needs a serving weight: without one the Pantry page, the
+    recipe's page, the Recipes list and an in-place tick all ask for it,
+    linking to the total-weight box; with one, the serving and DCP show."""
+    db_conn.execute("INSERT INTO recipes (name, servings) VALUES ('Lentil soup', 4)")
+    db_conn.execute("INSERT INTO recipes (name, servings, serving_size, total_weight, total_weight_unit, dcp_g)"
+                    " VALUES ('Bean chili', 4, '1 cup', 1000, 'g', 12.5)")
+    db_conn.commit()
+    soup = db_conn.execute("SELECT id FROM recipes WHERE name = 'Lentil soup'").fetchone()["id"]
+    chili = db_conn.execute("SELECT id FROM recipes WHERE name = 'Bean chili'").fetchone()["id"]
+    fix = f'/recipe/{soup}/edit#total_weight'
+
+    picker = client.get("/pantry").text.split('id="pantry-add-recipe"')[1].split("</form>")[0]
+    assert "Lentil soup" in picker and "Bean chili" in picker
+    resp = client.post("/pantry/recipes/add", data={"recipe_id": str(soup)}, follow_redirects=False)
+    assert resp.status_code == 303 and resp.headers["location"] == "/pantry#recipes-on-hand"
+    # An in-place tick (Recipes list) warns, with the fix link.
+    data = client.post(f"/recipe/{chili}/on-hand", data={"on_hand": "1"}, headers={"X-Numa-Ajax": "1"}).json()
+    assert data == {"ok": True, "on_hand": True, "warning": "", "fix_url": ""}
+    data = client.post(f"/recipe/{soup}/on-hand", data={"on_hand": "1"}, headers={"X-Numa-Ajax": "1"}).json()
+    assert data["warning"] and data["fix_url"] == fix
+
+    page = client.get("/pantry").text
+    warn = page.split('id="recipes-no-weight"')[1].split("</div>")[0]
+    assert "1 recipe in your pantry" in warn and fix in warn and "Bean chili" not in warn
+    section = page.split('id="recipes-on-hand"')[1].split("</table>")[0]
+    assert "1 cup = 250&nbsp;g" in section and "12.5 g" in section
+    assert "pantry-add-recipe" not in page            # nothing left to add
+    assert fix in client.get(f"/recipe/{soup}").text
+    assert f'/recipe/{chili}/edit#total_weight' not in client.get(f"/recipe/{chili}").text
+    assert fix in client.get("/recipes").text
+    assert 'id="total_weight"' in client.get(f"/recipe/{soup}/edit").text
+
+
+def test_food_lists_show_diaas_and_dcp_flagging_estimates(client: TestClient, db_conn) -> None:
+    """Food Cache, My Pantry and Archived show DIAAS and DCP per 100 g:
+    worked out from the food's own amino acids (plain), else an estimate
+    flagged ★ (your saved DIAAS) or est. (reference table), with a note."""
+    from tests.conftest import SAMPLE_NUTRIENTS
+    db_conn.execute("INSERT INTO foods (fdc_id, name, data_type, nutrients_json, portions_json) "
+                    "VALUES (910001, 'Chicken test breast', 'Foundation', ?, '[]')", (json.dumps(SAMPLE_NUTRIENTS),))
+    _insert_food(db_conn, 910002, "Lentils test boiled", with_aa=False)
+    _insert_food(db_conn, 910003, "Mystery test bar", with_aa=False)
+    db_conn.execute("INSERT INTO pantry (food_name, fdc_id) VALUES ('Lentils test boiled', 910002)")
+    _db.upsert_food_annotation(db_conn, 910003, diaas_estimate=0.6)
+    db_conn.commit()
+
+    def cells(page, fid):
+        row = page.split(f'/food/{fid}"')[1].split("</tr>")[0]
+        return row
+    page = client.get("/food/cache", params={"q": "test"}).text
+    assert 'id="protein-columns-note"' in page and "DCP<br><small>per 100 g" in page
+    chicken = cells(page, 910001)
+    assert "own amino acid data" in chicken and "est." not in chicken and "&#9733;" not in chicken
+    lentils = cells(page, 910002)
+    assert '0.75&thinsp;<small><a href="#protein-columns-note" class="text-reset">est.</a></small>' in lentils and "6.8&nbsp;g" in lentils   # 9.0 g × 0.75
+    bar = cells(page, 910003)
+    assert '0.60&thinsp;<small><a href="#protein-columns-note" class="text-reset">&#9733;</a></small>' in bar and "5.4&nbsp;g" in bar      # 9.0 g × 0.6
+    # DCP sort: most usable protein first.
+    page = client.get("/food/cache", params={"q": "test", "sort": "dcp"}).text
+    assert page.index("Chicken test breast") < page.index("Lentils test boiled") < page.index("Mystery test bar")
+    # My Pantry uses the same cells.
+    pantry = client.get("/pantry").text
+    assert 'id="protein-columns-note"' in pantry and '>est.</a></small>' in pantry
 
 
 def test_pantry_search_offers_recipes_but_not_when_linking(client: TestClient, db_conn) -> None:

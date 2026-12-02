@@ -1,4 +1,4 @@
-.PHONY: help devserver build push push-release release-linux upload-manual vm-setup build-windows upload-windows release-windows release-all clean starter-data smoke-upgrade
+.PHONY: help devserver build push push-release release-linux upload-manual upload-starter vm-setup build-windows upload-windows release-windows release-all clean starter-data smoke-upgrade
 
 # Prints a usage summary of the available commands.
 help:
@@ -13,6 +13,7 @@ help:
 	@echo '   make push-release   starter-data + smoke-upgrade + push + release-linux, in that order'
 	@echo '   make release-linux  build, then create a GitHub release and upload the binary'
 	@echo '   make upload-manual  rebuild the User Manual, sign it, and publish it on its own (no program release)'
+	@echo '   make upload-starter check, sign and publish the committed starter_data.json on its own (no program release)'
 	@echo '   make vm-setup       one-time: start the Windows build VM, serve setup files for it'
 	@echo '   make build-windows  build the Windows .exe via the headless build VM (needs vm-setup once)'
 	@echo '   make upload-windows upload dist-windows/nutrimagnus.exe to the latest GitHub release'
@@ -163,6 +164,14 @@ release-all:
 # signs without uploading.
 upload-manual:
 	.venv/bin/python3 scripts/publish_manual.py $(if $(DRY),--dry-run,)
+
+# ── Publish the starter foods and recipes on their own ───────────────────────
+# Checks the committed starter_data.json (and runs its tests), signs it, and
+# uploads it to the rolling "starter-latest" release, so users get new starter
+# items without a program update. Run `make starter-data` and commit first.
+# Needs GITHUB_TOKEN. `make upload-starter DRY=1` checks and signs only.
+upload-starter:
+	.venv/bin/python3 scripts/publish_starter_data.py $(if $(DRY),--dry-run,)
 
 # ── Clean ─────────────────────────────────────────────────────────────────────
 # Note: nutrimagnus.spec is NOT removed here — it's hand-maintained and committed.

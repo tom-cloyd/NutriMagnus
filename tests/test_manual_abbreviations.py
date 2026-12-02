@@ -74,6 +74,7 @@ _NOT_ABBREVIATIONS = {
     "THIS", "YOUR", "OWN", "USE", "SEE", "ADD", "SET", "GET", "NO", "OK",
     "IN", "ON", "AT", "OF", "OR", "BY", "AS", "IT", "BE", "DO", "SO", "UP",
     "ITEMS",  # the home page's NEW STARTER ITEMS banner label
+    "FOODS",  # the home page's NEW STARTER FOODS AVAILABLE banner label
     # All-caps labels in the appendices (Part 10), checked since 2026-09-30.
     "BEFORE", "GOING", "DRIVEN", "GAPS", "WHY", "STILL", "WORKS", "VALUES",
     "WEIGHT", "UNITS", "VOLUME", "PIECE", "COUNT", "SPACE", "BARE", "NUMBER",

@@ -934,6 +934,12 @@
   </div>
   {% endif %}
 
+  {% if starter_active %}
+  <p class="mt-2 muted" id="starter-set-in-use"><small>
+    Starter set in use: {% if starter_active.source == 'downloaded' %}<strong>downloaded</strong>, dated {{ starter_active.stamp }} — newer than the one built into this program{% else %}the one built into this program{% if starter_active.stamp %}, dated {{ starter_active.stamp }}{% endif %}{% endif %}.
+    New starter foods can arrive without a program update: the Home page says so when there are some. {{ manual_link("starter-updates") }}
+  </small></p>
+  {% endif %}
   {% if not starter_data_loaded %}
   <p class="mt-2 muted"><small>
     Adds {{ starter_food_count }} starter foods — many with amino acid data{% if starter_gi_count %}, {{ starter_gi_count }} with a glycemic index value{% endif %}{% if starter_pantry_count %}, {{ starter_pantry_count }}

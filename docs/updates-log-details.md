@@ -8,6 +8,124 @@ Newest first. Entries made after a release are at the top, above the first "Rele
 
 <!-- Insert new updates below here -->
 
+#### December 1 updates
+
+**PROGRAM: RUNNING DCP TOTAL BESIDE THE MEAL'S NAME IN THE CONTENTS SIDEBAR**
+
+On a meal's page, the meal's name at the top of the Contents sidebar now shows the digestible complete protein (DCP) eaten so far, such as "all day — 78.5 g DCP", so it stays in view however far down the page you are. The Full Day page does the same for the whole day. [learn more...](#meal-detail)
+
+<!--
+
+```
+Scope: web/templates/meal.html and meal_day.html (sb-page-title gains a span.sb-page-dcp with diaas.dcp_g when it is not None), web/static/style.css (.sb-page-dcp: normal weight, no wrap). Same figure as the Protein Summary card; updates on every reload, which every add/edit/remove does. Test: test_meal_and_day_sidebar_titles_show_the_running_dcp.
+```
+
+-->
+
+#### November 30 updates
+
+**PROGRAM: RECIPES IN MY PANTRY: EASIER TO ADD, AND A SERVING WEIGHT ASKED FOR**
+
+My Pantry's Recipes on hand section used to vanish when empty, so nothing on the Pantry page showed that recipes can go there (the ways in were the recipe page's box, the Recipes list's Pantry column and the Pantry search). It is now always shown, with a "No recipes in your pantry yet" line when empty and an **Add a recipe** picker. Each recipe lists its serving (size as described, and grams) and its DCP per serving. A recipe in the pantry needs a serving weight, or complement suggestions can't say how much of it to eat: a recipe without one (no total yield weight, and not every ingredient weighed) is listed in a yellow note on the Pantry page, flagged under In My Pantry on its page, and shown as "⚠ weight" beside its pantry button on the Recipes list, appearing as soon as it's put in. Each links to the Total yield weight box on Edit Recipe. The Recipes list's Pantry column, whose header scrolled out of sight on a long list, is replaced by a button that labels itself on every row: **Add to pantry**, or **✓ In pantry** (green) once it's there, the first of the buttons at the end of each row. Clicking it saves at once and flips the button.
+
+<!--
+
+```
+Scope: web/backend.py (_pantry_recipe_rows, POST /pantry/recipes/add, recipe_set_on_hand JSON warning/fix_url, _NO_SERVING_WEIGHT, recipe_detail pantry_no_weight, recipes_list pantry_no_weight); pantry.html Recipes on hand; recipe_detail.html; recipes.html (Pantry column replaced by a js-row-pantry "Add to pantry"/"✓ In pantry" button, first in the row actions); recipe_edit.html id="total_weight"; base.html js-row-pantry flips the button from the reply's on_hand and shows data.warning; recipe_set_on_hand's JSON adds on_hand. Tests: test_web.py test_pantry_recipe_picker_and_serving_weight_prompt, test_recipe_in_pantry_from_its_page_list_and_pantry updated.
+```
+
+-->
+
+**PROGRAM: DCP PER 100 G IN THE FOOD LISTS; DIAAS FROM THE FOOD'S OWN AMINO ACIDS**
+
+Food Cache, My Pantry and Archived gain a **DCP per 100 g** column, and can be sorted by it, most first, to find the best protein sources. Their DIAAS column used to show a saved annotation or else a value matched from a reference table by the food's name, even for foods with amino acid data; on the owner's data that differed from NuMa's own computed DIAAS by more than 0.15 for 51 of 176 such foods (raw spinach 0.52 shown, 0.95 computed). Both columns now come from the food's own amino acid data whenever it has some, computed exactly as a meal containing 100 g of it would be, so the lists agree with meal pages. A food with no amino acid data gets an estimate, flagged ★ (your saved DIAAS estimate) or "est." (the reference table), with an explanatory note under the table and in each cell's tooltip; its DCP is protein × DIAAS, and meal and day totals never count it. Computed on each page load (about 0.05 ms a food), not stored.
+
+<!--
+
+```
+Scope: numa_app/services/food_protein.py (new); web/backend.py (_food_cache_rows, pantry_get, "dcp" sort key); web/templates/_protein_cells.html (new), food_cache.html (colspan 13), pantry.html. Tests: tests/test_food_protein.py (new), test_web.py test_food_lists_show_diaas_and_dcp_flagging_estimates.
+```
+
+-->
+
+**MANUAL: FINDING A FOOTNOTE AND GETTING BACK**
+
+A new paragraph in How to read this manual, "Footnotes, and getting back from one", tells a new reader what the raised numbers are, that the notes all sit at the end of the manual, and that **← Back one step** (Alt+←) in the yellow bar returns to the exact sentence; many readers don't know their browser's back button. It warns that a note cited in several places has one identical ↩ arrow per citation, so ↩ may lead to the wrong place. Getting back to where you were (Part 4 J) points to it.
+
+<!--
+
+```
+Scope: user-manual.md only (#footnotes-howto in How to read this manual; #manual-back cross-reference; search terms). Checked in user-manual.html: Python-Markdown's footnotes extension gives a note cited N times N backrefs (fn:16 has 12).
+```
+
+-->
+
+**MANUAL: ESSENTIAL AND INDISPENSABLE AMINO ACIDS: ONE THING, TWO NAMES**
+
+The Glossary gains *Essential amino acid* (the main entry: the nine, why they matter, and a "Two names, one thing" note) and *Indispensable amino acid* (a short entry pointing to it, explaining the term is the FAO's and the "I" in DIAAS). The EAA and IAA entries now just expand the abbreviation and link to these. Every mention of "essential amino acid(s)" in the manual (about 35) now links to the main entry, including the former links to the Essential Amino Acids section, and the mentions of "indispensable amino acids" link to theirs. Left as they were: DIAAS's full name, "non-essential", section-title links, search-terms lines, and quotations in the notes.
+
+<!--
+
+```
+Scope: user-manual.md only (Glossary, DIAAS terminology note, Table I-2 caption, link retargeting).
+```
+
+-->
+
+**MANUAL: AMINO ACID DEFINED; DIAAS AND DCP SHOWN WITH A WORKED EXAMPLE**
+
+A new Glossary entry, *Amino acid*, explains the term for a reader with no science background (building blocks of protein, beads on a string, nine that must come from food), and Part 2 B now opens its protein paragraph with the same short explanation. Every prose mention of "amino acid(s)" in the manual now links to the Glossary entry; headings, code blocks, button names, quoted messages and the phrase "limiting amino acid" are left as they were. Part 2 B also gains a worked example: 2 tablespoons of peanut butter and ½ cup of black beans, each about 7.6 g of protein, give 3.5 g and 6.1 g of DCP; it explains that DIAAS grades protein quality while DCP is an amount, and that the two together give 10.4 g, not 9.6 g. Four passages that disagreed with NuMa's own calculation were corrected to match it: Part 2 D's peanut butter figures (now 6.7 g digested, 3.5 g complete); the Step 2 formula under Limiting-Amino-Acid Scoring (DCP = food protein × min(DIAAS, 1.0), never more than digestible protein, not digestible protein × DIAAS, which counted digestibility twice); the DIAAS table's beans, lentils and chickpeas row (0.7–0.9, from NuMa's figures for the starter legumes, was 0.5–0.7); and the DCP-cap section's claim that a single food's DIAAS never exceeds its digestibility (black beans do).
+
+<!--
+
+```
+Scope: user-manual.md only (Part 2 B, Glossary, ~290 link insertions). Figures from diaas.meal_level_diaas on the starter foods "* Peanut butter, creamy" (32 g) and "* Beans, black, mature seeds, cooked, boiled, with salt" (86 g).
+```
+
+-->
+
+**PROGRAM: CLAUDE REPLIES WITH NO FOOD ID ARE NO LONGER SKIPPED**
+
+When Claude AI's reply leaves out a food's ID, the import review now asks which food it is instead of skipping it with "missing/invalid 'fdc_id'". The Code column shows a menu of your foods whose names match, plus "a new custom food", with the likeliest already chosen. The prompt now also tells Claude to copy each food's ID exactly, minus sign included. [learn more...](#import-no-id)
+
+<!--
+
+```
+Scope: numa_app/services/claude_fetch.py (prompt rule 7b + Foods-list header; validate_block keeps a block with no usable fdc_id as fdc_id None; _looks_like_food for the bare-JSON fallback; _name_words/_GENERIC_WORDS, id_candidates, resolve_missing_ids; plan_import/_annotation_plan guard None; import_foods creates a new custom food via next_user_drafted_fdc_id for "new"), web/backend.py (claude-import POST: assign form list, resolve_missing_ids, review rows pos/id_choices/id_choice, any_no_id; impact targets skip None), claude_import.html (table inside the confirm form; Code-cell menu re-reviews on change via requestSubmit; replace kept on confirm), tests (test_claude_fetch.py, test_web.py), manual #import-no-id, README Claude fetch section.
+Cause: custom foods have negative ids; Claude, seeing -12 in the Foods list, sent "fdc_id": null and the block was skipped. Matching: exact name, else at least half the cached name's distinctive words in the reply's name; default only on exact or full-word match, else new; ties go to custom foods, then emptiest.
+```
+
+-->
+
+#### November 29 updates
+
+**MANUAL: A FOOD NO DATABASE HAS: ASKING CLAUDE AI FOR THE WHOLE PROFILE**
+
+The manual now gives step-by-step instructions for a food none of NuMa's databases has: create a custom food with just its name, have NuMa write the request to Claude AI for its whole nutrient profile, then review and import the answer. It also warns to make sure the name and Claude's figures agree on whether the food is dry or cooked. [learn more...](#custom-food-from-claude)
+
+<!--
+
+```
+Scope: user-manual.md, Part 4 Foods → Custom food profiles (new ##### subsection #custom-food-from-claude, before Dietary supplements); pointer line added to Workflow 5 (#wf-unknown-food). No program change.
+```
+
+-->
+
+**PROGRAM: NEW STARTER FOODS WITHOUT A PROGRAM UPDATE**
+
+New starter foods and recipes can now arrive between program updates. When a newer set would give you something, the home page shows **NEW STARTER FOODS AVAILABLE** and says what it adds; **Get the new starter foods** downloads it after a safety check, and you then choose what you want in Settings → 12, as after an update. Nothing in your data changes on its own. Settings → 12 says which starter set is in use. [learn more...](#starter-updates)
+
+<!--
+
+```
+Scope: numa_app/services/starter_update.py (new), demo_data.py (validate_starter_set, write_starter_file, activate_best_set, ACTIVE, STARTER_FORMAT), scripts/publish_starter_data.py (new), make upload-starter, export/refresh_starter_data.py, web/backend.py (home banner, POST /starter-update-now, /starter-update/ack-banner, Check for updates now), home.html, settings.html, starter_data.json (+format, +stamp), tests/test_starter_update.py.
+Same pattern and key as manual_update.py: a rolling "starter-latest" prerelease holding starter_data.json + a signed manifest (stamp, starter_format, sha256, size, per-item summary). A downloaded set is active only in the packaged program, while it re-verifies, passes the content check (format, structure, known nutrient keys, empty pantry, shareable GI only) and is newer than the built-in set; the swap needs no restart because every caller reads demo_data.DEMO_FOODS by attribute. From there the existing per-version change tracking lists its new and improved items. The NEW STARTER ITEMS notice now reads "NuMa's starter set has changed" rather than "This version of NuMa".
+```
+
+-->
+
+## Release v2026-11-29-1911 — dated entries released in it
+
 #### November 28 updates
 
 **PROGRAM: FOOD AND RECIPE USE IN MEALS CAN KEEP RECIPES WHOLE; BOTH FOOD USE PAGES RENAMED**

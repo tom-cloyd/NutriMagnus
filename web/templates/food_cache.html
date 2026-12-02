@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% import "_other_nutrients.html" as _on %}
+{% import "_protein_cells.html" as _pc with context %}
 {% from "_archived_toggle.html" import archived_toggle %}
 {% block title %}NutriMagnus — {{ "Archived Foods & Recipes" if archived_only else "Food Cache" }}{% endblock %}
 
@@ -124,7 +125,7 @@
 {% set list_url = "%s?q=%s&sort=%s&show_archived=%d" % (page_url, (q or "") | urlencode, sort, 1 if show_archived else 0) %}
 {# Compare form is likewise external — same nesting restriction as claude-fetch-form above. #}
 <form method="post" action="/compare/add-multiple" id="compare-form"></form>
-<p class="muted mb-1"><small>Check the box next to any food below (or click "Select all missing AA data"), then click "Fetch missing data from Claude AI" to build a ready-to-paste prompt asking Claude AI to fill in that food's missing amino acid or nutrient data. {{ manual_link("fetch") }}</small></p>
+<p class="muted mb-1"><small>Check the box next to any food below (or click "Select all missing AA data", which ticks up to {{ max_prompt_foods }} at a time), then click "Fetch missing data from Claude AI" to build a ready-to-paste prompt asking Claude AI to fill in that food's missing amino acid or nutrient data. {{ manual_link("fetch") }}</small></p>
 {% set fetchable_foods = foods | rejectattr('has_aa') | list %}
 {# A div, not a p: the sort form can't sit inside a p. #}
 <div class="d-flex flex-wrap align-items-center gap-1 mb-2">
@@ -138,14 +139,17 @@
       <option value="id"    {% if sort == "id"    %}selected{% endif %}>Code</option>
       <option value="type"  {% if sort == "type"  %}selected{% endif %}>Type</option>
       <option value="diaas" {% if sort == "diaas" %}selected{% endif %}>DIAAS</option>
+      <option value="dcp"   {% if sort == "dcp"   %}selected{% endif %}>DCP per 100 g (most first)</option>
       <option value="gi"    {% if sort == "gi"    %}selected{% endif %}>GI estimate</option>
       <option value="used"  {% if sort == "used"  %}selected{% endif %}>Used in (most first)</option>
       <option value="problems" {% if sort == "problems" %}selected{% endif %}>Incomplete first</option>
     </select>
   </form>
   <button type="submit" form="claude-fetch-form" class="btn btn-sm {{ 'btn-primary' if fetchable_foods else 'btn-outline-secondary' }}" title="Builds a prompt you copy and paste into Claude AI (claude.ai), asking it for the amino acid and nutrient values the ticked foods are missing. You then paste Claude's reply back into NuMa to fill those gaps. Nothing is sent anywhere automatically.">Fetch missing data from Claude AI</button>
-  <button type="button" class="btn btn-sm btn-outline-secondary" onclick="selectMissingAA()">Select all missing AA data</button>
+  <button type="button" class="btn btn-sm btn-outline-secondary" onclick="selectMissingAA()"
+          title="Ticks the first {{ max_prompt_foods }} foods with no amino acid data, in the list's current order. A longer prompt gets a cut-off or incomplete reply from Claude, so fetch and import these, then click again for the next ones.">Select all missing AA data</button>
   <button type="button" class="btn btn-sm btn-outline-secondary" onclick="selectNone()">Clear selection</button>
+  <span id="missing-aa-status" class="muted" aria-live="polite"><small></small></span>
   <button type="submit" form="compare-form" id="compare-btn" class="btn btn-sm btn-outline-secondary">Compare nutrition of selected (up to 8)</button>
 </div>
 <table class="table table-sm table-hover align-middle no-first-indent" data-show-archived="{{ 'true' if show_archived else 'false' }}">
@@ -158,7 +162,7 @@
       <th>Type</th>
       <th class="text-center">AA</th>
       <th class="text-center">GI est.</th>
-      <th class="text-center">DIAAS</th>
+      {{ _pc.header() }}
       {{ _on.header() }}
       <th title="How many recipes and logged meals use this food directly">Used<br>in</th>
       <th>Notes</th>
@@ -194,15 +198,7 @@
       <td class="text-center muted"{% if food.gi_source %} title="GI value taken from: {{ food.gi_source }}"{% endif %}>
         {{ "%.0f"|format(food.gi) if food.gi is not none else "—" }}
       </td>
-      <td class="text-center muted">
-        {% if food.diaas is not none %}
-        {% if food.diaas_saved %}
-        <span title="Your saved DIAAS estimate">{{ "%.2f"|format(food.diaas) }}&thinsp;<small>&#9733;</small></span>
-        {% else %}
-        <span title="Computed from the built-in DIAAS reference table">{{ "%.2f"|format(food.diaas) }}</span>
-        {% endif %}
-        {% else %}—{% endif %}
-      </td>
+      {{ _pc.cells(food) }}
       {{ _on.cell(food.other_missing, food.fdc_id) }}
       <td style="white-space:nowrap"><small>
         {% if food.use.recipes or food.use.meals %}
@@ -281,7 +277,7 @@
     </tr>
     {% if food.notes or food.curator_notes or food.user_notes %}
     <tr id="notes-row-{{ food.fdc_id }}" style="display:none">
-      <td colspan="12" style="padding-top:0; padding-bottom:0.5rem; border-top:none">
+      <td colspan="13" style="padding-top:0; padding-bottom:0.5rem; border-top:none">
         {% if food.user_notes %}
         <div class="mt-1" style="white-space:pre-wrap"><small><strong>Your notes:</strong><br>{{ food.user_notes }}</small></div>
         {% endif %}
@@ -298,7 +294,8 @@
   </tbody>
 </table>
 {% include "_code_key.html" %}
-<p class="muted"><small>AA = amino acid data available &middot; GI = user-annotated estimate &middot; DIAAS = your saved estimate (&#9733;) when you've annotated one, otherwise the built-in reference-table value for foods with amino acid data &middot; <a href="/food/annotate">Annotate a food</a> &middot; Archive hides a food from search and complement suggestions without losing it &mdash; archived foods are also protected from Prune</small></p>
+{{ _pc.note() }}
+<p class="muted"><small>AA = amino acid data available &middot; GI = user-annotated estimate &middot; <a href="/food/annotate">Annotate a food</a> &middot; Archive hides a food from search and complement suggestions without losing it &mdash; archived foods are also protected from Prune</small></p>
 <script>
 // Fetch ticks are remembered for this browser tab, so leaving the Food Cache
 // (to look at a meal, say) and clicking back to it keeps them; coming back
@@ -377,14 +374,27 @@ function restoreBlocked() {
 }
 document.addEventListener('DOMContentLoaded', restoreBlocked);
 window.addEventListener('pageshow', function (e) { if (e.persisted) restoreBlocked(); });
+// Ticks at most MAX_PICKS, top of the list first (by default the foods most
+// used lately), since one prompt can't carry many more: claude_fetch.py
+// MAX_PROMPT_FOODS.
+var MAX_PICKS = {{ max_prompt_foods }};
 function selectMissingAA() {
+  var total = 0;
   document.querySelectorAll('.claude-fetch-cb').forEach(function (cb) {
-    cb.checked = (cb.dataset.hasAa === '0');
+    var missing = cb.dataset.hasAa === '0';
+    if (missing) total++;
+    cb.checked = missing && total <= MAX_PICKS;
   });
   saveFetchPicks();
+  var status = document.querySelector('#missing-aa-status small');
+  if (status) status.textContent = total > MAX_PICKS
+    ? 'Ticked the first ' + MAX_PICKS + ' of ' + total + ' foods missing amino acid data. Fetch and import these, then click again for the next ' + MAX_PICKS + '.'
+    : '';
 }
 function selectNone() {
   document.querySelectorAll('.claude-fetch-cb').forEach(function (cb) { cb.checked = false; });
+  var status = document.querySelector('#missing-aa-status small');
+  if (status) status.textContent = '';
   saveFetchPicks();
 }
 // The Compare button's color and picks note: base.html (compare picks).

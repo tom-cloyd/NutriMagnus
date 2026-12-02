@@ -1,0 +1,40 @@
+{# DIAAS and DCP-per-100 g columns for the Food Cache, My Pantry and Archived
+   lists. row: a dict with diaas, dcp_100g and pq_source ("computed",
+   "saved", "table" or none), from services/food_protein.py. A figure that
+   isn't worked out from the food's own amino acids is flagged: ★ your saved
+   DIAAS estimate, "est." NuMa's reference-table estimate. Each flag links
+   to note(), the explanation below the table, which a long list hides. #}
+{% macro header() %}
+<th class="text-center" title="Protein quality: 1.0 or more = complete. Plain figures are worked out from the food's own amino acid data; ★ and est. mark estimates (see the note below the table)">DIAAS</th>
+<th class="text-center" title="Digestible complete protein in 100 g of the food: the grams your body can use. Plain figures are worked out from the food's own amino acid data; ★ and est. mark estimates (see the note below the table)">DCP<br><small>per 100 g</small></th>
+{% endmacro %}
+
+{% macro _flag(source) -%}
+{%- if source == "saved" %}&thinsp;<small><a href="#protein-columns-note" class="text-reset">&#9733;</a></small>{% elif source == "table" %}&thinsp;<small><a href="#protein-columns-note" class="text-reset">est.</a></small>{% endif -%}
+{%- endmacro %}
+
+{% macro _title(source) -%}
+{%- if source == "computed" -%}Worked out from this food's own amino acid data
+{%- elif source == "saved" -%}Estimate: no amino acid data, so this uses your saved DIAAS estimate
+{%- elif source == "table" -%}Estimate: no amino acid data, so this uses NuMa's reference table for this kind of food
+{%- endif -%}
+{%- endmacro %}
+
+{% macro cells(row) %}
+<td class="text-center muted" style="white-space:nowrap">
+  {% if row.diaas is not none %}<span title="{{ _title(row.pq_source) }}">{{ "%.2f"|format(row.diaas) }}{{ _flag(row.pq_source) }}</span>{% else %}—{% endif %}
+</td>
+<td class="text-center muted" style="white-space:nowrap">
+  {% if row.dcp_100g is not none %}<span title="{{ _title(row.pq_source) }}{% if row.pq_source != 'computed' %}: protein × DIAAS. Meal and day totals don't count it{% endif %}">{{ "%.1f"|format(row.dcp_100g) }}&nbsp;g{{ _flag(row.pq_source) }}</span>{% else %}—{% endif %}
+</td>
+{% endmacro %}
+
+{% macro note() %}
+<p class="muted mb-1" id="protein-columns-note"><small><strong>DIAAS and DCP per 100 g:</strong>
+a plain figure is worked out from the food&rsquo;s own amino acid data, the same way NuMa scores a meal.
+A flagged figure is an <strong>estimate</strong>, for a food with no amino acid data:
+<strong>&#9733;</strong> uses the DIAAS estimate you saved on its <a href="/food/annotate">Annotate</a> page,
+<strong>est.</strong> NuMa&rsquo;s reference table for that kind of food; its DCP is simply protein &times; DIAAS.
+Meal and day totals never count an estimate, so give such a food amino acid data where you can.
+{{ manual_link("cached") }}</small></p>
+{% endmacro %}
