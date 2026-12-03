@@ -8,6 +8,8 @@ Newest first. Entries made after a release are at the top, above the first "Rele
 
 <!-- Insert new updates below here -->
 
+## Release v2026-12-02-1945 — dated entries released in it
+
 #### December 2 updates
 
 **PROGRAM: "DID YOU MEAN" KNOWS THE USDA FOODS THAT COME WITH NUMA**
