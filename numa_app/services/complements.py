@@ -304,6 +304,7 @@ def build_complement_display(
     anchor_overrides: dict[str, float] | None = None,
     uncap_names: set[str] | None = None,
     recipe_candidates: list[dict] | None = None,
+    boost_near_gaps: bool = False,
 ) -> dict:
     """Build the full complement-suggestion display structure for one base food/meal/recipe.
 
@@ -355,6 +356,14 @@ def build_complement_display(
     diaas_sort: "effect" (default; highest resulting DIAAS first) or "grams"
         (smallest serving first) — controls the diaas_improvers tier order.
 
+    boost_near_gaps: when no gap reaches _MIN_GAP_SCORE but some amino acid is
+        still under 1.0 after digestion (a food held back only by digestibility),
+        offer DIAAS boosters that bring the combination to 1.0 instead of
+        returning a bare {"no_gaps": True}. The result then keeps "no_gaps": True
+        (there is nothing for a gap-closer to close) and adds "near_gaps": True,
+        the short amino acids in "gaps", and the diaas_improvers tier. Used by
+        the single-food page, whose protein note points at these suggestions.
+
     Returns {"no_data": True}, {"no_gaps": True}, or the full display dict consumed
     by the web templates.
     """
@@ -364,8 +373,24 @@ def build_complement_display(
         gaps = _usda.get_aa_gaps(base_nutrients, digestibility=digestibility)
     except Exception:
         return {"no_data": True}
+    near_gaps = False
+    if not gaps and boost_near_gaps:
+        try:
+            gaps = _usda.get_aa_gaps(base_nutrients, digestibility=digestibility, threshold=1.0)
+        except Exception:
+            gaps = []
+        near_gaps = bool(gaps)
     if not gaps:
         return {"no_gaps": True}
+    if not ingredients and base_food_name:
+        # A single food: the flat estimates (protein × min(1, DIAAS)) count
+        # protein that is never absorbed as DCP whenever the food's own amino
+        # acid scores exceed 1.0 (always, for a food held back by digestibility
+        # alone) or a pooled DIAAS passes 1.0. The exact engine caps DCP at what
+        # is absorbed, matching the page's own DCP figure, so give it the food
+        # as a one-item list (base_nutrients is already at the shown amount,
+        # hence 100 g).
+        ingredients = [{"food_name": base_food_name, "nutrients_100g": base_nutrients, "grams": 100}]
 
     try:
         suggestions = _usda.suggest_complements(
@@ -377,6 +402,7 @@ def build_complement_display(
             exclude_names=exclude_names,
             uncap_names=uncap_names,
             recipe_candidates=recipe_candidates,
+            boost_only=near_gaps,
         )
     except Exception:
         return {"no_data": True}
@@ -714,6 +740,19 @@ def build_complement_display(
                           "A combination that fully closes every gap in 50 g total or less is promoted to the top.")
     two_step_ranking_note = ("Step 1 options follow the same order as Protein Complement Suggestions above; "
                              "Step 2 is the best-available DIAAS booster for the resulting protein pool.")
+
+    if near_gaps:
+        return {
+            "no_gaps":            True,
+            "near_gaps":          True,
+            "gaps":               gap_rows,
+            "base_dcp":           round(base_digestible, 1),
+            "diaas_ranking_note": diaas_ranking_note,
+            "diaas_sort":         diaas_sort,
+            "diaas_improvers":    improvers_fmt,
+            "has_estimate_or_generic": has_estimate_or_generic,
+            "estimate_note": ESTIMATE_NOTE if has_estimate_or_generic else None,
+        }
 
     return {
         "no_gaps":              False,

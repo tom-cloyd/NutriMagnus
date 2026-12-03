@@ -2877,6 +2877,7 @@ def _food_complement_section(food_name: str, nutrients: dict, exclude_names: set
         anchor_overrides=anchor_overrides,
         uncap_names=uncap_names,
         recipe_candidates=other_recipes,
+        boost_near_gaps=True,
     )
 
 
@@ -6993,6 +6994,7 @@ def food_detail(
         ctx["your_changes"] = _your_changes(conn, fdc_id)
         ctx["corrections"] = _db.food_corrections(conn, fdc_id)
         ctx["older_versions"] = _db.food_versions_of(conn, fdc_id)
+        ctx["uses"] = _use_counts(_db.item_uses(conn, fdc_id=fdc_id))
         ctx["version_info"] = _db.food_version_info(fdc_id)
         if ctx["version_info"]:
             ctx["version_parent"] = _db.get_cached_food(conn, ctx["version_info"]["parent_fdc_id"])
@@ -11765,6 +11767,7 @@ def recipe_detail(request: Request, recipe_id: int, servings: float | None = Non
         return RedirectResponse("/recipes", status_code=303)
     with _db.get_db() as conn:
         ctx["translations"] = _db.recipe_translation_list(conn, recipe_id)
+        ctx["uses"] = _use_counts(_db.item_uses(conn, recipe_id=recipe_id))
         # In My Pantry with no serving weight: the box asks for one.
         ctx["pantry_no_weight"] = (bool(ctx["recipe"]["on_hand"])
                                    and recipe_serving_grams(recipe_id, conn) is None)
@@ -15551,6 +15554,35 @@ def _rich_in_bundled_foods() -> list[dict]:
     for key, _name in _STATIC_SOURCES:
         foods += [{**f, "source": key} for f in _STATIC_SOURCE_MODULES[key].all_foods()]
     return foods
+
+
+def _use_counts(uses: dict) -> dict:
+    """{recipes: n, meals: n} from db.item_uses(), for a detail page's
+    "Used in" line."""
+    return {"recipes": len(uses["recipes"]), "meals": len(uses["meals"])}
+
+
+@app.get("/analysis/used-in", response_class=HTMLResponse)
+def analysis_used_in(request: Request, food: int | None = None, recipe: int | None = None):
+    """Every recipe and meal that uses one food or one recipe, directly or
+    through a recipe — reached from the "Used in" count on a food's or a
+    recipe's page (db.item_uses). Read-only."""
+    with _db.get_db() as conn:
+        if food is not None:
+            row = _db.get_cached_food(conn, food)
+            if row is None:
+                return RedirectResponse("/food/cache", status_code=303)
+            item = {"kind": "food", "id": food, "name": row["name"], "href": f"/food/{food}"}
+            uses = _db.item_uses(conn, fdc_id=food)
+        elif recipe is not None:
+            row = _db.recipe_get(conn, recipe)
+            if row is None:
+                return RedirectResponse("/recipes", status_code=303)
+            item = {"kind": "recipe", "id": recipe, "name": row["name"], "href": f"/recipe/{recipe}"}
+            uses = _db.item_uses(conn, recipe_id=recipe)
+        else:
+            return RedirectResponse("/summary", status_code=303)
+    return templates.TemplateResponse(request, "analysis_used_in.html", {"item": item, **uses})
 
 
 @app.get("/analysis/rich-in", response_class=HTMLResponse)

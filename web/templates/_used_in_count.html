@@ -1,0 +1,13 @@
+{# "Used in N recipes · M meals" on a food's or recipe's page, linking to
+   /analysis/used-in. Needs `uses` ({recipes, meals}: backend._use_counts)
+   and `used_in_url`. #}
+{% if uses %}
+<p class="muted mb-2" id="used-in-count"><small>
+  {% if uses.recipes or uses.meals %}
+  <a href="{{ used_in_url }}" title="List them, each linked to its recipe or meal">Used in
+    {{ uses.recipes }} recipe{{ "s" if uses.recipes != 1 }} &middot; {{ uses.meals }} meal{{ "s" if uses.meals != 1 }}</a>
+  {% else %}
+  Not used in any recipe or meal yet.
+  {% endif %}
+</small></p>
+{% endif %}

@@ -120,6 +120,7 @@
     {% if food.serving_size %} &middot; Serving: {{ food.serving_size }}&thinsp;{{ food.serving_unit }}{% endif %}
     &middot; <a href="/food/{{ food.fdc_id }}/print?amount={{ amount }}&portion_str={{ portion_str | urlencode }}">Print / Save as PDF</a>
   </p>
+  {% set used_in_url = "/analysis/used-in?food=%s" % food.fdc_id %}{% include "_used_in_count.html" %}
   {% import "_supplement_toggle.html" as _supp %}{{ _supp.toggle(food) }}
   {% if not food.is_supplement %}{% import "_drink_toggle.html" as _drink %}{{ _drink.toggle("/food/%s/drink" % food.fdc_id, food.is_drink, "food") }}{% endif %}
   {% if food.water_estimated and track_water() %}<p class="muted mt-n1 mb-2"><small>Water estimated as 100&thinsp;g minus protein, carbs and fat &mdash; this food&rsquo;s data had no water value. {{ manual_link("water") }}</small></p>{% endif %}
@@ -769,7 +770,11 @@
 <input type="hidden" name="portion_str" value="{{ portion_str }}">
 <section id="sec-complements" class="analysis-section">
   <h3 class="section-heading">Protein Complement Suggestions {{ manual_link("comp") }}</h3>
-  {% if complements.no_gaps %}
+  {% if complements.near_gaps %}
+  <p class="mt-2">No amino acid needs a complement of its own: after digestion, {% for gap in complements.gaps %}{{ gap.label }} ({{ "%.3f"|format(gap.score) }}){% if not loop.last %}{{ " and " if loop.revindex == 2 else ", " }}{% endif %}{% endfor %} {{ "is" if complements.gaps|length == 1 else "are" }} within 5% of the reference, too close to size a gap-closing amount for.</p>
+  {% if complements.diaas_improvers or ignored_complements %}{% include "_complement_ignore_controls.html" %}{% endif %}
+  <p class="muted mt-1"><small>{% if complements.diaas_improvers %}What keeps this food short is digestibility. The DIAAS boosters below are more digestible proteins that bring the combination up to the full reference (DIAAS 1.00 or more).{% else %}What keeps this food short is digestibility, and none of the foods NuMa checked brings the combination up to DIAAS 1.00 within a practical serving.{% endif %} {{ manual_link("gap") }}</small></p>
+  {% elif complements.no_gaps %}
   <p class="status-met mt-2">&#10003; All essential amino acids are adequately covered — no complement needed.</p>
   <p class="muted mt-1"><small>Every essential amino acid — including whichever one shows as "limiting" above — already meets or exceeds the FAO reference level. "Limiting" identifies the amino acid with the smallest margin, not a deficiency. {{ manual_link("gap") }}</small></p>
   {% else %}
@@ -790,24 +795,7 @@
     {% endfor %}
   </p>
 
-  {% if ignored_complements %}
-  {% for name in ignored_complements %}<input type="hidden" name="ignore_complements" value="{{ name }}">{% endfor %}
-  <details class="mt-1 mb-1" data-remember="ignored-complements">
-    <summary class="muted" style="cursor:pointer"><small>Ignoring {{ ignored_complements|length }} suggestion{{ 's' if ignored_complements|length != 1 else '' }} &mdash; manage</small></summary>
-    <table class="table table-sm mt-1" style="max-width:26rem">
-      <thead><tr><th>Food</th><th>Remove ignore</th></tr></thead>
-      <tbody>
-      {% for name in ignored_complements %}
-      <tr><td>{{ name }}</td><td><input type="checkbox" name="unignore" value="{{ name }}"></td></tr>
-      {% endfor %}
-      </tbody>
-    </table>
-    <p class="mt-1 mb-0"><small><a href="{{ request.url.path }}{% if portion_str %}?portion_str={{ portion_str }}{% endif %}">Clear all</a></small></p>
-  </details>
-  {% endif %}
-  <p class="mt-1">
-    <button type="submit" class="btn btn-sm btn-outline-secondary" id="recalc-complements-btn" disabled>Recalculate complements</button>
-  </p>
+  {% include "_complement_ignore_controls.html" %}
 
   {% if complements.pantry_empty %}
   <p class="muted" id="cmpl-pantry"><small>(No pantry items or analyzed recipes qualify — add protein sources via Foods &rarr; My Pantry, or analyze a recipe.)</small></p>

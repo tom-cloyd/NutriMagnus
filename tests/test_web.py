@@ -751,6 +751,21 @@ def test_food_page_explains_incomplete_with_every_amino_acid_met(client: TestCli
     assert "limited by digestion, not by any one amino acid" in resp.text
 
 
+def test_food_page_near_gap_shows_diaas_boosters(client: TestClient, db_conn) -> None:
+    """Leucine 0.991 after digestion: too small a gap for a gap-closer, so the
+    page offers DIAAS boosters — the note above points to them — instead of
+    saying every amino acid is covered."""
+    near = {k: (v * 1.22 if k.startswith("aa_") else v) for k, v in _BUCKWHEAT.items()}
+    _insert_aa_food(db_conn, 170688, "Buckwheat groats, roasted, cooked", near)
+    resp = client.get("/food/170688")
+    assert resp.status_code == 200
+    assert "(see the DIAAS boosters below)" in resp.text
+    assert "within 5% of the reference" in resp.text
+    assert "no complement needed" not in resp.text
+    assert 'id="sec-diaas-boost"' in resp.text
+    assert 'id="recalc-complements-btn"' in resp.text   # the boosters' Ignore boxes need it
+
+
 def test_food_page_no_digestion_note_when_an_amino_acid_is_short_in_the_food(
     client: TestClient, db_conn
 ) -> None:

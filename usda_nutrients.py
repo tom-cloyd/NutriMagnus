@@ -227,10 +227,14 @@ def nutrient_label(key: str) -> tuple[str, str]:
     return DERIVED_NUTRIENTS.get(key, (key, ""))
 
 
-def get_aa_gaps(nutrients: Nutrients, digestibility: float = 1.0) -> list[tuple[str, float, float]]:
+def get_aa_gaps(nutrients: Nutrients, digestibility: float = 1.0,
+                threshold: float = _MIN_GAP_SCORE) -> list[tuple[str, float, float]]:
     """
-    Return (aa_key, score, deficit_g) for each essential AA below score 1.0
-    after applying digestibility, sorted by score ascending (most limiting first).
+    Return (aa_key, score, deficit_g) for each essential AA scoring below
+    `threshold` after applying digestibility, sorted by score ascending (most
+    limiting first). The default, _MIN_GAP_SCORE, ignores shortfalls too small
+    to size a gap-closer for; threshold=1.0 finds every shortfall (see
+    suggest_complements' boost_only).
     deficit_g is the additional grams of that AA (raw) needed to reach score 1.0.
     Returns [] if protein data is missing or insufficient.
     """
@@ -247,7 +251,7 @@ def get_aa_gaps(nutrients: Nutrients, digestibility: float = 1.0) -> list[tuple[
             aa_val = aa_val + nutrients.get(_AA_PAIRS[aa_key], 0.0)
         aa_mg_per_g = (aa_val / protein_g) * 1000
         score = (aa_mg_per_g / ref) * digestibility
-        if score < _MIN_GAP_SCORE:
+        if score < threshold:
             # Target raw AA needed so that digestible amount meets reference.
             target_g = ref * protein_g / 1000 / digestibility
             deficit_g = target_g - aa_val
@@ -881,9 +885,17 @@ def suggest_complements(
     exclude_names: set[str] | None = None,
     uncap_names: set[str] | None = None,
     recipe_candidates: list[dict] | None = None,
+    boost_only: bool = False,
 ) -> dict[str, list[dict]]:
     """
     Suggest complement foods to close essential amino acid gaps.
+
+    boost_only: for a base with no gap big enough to close (none below
+        _MIN_GAP_SCORE) but some amino acid still under 1.0 after digestion
+        (a food held back by digestibility alone). Only the diaas_improvers
+        tier is built, and an improver qualifies only if it brings the pooled
+        DIAAS to 1.0, i.e. makes the combination complete. Ignored when the
+        base has a real gap; returns empty tiers when nothing is short at all.
 
     pantry_candidates: list of dicts, each with:
         "name": str
@@ -928,6 +940,10 @@ def suggest_complements(
         protein_added, digestible_protein_added, diaas
     """
     gaps = get_aa_gaps(base_nutrients, digestibility=base_digestibility)
+    if gaps:
+        boost_only = False
+    elif boost_only:
+        gaps = get_aa_gaps(base_nutrients, digestibility=base_digestibility, threshold=1.0)
     if not gaps:
         return {"pantry": [], "general": [], "pairs": [], "diaas_improvers": []}
 
@@ -982,7 +998,6 @@ def suggest_complements(
         comp_nutrients: dict,
         comp_name: str,
         comp_diaas_val: float | None,
-        target: float = 0.90,
         max_grams: float = 300,
     ) -> dict | None:
         """
@@ -1003,8 +1018,10 @@ def suggest_complements(
         max_grams: cap on the largest step shown; use 120 for meal/food/daily
             contexts, 300 for recipe contexts.
 
-        Returns None if no step within max_grams achieves ≥ 0.03 DIAAS improvement.
+        Returns None if no step within max_grams achieves ≥ 0.03 DIAAS improvement
+        (in boost_only mode: if no step brings the pooled DIAAS to 1.0).
         """
+        target = 1.0 if boost_only else 0.90
         base_protein = base_nutrients.get("protein_g", 0.0)
         comp_protein = comp_nutrients.get("protein_g", 0.0)
         if base_protein <= 0 or comp_protein <= 0:
@@ -1050,17 +1067,25 @@ def suggest_complements(
         # Evaluate pooled DIAAS at each step.
         steps: list[dict] = []
         prev_diaas = current_diaas_val
+        best_raw = current_diaas_val
         for X in step_sizes:
             d = _pooled_diaas(X)
             if d > current_diaas_val + 0.005 and d > prev_diaas - 0.005:
-                dcp = round((P + Q * X) * min(1.0, d), 1)
+                # Capped at the protein absorbed, as diaas.meal_level_diaas
+                # caps it: past DIAAS 1.0, protein × min(1, DIAAS) would
+                # count protein that is never absorbed.
+                dcp = round(min((P + Q * X) * min(1.0, d), P * base_tid + Q * X * d_comp), 1)
                 steps.append({"grams": X, "new_diaas": round(d, 2), "dcp": dcp})
                 prev_diaas = d
+                best_raw = max(best_raw, d)
 
         if not steps:
             return None
         best_diaas = steps[-1]["new_diaas"]
-        if best_diaas < current_diaas_val + 0.03:
+        if boost_only:
+            if best_raw < 1.0:
+                return None  # never makes the combination complete within the cap
+        elif best_diaas < current_diaas_val + 0.03:
             return None  # no meaningful improvement within the cap
 
         best_X = steps[-1]["grams"]
@@ -1114,7 +1139,7 @@ def suggest_complements(
             cap = _cap_for(cand)
             limit_g, limit_src, user_limit = _limit_for(cand)
             metrics = None
-            for target_aa, _score, _deficit in gaps:
+            for target_aa, _score, _deficit in ([] if boost_only else gaps):
                 metrics = _score_candidate(cand_nutrients, cand_diaas, target_aa, name, max_grams=cap)
                 if metrics is not None:
                     break
@@ -1387,7 +1412,7 @@ def suggest_complements(
         ))
         return pairs
 
-    complement_pairs = _build_pairs()
+    complement_pairs = [] if boost_only else _build_pairs()
 
     return {
         "pantry":          pantry_gap_closers,

@@ -3120,6 +3120,70 @@ def meals_using_recipes(conn: sqlite3.Connection, recipe_ids) -> list[int]:
         ids)]
 
 
+def item_uses(conn: sqlite3.Connection, *, fdc_id: int | None = None,
+              recipe_id: int | None = None) -> dict[str, list[dict]]:
+    """Every recipe and logged meal that uses one food (`fdc_id`) or one
+    recipe (`recipe_id`), directly or through a recipe at any depth —
+    the counts on a food's and a recipe's page, and the /analysis/used-in
+    list behind them.
+
+    {"recipes": [{id, name, archived, via}], "meals": [{id, name, meal_date, via}]};
+    `via` is [] when the item is used directly, else the names of the
+    recipes it comes in through (a recipe's sub-recipes that hold it; a
+    meal's logged recipes that hold it). Recipes by name, meals newest first.
+    """
+    if fdc_id is not None:
+        rids = recipes_using_food(conn, fdc_id)
+        direct_recipes = {r[0] for r in conn.execute(
+            "SELECT recipe_id FROM recipe_ingredients WHERE fdc_id = ?", (fdc_id,))}
+        holders = set(rids)
+        direct_meal_sql, direct_arg = "item_type = 'food' AND fdc_id = ?", fdc_id
+    else:
+        rids = [r for r in recipe_and_ancestors(conn, recipe_id) if r != recipe_id]
+        direct_recipes = {r[0] for r in conn.execute(
+            "SELECT recipe_id FROM recipe_ingredients WHERE ref_recipe_id = ?", (recipe_id,))}
+        holders = set(rids) | {recipe_id}
+        direct_meal_sql, direct_arg = "item_type = 'recipe' AND recipe_id = ?", recipe_id
+
+    names = {}
+    if holders:
+        ph = ",".join("?" * len(holders))
+        names = {r["id"]: r for r in conn.execute(
+            f"SELECT id, name, archived FROM recipes WHERE id IN ({ph})", list(holders))}
+
+    recipes = []
+    for rid in rids:
+        via = [] if rid in direct_recipes else sorted({
+            names[r[0]]["name"] for r in conn.execute(
+                "SELECT ref_recipe_id FROM recipe_ingredients WHERE recipe_id = ? AND ref_recipe_id IS NOT NULL",
+                (rid,)) if r[0] in holders and r[0] != recipe_id and r[0] in names})
+        row = names.get(rid)
+        if row is not None:
+            recipes.append({"id": rid, "name": row["name"], "archived": bool(row["archived"]), "via": via})
+    recipes.sort(key=lambda r: r["name"].lower())
+
+    via_ids = [r for r in holders if r != recipe_id]
+    ph = ",".join("?" * len(via_ids)) or "NULL"
+    meals: dict[int, dict] = {}
+    for row in conn.execute(f"""
+        SELECT m.id, m.name, m.meal_date, mi.item_type, mi.recipe_id,
+               ({direct_meal_sql}) AS direct
+        FROM meal_items mi JOIN meals m ON m.id = mi.meal_id
+        WHERE ({direct_meal_sql}) OR (mi.item_type = 'recipe' AND mi.recipe_id IN ({ph}))
+    """, (direct_arg, direct_arg, *via_ids)):
+        m = meals.setdefault(row["id"], {"id": row["id"], "name": row["name"],
+                                         "meal_date": row["meal_date"], "direct": False, "via": set()})
+        if row["direct"]:
+            m["direct"] = True
+        elif row["recipe_id"] in names:
+            m["via"].add(names[row["recipe_id"]]["name"])
+    out_meals = []
+    for m in sorted(meals.values(), key=lambda m: (m["meal_date"], m["id"]), reverse=True):
+        out_meals.append({"id": m["id"], "name": m["name"], "meal_date": m["meal_date"],
+                          "via": [] if m["direct"] else sorted(m["via"])})
+    return {"recipes": recipes, "meals": out_meals}
+
+
 def duplicate_dismissals(conn: sqlite3.Connection) -> set[str]:
     return {r[0] for r in conn.execute("SELECT group_key FROM food_duplicate_dismissals")}
 

@@ -1192,3 +1192,111 @@ class TestRecipeCandidates:
         result = _complements.build_complement_display(
             _DEFICIENT_NUTRIENTS, [], recipe_candidates=[self._recipe()], general_limit=50)
         assert any(s["name"] == "My lysine loaf" for s in result["general"])
+
+
+# Buckwheat groats (USDA 170686) with every amino acid raised 22%: at
+# digestibility 0.79 Leucine lands at 0.991 after digestion, short of 1.0 but
+# above the 0.95 gap threshold, so there is nothing for a gap-closer to close.
+_NEAR_GAP_BUCKWHEAT = {
+    k: (v * 1.22 if k.startswith("aa_") else v) for k, v in {
+        "protein_g": 3.38, "aa_tryptophan_g": 0.052, "aa_threonine_g": 0.129,
+        "aa_isoleucine_g": 0.127, "aa_leucine_g": 0.212, "aa_lysine_g": 0.172,
+        "aa_methionine_g": 0.044, "aa_cystine_g": 0.058, "aa_phenylalanine_g": 0.132,
+        "aa_tyrosine_g": 0.064, "aa_valine_g": 0.173, "aa_histidine_g": 0.079,
+    }.items()
+}
+_BUCKWHEAT_NAME = "Buckwheat groats, roasted, cooked"
+
+
+class TestNearGapBoosters:
+    """A food held back by digestibility alone (every amino acid within 5% of
+    the reference after digestion) gets DIAAS boosters, not "no complement needed"."""
+
+    def test_threshold_finds_shortfalls_the_default_ignores(self):
+        assert _usda.get_aa_gaps(_NEAR_GAP_BUCKWHEAT, 0.79) == []
+        (key, score, _), = _usda.get_aa_gaps(_NEAR_GAP_BUCKWHEAT, 0.79, threshold=1.0)
+        assert key == "aa_leucine_g"
+        assert 0.95 <= score < 1.0
+
+    def test_suggest_complements_without_boost_only_offers_nothing(self):
+        result = _usda.suggest_complements(
+            _NEAR_GAP_BUCKWHEAT, [], base_digestibility=0.79, base_food_name=_BUCKWHEAT_NAME)
+        assert all(result[k] == [] for k in ("pantry", "general", "pairs", "diaas_improvers"))
+
+    def test_boost_only_gives_improvers_that_reach_1(self):
+        result = _usda.suggest_complements(
+            _NEAR_GAP_BUCKWHEAT, [], base_digestibility=0.79, base_food_name=_BUCKWHEAT_NAME,
+            max_improver_grams=120, boost_only=True)
+        assert result["pantry"] == result["general"] == result["pairs"] == []
+        assert result["diaas_improvers"]
+        for s in result["diaas_improvers"]:
+            assert s["current_diaas"] < 1.0
+            assert s["new_diaas"] >= 1.0
+
+    def test_boost_only_ignored_when_there_is_a_real_gap(self):
+        plain = _usda.suggest_complements(_DEFICIENT_NUTRIENTS, [])
+        boosted = _usda.suggest_complements(_DEFICIENT_NUTRIENTS, [], boost_only=True)
+        assert [s["name"] for s in boosted["general"]] == [s["name"] for s in plain["general"]]
+        assert boosted["general"]
+
+    def test_display_without_the_flag_is_bare_no_gaps(self):
+        result = _complements.build_complement_display(
+            _NEAR_GAP_BUCKWHEAT, [], digestibility=0.79, base_food_name=_BUCKWHEAT_NAME)
+        assert result == {"no_gaps": True}
+
+    def test_display_with_the_flag_carries_boosters(self):
+        result = _complements.build_complement_display(
+            _NEAR_GAP_BUCKWHEAT, [], digestibility=0.79, base_food_name=_BUCKWHEAT_NAME,
+            boost_near_gaps=True)
+        assert result["no_gaps"] is True and result["near_gaps"] is True
+        assert [g["label"] for g in result["gaps"]] == ["Leucine"]
+        assert result["diaas_improvers"]
+
+    def test_display_dcp_counts_only_absorbed_protein(self):
+        # Every amino acid is in proportion, so the base's DCP is all its
+        # absorbed protein: protein × 0.79, not protein × min(1, DIAAS).
+        result = _complements.build_complement_display(
+            _NEAR_GAP_BUCKWHEAT, [], digestibility=0.79, base_food_name=_BUCKWHEAT_NAME,
+            boost_near_gaps=True)
+        assert result["base_dcp"] == pytest.approx(3.38 * 0.79, abs=0.05)
+        for s in result["diaas_improvers"]:
+            for step in s["steps"]:
+                assert step["dcp"] > result["base_dcp"]
+
+    def test_nothing_short_stays_bare_no_gaps(self):
+        result = _complements.build_complement_display(
+            _NEAR_GAP_BUCKWHEAT, [], digestibility=1.0, boost_near_gaps=True)
+        assert result == {"no_gaps": True}
+
+
+class TestSingleFoodDcpCountsOnlyAbsorbed:
+    """On a food's page, complement DCP figures count only absorbed protein,
+    matching the page's own DCP (they used protein × min(1, DIAAS), which
+    counts unabsorbed protein once a food's own scores pass 1.0)."""
+
+    # Plain buckwheat's profile (every amino acid met in the food, Leucine
+    # 0.81 after digestion), at 10× the amounts so the overcount (protein ×
+    # 0.81 against protein × 0.79) survives rounding to 0.1 g.
+    _BUCKWHEAT = {k: v / 1.22 * 10 if k.startswith("aa_") else v * 10
+                  for k, v in _NEAR_GAP_BUCKWHEAT.items()}
+
+    def test_base_dcp_matches_the_food_pages_dcp(self):
+        import web.backend as backend
+        page = backend._protein_section(_BUCKWHEAT_NAME, self._BUCKWHEAT)
+        result = _complements.build_complement_display(
+            self._BUCKWHEAT, [], digestibility=0.79, base_food_name=_BUCKWHEAT_NAME)
+        assert result["no_gaps"] is False          # a real gap: Leucine 0.81
+        assert result["base_dcp"] == pytest.approx(page["dcp_g"], abs=0.05)
+
+    def test_booster_fallback_dcp_never_exceeds_absorbed_protein(self):
+        import diaas as _diaas
+        result = _usda.suggest_complements(
+            _NEAR_GAP_BUCKWHEAT, [], base_digestibility=0.79, base_food_name=_BUCKWHEAT_NAME,
+            max_improver_grams=120, boost_only=True)
+        assert result["diaas_improvers"]
+        for s in result["diaas_improvers"]:
+            d_comp = _diaas.get_digestibility(s["name"])[0]
+            q = s["comp_nutrients"]["protein_g"] / 100
+            for step in s["steps"]:
+                absorbed = 3.38 * 0.79 + q * step["grams"] * d_comp
+                assert step["dcp"] <= absorbed + 0.05

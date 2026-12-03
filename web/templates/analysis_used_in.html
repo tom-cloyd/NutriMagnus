@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{# Every recipe and meal that uses one food or recipe (GET /analysis/used-in,
+   db.item_uses), reached from the "Used in" line on a food's or recipe's page. #}
+{% block title %}NutriMagnus — Where {{ item.name }} is used{% endblock %}
+
+{% macro via_note(via) -%}
+  {%- if via %} <small class="muted">(through {{ via | join(", ") }})</small>{% endif -%}
+{%- endmacro %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/summary">Analysis</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Where it&rsquo;s used</li>
+  </ol>
+</nav>
+
+<h2>Where <a href="{{ item.href }}">{{ item.name }}</a>{% if item.kind == "food" %}{{ food_id_tag(item.id) }}{% else %}{{ food_id_tag(None, recipe_id=item.id) }}{% endif %} is used {{ manual_link("used-in") }}</h2>
+<p class="muted" style="max-width:48rem"><small>Every recipe and logged meal that uses this {{ item.kind }}, either directly or inside a recipe. Where it comes in only through a recipe, that recipe is named in parentheses.</small></p>
+
+<h3 class="h5 mt-4" id="recipes">In {{ recipes | length }} recipe{{ "s" if recipes | length != 1 }}</h3>
+{% if recipes %}
+<ul>
+  {% for r in recipes %}
+  <li><a href="/recipe/{{ r.id }}">{{ r.name }}</a>{{ food_id_tag(None, r.id) }}{% if r.archived %} <span class="badge bg-secondary">Archived</span>{% endif %}{{ via_note(r.via) }}</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="muted">No recipe uses it.</p>
+{% endif %}
+
+<h3 class="h5 mt-4" id="meals">In {{ meals | length }} meal{{ "s" if meals | length != 1 }}</h3>
+{% if meals %}
+<p class="muted mb-1"><small>Newest first.</small></p>
+<ul>
+  {% for m in meals %}
+  <li>{{ m.meal_date }} &middot; <a href="/meal/{{ m.id }}">{{ m.name }}</a>{{ via_note(m.via) }}</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="muted">No logged meal uses it.</p>
+{% endif %}
+{% endblock %}

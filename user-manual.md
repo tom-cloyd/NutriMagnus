@@ -1,6 +1,6 @@
 # NutriMagnus User Manual
 
-*Updated 2026-12-02:2310* / Reading time: 8 hours, 58 minutes
+*Updated 2026-12-03:1346* / Reading time: 9 hours, 1 minute
 
 *Last full audit: 2026-12-02* / [Disclaimer](/disclaimer)
 
@@ -743,7 +743,7 @@ A few other things worth a look, once you've got the basics down:
 
 ## Part 4 — Menu by menu {: #part-3-using-numa}
 
-*(Reading time: 2 hours, 41 minutes)*
+*(Reading time: 2 hours, 42 minutes)*
 
 
 
@@ -2240,6 +2240,8 @@ Only items logged directly are searched, not ingredients inside a logged recipe,
 
 Both Food and Recipe Use pages can also replace one food or recipe with another throughout what's selected ([Substitute](#fooduse-substitute)).
 
+One more Analysis page isn't on the menu, because it's about one food or recipe at a time: the list of every recipe and meal that uses it, opened from the count on that food's or recipe's own page ([Where a food or recipe is used](#used-in)).
+
 #### Daily summary (Analysis → 1) {: #daily-summary}
 
 *Search terms: daily totals, day view, daily report, warning sign, weight changed.*
@@ -2607,6 +2609,16 @@ Calories themselves are always ranked per 100 g.
 **Name contains** narrows the list to foods whose name holds every word you type: *beans* gives the beans richest in the nutrient. **Show** sets how many foods each list has (10 to 100). A food with no value recorded for the nutrient, or zero, isn't listed.
 
 Each row gives the amount per 100 kcal and per 100 g (the column the list is ranked by is shaded) and the food's calories per 100 g. Food Cache foods show their code and open their page when clicked. Foods from the tables show which table they come from (for USDA, which of its two sets), and an **Add to cache** button: it copies the food into your Food Cache so you can use it in meals and recipes, and the page then lists it with your cache's foods. The same food often appears in more than one table under slightly different names, with somewhat different values, since each country measured its own samples.
+
+#### Where a food or recipe is used {: #used-in}
+
+*Search terms: used by, which recipes, which meals, appears in, ingredient of, references, where used.*
+
+Under the name at the top of a food's page and a recipe's page, a short line such as **Used in 3 recipes · 12 meals** says how often it's used. Click it to open a page listing those recipes and meals, each one a link to its own page. A food or recipe that nothing uses says "Not used in any recipe or meal yet." instead, with nothing to click.
+
+Uses through a recipe count. If oats are in your porridge recipe, and the porridge is a [sub-recipe](#gloss-sub-recipe) of your breakfast bowl, both recipes are counted for oats, and so is every meal where you logged oats, the porridge or the breakfast bowl. On the list, anything that uses it only through a recipe names that recipe in parentheses, such as "(through Porridge)". A recipe's own count leaves out the recipe itself.
+
+Recipes are listed by name, with archived ones marked. Meals are listed newest first, with their date. The page only shows; it changes nothing.
 
 ### I. The Settings menu {: #settings}
 
@@ -3601,7 +3613,7 @@ User-derived issues get immediate priority in the program-development process!
 
 ## Part 7 — The science behind NuMa {: #coreNutrition}
 
-*(Reading time: 2 hours, 38 minutes)*
+*(Reading time: 2 hours, 39 minutes)*
 
 
 
@@ -4182,10 +4194,12 @@ To summarize:
     Meal DIAAS  What it means                                    Complement suggestions
     ----------  -----------------------------------------------  -----------------------
     >= 1.00     All amino acids meet or exceed the reference     None -- protein is fully complete
-    0.95-0.99   Minor limiting amino acid; negligible gap        None -- gap too small to address
+    0.95-0.99   Minor limiting amino acid; negligible gap        None -- gap too small to address (a food's page: DIAAS boosters, see below)
     < 0.95      Meaningful amino acid gap                        Yes -- foods shown that close the gap
 
 See also [Amino Acid Gaps](#gap) for the same 0.95 threshold applied per [amino acid](#gloss-amino-acid) rather than at the meal-composite level.
+
+**One exception, on a single food's page.** Some foods have every [amino acid](#gloss-amino-acid) in the right proportion but absorb poorly, so after digestion one or two land just short of 1.0 (buckwheat, at 79% digestibility, is an example). No gap there is big enough to close, but the cause is digestibility, and a more digestible protein fixes that. So instead of "no complement needed", the food's page names the amino acids that fall short and shows DIAAS-boosting options (Tier 2 below) that bring the combination up to the full reference, DIAAS 1.00 or more.
 
 The [amino acid](#gloss-amino-acid) completeness categories NuMa uses are derived from the work of the Food and Agriculture Organization of the United Nations.[^16]
 
@@ -4230,6 +4244,8 @@ Sometimes no practical amount of one food can close the gap, because the base fo
 Then NuMa shows [DIAAS](#gloss-diaas)-boosting options: foods whose digestible [amino acids](#gloss-amino-acid) raise the pooled DIAAS toward 0.90. Each food's own [ileal digestibility](#gloss-ileal-digestibility) is used, so a well-digested food like soy protein isolate (95%[^86]) counts for more than its raw content suggests.
 
 Each shows a range of amounts (15, 30, 60, up to 120 g, about ½ cup; up to 300 g for a recipe batch), with the DIAAS before and after each, so you can choose a realistic portion.
+
+On a food's page, the same list also appears when the food's only shortfall after digestion is under 0.05 (between 0.95 and 1.0, too small for a gap-closing suggestion). Then only foods that bring the combination all the way to DIAAS 1.00 are listed, and, as everywhere on a food's page, each step's digestible complete protein counts only the protein your body absorbs.
 
 ##### TIER 3 — TWO-FOOD COMBINATIONS
 
@@ -6581,6 +6597,9 @@ Version overview:
 
 SUMMARY:
 
+* A food held back only by digestibility now gets DIAAS boosters on its page, as its protein note promises
+* A food's complement suggestions count only absorbed protein in their DCP figures
+* A food's or recipe's page shows how many recipes and meals use it, linked to a list of them
 * Shared files carry GI and DIAAS estimates, offered one by one
 * With sex "other", every daily target is now the midpoint of the male and female values
 * The seven starter foods held back from the last release are back, with their data fixed
@@ -6589,6 +6608,10 @@ SUMMARY:
 
 DETAILS:
 
+* When a food has every amino acid in the right proportion but absorbs poorly, leaving one or two within 5% of the reference after digestion (buckwheat, for one), its page now lists DIAAS boosters: more digestible proteins that bring the combination to DIAAS 1.00, with digestible complete protein counting only what is absorbed.
+* It used to say "no complement needed", contradicting the protein note above it, which pointed to suggestions that weren't there.
+* On a food's page, every DCP figure in the complement suggestions now counts only absorbed protein, so the section starts from the page's own DCP; some had counted unabsorbed protein too (chickpea rotini started at 17.0 g against the page's 16.1 g).
+* A food's page and a recipe's page now show a line such as "Used in 3 recipes · 12 meals"; clicking it opens a new page, /analysis/used-in, listing each recipe and meal with a link, and naming the recipe it comes through when it's used only inside one (sub-recipes at any depth count).
 * With sex "other" in the profile, the thiamin, riboflavin, niacin and (from age 51) vitamin B6 targets are now halfway between the male and female values (1.15 mg, 1.2 mg, 15 mg, 1.6 mg), as every other target already was; they had taken the female value.
 * Days that follow the current profile are scored with the new targets at once.
 * A shared file now carries each food's glycemic index and DIAAS estimates, with their sources, and its GI-not-needed mark; bringing it in offers each on its own row.
@@ -6603,6 +6626,9 @@ DETAILS:
 
 **Every change in this release, newest first:**
 
+- **12.** On a food's page, the digestible complete protein figures in its complement suggestions now count only the protein your body absorbs, so they start from the same figure the page shows [learn more...](#comp)
+- **11.** A food held back only by digestibility (every amino acid within 5% of the reference after digestion) now gets DIAAS boosters on its page, the "complement suggestions below" its protein note pointed to, instead of "no complement needed" [learn more...](#comp)
+- **10.** A food's page and a recipe's page now say how many recipes and meals use it; click the count to list them, each linked [learn more...](#used-in)
 - **9.** A starter food that now comes marked "not needed" (or with its calories confirmed right) counts as improved in Settings → 12, so updating gives your copy the mark [learn more...](#starter-updates)
 - **8.** The seven starter foods held back from the last release are back, with their data fixed [learn more...](#starter-data)
 - **7.** A food's page says clearly what you marked "not needed": on its own line, in each marked Nutritional Analysis block, and in Protein Quality [learn more...](#data-completeness)

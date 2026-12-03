@@ -8,6 +8,38 @@ Newest first. Entries made after a release are at the top, above the first "Rele
 
 <!-- Insert new updates below here -->
 
+#### December 3 updates
+
+**PROGRAM: A FOOD'S COMPLEMENT SUGGESTIONS COUNT ONLY ABSORBED PROTEIN**
+
+On a food's page, every digestible complete protein (DCP) figure in the complement suggestions, from the starting figure to each amount's result, now counts only the protein your body absorbs, so the section starts from the same DCP the page shows. Some had counted unabsorbed protein too, putting them above it. [learn more...](#comp)
+
+<!--
+```
+Food page (/food/{id}) and print view. complements.build_complement_display(): with base_food_name and no ingredients (only the food page passes base_food_name), the food goes to exact_dcp()/base_dcp() as a one-item list (was: near-gap case only), so all DCP figures come from diaas.meal_level_diaas, capped at absorbed protein. The flat fallbacks, protein × min(1, DIAAS), overcounted whenever the food's own scores passed 1.0 or a pooled DIAAS did: chickpea rotini started at 17.0 g against the page's 16.1 g. usda_nutrients.suggest_complements' booster step dcp is capped at P × base_tid + Q × X × d_comp for callers without ingredients. Tests: TestSingleFoodDcpCountsOnlyAbsorbed (test_complements.py).
+```
+-->
+
+**PROGRAM: DIAAS BOOSTERS FOR A FOOD HELD BACK BY DIGESTIBILITY**
+
+When a food has every amino acid in the right proportion but absorbs poorly, leaving one or two just short of the reference after digestion (buckwheat, for one), its page now lists more digestible proteins that bring the combination to DIAAS 1.00, as its protein note promises. It used to say "no complement needed", contradicting the note above it. [learn more...](#comp)
+
+<!--
+```
+Food page (/food/{id}) and its print view. usda_nutrients.get_aa_gaps() takes threshold (default _MIN_GAP_SCORE); suggest_complements(boost_only=True): when no gap is under 0.95 but some are under 1.0, builds only diaas_improvers, target 1.0, keeping only foods whose pooled DIAAS reaches 1.0; no gap-closers or pairs. complements.build_complement_display(boost_near_gaps=True) returns no_gaps + near_gaps + gaps + diaas_improvers, and passes the base as a one-item ingredient list so DCP comes from exact_dcp() (capped at absorbed protein: 8.8 g for 100 g buckwheat, not 10.8 g). backend._food_complement_section passes the flag; meal/recipe/daily don't. Templates: food_detail.html near_gaps branch, new _complement_ignore_controls.html (the boosters' Ignore boxes need the Recalculate button, which sat only in the gap-closer branch), _protein_quality_note.html points to "the DIAAS boosters below" only when there are some, print.html lists the boosters. Tests: TestNearGapBoosters (test_complements.py), test_food_page_near_gap_shows_diaas_boosters (test_web.py).
+```
+-->
+
+**PROGRAM: SEE WHERE A FOOD OR RECIPE IS USED**
+
+A food's page and a recipe's page now show how many recipes and meals use it, such as "Used in 3 recipes · 12 meals". Click the count for a list of them, each linked to its own page; anything that uses it only through a recipe names that recipe. [learn more...](#used-in)
+
+<!--
+```
+Analysis (not on the menu): /analysis/used-in?food=<fdc_id> | ?recipe=<id>. Files: db.py (item_uses), web/backend.py (_use_counts, analysis_used_in, food_detail and recipe_detail ctx["uses"]), web/templates/analysis_used_in.html, _used_in_count.html (included in food_detail.html and recipe_detail.html), tests/test_used_in.py. Recipes come from recipes_using_food() / recipe_and_ancestors(), so nesting at any depth counts; a meal counts if it logs the item or any of those recipes. Each entry's via lists the recipes it comes through (empty when direct). Read-only.
+```
+-->
+
 #### December 2 updates
 
 **PROGRAM: A STARTER FOOD NEWLY MARKED "NOT NEEDED" COUNTS AS IMPROVED**

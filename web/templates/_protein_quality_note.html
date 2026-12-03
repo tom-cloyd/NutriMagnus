@@ -11,6 +11,6 @@
   So per gram eaten, {{ protein.short_after_digestion|join(" and ") if protein.short_after_digestion|length <= 2 else (protein.short_after_digestion[:-1]|join(", ") ~ " and " ~ protein.short_after_digestion[-1]) }}
   {{ "falls" if protein.short_after_digestion|length == 1 else "fall" }} short of the reference. That is what makes it incomplete by the DIAAS standard.
   The protein that <em>is</em> absorbed is complete: all {{ protein.dcp_g }}&thinsp;g of it counts as digestible complete protein.
-  What limits this food is digestibility, not any one amino acid. Pairing it with a more digestible protein (the complement suggestions below) raises the DIAAS of the combination; nothing changes how much of this food&rsquo;s own protein is absorbed.
+  What limits this food is digestibility, not any one amino acid. Pairing it with a more digestible protein raises the DIAAS of the combination{% if complements and complements.diaas_improvers and (enabled is not defined or "complements" in enabled) %} (see the DIAAS boosters below){% endif %}; nothing changes how much of this food&rsquo;s own protein is absorbed.
 </small></div>
 {% endif %}

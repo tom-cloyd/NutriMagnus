@@ -133,6 +133,7 @@
   {% if recipe.archived %}<span class="badge bg-secondary">Archived</span>{% endif %}
   <small class="text-muted">{{ recipe.servings }} serving{% if recipe.servings != 1 %}s{% endif %} defined{{ _sn.note(recipe.serving_size) }}</small>
 </div>
+{% set used_in_url = "/analysis/used-in?recipe=%s" % recipe.id %}{% include "_used_in_count.html" %}
 {% import "_drink_toggle.html" as _drink %}{{ _drink.toggle("/recipe/%s/drink" % recipe.id, recipe.is_drink, "recipe") }}
 <form method="post" action="/recipe/{{ recipe.id }}/on-hand" class="mb-2" id="pantry-toggle">
   <div class="form-check">

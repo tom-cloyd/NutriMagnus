@@ -466,7 +466,21 @@ most of all). Canned beans are already safe.</p>
 
 {% if "complements" in enabled and complements and not complements.no_data %}
 <h2>Complement Suggestions</h2>
-{% if complements.no_gaps %}
+{% if complements.near_gaps %}
+<p>No amino acid needs a complement of its own: after digestion, {% for gap in complements.gaps %}{{ gap.label }} ({{ "%.3f"|format(gap.score) }}){% if not loop.last %}{{ " and " if loop.revindex == 2 else ", " }}{% endif %}{% endfor %} {{ "is" if complements.gaps|length == 1 else "are" }} within 5% of the reference. What keeps this food short is digestibility.</p>
+{% if complements.diaas_improvers %}
+<h3>DIAAS boosters</h3>
+<p class="muted">More digestible proteins that bring the combination up to the full reference (DIAAS 1.00 or more).</p>
+{% for s in complements.diaas_improvers %}
+<div class="card">
+  <p><strong>{{ s.name }}</strong>{{ food_id_tag(s.fdc_id, s.get('recipe_id')) }}{% if s.diaas %}<span class="muted"> &middot; own DIAAS {{ "%.2f"|format(s.diaas) }}</span>{% endif %}</p>
+  {% for step in s.steps %}
+  <p class="muted">Add {{ step.grams }}&thinsp;g{% if step.amount_note %} ({{ step.amount_note }}){% endif %}: DIAAS {{ "%.2f"|format(step.new_diaas) }}{% if step.dcp is not none %} &middot; {{ "%.1f"|format(step.dcp) }}&thinsp;g DCP{% endif %}</p>
+  {% endfor %}
+</div>
+{% endfor %}
+{% endif %}
+{% elif complements.no_gaps %}
 <p class="status-met">&#10003; All essential amino acids are adequately covered — no complement needed.</p>
 {% else %}
 <p class="muted">{{ complements.comp_ranking_note }}</p>
