@@ -4001,7 +4001,7 @@ def propagate_food_name(conn: sqlite3.Connection, fdc_id: int, name: str,
     get_digestibility), and a user override is stored under a name, so an
     override saved under `old_name` moves to the new name -- unless the new
     name already has one of its own."""
-    bare = name[1:].lstrip() if name.startswith("*") else name
+    bare = _bare_food_name(name)
     marked = "* " + bare
     total = 0
     for table, where in _NAME_COPY_TABLES:
@@ -4021,8 +4021,9 @@ def propagate_food_name(conn: sqlite3.Connection, fdc_id: int, name: str,
 
 
 def _bare_food_name(name: str) -> str:
-    """A name without its "* " starter marker (see propagate_food_name)."""
-    return name[1:].lstrip() if name.startswith("*") else name
+    """A name without its "* " starter marker, or the "** " of a starter food
+    parked for now (scripts/export_starter_data.py; see propagate_food_name)."""
+    return name.lstrip("* ") if name.startswith("*") else name
 
 
 def sync_food_name_copies(conn: sqlite3.Connection) -> list[int]:

@@ -726,6 +726,10 @@ table td.sticky-col, table th.sticky-col {
 .rda-near { color: #1e40af; font-weight: 700; }
 .rda-low  { color: #c2410c; font-weight: 700; }
 .rda-over { color: #991b1b; font-weight: 700; }
+/* Bootstrap's text-warning yellow (#ffc107) is too light to read on white
+   (2026-12-01): every text-warning is rda-low's medium-dark orange instead.
+   (text-warning-emphasis, a dark brown, reads fine and is left alone.) */
+.text-warning { color: #c2410c !important; }
 /* Water at or past its goal (rda_status "reached"): plain, never success-green —
    going past a water goal gains nothing. */
 .rda-reached { font-weight: 700; }
@@ -1458,3 +1462,9 @@ td.compare-val-col {
 .input-group.search-row > * { margin-left: 0 !important; border-radius: var(--bs-border-radius) !important; }
 .input-group-sm.search-row > *, .search-row > .btn-sm, .search-row > .form-control-sm,
 .search-row > .form-select-sm { border-radius: var(--bs-border-radius-sm) !important; }
+
+/* Compare while filling in a food (compare.html, fill_target): the food
+   being filled in gets a tinted column; each value is a choice. */
+.fill-target-col { background: #eef4ff; }
+.fill-pick-cell label { cursor: pointer; }
+.fill-pick-cell:has(input:checked) { outline: 2px solid #0d6efd; outline-offset: -2px; }

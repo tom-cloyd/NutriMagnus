@@ -269,3 +269,29 @@ def test_subrecipe_not_yet_in_starter_data_leaves_the_recipe_untouched(
 
     assert data["recipes"][0]["ingredients"] == [["* Beans", 100, "g", "food"]]
     assert "export_starter_data.py" in capsys.readouterr().err
+
+
+def test_parked_food_is_dropped_unless_a_starter_recipe_uses_it(
+    db_conn: sqlite3.Connection, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with _db.get_db() as conn:
+        _add_food(conn, 1, "** Jam needing work")
+        _add_food(conn, 2, "** Crackers in a recipe")
+        rid = _db.recipe_create(conn, name="* Snack", description="", servings=1, instructions="")
+        _db.recipe_add_ingredient(conn, rid, 2, "** Crackers in a recipe", 30, "g")
+        uid = refresh_starter_data._demo_data.ensure_recipe_uid(conn, rid)
+
+    food = lambda fid, name: {"fdc_id": fid, "name": name, "data_type": "User Drafted",
+                              "nutrients": {"protein_g": 5.0, "calories": 50.0}, "portions": []}
+    starter = {
+        "foods": [food(1, "* Jam needing work"), food(2, "* Crackers in a recipe")],
+        "pantry": [],
+        "recipes": [{"uid": uid, "name": "* Snack", "description": "", "servings": 1,
+                     "instructions": "", "ingredients": [["* Crackers in a recipe", 30, "g", "food"]]}],
+    }
+    path = _write_starter_data(tmp_path, monkeypatch, starter)
+
+    assert refresh_starter_data.main() == 0
+    data = json.loads(path.read_text())
+
+    assert [f["name"] for f in data["foods"]] == ["* Crackers in a recipe"]

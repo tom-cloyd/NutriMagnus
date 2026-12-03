@@ -30,7 +30,8 @@
   {% if done.recipes_replaced %}{% set _ = parts.append(done.recipes_replaced ~ (" recipe replaced" if done.recipes_replaced == 1 else " recipes replaced")) %}{% endif %}
   {% set kept = done.foods_kept + done.recipes_kept %}
   {% if kept %}{% set _ = parts.append(kept ~ (" of yours kept as it was" if kept == 1 else " of yours kept as they were")) %}{% endif %}
-  {{ parts|join("; ") if parts else "Nothing needed changing." }}
+  {{ parts|join("; ") if parts else "Nothing needed changing." }}{% if done.meal_items_kept %}
+  {{ done.meal_items_kept }} logged meal item{{ "s keep" if done.meal_items_kept != 1 else " keeps" }} the values {{ "they were" if done.meal_items_kept != 1 else "it was" }} eaten with.{% endif %}
   {% if done.warnings %}
   <ul class="mb-0 mt-2">{% for w in done.warnings %}<li><small>{{ w }}</small></li>{% endfor %}</ul>
   {% endif %}
@@ -98,7 +99,7 @@ and <strong>{{ plan.recipes|length }} recipe{{ "s" if plan.recipes|length != 1 }
         <div class="form-check"><label class="form-check-label"><input class="form-check-input" type="radio" name="food-{{ i }}-action" value="always"> Keep mine, and never ask about this food again</label></div>
       </div>
       <details {{ "open" if p.default == "update" }}>
-        <summary><small>Values that differ ({{ p.groups|map(attribute="fields")|map("length")|sum }}{% if p.portion_rows %}, and {{ p.portion_rows|length }} new portion{{ "s" if p.portion_rows|length != 1 }}{% endif %})</small></summary>
+        <summary><small>Values that differ ({{ p.groups|map(attribute="fields")|map("length")|sum }}{% if p.portion_rows %}, and {{ p.portion_rows|length }} new portion{{ "s" if p.portion_rows|length != 1 }}{% endif %}{% if p.mark_rows %}, and {{ p.mark_rows|length }} data-check mark{{ "s" if p.mark_rows|length != 1 }}{% endif %})</small></summary>
         <p class="mt-1 mb-1">
           <button type="button" class="btn btn-sm btn-outline-secondary py-0" data-tick="all">Tick all</button>
           <button type="button" class="btn btn-sm btn-outline-secondary py-0" data-tick="none">Tick none</button>
@@ -125,14 +126,39 @@ and <strong>{{ plan.recipes|length }} recipe{{ "s" if plan.recipes|length != 1 }
               <td class="text-end"><strong>{{ x.gram_weight }} g</strong></td>
             </tr>
           {% endfor %}
+          {% if p.mark_rows %}
+            <tr><td></td><td colspan="3" class="muted"><small><strong>Data-check marks</strong> (Foods → 9: what the sender's copy says needs no checking)</small></td></tr>
+            {% for m in p.mark_rows %}
+            <tr>
+              <td><input type="checkbox" class="form-check-input share-value" name="food-{{ i }}-marks" value="{{ m.key }}" id="food-{{ i }}-mark-{{ m.key }}" {{ "checked" if m.checked }}></td>
+              <td><label for="food-{{ i }}-mark-{{ m.key }}">{{ m.label }}</label></td>
+              <td class="text-end muted">not marked</td>
+              <td class="text-end"><strong>marked</strong></td>
+            </tr>
+            {% endfor %}
+          {% endif %}
           </tbody>
         </table>
         </div>
         <p class="muted mb-0"><small>
           {% if p.same_count %}{{ p.same_count }} other value{{ "s are" if p.same_count != 1 else " is" }} the same in both. {% endif %}
           {% if p.offered_before %}{{ p.offered_before }} value{{ "s" if p.offered_before != 1 }} you turned down before, unchanged since, {{ "aren't" if p.offered_before != 1 else "isn't" }} shown. {% endif %}
-          Your own portions are never changed or removed; ticked new ones are added after them.</small></p>
+          Your own portions and marks are never changed or removed; ticked new ones are added.</small></p>
       </details>
+      {% if p.meal_items_before %}
+      <div class="form-check mt-2 share-keep-version">
+        <input class="form-check-input" type="checkbox" name="food-{{ i }}-keep_version" value="1" id="food-{{ i }}-keep_version">
+        <label class="form-check-label" for="food-{{ i }}-keep_version">
+          <strong>Keep this food's current values for meals logged before</strong>
+        </label>
+        <input type="date" class="form-control form-control-sm d-inline-block ms-1" name="food-{{ i }}-keep_before"
+               value="{{ p.today }}" style="width:auto" aria-label="Keep current values for meals before this date">
+        <p class="muted mb-0"><small>You have logged this food in {{ p.meal_items_before }} meal item{{ "s" if p.meal_items_before != 1 }} before today.
+          Ticked, those meals go on counting what you ate then, through an older version of this food ({{ food_code(p.local_id) }}.1 or the next number),
+          and later meals and every recipe get the ticked values. Unticked, the ticked values change every meal that has this food.
+          Used only when you update your copy. {{ manual_link("share-past-meals") }}</small></p>
+      </div>
+      {% endif %}
     </div>
   </div>
   {% endfor %}

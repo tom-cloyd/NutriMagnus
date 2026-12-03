@@ -28,6 +28,7 @@ from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFi
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+import jinja2 as _jinja2
 from starlette.concurrency import run_in_threadpool
 
 import afcd_lookup as _afcd
@@ -1607,6 +1608,108 @@ def _manual_link(anchor: str, text: str = "Learn more") -> str:
     )
 
 templates.env.globals["manual_link"] = _manual_link
+
+
+@_jinja2.pass_context
+def _page_id(ctx) -> str:
+    """The page's ID for the footer: its template file and its address,
+    e.g. "food_fill_from.html · /food/-2157076434/fill-from?q=mayo" — so a
+    page with no clear title can be named exactly when asking about it
+    (2026-12-01). Called from base.html, it still names the page's own
+    template (the one that extends base.html), not base.html."""
+    req = ctx.get("request")
+    where = ""
+    if req is not None:
+        where = req.url.path + (f"?{req.url.query}" if req.url.query else "")
+    return " · ".join(x for x in (ctx.name, where, f"NuMa {VERSION}") if x)
+
+
+templates.env.globals["page_id"] = _page_id
+
+# Where the footer's problem report tells users to send it (as the
+# manual's "Getting more help" does).
+SUPPORT_EMAIL = "tomcloydmsma@gmail.com"
+SUPPORT_TEXT = "435-272-3332"
+templates.env.globals["support_email"] = SUPPORT_EMAIL
+templates.env.globals["support_text"] = SUPPORT_TEXT
+
+def _problem_reports_dir() -> Path:
+    """Where every problem report is also saved, with its foods' share file
+    (tests redirect this, tests/conftest.py) — so a report can be read from
+    disk ("see the latest problem report") with nothing pasted or emailed."""
+    return _platform_utils.get_data_dir() / "problem-reports"
+
+
+def _save_problem_report(report: str, food_ids: list[int], recipe_ids: list[int]) -> Path | None:
+    """Write the report, and the share file of its foods and recipes beside
+    it, as problem-reports/<stamp>.txt / <stamp>-foods.csv; keeps the newest
+    20 reports. Returns the report's path, or None if it couldn't be saved
+    (the report is still shown and copied)."""
+    try:
+        folder = _problem_reports_dir()
+        folder.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.datetime.now().strftime("%Y-%m-%d_%H%M%S")
+        path = folder / f"{stamp}.txt"
+        path.write_text(report + "\n", encoding="utf-8")
+        if food_ids or recipe_ids:
+            with _db.get_db() as conn:
+                text, _counts = _share_bundle.build_bundle(conn, food_ids, recipe_ids)
+            (folder / f"{stamp}-foods.csv").write_text(text, encoding="utf-8")
+        for old in sorted(folder.glob("*.txt"))[:-20]:
+            old.unlink(missing_ok=True)
+            (folder / f"{old.stem}-foods.csv").unlink(missing_ok=True)
+        return path
+    except OSError:
+        return None
+
+
+# Settings left out of a problem report: long internal bookkeeping lists.
+_REPORT_SKIP_PREFS = {"data_check_seen", "data_check_new"}
+
+
+@app.post("/problem-report")
+async def problem_report(request: Request):
+    """The footer's "Create and copy a problem report" (2026-12-01): the
+    page's ID, NuMa's version, the system, the settings that change what
+    pages show (prefs.json, no profile or other personal data), and every
+    food and recipe the page shows (base.html collects their IDs from the
+    code beside each name). Plain text, for pasting into an email."""
+    import platform
+    form = await request.form()
+
+    def _ids(name: str) -> list[int]:
+        return list(dict.fromkeys(int(v) for v in form.getlist(name) if str(v).lstrip("-").isdigit()))
+
+    food_ids, recipe_ids = _ids("food"), _ids("recipe")
+    now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+    lines = ["NuMa problem report", f"Created: {now}",
+             f"NuMa: {VERSION} (release {RELEASE_VERSION})",
+             f"System: {platform.system()} {platform.release()}, Python {platform.python_version()}",
+             f"Page: {form.get('page_id') or '(unknown)'}", ""]
+    from numa_app.services.food_ids import classify_food_id
+    with _db.get_db() as conn:
+        lines.append(f"Foods on the page ({len(food_ids)}):" if food_ids else "Foods on the page: none")
+        for fid in food_ids:
+            code = (classify_food_id(fid) or ("?",))[0]
+            row = _db.get_cached_food(conn, fid)
+            if row is None:
+                lines.append(f"  {code}  id {fid}  (not in the food cache)")
+                continue
+            extra = [row["data_type"] or "", "user-edited" if row["user_edited"] else "",
+                     "archived" if row["archived"] else ""]
+            lines.append(f"  {code}  id {fid}  {row['name']}  — " + ", ".join(x for x in extra if x))
+        recipes = {r["id"]: r["name"] for r in _db.recipe_list(conn, include_archived=True)} if recipe_ids else {}
+    lines.append(f"Recipes on the page ({len(recipe_ids)}):" if recipe_ids else "Recipes on the page: none")
+    for rid in recipe_ids:
+        lines.append(f"  R{rid}  {recipes.get(rid, '(not found)')}")
+    lines += ["", "Settings:"]
+    for key, value in sorted(_load_prefs_file().items()):
+        if key not in _REPORT_SKIP_PREFS:
+            text = json.dumps(value, ensure_ascii=False)
+            lines.append(f"  {key}: {text if len(text) <= 200 else text[:200] + '…'}")
+    report = "\n".join(lines)
+    saved = _save_problem_report(report, food_ids, recipe_ids)
+    return {"report": report, "saved": str(saved) if saved else ""}
 templates.env.globals["max_prompt_foods"] = _claude_fetch.MAX_PROMPT_FOODS
 templates.env.globals["new_tab_notice_on"] = _new_tab_notice_on
 templates.env.globals["contrib_source_anchor"] = _contrib_source_anchor
@@ -1737,7 +1840,8 @@ def _food_id_tag(fdc_id: int | None, recipe_id: int | None = None) -> str:
         return ""
     code, title, edited = shown
     mark = f" {_EDITED_MARK}" if edited else ""
-    return Markup(f'<span class="food-id-tag" title="{escape(title)}">({escape(code)}{mark})</span>')
+    return Markup(f'<span class="food-id-tag" title="{escape(title)}"{_report_attr(fdc_id, recipe_id)}>'
+                  f'({escape(code)}{mark})</span>')
 
 templates.env.globals["food_id_tag"] = _food_id_tag
 
@@ -1819,9 +1923,22 @@ def _food_id_short(fdc_id: int | None, recipe_id: int | None = None) -> str:
     if shown is None:
         return ""
     code, title, edited = shown
+    attr = _report_attr(fdc_id, recipe_id)
     if not edited:
-        return code
-    return Markup(f'<span title="{escape(title)}">{escape(code)} {_EDITED_MARK}</span>')
+        return Markup(f'<span{attr}>{escape(code)}</span>')
+    return Markup(f'<span title="{escape(title)}"{attr}>{escape(code)} {_EDITED_MARK}</span>')
+
+
+def _report_attr(fdc_id: int | None, recipe_id: int | None) -> str:
+    """The data attribute that lets the footer's problem report find every
+    food and recipe a page shows (base.html, /problem-report)."""
+    # A template may pass an undefined value; that simply isn't reported.
+    for attr, value in (("recipe", recipe_id), ("food", fdc_id)):
+        try:
+            return f' data-report-{attr}="{int(value)}"'
+        except (TypeError, ValueError, _jinja2.UndefinedError):
+            continue
+    return ""
 
 
 def _food_code(fdc_id: int | None, recipe_id: int | None = None) -> str:
@@ -3416,6 +3533,11 @@ class _SearchResults(list):
     # (_diet_bypass_query). `query`: the search, for that button.
     diet_hid_best: bool = False
     diet_bypassed: bool = False
+    # While bypassed: how many of the rows shown don't fit the preference.
+    # The note shows only when some do — with none, "including those outside
+    # your dietary preference" made fitting foods look off-diet (2026-12-01:
+    # a vegetarian's mayonnaise search).
+    diet_shown_off: int = 0
     query: str = ""
     # The word-order offer (_reverse_offer.html): `reverse_offer` is the
     # query to suggest, its words reversed ("" = no offer); `also` is the
@@ -3523,7 +3645,22 @@ def _run_food_search(query: str, source: list[str], limit: int, *, sort: str | N
     out.hidden_by_exclusion, out.excluded = hidden, excluded
     out.hidden_by_diet, out.diet_label = hidden_diet, _DIET_LABELS.get(diet, "")
     out.diet_hid_best, out.diet_bypassed, out.query = hid_best, bypassed, query
+    if bypassed:
+        out.diet_shown_off = _off_diet_count(out, diet)
     return out
+
+
+def _off_diet_count(rows: list[dict], diet: str) -> int:
+    """How many of `rows` don't fit dietary preference `diet` — judged as
+    _drop_off_diet() judges them, recipes always fitting."""
+    n = 0
+    for r in rows:
+        if r.get("_type") == "recipe":
+            continue
+        fid = r.get("fdc_id")
+        category = _usda_local.category_of(fid) if isinstance(fid, int) and fid > 0 else None
+        n += not _diet_filter.allowed(_diet_filter.kind(r.get("name", ""), category), diet)
+    return n
 
 
 # "Show them for this search" (the warning in _excluded_note.html): the one
@@ -4243,7 +4380,7 @@ def _build_compare_groups(entries: list[dict]) -> list[dict]:
                 for v in values
             ]
             if any(c["value"] is not None for c in cells):
-                rows.append({"label": label, "unit": unit, "cells": cells})
+                rows.append({"key": key, "label": label, "unit": unit, "cells": cells})
         if rows:
             groups.append({"name": group_name, "rows": rows})
     return groups
@@ -7133,6 +7270,74 @@ async def food_review_incoming_apply(request: Request, fdc_id: int):
         next_url += f"?incoming_applied={count}" + (f"&impact={impact}" if impact else "")
         if kept:
             next_url += f"&version_kept={kept['fdc_id']}&version_moved={kept['meal_items']}"
+    return RedirectResponse(next_url, status_code=303)
+
+
+@app.post("/food/{fdc_id}/fill-from-many", response_class=RedirectResponse)
+async def food_fill_from_many(request: Request, fdc_id: int):
+    """Compare's fill mode (opened from Fill in nutrients from another food):
+    each nutrient row's choice names the food to take that value from
+    ("pick_<key>" = its fdc_id; blank keeps this food's own), so one click
+    can take protein from one food and water from another (2026-12-01).
+    Written as review-incoming's fill from a food writes: amino acids scaled
+    to protein (the chosen protein if one was picked, else this food's),
+    each value marked an estimate, and a note per source food."""
+    form = await request.form()
+    next_url = _local_next(form.get("next") or "", f"/food/{fdc_id}")
+    picks: dict[int, list[str]] = {}
+    for name, value in form.multi_items():
+        key = name[5:] if name.startswith("pick_") else ""
+        if key in _ALL_NUTRIENT_KEYS and str(value).lstrip("-").isdigit() and int(value) != fdc_id:
+            picks.setdefault(int(value), []).append(key)
+    with _db.get_db() as conn:
+        target = _db.get_cached_food(conn, fdc_id)
+    if not target:
+        return RedirectResponse(next_url, status_code=303)
+    sources: dict[int, tuple[str, dict]] = {}
+    for sid in picks:
+        try:
+            src = _get_or_cache_source_food(sid)
+        except Exception:
+            continue
+        sources[sid] = (src["name"], json.loads(src["nutrients_json"]) if src["nutrients_json"] else {})
+    current = json.loads(target["nutrients_json"]) if target["nutrients_json"] else {}
+    chosen: dict[str, float] = {}
+    for sid, keys in picks.items():
+        if sid not in sources:
+            continue
+        for k in keys:
+            if not k.startswith("aa_") and isinstance(sources[sid][1].get(k), (int, float)):
+                chosen[k] = float(sources[sid][1][k])
+    protein_after = chosen.get("protein_g", current.get("protein_g"))
+    notes: list[str] = []
+    for sid, keys in picks.items():
+        if sid not in sources:
+            continue
+        name, nuts = sources[sid]
+        aa_keys = [k for k in keys if k.startswith("aa_")]
+        if aa_keys:
+            scaled, factor = _aa_estimate.scaled_aa(nuts, protein_after)
+            took = [k for k in aa_keys if k in scaled]
+            for k in took:
+                chosen[k] = scaled[k]
+            if took:
+                notes.append(_aa_estimate.source_note(name, sid, factor))
+        labels = [label for _g, fs in _EDIT_NUTRIENT_GROUPS for k, label, _u in fs
+                  if k in keys and k in chosen and not k.startswith("aa_")]
+        if labels:
+            notes.append(_aa_estimate.copy_nutrients_note(name, sid, labels))
+    if not chosen:
+        return RedirectResponse(next_url, status_code=303)
+    impact_targets = _impact_targets([fdc_id])
+    impact_before = _impact_snapshot(*impact_targets)
+    with _db.get_db() as conn:
+        _db.merge_user_supplied_nutrients(conn, fdc_id, chosen, overwrite=True,
+                                          notes="  |  ".join(notes) or None, mark_edited=True)
+        _db.update_estimated_keys(conn, fdc_id, add=chosen.keys())
+        _recipe_dcp.cascade_food_change(fdc_id, conn)
+    impact = _impact_store(f"Updating {target['name']}", impact_before, _impact_snapshot(*impact_targets))
+    if next_url == f"/food/{fdc_id}":
+        next_url += f"?incoming_applied={len(chosen)}" + (f"&impact={impact}" if impact else "")
     return RedirectResponse(next_url, status_code=303)
 
 
@@ -10600,8 +10805,11 @@ async def recipe_import_csv_post(request: Request,
 def share_get(request: Request):
     """Pick any mix of foods and recipes to share as one CSV file."""
     with _db.get_db() as conn:
+        # Not an older version of a food (U171477.1): it only keeps past
+        # meals' figures here; the food itself is what to share.
         foods = [{"fdc_id": r["fdc_id"], "name": r["name"], "archived": bool(r["archived"])}
-                 for r in _db.list_cached_foods(conn, include_archived=True)]
+                 for r in _db.list_cached_foods(conn, include_archived=True)
+                 if not _db.is_version_id(r["fdc_id"])]
         recipes = [{"id": r["id"], "name": r["name"], "archived": bool(r["archived"])}
                    for r in _db.recipe_list(conn, include_archived=True)]
     foods.sort(key=lambda f: f["name"].lower())
@@ -10629,7 +10837,9 @@ async def share_export_csv(request: Request):
         return RedirectResponse("/share?empty=1", status_code=303)
     with _db.get_db() as conn:
         text, _counts = _share_bundle.build_bundle(conn, food_ids, recipe_ids)
-    filename = f"numa_shared_{datetime.date.today().isoformat()}.csv"
+    # From the footer's problem report: named so it's easy to find and attach.
+    stem = "numa_problem_foods" if form.get("purpose") == "problem" else "numa_shared"
+    filename = f"{stem}_{datetime.date.today().isoformat()}.csv"
     return Response(content=text, media_type="text/csv",
                     headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 
@@ -11158,9 +11368,12 @@ def compare_get(
     basis: str = "",
 ):
     return_to = _safe_return_to(return_to)
-    basis = _compare_basis(basis or None)
+    fill_target = _compare_fill_target(return_to)
+    # Filling in a food copies per-100 g values, so its comparison is
+    # always per 100 g (not remembered as the Compare basis).
+    basis = "100g" if fill_target else _compare_basis(basis or None)
     item_list = _parse_compare_items(items)
-    amounts = _parse_compare_amounts(items)
+    amounts = {} if fill_target else _parse_compare_amounts(items)
     entries = _load_compare_entries(item_list, basis, amounts) if item_list else []
     compare_groups = _build_compare_groups(entries) if len(entries) >= 2 else []
     ingredient_rows = _build_recipe_ingredient_rows(entries) if len(entries) >= 2 else []
@@ -11191,7 +11404,7 @@ def compare_get(
         "return_to":            return_to,
         "return_label":         _compare_return_label(return_to) if return_to else "",
         "return_qs":            _with_return("", return_to),
-        "fill_target":          _compare_fill_target(return_to),
+        "fill_target":          fill_target,
         "basis":                basis,
         "compare_bases":        _COMPARE_BASES,
         "any_recipe":           any(e["kind"] == "recipe" for e in entries),

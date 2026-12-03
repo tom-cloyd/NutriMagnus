@@ -490,7 +490,7 @@ def starter_recipe_memory_key(recipe: dict) -> str:
 
 
 def starter_food_hash(food: dict) -> str:
-    return _decisions.food_hash(food["nutrients"], food["portions"])
+    return _decisions.food_hash(food["nutrients"], food["portions"], food.get("ignores"))
 
 
 def starter_recipe_hash(recipe: dict) -> str:

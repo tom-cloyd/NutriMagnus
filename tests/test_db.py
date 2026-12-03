@@ -299,6 +299,17 @@ class TestFoodRenamePropagates:
         assert pantry == ["* Pure Okara Flour (dried)"]
         assert meal == ["Pure Okara Flour (dried)"]
 
+    def test_parking_a_starter_food_keeps_one_mark_on_its_copies(self):
+        """ "** Foo" parks a starter food (scripts/export_starter_data.py); a
+        copy that had the "* " mark keeps just that one, never "* * Foo"."""
+        with _db.get_db() as conn:
+            self._setup(conn)
+            _db.rename_cached_food(conn, SAMPLE_FDC_ID, "** Okara Flour")
+            _db.propagate_food_name(conn, SAMPLE_FDC_ID, "** Okara Flour")
+            pantry = [r["food_name"] for r in conn.execute("SELECT food_name FROM pantry")]
+            assert _db.sync_food_name_copies(conn) == []
+        assert pantry == ["* Okara Flour"]
+
     def test_sync_leaves_a_mark_only_difference_alone(self):
         """The "* " marker is each copy's own (starter export reads it per
         table), so a pantry line without it under a marked food is fine."""

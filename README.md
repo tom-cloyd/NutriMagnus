@@ -2,7 +2,7 @@
 
 **NutriMagnus ("nutrition wizard")** is a free, open-source nutritional analysis program for individuals and families — with particular depth for people eating plant-based diets.
 
-It analyzes individual foods, recipes, and full daily meals using data from the USDA FoodData Central database (300,000+ foods) and Open Food Facts (millions of packaged products worldwide), as well as 4 other international data sources, plus several more that are internal to the program. No subscription or account is needed for any of this access. An internet connection is needed to look up a food for the first time; anything already looked up is cached locally and works offline from then on.
+It analyzes individual foods, recipes, and full daily meals using data from the USDA FoodData Central database (300,000+ foods) and Open Food Facts (millions of packaged products worldwide), as well as 4 other international data sources, plus several more that are internal to the program. No subscription or account is needed for any of this access. About 16,000 foods ship with the program (USDA's SR Legacy and Foundation Foods, and the UK, Australian and French tables), so they can be searched with no internet connection. The online sources (USDA's branded foods, Open Food Facts, the Canadian Nutrient File) need one the first time a food is looked up; anything already looked up is cached locally and works offline from then on.
 
 ---
 
@@ -20,7 +20,7 @@ Anyone who wants to understand what they're actually eating — especially peopl
 
 ## Key features
 
-- **Food search** — search six nutrition databases from five countries (USDA FoodData Central, Open Food Facts, the Canadian Nutrient File, and the UK, Australian, and French national food composition tables); view detailed macro and micronutrient profiles
+- **Food search** — search six nutrition databases from five countries (USDA FoodData Central, Open Food Facts, the Canadian Nutrient File, and the UK, Australian, and French national food composition tables); view detailed macro and micronutrient profiles; searches follow your dietary preference (vegetarian or plant-based), with one click to see what it hid
 - **Portion analysis** — analyze any quantity of any food against your personal RDA targets
 - **Recipes** — build, save, and fully analyze recipes; develop them interactively with live nutritional feedback
 - **Meal logging** — log meals by date; view and analyze what you ate; daily nutrition summary, or totals for any date range or chosen meals
@@ -36,7 +36,8 @@ Anyone who wants to understand what they're actually eating — especially peopl
 - **Glycemic load tracking** — see the glycemic load of foods, recipes, full meals and whole days (a day judged on the daily scale, not the per-meal one), with an estimated GI for meals and recipes; set an optional daily target, plot daily glycemic load over time, or average it across 7, 14 or 30 days; get lower-GI swap suggestions from your own foods
 - **Glycemic index lookup** — search the published GI reference tables by food name, for normal or impaired glucose tolerance, and attach a value to any food in one click. The 2008 edition (~2,500 entries) is built in; the 2021 edition (over 4,000 foods) can be added from Settings in a few clicks — its license doesn't allow it to ship with the program
 - **Nutrient trends over time** — average your intake over 7, 14, or 30 days, or plot any nutrient across your logged days, to catch a chronic shortfall a single day's numbers would hide
-- **CSV export/import** — move foods and recipes between installs, or edit them in a spreadsheet
+- **Foods rich in…** — pick any nutrient and see the foods highest in it, per 100 kcal or per 100 g, from your own foods and the roughly 16,000 that ship with the program, filtered to your dietary preference
+- **Sharing foods and recipes** — save any mix of foods and recipes as one file for someone else, who sees what it holds and chooses, item by item, what to take; or move them by CSV and edit them in a spreadsheet
 - **Archive** — hide a food, pantry entry, or recipe you're not currently using without deleting it
 - **Side-by-side comparison** — compare up to 8 foods and/or recipes at once, in any mix, nutrient by nutrient; jump in directly from any search or list page
 - **Food use analysis** — see how often a food shows up across your logged meals or saved recipes, and replace it, remove it, or add another food alongside it across those meals in one step, on every date or just the dates you pick
@@ -44,7 +45,7 @@ Anyone who wants to understand what they're actually eating — especially peopl
 - **What-if analysis** — see how removing, adding, replacing or cutting down a food would change your daily nutrition over a set of days, or a recipe's nutrition per serving, before changing anything; save a scenario, download the results, and apply any of those changes for real when you're ready
 - **Printable reports** — generate a print/PDF-ready report for any food, meal, or full day, with a checkbox choice of which sections to include
 - **Recipe translation for printing** — translate a recipe's name, description, instructions, and ingredients into another language (via an AI chat tool of your choice) and print the result, with the English original kept alongside translated units
-- **Starter foods and recipes** — a new install comes with a set of starter foods and recipes to explore, and a setup checklist to walk you through first-time setup; each update says which starter items it adds or improves and lets you choose which to take; nothing is changed without your say-so
+- **Starter foods and recipes** — a new install comes with a set of starter foods and recipes to explore, and a setup checklist to walk you through first-time setup; each update says which starter items it adds or improves and lets you choose which to take; new starter items can also arrive between program updates; nothing is changed without your say-so
 - **Runs like a desktop program** — opens in its own window, with its own icon and no browser tabs or address bar (with Chrome, Chromium, Brave, Edge or Vivaldi installed; otherwise in a normal browser tab), and Ctrl+Q quits it
 - **Keyboard-friendly** — keyboard shortcuts throughout, and Alt+Shift+K opens a list of every page and shortcut that you filter by typing
 - **Extensive built-in help** — "Learn more" links throughout the app jump straight to the relevant section of the full User Manual, built in and readable without leaving the app
@@ -65,7 +66,7 @@ A User Manual is built into the app — open it anytime from the nav bar, or fol
 
 ## For developers
 
-Built with Python 3.12, FastAPI, and SQLite. No external services or API keys required for basic use — food search works out of the box on a shared USDA demo key; add your own free key in Settings for higher rate limits.
+Built with Python 3.12, FastAPI, and SQLite. No external services or API keys required for basic use — food search works out of the box: most foods ship with the program, and USDA's branded foods are searched online on a shared USDA demo key; add your own free key in Settings for higher rate limits.
 
 ```bash
 git clone https://github.com/tom-cloyd/NutriMagnus

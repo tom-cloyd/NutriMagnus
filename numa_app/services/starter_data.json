@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "stamp": "2026-11-29:1935",
+  "stamp": "2026-12-02:1821",
   "foods": [
     {
       "fdc_id": -2619937325,
@@ -84,26 +84,6 @@
       "portions": null
     },
     {
-      "fdc_id": -2157076434,
-      "name": "* Good Mayonaise",
-      "data_type": "Open Food Facts",
-      "nutrients": {
-        "calories": 644.0,
-        "protein_g": 0.8,
-        "fat_g": 70.0,
-        "carbs_g": 3.0,
-        "sugar_g": 1.5,
-        "saturated_fat_g": 5.3,
-        "sodium_mg": 400.0
-      },
-      "portions": [
-        {
-          "description": "1 cup",
-          "gram_weight": 240.0
-        }
-      ]
-    },
-    {
       "fdc_id": -2000051365,
       "name": "* roasted garlic",
       "data_type": "Open Food Facts",
@@ -157,41 +137,6 @@
         "aa_tyrosine_g": 0.091,
         "aa_valine_g": 0.329,
         "aa_histidine_g": 0.128
-      },
-      "portions": null
-    },
-    {
-      "fdc_id": 167640,
-      "name": "* Blueberries, wild, raw (Alaska Native)",
-      "data_type": "SR Legacy",
-      "nutrients": {
-        "calories": 61.0,
-        "protein_g": 1.22,
-        "fat_g": 0.76,
-        "carbs_g": 12.31,
-        "fiber_g": 2.6,
-        "calcium_mg": 13.0,
-        "iron_mg": 0.37,
-        "magnesium_mg": 7.0,
-        "phosphorus_mg": 29.0,
-        "potassium_mg": 75.0,
-        "sodium_mg": 6.0,
-        "zinc_mg": 0.2,
-        "vitamin_c_mg": 18.3,
-        "thiamin_mg": 0.067,
-        "riboflavin_mg": 0.414,
-        "niacin_mg": 0.597,
-        "b6_mg": 0.026,
-        "folate_mcg": 33.0,
-        "b12_mcg": 0.0,
-        "vitamin_a_mcg": 6.0,
-        "beta_carotene_mcg": 69.0,
-        "alpha_carotene_mcg": 0.0,
-        "lycopene_mcg": 0.0,
-        "vitamin_e_mg": 1.69,
-        "vitamin_d_mcg": 0.0,
-        "vitamin_k_mcg": 17.2,
-        "water_g": 85.5
       },
       "portions": null
     },
@@ -1482,28 +1427,6 @@
       ]
     },
     {
-      "fdc_id": 174833,
-      "name": "* Alcoholic Beverage, wine, table, red, Cabernet Sauvignon",
-      "data_type": "SR Legacy",
-      "nutrients": {
-        "water_g": 86.56,
-        "calories": 83.0,
-        "protein_g": 0.07,
-        "fat_g": 0.0,
-        "carbs_g": 2.6
-      },
-      "portions": [
-        {
-          "description": "fl oz",
-          "gram_weight": 29.4
-        },
-        {
-          "description": "serving (5 fl oz)",
-          "gram_weight": 147.0
-        }
-      ]
-    },
-    {
       "fdc_id": 175083,
       "name": "* Nabisco Graham Crackers",
       "data_type": "SR Legacy",
@@ -2008,24 +1931,6 @@
         {
           "description": "1/2 cup",
           "gram_weight": 113.0
-        }
-      ]
-    },
-    {
-      "fdc_id": 1628000,
-      "name": "* STRAWBERRY JAM",
-      "data_type": "Branded",
-      "nutrients": {
-        "carbs_g": 65.0,
-        "protein_g": 0.0,
-        "sodium_mg": 0.0,
-        "fat_g": 0.0,
-        "calories": 250.0
-      },
-      "portions": [
-        {
-          "description": "1 Tbsp",
-          "gram_weight": 18.0
         }
       ]
     },
@@ -2722,7 +2627,13 @@
         "aa_phenylalanine_g": 1.187,
         "aa_tyrosine_g": 0.95,
         "aa_valine_g": 0.773,
-        "aa_histidine_g": 0.55
+        "aa_histidine_g": 0.55,
+        "water_g": 1.1,
+        "vitamin_k_mcg": 0.0,
+        "thiamin_mg": 0.1206,
+        "niacin_mg": 17.2,
+        "b6_mg": 0.3805,
+        "isoflavones_mg": 11.46
       },
       "portions": [
         {
@@ -2861,34 +2772,6 @@
       ]
     },
     {
-      "fdc_id": 2577544,
-      "name": "* DARK CHOCOLATE CHIPS, DARK",
-      "data_type": "Branded",
-      "nutrients": {
-        "protein_g": 5.88,
-        "vitamin_d_mcg": 0.0,
-        "calories": 588.0,
-        "fat_g": 38.24,
-        "sodium_mg": 15.0,
-        "saturated_fat_g": 23.53,
-        "iron_mg": 2.94,
-        "fiber_g": 5.9,
-        "carbs_g": 52.94,
-        "potassium_mg": 285.0,
-        "calcium_mg": 59.0,
-        "water_g": 2.9
-      },
-      "portions": [
-        {
-          "description": "2 Tbsp",
-          "gram_weight": 34.0
-        }
-      ],
-      "ignores": [
-        "water"
-      ]
-    },
-    {
       "fdc_id": 2727585,
       "name": "* Green onion, (scallion), bulb and greens, root removed, raw",
       "data_type": "Foundation",
@@ -2949,30 +2832,6 @@
       ]
     },
     {
-      "fdc_id": 2744038,
-      "name": "* TRISCUIT ORIGINAL CRACKERS 8.5 OZ",
-      "data_type": "Branded",
-      "nutrients": {
-        "calories": 429.0,
-        "protein_g": 10.71,
-        "potassium_mg": 429.0,
-        "calcium_mg": 36.0,
-        "fiber_g": 10.7,
-        "carbs_g": 71.43,
-        "iron_mg": 5.0,
-        "saturated_fat_g": 0.0,
-        "fat_g": 12.5,
-        "vitamin_d_mcg": 0.0,
-        "sodium_mg": 607.0
-      },
-      "portions": [
-        {
-          "description": "1 cracker",
-          "gram_weight": 4.66
-        }
-      ]
-    },
-    {
       "fdc_id": 2758980,
       "name": "* Raisins, dark, seedless",
       "data_type": "Foundation",
@@ -3022,23 +2881,6 @@
         "aa",
         "portions"
       ]
-    },
-    {
-      "fdc_id": 44000047764,
-      "name": "* Triscuit Organic Original Crackers",
-      "data_type": "Branded",
-      "nutrients": {
-        "calories": 428.5714285714286,
-        "protein_g": 10.714285714285715,
-        "carbs_g": 71.42857142857143,
-        "fat_g": 12.5,
-        "fiber_g": 10.714285714285715,
-        "sugar_g": 0.0,
-        "saturated_fat_g": 0.0,
-        "sodium_mg": 571.4285714285714,
-        "potassium_mg": 410.7142857142857
-      },
-      "portions": null
     },
     {
       "fdc_id": 356527,
@@ -3420,6 +3262,279 @@
       ],
       "ignores": [
         "aa"
+      ]
+    },
+    {
+      "fdc_id": 170272,
+      "name": "* Chocolate, dark, 60-69% cacao solids",
+      "data_type": "SR Legacy",
+      "nutrients": {
+        "calories": 579.0,
+        "protein_g": 6.12,
+        "fat_g": 38.31,
+        "carbs_g": 52.42,
+        "fiber_g": 8.0,
+        "calcium_mg": 62.0,
+        "iron_mg": 6.32,
+        "magnesium_mg": 176.0,
+        "phosphorus_mg": 260.0,
+        "potassium_mg": 567.0,
+        "sodium_mg": 10.0,
+        "zinc_mg": 2.65,
+        "thiamin_mg": 0.032,
+        "riboflavin_mg": 0.049,
+        "niacin_mg": 0.838,
+        "b6_mg": 0.034,
+        "b12_mcg": 0.18,
+        "vitamin_a_mcg": 3.0,
+        "beta_carotene_mcg": 25.0,
+        "alpha_carotene_mcg": 9.0,
+        "lycopene_mcg": 0.0,
+        "lutein_zeaxanthin_mcg": 32.0,
+        "vitamin_e_mg": 0.59,
+        "vitamin_k_mcg": 7.2,
+        "saturated_fat_g": 22.031,
+        "mono_fat_g": 11.522,
+        "poly_fat_g": 1.221,
+        "beta_sitosterol_mg": 29.0,
+        "omega3_epa_mg": 0.0,
+        "omega3_dha_mg": 0.0,
+        "water_g": 1.25
+      },
+      "portions": [
+        {
+          "description": "oz",
+          "gram_weight": 28.35
+        },
+        {
+          "description": "bar",
+          "gram_weight": 112.0
+        }
+      ],
+      "ignores": [
+        "aa"
+      ]
+    },
+    {
+      "fdc_id": 171320,
+      "name": "* Spices, cinnamon, ground",
+      "data_type": "SR Legacy",
+      "nutrients": {
+        "calories": 247.0,
+        "protein_g": 3.99,
+        "fat_g": 1.24,
+        "carbs_g": 80.59,
+        "fiber_g": 53.1,
+        "calcium_mg": 1002.0,
+        "iron_mg": 8.32,
+        "magnesium_mg": 60.0,
+        "phosphorus_mg": 64.0,
+        "potassium_mg": 431.0,
+        "sodium_mg": 10.0,
+        "zinc_mg": 1.83,
+        "vitamin_c_mg": 3.8,
+        "thiamin_mg": 0.022,
+        "riboflavin_mg": 0.041,
+        "niacin_mg": 1.332,
+        "b6_mg": 0.158,
+        "folate_mcg": 6.0,
+        "choline_mg": 11.0,
+        "b12_mcg": 0.0,
+        "vitamin_a_mcg": 15.0,
+        "beta_carotene_mcg": 112.0,
+        "alpha_carotene_mcg": 1.0,
+        "lycopene_mcg": 15.0,
+        "lutein_zeaxanthin_mcg": 222.0,
+        "vitamin_e_mg": 2.32,
+        "vitamin_d_mcg": 0.0,
+        "saturated_fat_g": 0.345,
+        "mono_fat_g": 0.246,
+        "poly_fat_g": 0.068,
+        "aa_tryptophan_g": 0.049,
+        "aa_threonine_g": 0.136,
+        "aa_isoleucine_g": 0.146,
+        "aa_leucine_g": 0.253,
+        "aa_lysine_g": 0.243,
+        "aa_methionine_g": 0.078,
+        "aa_cystine_g": 0.058,
+        "aa_phenylalanine_g": 0.146,
+        "aa_tyrosine_g": 0.136,
+        "aa_valine_g": 0.224,
+        "aa_histidine_g": 0.117,
+        "omega3_epa_mg": 0.0,
+        "omega3_dha_mg": 0.0,
+        "water_g": 10.6,
+        "vitamin_k_mcg": 31.2
+      },
+      "portions": [
+        {
+          "description": "tsp",
+          "gram_weight": 2.6
+        },
+        {
+          "description": "tbsp",
+          "gram_weight": 7.8
+        }
+      ]
+    },
+    {
+      "fdc_id": 1868726,
+      "name": "* ORGANIC GROUND CAYENNE PEPPER",
+      "data_type": "Branded",
+      "nutrients": {
+        "fat_g": 0.0,
+        "protein_g": 0.0,
+        "sodium_mg": 0.0,
+        "carbs_g": 0.0,
+        "calories": 0.0,
+        "water_g": 0.0
+      },
+      "portions": null,
+      "ignores": [
+        "portions",
+        "vitamins"
+      ]
+    },
+    {
+      "fdc_id": 173647,
+      "name": "* Water, tap, drinking",
+      "data_type": "SR Legacy",
+      "nutrients": {
+        "calories": 0.0,
+        "protein_g": 0.0,
+        "fat_g": 0.0,
+        "carbs_g": 0.0,
+        "fiber_g": 0.0,
+        "calcium_mg": 3.0,
+        "iron_mg": 0.0,
+        "magnesium_mg": 1.0,
+        "phosphorus_mg": 0.0,
+        "potassium_mg": 0.0,
+        "sodium_mg": 4.0,
+        "zinc_mg": 0.01,
+        "vitamin_c_mg": 0.0,
+        "thiamin_mg": 0.0,
+        "riboflavin_mg": 0.0,
+        "niacin_mg": 0.0,
+        "b6_mg": 0.0,
+        "folate_mcg": 0.0,
+        "choline_mg": 0.0,
+        "b12_mcg": 0.0,
+        "vitamin_a_mcg": 0.0,
+        "beta_carotene_mcg": 0.0,
+        "alpha_carotene_mcg": 0.0,
+        "lycopene_mcg": 0.0,
+        "lutein_zeaxanthin_mcg": 0.0,
+        "vitamin_e_mg": 0.0,
+        "vitamin_d_mcg": 0.0,
+        "saturated_fat_g": 0.0,
+        "mono_fat_g": 0.0,
+        "poly_fat_g": 0.0,
+        "selenium_mcg": 0.0,
+        "omega6_la_mg": 0.0,
+        "omega3_epa_mg": 0.0,
+        "omega3_dha_mg": 0.0,
+        "water_g": 99.9,
+        "vitamin_k_mcg": 0.0
+      },
+      "portions": [
+        {
+          "description": "liter",
+          "gram_weight": 1000.0
+        },
+        {
+          "description": "serving 8 fl oz",
+          "gram_weight": 237.0
+        },
+        {
+          "description": "fl oz",
+          "gram_weight": 29.6
+        }
+      ]
+    },
+    {
+      "fdc_id": 173471,
+      "name": "* Vanilla extract",
+      "data_type": "SR Legacy",
+      "nutrients": {
+        "calories": 288.0,
+        "protein_g": 0.06,
+        "fat_g": 0.06,
+        "carbs_g": 12.65,
+        "fiber_g": 0.0,
+        "calcium_mg": 11.0,
+        "iron_mg": 0.12,
+        "magnesium_mg": 12.0,
+        "phosphorus_mg": 6.0,
+        "potassium_mg": 148.0,
+        "sodium_mg": 9.0,
+        "zinc_mg": 0.11,
+        "vitamin_c_mg": 0.0,
+        "thiamin_mg": 0.011,
+        "riboflavin_mg": 0.095,
+        "niacin_mg": 0.425,
+        "b6_mg": 0.026,
+        "folate_mcg": 0.0,
+        "b12_mcg": 0.0,
+        "vitamin_a_mcg": 0.0,
+        "beta_carotene_mcg": 0.0,
+        "alpha_carotene_mcg": 0.0,
+        "lycopene_mcg": 0.0,
+        "lutein_zeaxanthin_mcg": 0.0,
+        "vitamin_e_mg": 0.0,
+        "vitamin_d_mcg": 0.0,
+        "saturated_fat_g": 0.01,
+        "mono_fat_g": 0.01,
+        "poly_fat_g": 0.004,
+        "selenium_mcg": 0.0,
+        "omega3_epa_mg": 0.0,
+        "omega3_dha_mg": 0.0,
+        "water_g": 52.6,
+        "vitamin_k_mcg": 0.0
+      },
+      "portions": [
+        {
+          "description": "1 tsp",
+          "gram_weight": 4.9
+        },
+        {
+          "description": "1 T",
+          "gram_weight": 15.0
+        }
+      ],
+      "ignores": [
+        "aa",
+        "calories_ok"
+      ]
+    },
+    {
+      "fdc_id": 2271119,
+      "name": "* CHINESE FIVE SPICE POWDER",
+      "data_type": "Branded",
+      "nutrients": {
+        "fat_g": 0.0,
+        "carbs_g": 0.0,
+        "protein_g": 0.0,
+        "sodium_mg": 0.0,
+        "calories": 0.0,
+        "water_g": 0.0,
+        "vitamin_a_mcg": 0.0,
+        "vitamin_c_mg": 0.0,
+        "vitamin_d_mcg": 0.0,
+        "vitamin_e_mg": 0.0,
+        "vitamin_k_mcg": 0.0,
+        "thiamin_mg": 0.0,
+        "riboflavin_mg": 0.0,
+        "niacin_mg": 0.0,
+        "b6_mg": 0.0,
+        "folate_mcg": 0.0,
+        "b12_mcg": 0.0
+      },
+      "portions": null,
+      "ignores": [
+        "portions",
+        "vitamins",
+        "water"
       ]
     },
     {
@@ -3806,61 +3921,6 @@
       ]
     },
     {
-      "fdc_id": 173471,
-      "name": "* Vanilla extract",
-      "data_type": "SR Legacy",
-      "nutrients": {
-        "calories": 288.0,
-        "protein_g": 0.06,
-        "fat_g": 0.06,
-        "carbs_g": 12.65,
-        "fiber_g": 0.0,
-        "calcium_mg": 11.0,
-        "iron_mg": 0.12,
-        "magnesium_mg": 12.0,
-        "phosphorus_mg": 6.0,
-        "potassium_mg": 148.0,
-        "sodium_mg": 9.0,
-        "zinc_mg": 0.11,
-        "vitamin_c_mg": 0.0,
-        "thiamin_mg": 0.011,
-        "riboflavin_mg": 0.095,
-        "niacin_mg": 0.425,
-        "b6_mg": 0.026,
-        "folate_mcg": 0.0,
-        "b12_mcg": 0.0,
-        "vitamin_a_mcg": 0.0,
-        "beta_carotene_mcg": 0.0,
-        "alpha_carotene_mcg": 0.0,
-        "lycopene_mcg": 0.0,
-        "lutein_zeaxanthin_mcg": 0.0,
-        "vitamin_e_mg": 0.0,
-        "vitamin_d_mcg": 0.0,
-        "saturated_fat_g": 0.01,
-        "mono_fat_g": 0.01,
-        "poly_fat_g": 0.004,
-        "selenium_mcg": 0.0,
-        "omega3_epa_mg": 0.0,
-        "omega3_dha_mg": 0.0,
-        "water_g": 52.6,
-        "vitamin_k_mcg": 0.0
-      },
-      "portions": [
-        {
-          "description": "1 tsp",
-          "gram_weight": 4.9
-        },
-        {
-          "description": "1 T",
-          "gram_weight": 15.0
-        }
-      ],
-      "ignores": [
-        "aa",
-        "calories_ok"
-      ]
-    },
-    {
       "fdc_id": 171696,
       "name": "* Applesauce, canned, sweetened, without salt",
       "data_type": "SR Legacy",
@@ -3963,63 +4023,6 @@
         {
           "description": "1 cup",
           "gram_weight": 138.0
-        }
-      ]
-    },
-    {
-      "fdc_id": 173647,
-      "name": "* Water, tap, drinking",
-      "data_type": "SR Legacy",
-      "nutrients": {
-        "calories": 0.0,
-        "protein_g": 0.0,
-        "fat_g": 0.0,
-        "carbs_g": 0.0,
-        "fiber_g": 0.0,
-        "calcium_mg": 3.0,
-        "iron_mg": 0.0,
-        "magnesium_mg": 1.0,
-        "phosphorus_mg": 0.0,
-        "potassium_mg": 0.0,
-        "sodium_mg": 4.0,
-        "zinc_mg": 0.01,
-        "vitamin_c_mg": 0.0,
-        "thiamin_mg": 0.0,
-        "riboflavin_mg": 0.0,
-        "niacin_mg": 0.0,
-        "b6_mg": 0.0,
-        "folate_mcg": 0.0,
-        "choline_mg": 0.0,
-        "b12_mcg": 0.0,
-        "vitamin_a_mcg": 0.0,
-        "beta_carotene_mcg": 0.0,
-        "alpha_carotene_mcg": 0.0,
-        "lycopene_mcg": 0.0,
-        "lutein_zeaxanthin_mcg": 0.0,
-        "vitamin_e_mg": 0.0,
-        "vitamin_d_mcg": 0.0,
-        "saturated_fat_g": 0.0,
-        "mono_fat_g": 0.0,
-        "poly_fat_g": 0.0,
-        "selenium_mcg": 0.0,
-        "omega6_la_mg": 0.0,
-        "omega3_epa_mg": 0.0,
-        "omega3_dha_mg": 0.0,
-        "water_g": 99.9,
-        "vitamin_k_mcg": 0.0
-      },
-      "portions": [
-        {
-          "description": "liter",
-          "gram_weight": 1000.0
-        },
-        {
-          "description": "serving 8 fl oz",
-          "gram_weight": 237.0
-        },
-        {
-          "description": "fl oz",
-          "gram_weight": 29.6
         }
       ]
     },
@@ -4186,167 +4189,6 @@
       ]
     },
     {
-      "fdc_id": 170272,
-      "name": "* Chocolate, dark, 60-69% cacao solids",
-      "data_type": "SR Legacy",
-      "nutrients": {
-        "calories": 579.0,
-        "protein_g": 6.12,
-        "fat_g": 38.31,
-        "carbs_g": 52.42,
-        "fiber_g": 8.0,
-        "calcium_mg": 62.0,
-        "iron_mg": 6.32,
-        "magnesium_mg": 176.0,
-        "phosphorus_mg": 260.0,
-        "potassium_mg": 567.0,
-        "sodium_mg": 10.0,
-        "zinc_mg": 2.65,
-        "thiamin_mg": 0.032,
-        "riboflavin_mg": 0.049,
-        "niacin_mg": 0.838,
-        "b6_mg": 0.034,
-        "b12_mcg": 0.18,
-        "vitamin_a_mcg": 3.0,
-        "beta_carotene_mcg": 25.0,
-        "alpha_carotene_mcg": 9.0,
-        "lycopene_mcg": 0.0,
-        "lutein_zeaxanthin_mcg": 32.0,
-        "vitamin_e_mg": 0.59,
-        "vitamin_k_mcg": 7.2,
-        "saturated_fat_g": 22.031,
-        "mono_fat_g": 11.522,
-        "poly_fat_g": 1.221,
-        "beta_sitosterol_mg": 29.0,
-        "omega3_epa_mg": 0.0,
-        "omega3_dha_mg": 0.0,
-        "water_g": 1.25
-      },
-      "portions": [
-        {
-          "description": "oz",
-          "gram_weight": 28.35
-        },
-        {
-          "description": "bar",
-          "gram_weight": 112.0
-        }
-      ],
-      "ignores": [
-        "aa"
-      ]
-    },
-    {
-      "fdc_id": 171320,
-      "name": "* Spices, cinnamon, ground",
-      "data_type": "SR Legacy",
-      "nutrients": {
-        "calories": 247.0,
-        "protein_g": 3.99,
-        "fat_g": 1.24,
-        "carbs_g": 80.59,
-        "fiber_g": 53.1,
-        "calcium_mg": 1002.0,
-        "iron_mg": 8.32,
-        "magnesium_mg": 60.0,
-        "phosphorus_mg": 64.0,
-        "potassium_mg": 431.0,
-        "sodium_mg": 10.0,
-        "zinc_mg": 1.83,
-        "vitamin_c_mg": 3.8,
-        "thiamin_mg": 0.022,
-        "riboflavin_mg": 0.041,
-        "niacin_mg": 1.332,
-        "b6_mg": 0.158,
-        "folate_mcg": 6.0,
-        "choline_mg": 11.0,
-        "b12_mcg": 0.0,
-        "vitamin_a_mcg": 15.0,
-        "beta_carotene_mcg": 112.0,
-        "alpha_carotene_mcg": 1.0,
-        "lycopene_mcg": 15.0,
-        "lutein_zeaxanthin_mcg": 222.0,
-        "vitamin_e_mg": 2.32,
-        "vitamin_d_mcg": 0.0,
-        "saturated_fat_g": 0.345,
-        "mono_fat_g": 0.246,
-        "poly_fat_g": 0.068,
-        "aa_tryptophan_g": 0.049,
-        "aa_threonine_g": 0.136,
-        "aa_isoleucine_g": 0.146,
-        "aa_leucine_g": 0.253,
-        "aa_lysine_g": 0.243,
-        "aa_methionine_g": 0.078,
-        "aa_cystine_g": 0.058,
-        "aa_phenylalanine_g": 0.146,
-        "aa_tyrosine_g": 0.136,
-        "aa_valine_g": 0.224,
-        "aa_histidine_g": 0.117,
-        "omega3_epa_mg": 0.0,
-        "omega3_dha_mg": 0.0,
-        "water_g": 10.6,
-        "vitamin_k_mcg": 31.2
-      },
-      "portions": [
-        {
-          "description": "tsp",
-          "gram_weight": 2.6
-        },
-        {
-          "description": "tbsp",
-          "gram_weight": 7.8
-        }
-      ]
-    },
-    {
-      "fdc_id": 1868726,
-      "name": "* ORGANIC GROUND CAYENNE PEPPER",
-      "data_type": "Branded",
-      "nutrients": {
-        "fat_g": 0.0,
-        "protein_g": 0.0,
-        "sodium_mg": 0.0,
-        "carbs_g": 0.0,
-        "calories": 0.0,
-        "water_g": 0.0
-      },
-      "portions": null,
-      "ignores": [
-        "portions",
-        "vitamins"
-      ]
-    },
-    {
-      "fdc_id": 2271119,
-      "name": "* CHINESE FIVE SPICE POWDER",
-      "data_type": "Branded",
-      "nutrients": {
-        "fat_g": 0.0,
-        "carbs_g": 0.0,
-        "protein_g": 0.0,
-        "sodium_mg": 0.0,
-        "calories": 0.0,
-        "water_g": 0.0,
-        "vitamin_a_mcg": 0.0,
-        "vitamin_c_mg": 0.0,
-        "vitamin_d_mcg": 0.0,
-        "vitamin_e_mg": 0.0,
-        "vitamin_k_mcg": 0.0,
-        "thiamin_mg": 0.0,
-        "riboflavin_mg": 0.0,
-        "niacin_mg": 0.0,
-        "b6_mg": 0.0,
-        "folate_mcg": 0.0,
-        "b12_mcg": 0.0
-      },
-      "portions": null,
-      "ignores": [
-        "portions",
-        "vitamins",
-        "water"
-      ]
-    },
-    {
       "fdc_id": 2281233,
       "name": "* BAKING SODA",
       "data_type": "Branded",
@@ -4370,7 +4212,7 @@
   "recipes": [
     {
       "uid": "397ca66c0a544efb9c4ebd2719dfb027",
-      "name": "* Marinara pasta sauce - quick",
+      "name": "* Marinara pasta sauce - Tom's quick",
       "description": "quick to make, far tastier than bottled sauces",
       "servings": 6.75,
       "instructions": "1. Saute onion. (I like to slightly caramelize it)\r\n2. Add the red pepper flakes, tomato sauce, and 1/3 can of tomato paste. Mix the paste into the sauce well, with a fork. Add the rest of the paste and the chopped tomatoes. Stir together well.\r\n3. Add all other ingredients. While stirring them in well, heat sauce just until it starts to boil. Turn off heat, cover, let sit for at least 10 minutes before eating. (It's excellent used immediately, but always better the next day!)",
@@ -4439,6 +4281,153 @@
           "* Vinegar, balsamic",
           8.0,
           "0.5 T",
+          "food"
+        ]
+      ]
+    },
+    {
+      "uid": "d7b64f2bd81047c5ad77f4dc0f50b0b2",
+      "name": "* Walnut milk",
+      "description": "sweetened nut milk for coffee",
+      "servings": 5,
+      "instructions": "Soak nuts in hot water for 2-5 hours, or cold water overnight. \r\n \r\nIn a separate container, similarly soak the dried fruit. \r\n \r\nWhen soaked, discard nut water, rinse nuts and set aside. Pour dried fruit water into blender, set fruit aside. \r\n\r\nAdd to water to make a total of 4 cups. Add nuts, fruit, and other ingredients and blend at hight speed for about 1.5 minutes. \r\n\r\nStir foam in blender slowly with the blade of a rubber scraper, to reduce bubbles. \r\n\r\nPour milk into 1 quart container. Pour remainder into 1/2 pint container. \r\n\r\nRefrigerate until used. Keeps for at least 5 days.",
+      "ingredients": [
+        [
+          "* Nuts, walnuts, English, halves, raw",
+          104.0,
+          "104 g",
+          "food"
+        ],
+        [
+          "* Dates, deglet noor",
+          21.3,
+          "3 \u00d7 date, pitted",
+          "food"
+        ],
+        [
+          "* Vanilla extract",
+          4.9,
+          "1 t",
+          "food"
+        ],
+        [
+          "* CHINESE FIVE SPICE POWDER",
+          0.0,
+          "1/2 T (weight not known)",
+          "food"
+        ],
+        [
+          "* Water, tap, drinking",
+          946.4,
+          "4 c (946 gr)",
+          "food"
+        ],
+        [
+          "* Raisins, dark, seedless",
+          37.26,
+          "0.25 c",
+          "food"
+        ]
+      ]
+    },
+    {
+      "uid": "9b132dfd43bf47bb80c7b90c5f32d12c",
+      "name": "* Mexican coffee (walnut milk) - Tom's - 1 serving",
+      "description": "the best! uses walnut milk - use the soy milk version of this recipe to double the protein",
+      "servings": 1,
+      "instructions": "Add all dry ingredients to a 1 qt. canning bottle; stir well. Add liquids; stir again. (It won't mix well.) After heating, give it a final vigorous stir and it'll be ready. If using homemade soymilk and you see curdling, add a scant 1/8 t baking soda and stir.",
+      "ingredients": [
+        [
+          "* Chocolate, dark, 60-69% cacao solids",
+          13.0,
+          "13 g (2 T, 1 t)",
+          "food"
+        ],
+        [
+          "* Sugars, granulated",
+          18.12,
+          "1.5 T",
+          "food"
+        ],
+        [
+          "* Spices, cinnamon, ground",
+          0.65,
+          "0.25 t",
+          "food"
+        ],
+        [
+          "* Spices, nutmeg, ground",
+          0.29,
+          "0.125 t",
+          "food"
+        ],
+        [
+          "* ORGANIC GROUND CAYENNE PEPPER",
+          0.28,
+          "0.125 t",
+          "food"
+        ],
+        [
+          "* Water, tap, drinking",
+          236.6,
+          "1 c",
+          "food"
+        ],
+        [
+          "* Walnut milk",
+          1.0008,
+          "1.0008 servings",
+          "recipe"
+        ]
+      ]
+    },
+    {
+      "uid": "d65064782691482c90af376eaf90e254",
+      "name": "* Mexican coffee (with soy milk) - Tom's - 1 serving",
+      "description": "the best! uses soy milk, which doubles the protein of the recipe, compared to using walnut milk",
+      "servings": 1,
+      "instructions": "Add all dry ingredients to a 1 qt. canning bottle; stir well. Add liquids; stir again. (It won't mix well.) After heating, give it a final vigorous stir and it'll be ready. If you see curdling, add a scant 1/8 t baking soda and stir.",
+      "ingredients": [
+        [
+          "* Chocolate, dark, 60-69% cacao solids",
+          13.0,
+          "13 g (2 T, 1 t)",
+          "food"
+        ],
+        [
+          "* Sugars, granulated",
+          18.12,
+          "1.5 T",
+          "food"
+        ],
+        [
+          "* Spices, cinnamon, ground",
+          0.65,
+          "0.25 t",
+          "food"
+        ],
+        [
+          "* Spices, nutmeg, ground",
+          0.29,
+          "0.125 t",
+          "food"
+        ],
+        [
+          "* ORGANIC GROUND CAYENNE PEPPER",
+          0.28,
+          "0.125 t",
+          "food"
+        ],
+        [
+          "* Water, tap, drinking",
+          236.6,
+          "1 c",
+          "food"
+        ],
+        [
+          "* Soy milk, sweetened, plain, refrigerated",
+          243.7,
+          "1 c",
           "food"
         ]
       ]
@@ -4583,7 +4572,7 @@
           "food"
         ],
         [
-          "* Marinara pasta sauce - quick",
+          "* Marinara pasta sauce - Tom's quick",
           1.0,
           "1",
           "recipe"
@@ -4781,153 +4770,6 @@
           "* Soy sauce made from soy (tamari)",
           6.0,
           "6 g",
-          "food"
-        ]
-      ]
-    },
-    {
-      "uid": "d7b64f2bd81047c5ad77f4dc0f50b0b2",
-      "name": "* Walnut milk",
-      "description": "sweetened nut milk for coffee",
-      "servings": 5,
-      "instructions": "Soak nuts in hot water for 2-5 hours, or cold water overnight. \r\n \r\nIn a separate container, similarly soak the dried fruit. \r\n \r\nWhen soaked, discard nut water, rinse nuts and set aside. Pour dried fruit water into blender, set fruit aside. \r\n\r\nAdd to water to make a total of 4 cups. Add nuts, fruit, and other ingredients and blend at hight speed for about 1.5 minutes. \r\n\r\nStir foam in blender slowly with the blade of a rubber scraper, to reduce bubbles. \r\n\r\nPour milk into 1 quart container. Pour remainder into 1/2 pint container. \r\n\r\nRefrigerate until used. Keeps for at least 5 days.",
-      "ingredients": [
-        [
-          "* Nuts, walnuts, English, halves, raw",
-          104.0,
-          "104 g",
-          "food"
-        ],
-        [
-          "* Dates, deglet noor",
-          21.3,
-          "3 \u00d7 date, pitted",
-          "food"
-        ],
-        [
-          "* Vanilla extract",
-          4.9,
-          "1 t",
-          "food"
-        ],
-        [
-          "* CHINESE FIVE SPICE POWDER",
-          0.0,
-          "1/2 T (weight not known)",
-          "food"
-        ],
-        [
-          "* Water, tap, drinking",
-          946.4,
-          "4 c (946 gr)",
-          "food"
-        ],
-        [
-          "* Raisins, dark, seedless",
-          37.26,
-          "0.25 c",
-          "food"
-        ]
-      ]
-    },
-    {
-      "uid": "9b132dfd43bf47bb80c7b90c5f32d12c",
-      "name": "* Mexican coffee (walnut milk) - Tom's - 1 serving",
-      "description": "the best! uses walnut milk - use the soy milk version of this recipe to double the protein",
-      "servings": 1,
-      "instructions": "Add all dry ingredients to a 1 qt. canning bottle; stir well. Add liquids; stir again. (It won't mix well.) After heating, give it a final vigorous stir and it'll be ready. If using homemade soymilk and you see curdling, add a scant 1/8 t baking soda and stir.",
-      "ingredients": [
-        [
-          "* Chocolate, dark, 60-69% cacao solids",
-          13.0,
-          "13 g (2 T, 1 t)",
-          "food"
-        ],
-        [
-          "* Sugars, granulated",
-          18.12,
-          "1.5 T",
-          "food"
-        ],
-        [
-          "* Spices, cinnamon, ground",
-          0.65,
-          "0.25 t",
-          "food"
-        ],
-        [
-          "* Spices, nutmeg, ground",
-          0.29,
-          "0.125 t",
-          "food"
-        ],
-        [
-          "* ORGANIC GROUND CAYENNE PEPPER",
-          0.28,
-          "0.125 t",
-          "food"
-        ],
-        [
-          "* Water, tap, drinking",
-          236.6,
-          "1 c",
-          "food"
-        ],
-        [
-          "* Walnut milk",
-          1.0008,
-          "1.0008 servings",
-          "recipe"
-        ]
-      ]
-    },
-    {
-      "uid": "d65064782691482c90af376eaf90e254",
-      "name": "* Mexican coffee (with soy milk) - Tom's - 1 serving",
-      "description": "the best! uses soy milk, which doubles the protein of the recipe, compared to using walnut milk",
-      "servings": 1,
-      "instructions": "Add all dry ingredients to a 1 qt. canning bottle; stir well. Add liquids; stir again. (It won't mix well.) After heating, give it a final vigorous stir and it'll be ready. If you see curdling, add a scant 1/8 t baking soda and stir.",
-      "ingredients": [
-        [
-          "* Chocolate, dark, 60-69% cacao solids",
-          13.0,
-          "13 g (2 T, 1 t)",
-          "food"
-        ],
-        [
-          "* Sugars, granulated",
-          18.12,
-          "1.5 T",
-          "food"
-        ],
-        [
-          "* Spices, cinnamon, ground",
-          0.65,
-          "0.25 t",
-          "food"
-        ],
-        [
-          "* Spices, nutmeg, ground",
-          0.29,
-          "0.125 t",
-          "food"
-        ],
-        [
-          "* ORGANIC GROUND CAYENNE PEPPER",
-          0.28,
-          "0.125 t",
-          "food"
-        ],
-        [
-          "* Water, tap, drinking",
-          236.6,
-          "1 c",
-          "food"
-        ],
-        [
-          "* Soy milk, sweetened, plain, refrigerated",
-          243.7,
-          "1 c",
           "food"
         ]
       ]

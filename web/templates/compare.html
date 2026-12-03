@@ -53,12 +53,19 @@
   <a href="{{ return_to }}" class="btn btn-primary btn-sm">&larr; {{ return_label }}</a>
 </p>
 {% endif %}
-{# Arrived from "Fill in nutrients from another food": go straight from here
-   to the review screen that copies a compared food's values into it. #}
+{# Arrived from "Fill in nutrients from another food": the Nutrient
+   comparison table below picks, nutrient by nutrient, which food each value
+   comes from (backend food_fill_from_many); or a compared food's values can
+   go through the one-food review screen. #}
 {% if fill_target %}
 {% set fill_sources = entries | selectattr("kind", "equalto", "food") | rejectattr("id", "equalto", fill_target.fdc_id) | list %}
 {% if fill_sources %}
-<p class="mb-2" id="compare-fill-from">
+<div class="alert alert-info py-2 mb-2" style="max-width:56rem" id="compare-fill-how">
+  <strong>Filling in {{ fill_target.name }}{{ food_id_tag(fill_target.fdc_id) }}:</strong>
+  in the <a href="#cmp-nutrients">Nutrient comparison</a> table below, click the value you want in each nutrient&rsquo;s row
+  (you can take each nutrient from a different food), then click <strong>Fill in the chosen values</strong>.
+</div>
+<p class="mb-2" id="compare-fill-from"><small class="muted">Or copy from one food, choosing its values on a review screen:</small><br>
   {% for e in fill_sources %}
   <a class="btn btn-outline-primary btn-sm me-1 mb-1"
      href="/food/{{ fill_target.fdc_id }}/review-incoming?source=food&source_fdc_id={{ e.id }}&next={{ ('/food/%s' % fill_target.fdc_id) | urlencode }}">Fill in {{ fill_target.name }}{{ food_id_tag(fill_target.fdc_id) }} from {{ e.name }}{{ food_id_tag(e.id) }}&hellip;</a>
@@ -194,7 +201,7 @@
       <th>Food / Recipe</th>
       <th title="Amino acid data availability">AA</th>
       <th>Type</th>
-      <th title="Grams (or portions) of a food, servings of a recipe — used when comparing on &ldquo;The amount I set for each item&rdquo;">Amount</th>
+      {% if not fill_target %}<th title="Grams (or portions) of a food, servings of a recipe — used when comparing on &ldquo;The amount I set for each item&rdquo;">Amount</th>{% endif %}
       <th></th>
     </tr>
   </thead>
@@ -211,7 +218,7 @@
       </td>
       <td class="{% if e.has_aa %}text-success{% else %}text-danger{% endif %}" title="{% if e.has_aa %}Amino acid data available{% else %}No amino acid data{% endif %}">{{ "✓" if e.has_aa else "✗" }}</td>
       <td class="muted">{{ "Recipe" if e.kind == "recipe" else food_type(e) }}</td>
-      <td class="text-nowrap">
+      {% if not fill_target %}<td class="text-nowrap">
         <input type="number" min="0" step="any" form="compare-amounts-form"
                name="amount_{{ e.kind }}_{{ e.id }}" aria-label="Amount of {{ e.name }}"
                value="{{ '%g'|format(amt.value) if amt else '' }}"
@@ -242,7 +249,7 @@
         {% if e.kind == "recipe" %}<br><small class="muted">{% if e.serving_size %}1 serving = {{ e.serving_size }}; no weight per serving, so servings only{% else %}No weight per serving, so servings only{% endif %}</small>{% endif %}
         {% endif %}
         {% if e.amount_note %}<br><small class="text-danger">{{ e.amount_note }}</small>{% endif %}
-      </td>
+      </td>{% endif %}
       <td>
         <form method="post" action="/compare/remove" style="display:inline">
           <input type="hidden" name="remove_kind" value="{{ e.kind }}">
@@ -263,7 +270,7 @@
    per 100 g — swapped live as amounts are typed (script below). #}
 {% set use_amounts = basis == "amounts" or amounts %}
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-  {% if entries|length >= 2 %}
+  {% if entries|length >= 2 and not fill_target %}
   <a href="/compare?items={{ items_str }}&basis=100g{{ return_qs | replace('?', '&') }}#comparison" id="compare-show-100g"
      class="btn btn-sm {{ 'btn-outline-primary' if use_amounts else 'btn-primary' }}">Show comparison for 100 g of each item &darr;</a>
   <button type="submit" form="compare-amounts-form" id="compare-show-amounts"
@@ -295,7 +302,9 @@
                         "serving": "(one serving of each recipe, as written" ~ ("; foods per 100 g)" if entries|selectattr("kind", "equalto", "food")|list else ")"),
                         "recipe": "(each whole recipe, as written" ~ ("; foods per 100 g)" if entries|selectattr("kind", "equalto", "food")|list else ")"),
                         "amounts": "(the amount set for each item)"}[basis] %}
-{# Shown for every comparison: "The amount I set" applies to foods too. #}
+{# Shown for every comparison: "The amount I set" applies to foods too.
+   Not while filling in a food: that copies per-100 g values. #}
+{% if not fill_target %}
 <form method="get" action="/compare" class="d-flex flex-wrap align-items-center gap-2 mb-2 no-print">
   <input type="hidden" name="items" value="{{ items_str }}">{% if return_to %}<input type="hidden" name="return_to" value="{{ return_to }}">{% endif %}
   <label for="compare-basis" class="mb-0"><strong>Compare amounts:</strong></label>
@@ -306,6 +315,7 @@
   amounts, unscaled &mdash; what one serving, or the whole recipe, actually holds; a plain food has no recipe amounts, so it
   stays per 100 g. &ldquo;The amount I set&rdquo; uses the Amount beside each item above. {{ manual_link("comparison-basis") }}</small>
 </form>
+{% endif %}
 
 {# ── Ingredient comparison ── #}
 {% if ingredient_rows %}
@@ -417,12 +427,23 @@
 {# ── Nutrient comparison ── #}
 <div class="d-flex align-items-center gap-3 mb-1 no-print">
   <h4 class="mb-0" id="cmp-nutrients">Nutrient comparison <span class="muted"><small>{{ basis_heading }}</small></span></h4>
+  {% if fill_target %}
+  <button type="submit" form="fill-many-form" class="btn btn-sm btn-primary js-fill-many" disabled>Fill in the chosen values</button>
+  {% else %}
   <button type="button" class="btn btn-sm btn-outline-secondary" onclick="sortCompareColumns()">Sort columns by checked nutrients</button>
   <button type="button" class="btn btn-sm btn-outline-secondary" onclick="clearSortBadges()">Clear sort</button>
+  {% endif %}
   <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.print()">Print comparison table</button>
   <a href="/compare/export.csv?items={{ items_str }}" class="btn btn-sm btn-outline-secondary">Download CSV</a>
 </div>
+{% if fill_target %}
+<form method="post" action="/food/{{ fill_target.fdc_id }}/fill-from-many" id="fill-many-form"></form>
+<p class="no-print">For each nutrient you want filled in, click the value to take, in the food it should come from; the
+<strong>Filling in</strong> column keeps the food&rsquo;s own value. <span class="muted">Values are per 100 g and copied as they are, except amino acids, which are
+scaled to protein (the protein you choose here, or the food&rsquo;s own). Copied values are marked as estimates. Highest value per row is highlighted.</span></p>
+{% else %}
 <p class="muted no-print">Check nutrients in the order you want to sort by, then click Sort. Highest value per row is highlighted. {% if basis == "100g" %}Every column is per 100 g of that food or recipe, so this compares nutrient density directly regardless of serving size.{% elif basis == "amounts" %}Each column is for the amount under its name, set beside each item above.{% else %}Each recipe column is for the amount under its name ({{ "one serving" if basis == "serving" else "the whole recipe" }}, as written); a food column is per 100 g.{% endif %}</p>
+{% endif %}
 
 {% if compare_omitted %}
 <div class="alert alert-warning py-2">
@@ -436,7 +457,8 @@
     <tr>
       <th class="compare-nutrient-col">Nutrient</th>
       {% for e in entries %}
-      <th class="compare-val-col">
+      <th class="compare-val-col{% if fill_target and e.kind == 'food' and e.id == fill_target.fdc_id %} fill-target-col{% endif %}">
+        {% if fill_target and e.kind == 'food' and e.id == fill_target.fdc_id %}<span class="badge text-bg-primary mb-1">Filling in</span><br>{% endif %}
         {{ e.name | truncate(28) }}{{ food_id_tag(e.id if e.kind == "food" else None, e.id if e.kind == "recipe" else None) }}{{ estimate_note(e) }}<br>
         <span class="muted">{{ e.basis_label or "100 g" }}</span>{% if e.kind == "recipe" and basis != "100g" %}<small>{{ _sn.note(e.serving_size) }}</small>{% endif %}<br>
         {% if e.kind == "food" %}
@@ -462,12 +484,24 @@
     {% for row in group.rows %}
     <tr class="compare-data-row">
       <td class="compare-nutrient-col">
-        <span class="sort-badge" onclick="toggleSortBadge(this)"></span>{{ row.label }} <span class="muted">{{ row.unit }}</span>
+        {% if not fill_target %}<span class="sort-badge" onclick="toggleSortBadge(this)"></span>{% endif %}{{ row.label }} <span class="muted">{{ row.unit }}</span>
       </td>
       {% for cell in row.cells %}
+      {% set e = entries[loop.index0] %}
+      {% set is_target = fill_target and e.kind == "food" and e.id == fill_target.fdc_id %}
+      {% if fill_target and e.kind == "food" and (is_target or cell.value is not none) %}
+      <td class="compare-val-col fill-pick-cell{% if cell.is_max %} compare-max{% endif %}{% if is_target %} fill-target-col{% endif %}">
+        <label class="d-flex align-items-center gap-1 mb-0">
+          <input type="radio" class="form-check-input mt-0" form="fill-many-form" name="pick_{{ row.key }}"
+                 value="{{ '' if is_target else e.id }}"{% if is_target %} checked{% endif %}
+                 aria-label="{{ 'Keep ' ~ fill_target.name ~ '’s own' if is_target else 'Take from ' ~ e.name }}: {{ row.label }}">
+          {{ cell.value if cell.value is not none else "—" }}</label>
+      </td>
+      {% else %}
       <td class="compare-val-col {% if cell.is_max %}compare-max{% endif %}">
         {{ cell.value if cell.value is not none else "—" }}
       </td>
+      {% endif %}
       {% endfor %}
     </tr>
     {% endfor %}
@@ -475,6 +509,26 @@
   {% endfor %}
 </table>
 </div>
+{% if fill_target %}
+<p class="no-print"><button type="submit" form="fill-many-form" class="btn btn-primary js-fill-many" disabled>Fill in the chosen values</button>
+  <small class="muted ms-2 js-fill-count">No values chosen yet.</small></p>
+<script>
+(function () {
+  // The buttons light up once a value from another food is chosen.
+  var form = document.getElementById('fill-many-form');
+  function update() {
+    var n = Array.prototype.filter.call(document.querySelectorAll('input[form="fill-many-form"]:checked'),
+                                        function (r) { return r.value !== ''; }).length;
+    document.querySelectorAll('.js-fill-many').forEach(function (b) { b.disabled = n === 0; });
+    document.querySelectorAll('.js-fill-count').forEach(function (s) {
+      s.textContent = n === 0 ? 'No values chosen yet.' : n + ' value' + (n === 1 ? '' : 's') + ' chosen.';
+    });
+  }
+  document.addEventListener('change', function (e) { if (e.target.form === form) update(); });
+  update();
+})();
+</script>
+{% endif %}
 
 <script>
 (function() {

@@ -329,6 +329,77 @@
       Keyboard shortcuts active (<kbd>Alt+Shift</kbd>+key); <kbd>Alt+Shift+K</kbd> lists them all.
       <a href="/settings">Can turn off in Settings.</a>
     </small>
+    {# Names this page exactly, for asking about it (backend _page_id), and
+       the problem report: /problem-report builds it from the foods and
+       recipes whose codes the page shows ([data-report-food/recipe]); the
+       share file is /share/export.csv with those same items. #}
+    <div class="mt-2 small" id="problem-report" style="max-width:52rem">
+      <span class="text-secondary">If something goes wrong on this page, click this button. It copies a report about the page and saves a file of the foods and recipes on it, then tells you how to send both to us:</span>
+      <button type="button" class="btn btn-outline-secondary btn-sm py-0 align-baseline" id="pr-report">Create a problem report</button>
+      <div id="pr-steps" class="border rounded p-2 mt-2" hidden>
+        <p class="mb-1"><strong>&check; Done.</strong> Two things were made for you:</p>
+        <ul class="mb-1 ps-3">
+          <li><strong>The report</strong>, now copied, ready to paste. It&rsquo;s shown in the box below, so you can see what you&rsquo;re sending.</li>
+          <li id="pr-share-done" hidden><strong>A file</strong> named <code id="pr-share-name"></code>, saved where your browser puts downloads (usually your <strong>Downloads</strong> folder).
+            It holds the foods and recipes on this page with all their values, so we can see them exactly as you do. Nothing else: no meals and no profile.</li>
+          <li id="pr-share-none" hidden>No file this time: this page shows no foods or recipes, so the report is all we need.</li>
+        </ul>
+        <p class="mb-1"><strong>Now send them to us:</strong></p>
+        <ol class="mb-1 ps-3">
+          <li>Start a new email to <strong>{{ support_email }}</strong>, with <strong>NuMa problem</strong> as the subject.</li>
+          <li>Paste the report into it (<kbd>Ctrl</kbd>+<kbd>V</kbd>; on a Mac, <kbd>&#8984;</kbd>+<kbd>V</kbd>).</li>
+          <li>Above the report, say in a sentence or two what went wrong, and what you expected instead.</li>
+          <li class="js-pr-attach">Attach the file named above.</li>
+          <li>Send the email, then text Tom at <strong>{{ support_text }}</strong> to say it&rsquo;s on its way, since email isn&rsquo;t checked every day.</li>
+        </ol>
+        <p class="mb-1 muted" id="pr-saved-p" hidden><small>A copy of both is also kept on this computer, in <code id="pr-saved"></code>.</small></p>
+        <textarea id="pr-text" class="form-control form-control-sm font-monospace" rows="8" readonly aria-label="The problem report"></textarea>
+      </div>
+      <small class="text-secondary d-block mt-1" style="font-size:0.85em">Page ID:
+        <span id="page-id" style="user-select:all">{{ page_id() }}</span></small>
+    </div>
+    <script>
+    (function () {
+      // One button: the report (/problem-report, copied) and, when the page
+      // shows any foods or recipes, their share file (/share/export.csv).
+      function ids(attr) {
+        var seen = {};
+        document.querySelectorAll('[' + attr + ']').forEach(function (el) { seen[el.getAttribute(attr)] = 1; });
+        return Object.keys(seen);
+      }
+      document.getElementById('pr-report').addEventListener('click', function () {
+        var foods = ids('data-report-food'), recipes = ids('data-report-recipe');
+        var body = new URLSearchParams();
+        body.append('page_id', document.getElementById('page-id').textContent.trim());
+        foods.forEach(function (v) { body.append('food', v); });
+        recipes.forEach(function (v) { body.append('recipe', v); });
+        fetch('/problem-report', {method: 'POST', body: body}).then(function (r) { return r.json(); }).then(function (d) {
+          var box = document.getElementById('pr-text');
+          box.value = d.report;
+          function fallback() { box.select(); document.execCommand('copy'); }
+          if (navigator.clipboard) { navigator.clipboard.writeText(d.report).catch(fallback); } else { fallback(); }
+          var any = foods.length || recipes.length;
+          if (any) {
+            var f = document.createElement('form');
+            f.method = 'post'; f.action = '/share/export.csv'; f.hidden = true;
+            function add(n, v) { var i = document.createElement('input'); i.name = n; i.value = v; f.appendChild(i); }
+            add('purpose', 'problem');
+            foods.forEach(function (v) { add('food', v); });
+            recipes.forEach(function (v) { add('recipe', v); });
+            document.body.appendChild(f); f.submit(); f.remove();
+            document.getElementById('pr-share-name').textContent =
+              'numa_problem_foods_' + new Date().toLocaleDateString('en-CA') + '.csv';
+          }
+          document.getElementById('pr-share-done').hidden = !any;
+          document.getElementById('pr-share-none').hidden = !!any;
+          document.querySelector('.js-pr-attach').hidden = !any;
+          document.getElementById('pr-saved').textContent = d.saved.replace(/[^\/\\]*$/, '');
+          document.getElementById('pr-saved-p').hidden = !d.saved;
+          document.getElementById('pr-steps').hidden = false;
+        });
+      });
+    })();
+    </script>
   </footer>
   {% endblock %}
 
@@ -666,6 +737,82 @@
             guard.dirty = false;
             window.location.href = href;
           }
+        });
+      });
+    });
+
+    // Submitting ANOTHER form on the page while a guarded form is dirty: that
+    // submit reloads the page, and the guarded form's typing would be lost
+    // without a word (Settings: profile typed in section 1, then section 3's
+    // "Save preference" clicked — the profile came back empty, 2026-12-01).
+    // Offer to save the guarded form first, then carry on with that submit.
+    // Window-level bubble listener, so it runs after every page handler and
+    // skips a submit one of them already took over (AJAX row actions, the
+    // autosave above, recipe_edit.html's own save-details-first question).
+    window.addEventListener('submit', function (e) {
+      if (e.defaultPrevented) return;
+      var form = e.target;
+      if (!form || form.hasAttribute('data-leave-guard')) return;
+      if ((form.getAttribute('target') || '_self') !== '_self') return;
+      var guard = dirtyGuard();
+      if (!guard) return;
+      e.preventDefault();
+      var submitter = e.submitter;
+
+      function carryOn() {
+        guard.dirty = false;
+        // data-confirm's question was already answered on the way here.
+        form._numaConfirmed = true;
+        try {
+          if (form.requestSubmit) {
+            form.requestSubmit(submitter && submitter.form === form ? submitter : undefined);
+          } else {
+            form.submit();
+          }
+        } finally {
+          form._numaConfirmed = false;
+        }
+      }
+
+      numaConfirm(
+        'You have unsaved changes in ' + guard.label + '.\n\n' +
+        'Save those changes first, then save this?',
+        {ok: 'Save them first, then this', cancel: 'Don\'t save them'}
+      ).then(function (wantsSave) {
+        if (wantsSave) {
+          if (!guard.form.checkValidity()) {
+            guard.form.reportValidity();
+            numaAlert('NuMa could not save ' + guard.label + ': a field needs fixing first ' +
+                      '(it is now highlighted). Nothing else was saved either.');
+            return;
+          }
+          fetch(guard.form.action, {method: 'POST', body: new FormData(guard.form)})
+            .then(function (res) {
+              if (!res.ok) throw new Error(res.status);
+              if (window.numaDirtyGuard) window.numaDirtyGuard.markClean(guard.form);
+              carryOn();
+            })
+            .catch(function () {
+              numaAlert('Could not save ' + guard.label + ', so nothing else was saved either. ' +
+                        'Please try again.');
+            });
+          return;
+        }
+        return numaConfirm(
+          'Save this without the changes in ' + guard.label + '? They will be lost.',
+          {ok: 'Save without them', cancel: 'Go back and keep editing'}
+        ).then(function (wantsDiscard) {
+          if (wantsDiscard) {
+            carryOn();
+            return;
+          }
+          // The tracker below cleared its unsaved flags on this submit; put
+          // them back, since nothing was submitted after all.
+          if (window.numaDirtyGuard) window.numaDirtyGuard.recheck();
+          for (var d = guard.form.closest('details'); d; d = d.parentElement.closest('details')) {
+            d.open = true;
+          }
+          guard.form.scrollIntoView({block: 'start'});
         });
       });
     });
@@ -1403,11 +1550,22 @@
           // row (or there were no rows until now). Focus the new first row,
           // unless the cursor has since been put somewhere else.
           var settled = document.activeElement;
+          // The online rows can also make the page taller: a short first
+          // render may have let the section rise only part way. Land again
+          // once the swap has put the scroll back, unless the reader has
+          // scrolled since.
+          var landedY = window.scrollY;
           document.addEventListener('numa:search-rows', function () {
             var at = document.activeElement;
             if (at && at !== document.body && at !== settled) return;
             var el = firstSearchResult(scope);
             if (el) { el.focus({preventScroll: true}); settled = el; }
+            setTimeout(function () {
+              if (Math.abs(window.scrollY - landedY) > 1) return;
+              (section || box.form).scrollIntoView({block: 'start', behavior: 'instant'});
+              if (el) el.scrollIntoView({block: 'nearest', behavior: 'instant'});
+              landedY = window.scrollY;
+            }, 0);
           });
         }, 0);
       });

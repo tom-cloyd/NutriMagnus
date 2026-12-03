@@ -11,15 +11,19 @@
    the last row). When the preference hid every food matching all the
    search's words (results.diet_hid_best) it's a warning box with a button
    that shows them for this search only (backend /search/diet-bypass;
-   base.html's [data-diet-bypass] script re-runs the search).
+   base.html's [data-diet-bypass] script re-runs the search). While that's
+   on, a note says how many shown foods are outside the preference — none
+   when none are, so fitting foods don't look off-diet.
 
    note(results, colspan): the last row — how many matches the query's
    "!word" terms removed ("6 matches hidden by !kidney"), so a source whose
    every match was excluded doesn't look like one that found nothing. #}
 {% macro diet_note(results, colspan) -%}
 {% set nd = results.hidden_by_diet | default(0) %}
-{% if results.diet_bypassed | default(false) %}
-<tr class="search-group-divider search-excluded-note search-diet-note"><td colspan="{{ colspan }}"><small class="text-warning">Showing every food for this search, including those outside your dietary preference ({{ results.diet_label }}) · <button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-diet-bypass="" data-query="{{ results.query }}">apply it again</button></small></td></tr>
+{% set off = results.diet_shown_off | default(0) %}
+{% if results.diet_bypassed | default(false) %}{% if off %}
+<tr class="search-group-divider search-excluded-note search-diet-note"><td colspan="{{ colspan }}"><small class="text-warning">Showing every food for this search: {{ off }} of them {{ "is" if off == 1 else "are" }} outside your dietary preference ({{ results.diet_label }}) · <button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-diet-bypass="" data-query="{{ results.query }}">apply it again</button></small></td></tr>
+{% endif %}
 {% elif nd and results.diet_hid_best | default(false) %}
 <tr class="search-group-divider search-excluded-note search-diet-note"><td colspan="{{ colspan }}"><div class="alert alert-warning py-2 px-3 mb-0 small"><strong>Your dietary preference ({{ results.diet_label }}) hid every food matching all of “{{ results.query }}”</strong> ({{ nd }} food{{ "s" if nd != 1 }} hidden). The results below only partly match your search.
 <div class="mt-1"><button type="button" class="btn btn-sm btn-warning" data-diet-bypass="{{ results.query }}" data-query="{{ results.query }}">Show them for this search</button> <a href="/settings#diet-preferences" class="ms-2">change your preference</a></div></div></td></tr>

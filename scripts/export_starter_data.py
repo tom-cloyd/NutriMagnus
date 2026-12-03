@@ -12,6 +12,12 @@ need a following space to count as starred ("*Foo" and "* Foo" both match) —
 whatever you typed, the exported name is always normalized to the canonical
 "* " (asterisk + space) form.
 
+Two leading asterisks ("** Foo") park an item: it is left out of the export,
+as if unstarred, yet easy to find again by searching for "**". For a starter
+food that needs work before it ships (2026-12-02: seven with data problems);
+change "**" back to "*" once it's fixed. A parked food a starred recipe uses
+as an ingredient is still auto-included, like any unstarred one.
+
 A starred recipe's ingredients do NOT also need to be renamed by hand: any
 ingredient food that isn't already starred is auto-included in the exported
 foods list, keyed off its fdc_id (which recipe_ingredients rows carry
@@ -60,14 +66,19 @@ OUTPUT = REPO_ROOT / "numa_app" / "services" / "starter_data.json"
 _PREFIX = "* "
 
 
+def _is_parked(name: str) -> bool:
+    """ "** Foo": starter content set aside for now (see the docstring)."""
+    return name.startswith("**")
+
+
 def _is_starred(name: str) -> bool:
-    return name.startswith("*")
+    return name.startswith("*") and not _is_parked(name)
 
 
 def _canonical_name(name: str) -> str:
-    """Normalize any starred name ("*Foo", "* Foo", "*  Foo", ...) to the
-    canonical "* Foo" form every exported name must use."""
-    return _PREFIX + name[1:].lstrip()
+    """Normalize any starred or parked name ("*Foo", "* Foo", "*  Foo",
+    "** Foo", ...) to the canonical "* Foo" form every exported name must use."""
+    return _PREFIX + name.lstrip("* ")
 
 
 def _food_dict(row, *, name: str | None = None, conn=None) -> dict:
@@ -97,7 +108,7 @@ def main() -> int:
     with _db.get_db() as conn:
         food_rows = conn.execute(
             "SELECT fdc_id, name, data_type, nutrients_json, portions_json "
-            "FROM foods WHERE name LIKE '*%' AND archived = 0"
+            "FROM foods WHERE name LIKE '*%' AND name NOT LIKE '**%' AND archived = 0"
         ).fetchall()
         # Keyed by fdc_id (not name) since auto-included ingredient foods
         # below are looked up by fdc_id, and that's also the identity
@@ -137,7 +148,7 @@ def main() -> int:
                 print(f"WARNING: skipping recipe {needed_by!r} — the sub-recipe it "
                       f"uses (id {recipe_id}) no longer exists", file=sys.stderr)
                 return None
-            recipe_name = _canonical_name(full["name"]) if _is_starred(full["name"]) \
+            recipe_name = _canonical_name(full["name"]) if full["name"].startswith("*") \
                 else _PREFIX + full["name"]
             if needed_by is not None and not _is_starred(full["name"]):
                 print(f"NOTE: auto-including recipe {full['name']!r} as "
@@ -164,7 +175,7 @@ def main() -> int:
                         return None
                     if ing["fdc_id"] not in foods_by_fdc_id:
                         food_row = _db.get_cached_food(conn, ing["fdc_id"])
-                        export_name = _canonical_name(food_row["name"]) if _is_starred(food_row["name"]) \
+                        export_name = _canonical_name(food_row["name"]) if food_row["name"].startswith("*") \
                             else _PREFIX + food_row["name"]
                         foods_by_fdc_id[ing["fdc_id"]] = _food_dict(food_row, name=export_name, conn=conn)
                         starred_food_names.add(export_name)

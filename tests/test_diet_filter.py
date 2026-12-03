@@ -171,3 +171,15 @@ def test_show_them_for_this_search_lasts_until_another_search(client, monkeypatc
     assert "Zzq egg, whole, raw" in html and "apply it again" in html
     _search(client, "zzq bread")                      # a different search ends it
     assert "Zzq egg, whole, raw" not in _search(client, "zzq egg whole")
+
+
+def test_a_bypassed_search_with_nothing_off_diet_has_no_note(client, monkeypatch) -> None:
+    # Reported 2026-12-01: a vegetarian's mayonnaise search, with "show
+    # them" still on, said it included foods outside the preference when
+    # none were, so the mayonnaise looked off-diet.
+    _off_diet_eggs(client, monkeypatch)
+    client.post("/search/diet-bypass", data={"q": "zzq whole"})
+    html = _search(client, "zzq whole")
+    assert "2 of them are outside your dietary preference" in html
+    client.post("/search/diet-bypass", data={"q": "zzq bread"})
+    assert "Showing every food for this search" not in _search(client, "zzq bread")

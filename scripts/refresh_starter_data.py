@@ -34,7 +34,9 @@ been edited live since it was exported):
 
 Nothing is ever removed — this script only updates fields on entries that
 still resolve live; it never deletes an entry just because its live
-counterpart is gone or unstarred. Run export_starter_data.py first to pick
+counterpart is gone or unstarred. The one exception is a food parked with
+two leading asterisks ("** Foo", see export_starter_data.py): it is dropped,
+unless a starter recipe still uses it. Run export_starter_data.py first to pick
 up brand-new "* "-prefixed content; run this to catch up edits made to
 already-exported starter items without needing to re-star them.
 
@@ -55,8 +57,13 @@ STARTER_DATA_FILE = REPO_ROOT / "numa_app" / "services" / "starter_data.json"
 _PREFIX = "* "
 
 
+def _is_parked(name: str) -> bool:
+    """ "** Foo": set aside for now (see export_starter_data.py)."""
+    return name.startswith("**")
+
+
 def _is_starred(name: str) -> bool:
-    return name.startswith("*")
+    return name.startswith("*") and not _is_parked(name)
 
 
 def _canonical_name(name: str) -> str:
@@ -64,8 +71,8 @@ def _canonical_name(name: str) -> str:
     canonical "* Foo" form; a live name with no "*" at all (destarred since
     the last export) still gets one, since this entry is already part of
     the starter set and must stay "* "-prefixed."""
-    if _is_starred(name):
-        return _PREFIX + name[1:].lstrip()
+    if name.startswith("*"):
+        return _PREFIX + name.lstrip("* ")
     return _PREFIX + name
 
 
@@ -108,11 +115,20 @@ def main() -> int:
     updated_recipes = 0
     skipped_recipes = 0
 
+    used_names = {ing[0] for r in recipes for ing in r["ingredients"] if (ing[3] if len(ing) > 3 else "food") == "food"}
+    parked_foods = 0
+
     with _db.get_db() as conn:
-        for food in foods:
+        for food in list(foods):
             row = _db.get_cached_food(conn, food["fdc_id"])
             if row is None:
                 skipped_foods += 1
+                continue
+            if _is_parked(row["name"]) and food["name"] not in used_names:
+                foods.remove(food)
+                del foods_by_fdc_id[food["fdc_id"]]
+                parked_foods += 1
+                print(f"NOTE: leaving out parked food {row['name']!r}", file=sys.stderr)
                 continue
             new_food = _food_dict(row, name=_canonical_name(row["name"]), conn=conn)
             if new_food != food:
@@ -204,7 +220,7 @@ def main() -> int:
         display_path = STARTER_DATA_FILE  # e.g. under test, path is monkeypatched outside REPO_ROOT
     print(
         f"Refreshed {display_path}: "
-        f"foods {updated_foods} updated / {added_foods} added / {skipped_foods} skipped (not cached); "
+        f"foods {updated_foods} updated / {added_foods} added / {skipped_foods} skipped (not cached) / {parked_foods} parked; "
         f"recipes {updated_recipes} updated / {skipped_recipes} skipped (no live match)."
     )
     return 0

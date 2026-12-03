@@ -210,3 +210,26 @@ def test_recipes_ship_a_permanent_uid_not_the_curators_recipe_id(
 
     assert export_starter_data.main() == 0  # exporting again keeps the same uid
     assert json.loads(output.read_text())["recipes"][0]["uid"] == stamped
+
+
+def test_parked_food_is_left_out_unless_a_starred_recipe_uses_it(
+    db_conn: sqlite3.Connection, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """ "** Foo" parks a starter food: not exported, yet easy to find again."""
+    with _db.get_db() as conn:
+        _add_food(conn, 1, "* Beans")
+        _add_food(conn, 2, "** Jam needing work")
+        _add_food(conn, 3, "**Crackers in a recipe")
+        rid = _db.recipe_create(conn, name="* Snack", description="", servings=1, instructions="")
+        _db.recipe_add_ingredient(conn, rid, 3, "**Crackers in a recipe", 30, "g")
+
+    output = tmp_path / "starter_data.json"
+    monkeypatch.setattr(export_starter_data, "OUTPUT", output)
+
+    assert export_starter_data.main() == 0
+    data = json.loads(output.read_text())
+
+    # The recipe still needs its ingredient, so that one comes along, named
+    # with a single "* ".
+    assert sorted(f["name"] for f in data["foods"]) == ["* Beans", "* Crackers in a recipe"]
+    assert data["recipes"][0]["ingredients"][0][0] == "* Crackers in a recipe"

@@ -5,6 +5,7 @@ about each incoming item (numa_app/services/incoming_decisions.py), shared
 with starter-data updates (demo_data.py).
 """
 import csv
+import datetime
 import io
 import json
 import pathlib
@@ -68,7 +69,8 @@ def _bundle(foods: list[dict] = (), recipes: list[dict] = ()) -> str:
     w.writeheader()
     for f in foods:
         w.writerow({"kind": "food", "key": f.get("key", ""), "name": f["name"],
-                    "portions": json.dumps(f.get("portions", [])), **f["nutrients"]})
+                    "portions": json.dumps(f.get("portions", [])), "marks": " ".join(f.get("marks", [])),
+                    **f["nutrients"]})
     for r in recipes:
         base = {"kind": "recipe", "key": r.get("key", ""), "name": r["name"], "servings": r.get("servings", 2),
                 "instructions": r.get("instructions", "Stir.")}
@@ -408,3 +410,143 @@ def test_food_choices_through_the_web(client: TestClient) -> None:
         assert [r["name"] for r in _db.list_cached_foods(conn)] == ["Oats"]
     again = client.post("/share/import", data={"action": "preview", "bundle_text": text})
     assert "you already decided about this version" in again.text
+
+
+# ── Data-check marks, older versions, past meals (2026-12-02) ─────────────
+
+def _marks(conn, fid: int) -> set:
+    return _db.food_data_ignores(conn).get(fid, set())
+
+
+def test_export_carries_the_foods_data_check_marks(db_conn: sqlite3.Connection) -> None:
+    fid = _custom_food(db_conn, "Wine", _nut())
+    for key in ("aa", "calories_ok", "iodine_mcg", "not_a_mark"):
+        _db.set_food_data_ignore(db_conn, fid, key, True)
+    text, _ = sb.build_bundle(db_conn, [fid], [])
+    foods, _r, _w = sb.parse_bundle(text)
+    assert foods[0]["marks"] == ["aa", "calories_ok", "iodine_mcg"]
+
+
+def test_each_mark_is_offered_on_its_own_and_only_ticked_ones_are_written(db_conn: sqlite3.Connection) -> None:
+    mine = _custom_food(db_conn, "Wine", _nut())
+    _db.set_food_data_ignore(db_conn, mine, "vitamins", True)  # the user's own mark
+    text = _bundle([{"name": "Wine", "nutrients": _nut(), "marks": ["aa", "minerals", "vitamins", "calories_ok"]}])
+    foods, recipes, plan, _w = _plan(db_conn, text)
+    p = plan["foods"][0]
+    # Values all the same; the marks alone make it a different version, and
+    # only marks the user lacks are offered, each unticked (not a starter).
+    assert p["status"] == "conflict"
+    assert [(m["key"], m["checked"]) for m in p["mark_rows"]] == [
+        ("aa", False), ("calories_ok", False), ("minerals", False)]
+    assert p["mark_rows"][0]["label"] == "Amino Acids: not needed"
+
+    out = sb.apply_import(db_conn, foods, recipes, plan,
+                          {"foods": {0: {"action": "update", "marks": ["aa", "bogus"]}}})
+    assert out["foods_updated"] == 1
+    assert _marks(db_conn, mine) == {"vitamins", "aa"}
+
+    # The turned-down marks, unchanged, aren't asked about again.
+    _f, _r, plan2, _w = _plan(db_conn, text)
+    assert plan2["foods"][0]["status"] == "settled"
+
+
+def test_a_mark_turned_down_is_offered_again_only_beside_a_new_one(db_conn: sqlite3.Connection) -> None:
+    _custom_food(db_conn, "Wine", _nut())
+    v1 = _bundle([{"name": "Wine", "nutrients": _nut(), "marks": ["aa"]}])
+    foods, recipes, plan, _w = _plan(db_conn, v1)
+    sb.apply_import(db_conn, foods, recipes, plan, {"foods": {0: {"action": "keep"}}})
+    v2 = _bundle([{"name": "Wine", "nutrients": _nut(), "marks": ["aa", "minerals"]}])
+    _f, _r, plan2, _w = _plan(db_conn, v2)
+    p = plan2["foods"][0]
+    assert [m["key"] for m in p["mark_rows"]] == ["minerals"] and p["offered_before"] == 1
+
+
+def test_a_new_food_arrives_with_its_marks(db_conn: sqlite3.Connection) -> None:
+    text = _bundle([{"name": "Wine", "nutrients": _nut(), "marks": ["aa", "calories_ok"]}])
+    foods, recipes, plan, _w = _plan(db_conn, text)
+    sb.apply_import(db_conn, foods, recipes, plan, {})
+    fid = _db.list_cached_foods(db_conn)[0]["fdc_id"]
+    assert _marks(db_conn, fid) == {"aa", "calories_ok"}
+
+
+def test_a_food_without_marks_hashes_as_before_marks_were_shared() -> None:
+    assert dec.food_hash(_nut(), []) == dec.food_hash(_nut(), [], []) != dec.food_hash(_nut(), [], ["aa"])
+
+
+def test_an_older_version_is_shared_by_name_never_by_its_number(db_conn: sqlite3.Connection) -> None:
+    """Older versions are numbered per install from -8,000,000,000: sent by
+    number, sender's Oats matched the recipient's Milk."""
+    _db.cache_food(db_conn, 111, "Oats", "SR Legacy", None, None, None, _nut(protein=13.0))
+    meal = _db.meal_create(db_conn, "B", "2026-01-01")
+    _db.meal_add_food(db_conn, meal, 111, "Oats", 50, "g")
+    v = _db.create_food_version(db_conn, 111, "2026-06-01")["fdc_id"]
+    text, _ = sb.build_bundle(db_conn, [v], [])
+    assert f"food:{v}" not in text
+
+    for t in ("food_versions", "meal_items", "foods"):
+        db_conn.execute(f"DELETE FROM {t}")
+    _db.cache_food(db_conn, 222, "Milk", "SR Legacy", None, None, None, _nut(protein=3.4))
+    meal2 = _db.meal_create(db_conn, "L", "2026-01-01")
+    _db.meal_add_food(db_conn, meal2, 222, "Milk", 200, "g")
+    assert _db.create_food_version(db_conn, 222, "2026-06-01")["fdc_id"] == v  # same number here
+    _f, _r, plan, _w = _plan(db_conn, text)
+    assert plan["foods"][0]["status"] == "new"
+    # A file written by hand with that number is read as having no key.
+    hand = _bundle([{"name": "Oats", "key": f"food:{v}", "nutrients": _nut()}])
+    assert sb.parse_bundle(hand)[0][0]["key"] == ""
+
+
+def test_share_page_leaves_out_older_versions(client: TestClient) -> None:
+    with _db.get_db() as conn:
+        _db.cache_food(conn, 111, "Oats Quaker", "SR Legacy", None, None, None, _nut())
+        meal = _db.meal_create(conn, "B", "2026-01-01")
+        _db.meal_add_food(conn, meal, 111, "Oats Quaker", 50, "g")
+        v = _db.create_food_version(conn, 111, "2026-06-01")["fdc_id"]
+    page = client.get("/share").text
+    assert 'value="111"' in page and f'value="{v}"' not in page
+
+
+def test_updating_a_logged_food_can_keep_past_meals_as_eaten(db_conn: sqlite3.Connection) -> None:
+    mine = _custom_food(db_conn, "Oats", _nut(protein=10.0))
+    old_meal = _db.meal_create(db_conn, "B", "2026-01-01")
+    _db.meal_add_food(db_conn, old_meal, mine, "Oats", 50, "g")
+    text = _bundle([{"name": "Oats", "nutrients": _nut(protein=13.0)}])
+    foods, recipes, plan, _w = _plan(db_conn, text)
+    p = plan["foods"][0]
+    assert p["meal_items_before"] == 1 and p["today"] == datetime.date.today().isoformat()
+
+    out = sb.apply_import(db_conn, foods, recipes, plan, {"foods": {0: {
+        "action": "update", "keys": ["protein_g"], "keep_before": p["today"]}}})
+    assert out["meal_items_kept"] == 1
+    item = _db.meal_get_items(db_conn, old_meal)[0]
+    assert _db.is_version_id(item["fdc_id"]) and _nutrients(db_conn, item["fdc_id"])["protein_g"] == 10.0
+    assert _nutrients(db_conn, mine)["protein_g"] == 13.0
+
+
+def test_without_keep_past_meals_take_the_new_values(db_conn: sqlite3.Connection) -> None:
+    mine = _custom_food(db_conn, "Oats", _nut(protein=10.0))
+    old_meal = _db.meal_create(db_conn, "B", "2026-01-01")
+    _db.meal_add_food(db_conn, old_meal, mine, "Oats", 50, "g")
+    foods, recipes, plan, _w = _plan(db_conn, _bundle([{"name": "Oats", "nutrients": _nut(protein=13.0)}]))
+    out = sb.apply_import(db_conn, foods, recipes, plan,
+                          {"foods": {0: {"action": "update", "keys": ["protein_g"]}}})
+    assert out["meal_items_kept"] == 0
+    assert _db.meal_get_items(db_conn, old_meal)[0]["fdc_id"] == mine
+
+
+def test_review_page_offers_marks_and_keeping_past_meals(client: TestClient) -> None:
+    with _db.get_db() as conn:
+        mine = _custom_food(conn, "Oats", _nut(protein=10.0))
+        meal = _db.meal_create(conn, "B", "2026-01-01")
+        _db.meal_add_food(conn, meal, mine, "Oats", 50, "g")
+    text = _bundle([{"name": "Oats", "nutrients": _nut(protein=13.0), "marks": ["aa"]}])
+    preview = client.post("/share/import", data={"action": "preview", "bundle_text": text}).text
+    assert 'name="food-0-marks" value="aa"' in preview
+    assert 'name="food-0-keep_version"' in preview and "1 meal item before today" in preview
+    done = client.post("/share/import", data={
+        "action": "confirm", "bundle_text": text, "food-0-action": "update", "food-0-keys": "protein_g",
+        "food-0-marks": "aa", "food-0-keep_version": "1",
+        "food-0-keep_before": datetime.date.today().isoformat()}).text
+    assert "1 logged meal item keeps the values it was eaten with" in done
+    with _db.get_db() as conn:
+        assert "aa" in _marks(conn, mine)

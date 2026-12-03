@@ -63,10 +63,19 @@
     several (a food's missing nutrient groups). #}
 {%- set _n = new_problems | map(attribute="keys") | map("length") | sum %}
 {%- set _n_open = new_problems | rejectattr("fixed") | map(attribute="keys") | map("length") | sum %}
+{#- Rows are foods (or other items), so when one holds several problems the
+    heading says both counts, and why they differ (2026-12-01: "8 problems",
+    4 foods listed, unexplained). #}
+{%- set _rows = new_problems | map(attribute="what") | unique | list | length %}
+{%- set _ns = namespace(all_foods=true) %}
+{%- for r in new_problems %}{% if not (r.url or "").startswith("/food/") %}{% set _ns.all_foods = false %}{% endif %}{% endfor %}
+{%- set _all_foods = _ns.all_foods %}
+{%- set _noun = ("food" if _all_foods else "item") ~ ("s" if _rows != 1 else "") %}
 <div class="alert alert-warning mt-2" id="new-problems" style="max-width:60rem">
   <h3 class="h5 mb-1">New since your last check{% if new_since %} ({{ new_since }}){% endif %}:
-    {{ _n }} problem{{ "s" if _n != 1 }}{% if _n_open != _n %}, {{ _n_open }} still open{% endif %}</h3>
-  <p class="mb-2"><small>These weren&rsquo;t there at your last check, so something you did since (or a data update)
+    {{ _n }} problem{{ "s" if _n != 1 }}{% if _n != _rows %} in {{ _rows }} {{ _noun }}{% endif %}{% if _n_open != _n %}, {{ _n_open }} still open{% endif %}</h3>
+  <p class="mb-2"><small>{% if _n != _rows %}A {{ "food" if _all_foods else "food or item" }} can have more than one problem: each nutrient group it has no data for (amino acids, vitamins&hellip;) counts as one, as the Problem column shows.
+  {% endif %}These weren&rsquo;t there at your last check, so something you did since (or a data update)
   may have caused them. Each is also in its list below. {{ manual_link("new-problems") }}</small></p>
   <table class="table table-sm mb-2 bg-transparent">
     <thead><tr><th>Food or item</th><th>Problem</th><th>Where below</th></tr></thead>

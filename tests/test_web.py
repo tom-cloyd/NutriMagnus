@@ -388,6 +388,7 @@ def test_data_entry_safety_note_and_guard_on_every_edit_page(
         f"/meal/{meal_id}",
         f"/food/custom-profiles/{cached_food['fdcId']}/edit",
         f"/food/annotate/{cached_food['fdcId']}",
+        "/settings",
     ]
     for path in pages:
         page = client.get(path)
@@ -4184,8 +4185,8 @@ def test_food_use_analysis_shows_codes_and_key(client: TestClient, cached_food: 
     html = client.get("/analysis/food-use", params={"ranges_raw": "2026-07-01:2026-07-31"}).text
     assert "<th>Code</th>" in html
     assert "<th>Kind</th>" not in html
-    assert f">R{recipe_id}</td>" in html
-    assert f">U{cached_food['fdcId']}</td>" in html
+    assert f' data-report-recipe="{recipe_id}">R{recipe_id}</span></td>' in html
+    assert f">U{cached_food['fdcId']}</span></td>" in html
     assert "<strong>UD</strong> user-drafted food" in html
 
 
@@ -8867,6 +8868,62 @@ def test_compare_from_fill_from_links_to_review(client: TestClient, db_conn, cac
     assert 'id="compare-fill-from"' not in plain
 
 
+def test_compare_while_filling_in_offers_a_choice_per_nutrient(client: TestClient, db_conn, cached_food) -> None:
+    """Opened from Fill in nutrients from another food, Compare lets each
+    nutrient's value be picked from any compared food (2026-12-01), always
+    per 100 g, without the amount boxes or sort markers."""
+    fdc_id = cached_food["fdcId"]
+    _db.cache_food(db_conn, fdc_id=-778, name="Fill source", data_type="User Drafted",
+                   brand=None, serving_size=None, serving_unit=None,
+                   nutrients={"protein_g": 5.0, "water_g": 80.0}, portions=[])
+    db_conn.commit()
+    page = client.get("/compare", params={
+        "items": f"f{fdc_id}@50,f-778", "return_to": f"/food/{fdc_id}/fill-from?q=x"}).text
+    assert 'id="fill-many-form"' in page and "Fill in the chosen values" in page
+    assert 'name="pick_water_g"' in page and 'value="-778"' in page
+    assert 'name="amount_food_' not in page and 'class="sort-badge"' not in page
+    plain = client.get("/compare", params={"items": f"f{fdc_id},f-778"}).text
+    assert 'id="fill-many-form"' not in plain and 'class="sort-badge"' in plain
+
+
+def test_fill_from_many_takes_each_nutrient_from_its_chosen_food(client: TestClient, db_conn) -> None:
+    for fid, name, nuts in [(-801, "Target", {"protein_g": 1.0}),
+                            (-802, "Source A", {"protein_g": 9.0, "water_g": 10.0}),
+                            (-803, "Source B", {"protein_g": 2.0, "water_g": 70.0})]:
+        _db.cache_food(db_conn, fdc_id=fid, name=name, data_type="User Drafted", brand=None,
+                       serving_size=None, serving_unit=None, nutrients=nuts, portions=[])
+    db_conn.commit()
+    r = client.post("/food/-801/fill-from-many",
+                    data={"pick_protein_g": "-802", "pick_water_g": "-803", "pick_fat_g": ""},
+                    follow_redirects=False)
+    assert r.status_code == 303 and "incoming_applied=2" in r.headers["location"]
+    with _db.get_db() as conn:
+        row = _db.get_cached_food(conn, -801)
+        assert set(_db.estimated_keys(conn, -801)) >= {"protein_g", "water_g"}
+    nuts = json.loads(row["nutrients_json"])
+    assert nuts["protein_g"] == 9.0 and nuts["water_g"] == 70.0
+    assert "Source A" in row["notes"] and "Source B" in row["notes"]
+
+
+def test_fill_from_offers_a_claude_prompt(client: TestClient, cached_food) -> None:
+    """Fill in nutrients from another food offers a Claude AI prompt for when
+    no food has the values (reported 2026-12-01: wild blueberries, no amino
+    acid source anywhere). It asks for what this food is missing, or only its
+    amino acids when that's what the page was opened for."""
+    fid = cached_food["fdcId"]
+    page = client.get(f"/food/{fid}/fill-from", params={"q": "nothing like this at all"}).text
+    box = page.split('id="fill-ask-claude"')[1].split("</div>")[0]
+    assert 'action="/food/cache/claude-fetch"' in box
+    assert f'name="fdc_id" value="{fid}"' in box and 'name="group"' not in box
+    assert "the nutrient groups this food is missing" in box
+    aa = client.get(f"/food/{fid}/fill-from", params={"want": "aa"}).text
+    aa_box = aa.split('id="fill-ask-claude"')[1].split("</div>")[0]
+    assert 'name="group" value="aa"' in aa_box and "amino acids" in aa_box
+    assert f'value="/food/{fid}/fill-from?want=aa"' in aa_box
+    resp = client.post("/food/cache/claude-fetch", data={"fdc_id": [fid], "back": f"/food/{fid}/fill-from"})
+    assert resp.status_code == 200 and cached_food["name"] in resp.text
+
+
 @pytest.mark.parametrize("n,folded", [(6, False), (7, True)])
 def test_db_check_folds_a_list_longer_than_six(client: TestClient, n: int, folded: bool) -> None:
     """Foods -> 9: a list of more than 6 entries starts folded behind its
@@ -11006,6 +11063,8 @@ def test_db_check_lists_problems_new_since_last_check(client: TestClient, db_con
     assert f'<a href="/food/{fid}">Mystery flour test</a>' in box
     assert "No calorie value" in box and 'href="#calories">Food data problems</a>' in box
     assert "No data for:" in box
+    # Several problems, one food: the heading says both, and why.
+    assert " in 1 food" in box and "more than one problem" in box
     again = client.get("/food/cache/db-check").text
     assert 'id="new-problems"' in again and "fixed &check;" not in again
     db_conn.execute("DELETE FROM foods WHERE fdc_id = ?", (fid,))
@@ -11109,3 +11168,40 @@ def test_sub_recipe_ingredient_flagged_and_settled(client: TestClient, cached_fo
     client.post(f"/recipe/{sub}/serving-weight", data={f"choice_recipe_{ing['id']}": "keep"})
     ing = next(i for i in _db.recipe_get_ingredients(db_conn, outer) if i["ref_recipe_id"] == sub)
     assert (ing["amount"], ing["serving_grams"]) == (2.0, 50.0)
+
+
+def test_every_page_footer_names_its_template_and_address(client) -> None:
+    # 2026-12-01: pages with no clear title couldn't be named when asking
+    # about one; the footer's Page ID names it exactly.
+    html = client.get("/settings?x=1").text
+    assert 'id="page-id"' in html and "settings.html · /settings?x=1" in html
+
+
+def test_problem_report_lists_the_page_its_foods_and_settings(client, db_conn) -> None:
+    """The footer's problem report (2026-12-01): version, page, every food
+    and recipe the page shows (found by their codes' data attributes), and
+    settings — for pasting into an email."""
+    _db.cache_food(db_conn, fdc_id=-779, name="Report food", data_type="User Drafted", brand=None,
+                   serving_size=None, serving_unit=None, nutrients={"protein_g": 1.0}, portions=[])
+    db_conn.commit()
+    page = client.get("/compare", params={"items": "f-779"}).text
+    assert 'data-report-food="-779"' in page and "Create a problem report" in page
+    assert "tomcloydmsma@gmail.com" in page
+    report = client.post("/problem-report", data={"page_id": "compare.html · /compare", "food": ["-779", "-779"]}).json()["report"]
+    from version import VERSION
+    assert f"NuMa: {VERSION}" in report and "Page: compare.html · /compare" in report
+    assert report.count("Report food") == 1 and "Foods on the page (1):" in report
+    assert "Recipes on the page: none" in report and "Settings:" in report
+    # Also saved, with its foods' share file, for reading without pasting.
+    folder = backend._problem_reports_dir()
+    [saved] = folder.glob("*.txt")
+    assert "Report food" in saved.read_text() and (folder / f"{saved.stem}-foods.csv").exists()
+
+
+def test_problem_share_file_is_named_for_the_report(client, db_conn) -> None:
+    _db.cache_food(db_conn, fdc_id=-780, name="Share food", data_type="User Drafted", brand=None,
+                   serving_size=None, serving_unit=None, nutrients={"protein_g": 1.0}, portions=[])
+    db_conn.commit()
+    r = client.post("/share/export.csv", data={"food": "-780", "purpose": "problem"})
+    assert r.status_code == 200 and "numa_problem_foods_" in r.headers["content-disposition"]
+    assert "Share food" in r.text

@@ -1,6 +1,6 @@
 # NutriMagnus User Manual
 
-*Updated 2026-12-01:2052* / Reading time: 8 hours, 49 minutes
+*Updated 2026-12-02:1911* / Reading time: 8 hours, 53 minutes
 
 *Last full audit: 2026-11-10* / [Disclaimer](/disclaimer)
 
@@ -818,7 +818,7 @@ Turn shortcuts on or off in **Settings → Keyboard Shortcuts** (`Alt+Shift+E` t
 <span id="search-keys"></span>
 **Moving through search results from the keyboard.** After a search, the first result is outlined in red (on a meal's or recipe's add search, its amount box). `↓` and `↑` move the outline; `Enter` opens that result. When you come back (`Alt+←` or Back), the outline is where you left it. This works in every search list.
 
-**Outlines and unsaved changes.** Long pages (a food, a recipe, Edit Recipe, a meal) have an outline down the side: click a heading to jump to it. A form with unsaved changes lights up its Save button (solid blue, red border) with "Unsaved changes" beside it, and the browser warns you before you leave. The big edit forms (Edit Recipe, a meal, Edit Custom Profile, Annotate a Food) go further, as their "Data-entered safety" note says: follow a link elsewhere in NuMa with unsaved edits and NuMa offers to save them, leave without saving, or stay. On Edit Custom Profile, Edit Recipe and a meal page, running or re-sorting a search saves your edits first, and a note above the results offers to undo that. Closing or refreshing the tab is the one case NuMa can't catch; only the browser's own warning appears, so save first.
+**Outlines and unsaved changes.** Long pages (a food, a recipe, Edit Recipe, a meal) have an outline down the side: click a heading to jump to it. A form with unsaved changes lights up its Save button (solid blue, red border) with "Unsaved changes" beside it, and the browser warns you before you leave. The big edit forms (Edit Recipe, a meal, Edit Custom Profile, Annotate a Food, and Your Profile in Settings) go further, as their "Data-entered safety" note says: follow a link elsewhere in NuMa with unsaved edits, or click another Save button on the same page, and NuMa offers to save them first, go on without saving them, or go back to them. On Edit Custom Profile, Edit Recipe and a meal page, running or re-sorting a search saves your edits first, and a note above the results offers to undo that. Closing or refreshing the tab is the one case NuMa can't catch; only the browser's own warning appears, so save first.
 
 #### Search boxes remember your last search {: #search-memory}
 
@@ -862,7 +862,7 @@ After a search, the cursor lands on the first result, so Enter opens it (on a me
 
 ##### Search results, column by column {: #food-search}
 
-*Search terms: results columns, AA checkmark, slow search, speed, beverage, finished recipe, lost ticks, checked foods disappear, multiple searches, basket.*
+*Search terms: results columns, AA checkmark, slow search, speed, beverage, finished recipe, lost ticks, checked foods disappear, multiple searches, basket, no connection, no Wi-Fi.*
 
 The list after a food search: your own pantry, Food Cache and recipes first, then [USDA](#gloss-usda) FoodData Central, Open Food Facts[^3] and the other sources.
 
@@ -982,7 +982,7 @@ Converts amounts for one food, with no nutrient analysis. Search for the food, t
 
 #### Food Cache {: #food-cache-web}
 
-*Search terms: cached foods, saved foods, food list, stored foods, my foods, most eaten, frequent foods.*
+*Search terms: cached foods, saved foods, food list, stored foods, my foods, most eaten, frequent foods, usable protein, high protein.*
 
 Every food NuMa has fetched from [USDA](#gloss-usda), Open Food Facts[^3] or another source, plus every food you've created, is kept here: your own copy, usable offline. The columns are explained in the [Food Cache column guide](#cached) below.
 
@@ -997,7 +997,7 @@ Every food NuMa has fetched from [USDA](#gloss-usda), Open Food Facts[^3] or ano
 - **Compare** checkboxes send foods to [Comparison](#comparison) ([Compare selected](#compare-checkboxes)).
 - **Fetch missing data from Claude AI** and **Import Claude response**: below. Your **Fetch** ticks are kept when you leave the Food Cache and click your way back, for as long as that browser tab stays open. Coming back with a keyboard shortcut (a menu shortcut, or the [command palette](#command-palette)) starts the page fresh.
 
-**Fetching missing data with Claude [AI](#gloss-artificial-intelligence).**{: #fetch} Some foods, especially branded or prepared ones, arrive without [amino acid](#gloss-amino-acid) data, and a few without even calories or protein. Claude can usually find the figures. Tick the foods you want (**Select all missing [AA](#gloss-aa) data** ticks the first 10 foods missing [amino acids](#gloss-amino-acid), in the list's current order; a prompt about many more gets a reply from Claude that's cut off or has values left out, so fetch and import those 10, then click again for the next 10. The prompt page warns if you've ticked more than 10 yourself) and click **Fetch missing data from Claude AI**. You can also start from the [missing nutrient data check](#data-completeness), from the *No amino acid data* warning on a food's page (**Write a prompt for Claude AI**), or from the **Ask Claude AI for help** box on a food's [Edit page](#edit-ask-ai), which also asks for one group or the whole profile, and can ask for every value rather than only the missing ones. In what order to try Claude and the other ways of filling gaps: [Workflow 12](#fix-food-data). NuMa builds a request (a "prompt") and shows it with a **Copy prompt to clipboard** button.
+**Fetching missing data with Claude [AI](#gloss-artificial-intelligence).**{: #fetch} Some foods, especially branded or prepared ones, arrive without [amino acid](#gloss-amino-acid) data, and a few without even calories or protein. Claude can usually find the figures. Tick the foods you want (**Select all missing [AA](#gloss-aa) data** ticks the first 10 foods missing [amino acids](#gloss-amino-acid), in the list's current order; a prompt about many more gets a reply from Claude that's cut off or has values left out, so fetch and import those 10, then click again for the next 10. The prompt page warns if you've ticked more than 10 yourself) and click **Fetch missing data from Claude AI**. You can also start from the [missing nutrient data check](#data-completeness), from the *No amino acid data* warning on a food's page (**Write a prompt for Claude AI**), from **Fill in nutrients from another food** when no food has the values (the same button, below its search), or from the **Ask Claude AI for help** box on a food's [Edit page](#edit-ask-ai), which also asks for one group or the whole profile, and can ask for every value rather than only the missing ones. In what order to try Claude and the other ways of filling gaps: [Workflow 12](#fix-food-data). NuMa builds a request (a "prompt") and shows it with a **Copy prompt to clipboard** button.
 
 The prompt asks only for the values each food is missing. Groups you've marked "not needed" are named as not needed, and a food with nothing missing is left out (the page says which).
 
@@ -2370,6 +2370,9 @@ The **Replace, remove or add a food or recipe in these meals** panel above the r
 
 
 #### Food and Recipe Use in Recipes — Column Guide {: #fooduse-recipes}
+
+*Search terms: where used, which recipes contain, recipes with this food.*
+
 Which foods and recipes your recipes use as *ingredients*: your recipe book, not what you eat (a recipe you log but never use inside another won't appear; for eating, see [Food and Recipe Use in Meals](#fooduse)). Choose all recipes (the default), recipes created in certain date ranges, or a list of recipe numbers, and optionally only foods with protein. **Show only foods and recipes whose name contains**{: #fooduse-recipes-name} works as on Food and Recipe Use in Meals.
 
 Columns:
@@ -2436,7 +2439,7 @@ Both save as soon as you confirm, with no undo. To see the nutritional effect fi
 
 #### What-if: Meals {: #whatif}
 
-*Search terms: hypothetical, simulate, try a change, expanded recipe, recipe ingredients.*
+*Search terms: hypothetical, simulate, try a change, expanded recipe, recipe ingredients, pick dates.*
 
 Shows how your average daily nutrition over a set of days would change if you ate differently: dropped a food, added a supplement, swapped one food for another, or ate less of something. Nothing is changed.
 
@@ -2626,6 +2629,8 @@ Settings has sixteen numbered sections, each opening and closing. The **Contents
 
 Age, sex, weight, height and activity level. All your targets come from these: [RDAs](#rda), [Daily Nutrient Goals](#goals), and any [Revised Optimal targets](#optimal) and [Maximum Nutrient Limits](#maxlimits). The same form has the [oxalate](#oxalate) lookup box (off unless you tick it), your [glucose tolerance](#gi-impaired) and an optional [daily glycemic load target](#gl-target).
 
+Click **Save profile** when you're done: the other Save buttons on the Settings page save only their own section. If you click one of them with profile changes still unsaved, NuMa asks whether to save your profile first.
+
 Without a profile NuMa still works, but every "% of daily target" is blank. Fill it in whenever you're ready: days that follow your current profile (the usual case, see [Per-Day Profile Tracking](#day-profile)) are re-scored at once.
 
 ##### How the profile changes your targets {: #profile-examples}
@@ -2695,7 +2700,7 @@ A read-only table of your targets, worked out from your profile: calories, prote
 
 #### Dietary Preferences (Settings → 3) {: #diet}
 
-*Search terms: diet preference, vegan, filter foods.*
+*Search terms: diet preference, vegan, filter foods, meat-free, hidden foods.*
 
 Which foods NuMa offers: in every food search, in complement suggestions, and on [Foods Rich In](#rich-in) (which starts from it and has its own switch). A search begins with a line saying how many foods it hid, such as "3 foods hidden by your dietary preference (Vegetarian)", with a link back here and a button that shows them for that one search ([more](#search-diet)). Your recipes are always shown, and a food you search for by its code (U171477) or barcode is always found. NuMa judges each food from its name and, for a [USDA](#gloss-usda) food, its food group, so a dish whose name doesn't mention an animal ingredient (a cake made with eggs) may still appear ([more](#rich-in)).
 
@@ -2888,7 +2893,7 @@ Bookmarks are kept by your browser on this computer, and survive manual updates;
 
 ## Part 5 — Skills used everywhere {: #skills}
 
-*(Reading time: 30 minutes)*
+*(Reading time: 31 minutes)*
 
 
 
@@ -3086,7 +3091,7 @@ After you save a food, its page shows any problem NuMa can see; [Checking your d
 
 ### C. Setting up a Food or Recipe search {: #search-ranking}
 
-*Search terms: search order, search ranking, search by code, result order, best match, partial word, exclude, not, leave out, without, hidden matches, cooked, canned, preparation words, word order, reverse, search again, branded products.*
+*Search terms: search order, search ranking, search by code, result order, best match, partial word, exclude, not, leave out, without, hidden matches, cooked, canned, preparation words, word order, reverse, search again, branded products, vegan, meat-free.*
 
 **Searching by code.**{: #search-by-code} Every food and recipe search box also takes a [code](#gloss-code): **[R21](#gloss-code)** for a recipe, **U171477**, **[UD4](#gloss-code)** or **[OFF3](#gloss-code)** for a food, **U171477.1** for an older version of one (any case). The search then shows just that item, at once and offline, whatever the Source boxes say, even if archived. A plain number works when it's the [FDC ID](#gloss-fdc-id) of a food in your Food Cache. A code or number NuMa has nothing for is searched as ordinary text, so an FDC ID you haven't used still finds the food online. A hint under each search box sums up word order, `!` and codes, linking to [Word order matters, too](#search-word-first).
 
@@ -3296,14 +3301,16 @@ A [CSV](#gloss-csv) file (a plain spreadsheet file) carries foods, a recipe, or 
 - **Already the same as yours:** nothing to do. These are listed, folded away.
 - **You have it, in a different version:** you choose what happens to each one:
     - **Keep mine as it is.**
-    - **Update my copy with the values I tick** (foods only). A table lists each value that differs, yours beside the incoming one, and only the ticked ones are written. New portions can be added too; your own portions are never changed or removed.
+    - **Update my copy with the values I tick** (foods only). A table lists each value that differs, yours beside the incoming one, and only the ticked ones are written. New portions can be added too, and so can the sender's [data check](#checking-your-data) choices, each on its own row: a nutrient group or a single nutrient marked "not needed", "no portions needed", or "these calories are right". Your own portions and choices are never changed or removed.
     - **Replace mine with the incoming version** (recipes only): its ingredients and their amounts, servings and instructions. Your recipe keeps its name, and meals you logged it in keep working.
     - **Keep mine, and add the incoming one as a separate food (or recipe) named …**, with a name filled in that you can change. A recipe in the file that uses this food uses the new copy.
     - **Keep mine, and never ask about this again.**
 
 Then click **Bring them in**. Every recipe that uses a changed food is recalculated.
 
-**How NuMa knows it's "the same" item.** A starter food or recipe keeps a hidden identity, so it is recognized even after you rename it. A [USDA](#gloss-usda) food is recognized by its USDA number. Anything else is matched by name (capitals don't matter).
+**Meals you've already logged.**{: #share-past-meals} If you update a food you have eaten before, its new values would normally change those past meals too. When that's the case, the food's box offers **Keep this food's current values for meals logged before** a date (today, unless you change it), and says how many logged items it affects. Tick it when the food itself has changed, a product reformulated, say, and your past meals should go on counting what you actually ate then. Those meals then use an older version of the food, with a code ending in .1 (or the next number); later meals and every recipe get the new values. This is the same choice a USDA update of a food offers. It's yours alone: the person who sent the file never sees your meals, and an older version of a food is never sent in a shared file.
+
+**How NuMa knows it's "the same" item.** A starter food or recipe keeps a hidden identity, so it is recognized even after you rename it. A [USDA](#gloss-usda) food is recognized by its USDA number, and a food from Open Food Facts or another online database by that database's own number, the same on every computer. Anything else is matched by name (capitals don't matter): your own custom foods, older versions of a food, and recipes, since the numbers NuMa gives those differ from one computer to the next. Two different foods with the same name are offered as two versions of one food; choose **add the incoming one as a separate food** to keep both.
 
 **What's chosen for you.** For a starter item you haven't changed since NuMa loaded it, the incoming version is chosen: its new values are ticked, or the recipe is set to be replaced. Anything you have changed, or that isn't a starter item, is kept as yours unless you choose otherwise.
 
@@ -3365,7 +3372,7 @@ They're unrelated ideas sharing a word. The **Complete** checkbox ([Recipes list
 
 #### USDA searches got slow, or started failing {: #ts-usda-slow}
 
-*Search terms: slow search, USDA failing.*
+*Search terms: slow search, USDA failing, too many requests, rate limit, error 429.*
 
 NuMa only goes online to USDA for its branded foods (packaged products); everything else from USDA is on your computer. For those, without your own [USDA API key](#food-data), NuMa uses USDA's demonstration key (`DEMO_KEY`), allowed about 30 requests an hour and 50 a day on your internet connection. That's plenty for most people, so you don't need a key of your own: if a search ever reaches the limit, NuMa says so in a box at the top of the page and suggests one then. A free personal key takes about a minute ([how](#food-data); enter it in Settings → 6).
 
@@ -6060,7 +6067,7 @@ NuMa tracks *which* values you changed, listed on the food's page under **Your c
 **Refreshing a food, or filling it in from another food.**{: #review-incoming} Both open the same review screen: each differing value, current beside incoming, and only ticked values are written.
 
 - **Refresh** (Food Cache list, or **Refresh from USDA** on a USDA food's page) fetches USDA's current copy of the food.
-- **Fill in nutrients from another food** (on a food's page; custom foods have it on their Edit page) searches for a similar food to take values from. **Compare** boxes on results let you weigh several first, each then with a **Fill in ... from ...** button. Your ticks are kept when you search again and when you come back from Compare; **Clear all picks** unticks them.
+- **Fill in nutrients from another food** (on a food's page; custom foods have it on their Edit page) searches for a similar food to take values from. **Compare** boxes on results let you weigh several first, each then with a **Fill in ... from ...** button. Your ticks are kept when you search again and when you come back from Compare; **Clear all picks** unticks them. No food with the values? **Write a prompt for Claude AI**, below the search, asks [Claude](#fetch) for the nutrients this food is missing (only its amino acids, when you came for those).
 
 What's ticked for you:
 
@@ -6285,7 +6292,7 @@ Abbreviations and key terms used in NuMa output and this manual.
 
 **Antinutrient**{: #gloss-antinutrient}  —  A naturally occurring plant compound that partially blocks the absorption or use of a nutrient. Common examples: phytates (reduce mineral absorption), oxalates (reduce calcium absorption), lectins (interfere with digestion in raw legumes), bound niacin in corn. All can be reduced by appropriate preparation. See [antinutrients](#antinutrients).
 
-**API**{: #gloss-api}  —  Application Programming Interface. A doorway one program uses to fetch data directly from another over the internet, with nobody clicking anything. NuMa uses [USDA](#gloss-usda) FoodData Central's API to look up foods. See [Food data](#food-data).
+**API**{: #gloss-api}  —  Application Programming Interface. A doorway one program uses to fetch data directly from another over the internet, with nobody clicking anything. NuMa uses [USDA](#gloss-usda) FoodData Central's API to look up USDA's branded foods; its other USDA foods come with NuMa and need no API. See [Food data](#food-data).
 
 **Bioavailable protein**{: #gloss-bioavailable-protein}  —  Protein the body can actually absorb and use, accounting for both digestibility and [amino acid](#gloss-amino-acid) completeness. More meaningful than the raw protein figure on a nutrition label.
 
@@ -6411,7 +6418,7 @@ Abbreviations and key terms used in NuMa output and this manual.
 
 **Standard error**{: #gloss-standard-error}  —  A measure of how much the individual people in a study disagreed with each other, reported alongside an average as "±3" or "±15". A small figure means their results clustered tightly around the average, so that average is a dependable estimate; a large one means they scattered widely, so the average is shaky and could easily have come out differently with a different handful of subjects. It is written **SEM** in the published glycemic index tables (standard error of the mean). See [How to read a lookup result](#gi-result-row).
 
-**SR**{: #gloss-sr}  —  Standard Reference, as in "SR Legacy" — the [USDA](#gloss-usda)'s pre-2019 food composition [database](#gloss-database). Along with Foundation foods, it is the [USDA](#gloss-usda) data type most likely to carry a full [amino acid](#gloss-amino-acid) profile. See [Food data](#food-data).
+**SR**{: #gloss-sr}  —  Standard Reference, as in "SR Legacy" — the [USDA](#gloss-usda)'s pre-2019 food composition [database](#gloss-database). Along with Foundation foods, it is the [USDA](#gloss-usda) data type most likely to carry a full [amino acid](#gloss-amino-acid) profile. NuMa carries its own copy of both, so they can be searched with no internet connection. See [Food data](#food-data).
 
 **Sub-recipe**{: #gloss-sub-recipe}  —  A saved recipe used as one ingredient of another recipe — a sauce inside a pasta dish, a spice blend inside a stew. Its amount is given in servings, not grams, and its nutrients are worked out from its own ingredients and folded into the parent, however many levels deep the nesting goes. See [Recipes: Servings Instead of `pN`](#portions-vs-servings) for how a serving's weight is derived.
 
@@ -6565,6 +6572,8 @@ SUMMARY:
 * A Claude AI reply that leaves out a food's ID is no longer skipped on import: you choose which food it fills in
 * Food Cache and My Pantry show each food's usable protein (DCP per 100 g), and DIAAS now comes from the food's own amino acids; estimates are flagged
 * Recipes are easier to put in My Pantry, and NuMa asks for a serving weight when one is missing
+* Unsaved profile changes in Settings are no longer lost when you save another setting: NuMa offers to save them first
+* Shared foods carry their 'not needed' marks, and bringing one in can leave meals you already logged as they were
 
 DETAILS:
 
@@ -6584,9 +6593,22 @@ DETAILS:
 * Claude now also gets told to copy each food's ID exactly, since it tended to drop a custom food's negative ID.
 * The manual has a new section on getting a whole nutrient profile from Claude for a food no database has.
 * On a meal's page and its Full Day page, the title at the top of the Contents sidebar now shows the digestible complete protein so far, such as "all day — 78.5 g DCP", the same figure as the Protein Summary.
+* Typing in your profile (Settings → 1) and then saving another setting on that page, such as a dietary preference, lost the typing without a word; NuMa now asks whether to save the profile first, then saves both, or lets you go on without it or go back to it.
+* The same now happens on every page with a Data-entered safety note when another save button on the page is clicked.
+* Fill in nutrients from another food now has a Write a prompt for Claude AI button below its search, for when no food has the values: it asks Claude for the nutrients the food is missing, or only its amino acids when you came for those.
+* A search brings its results to the top of the window again on Analyze Portion and Convert, where they could stop part way down.
+* A shared file now carries each food's data check choices (a nutrient group or one nutrient not needed, no portions needed, calories confirmed right), offered one by one on import beside the changed values.
+* Updating a food from a shared file can keep its current values for meals logged before a date, as a USDA update of a food can.
+* An older version of a food is no longer sent under its number, which on another computer belongs to an unrelated food.
+* The page framework NuMa is built with, Bootstrap, is updated to 5.3.9, a bug-fix release.
 
 **Every change in this release, newest first:**
 
+- **14.** Shared files carry each food's "not needed" and "calories are right" marks, offered one by one; updating a food you've logged can keep past meals as eaten; an older version of a food is never mistaken for a different food [learn more...](#share-past-meals)
+- **13.** A search brings its results to the top of the window again on Analyze Portion and Convert, where they could stop part way down [learn more...](#search-keys)
+- **12.** MANUAL: Weekly sweep: the Glossary says which USDA foods come with NuMa and need no internet, and more everyday words find the right sections in a manual search [learn more...](#gloss-sr)
+- **11.** Fill in nutrients from another food has a **Write a prompt for Claude AI** button, for when no food has the values to borrow [learn more...](#fetch)
+- **10.** Unsaved profile changes in Settings are no longer lost when you save another setting, such as a dietary preference: NuMa offers to save your profile first [learn more...](#profile-setup)
 - **9.** A meal's name at the top of its Contents sidebar shows the DCP eaten so far ("all day — 78.5 g DCP"); the Full Day page shows the day's total [learn more...](#meal-detail)
 - **8.** Recipes are easier to put in My Pantry: **Recipes on hand** is always shown, with an **Add a recipe** picker and each recipe's serving and DCP; a recipe there with no serving weight is flagged, with a link to fix it. On the Recipes list, the **Pantry** column (whose header scrolled out of sight) is now an **Add to pantry** / **✓ In pantry** button at the start of each row's buttons [learn more...](#pantry-recipes)
 - **7.** Food Cache, My Pantry and Archived show **DCP per 100 g**, and their DIAAS is now worked out from the food's own amino acids; estimates, for foods without them, are flagged ★ or est. [learn more...](#cached)

@@ -9,7 +9,9 @@ One CSV, one table: every row has a `kind` ("food" or "recipe") and a `key`
 recipe_key(); blank for an item that has none, which is then matched by
 name). A food row carries csv_export's columns (name, nutrients per 100 g,
 portions as JSON); a recipe has one row per ingredient with recipe_csv's
-columns, its name in `name`. A recipe travels with everything it needs:
+columns, its name in `name`, and a food its data-check marks in `marks`
+(space-separated food_data_ignores keys: a nutrient group or one nutrient
+"not needed", "portions", "calories_ok"; mark_keys()). A recipe travels with everything it needs:
 every sub-recipe at any depth and every ingredient food
 (recipe_csv.collect_recipe_bundle()). Ingredients are written under the
 food's or sub-recipe's current name, so each one finds its food in the
@@ -19,7 +21,10 @@ Bringing one in
 ---------------
 plan_import() sorts each incoming item against what the user has, matching
 by key first (a starter food's starter_key, a USDA id, a starter recipe's
-uid), then by name:
+uid), then by name. Database numbers that differ between installs are
+never an identity: a custom food goes by its name, and so does an older
+version of a food (db.create_food_version, numbered per install from
+-8,000,000,000), whose id would otherwise match an unrelated food elsewhere.
 
   new       — nothing matches: added, unless unticked.
   same      — the user's copy already holds this version: nothing to do.
@@ -33,8 +38,14 @@ uid), then by name:
               working) / always keep mine.
 
 The tick list for a food comes from incoming_review.nutrient_review(), less
-any value offered before at the same figure. Its defaults: an unedited
-starter copy takes the incoming version; anything else keeps the user's.
+any value offered before at the same figure, plus each incoming mark the
+user's copy lacks (a mark of theirs is never offered for removal, as a value
+missing from the incoming copy isn't), less marks offered before. Its
+defaults: an unedited starter copy takes the incoming version; anything else
+keeps the user's. When ticked values would change a food already logged in
+meals, the user can keep its current values for meals before a date, as on a
+USDA Refresh (db.create_food_version): what they ate then is their history,
+which the sender's file knows nothing about.
 
 apply_import() writes the choices and records each answer in
 incoming_decisions, so the same version is never asked about again.
@@ -59,7 +70,31 @@ from .csv_import import _create_food, parse_food_row
 from .recipe_csv import RECIPE_COLUMNS, collect_recipe_bundle, group_recipe_rows, recipe_records
 
 BUNDLE_COLUMNS: list[str] = (["kind", "key"] + CSV_COLUMNS
-                             + [c for c in RECIPE_COLUMNS if c != "recipe_name"])
+                             + [c for c in RECIPE_COLUMNS if c != "recipe_name"] + ["marks"])
+
+
+def mark_keys() -> frozenset[str]:
+    """Every data-check mark a shared food may carry: a nutrient group or one
+    nutrient marked not needed, no portions needed, calories confirmed right."""
+    from . import data_completeness as _completeness
+    from . import data_quality as _quality
+    return _completeness.IGNORE_KEYS | {_quality.PORTIONS_IGNORE_KEY, _quality.CALORIES_OK_KEY}
+
+
+def mark_label(key: str, nutrient_labels: dict[str, str] | None = None) -> str:
+    """A mark in words, for the import review."""
+    from . import data_completeness as _completeness
+    from . import data_quality as _quality
+    if key == _quality.CALORIES_OK_KEY:
+        return "These calories are right (no calorie check)"
+    if key == _quality.PORTIONS_IGNORE_KEY:
+        return "No portions needed"
+    name = _completeness.GROUP_LABELS.get(key) or (nutrient_labels or {}).get(key) or key
+    return f"{name}: not needed"
+
+
+def _local_marks(conn, fdc_id: int) -> set[str]:
+    return set(_db.food_data_ignores(conn).get(fdc_id, set())) & mark_keys()
 
 _KEY_OK = re.compile(r"^(food:\d+|food:-\d+|starter-food:-?\d+|recipe:[0-9a-f]{8,64})$")
 
@@ -75,6 +110,9 @@ def local_food_key(row) -> str:
     starter food when it was loaded as one (starter_key), or, in the
     curator's own database, when it is a starred original of one."""
     fid = row["fdc_id"]
+    if _db.is_version_id(fid):
+        # Numbered per install: the same id is another food elsewhere.
+        return _dec.food_key(name=row["name"])
     if row["starter_key"]:
         return _dec.food_key(starter_id=row["starter_key"])
     if _demo._is_local_only(fid):
@@ -121,7 +159,7 @@ def build_bundle(conn, food_ids: list[int], recipe_ids: list[int]) -> tuple[str,
     for row in sorted(foods.values(), key=lambda r: str(r["name"]).lower()):
         key = local_food_key(row)
         writer.writerow({"kind": "food", "key": "" if key.startswith("food-name:") else key,
-                         **food_record(row)})
+                         **food_record(row), "marks": " ".join(sorted(_local_marks(conn, row["fdc_id"])))})
     for entry in recipes:
         key = _local_recipe_key(conn, entry["row"], stamp=True)
         for rec in recipe_records(entry, ingredient_name):
@@ -138,8 +176,10 @@ def _clean_key(raw: str, kind: str) -> str:
     if not _KEY_OK.match(raw):
         return ""
     if kind == "food" and raw.startswith("food:"):
-        # A custom food's id means nothing on another install.
-        return "" if _demo._is_local_only(int(raw.split(":", 1)[1])) else raw
+        # A custom food's id, or an older version's, means nothing on
+        # another install.
+        fid = int(raw.split(":", 1)[1])
+        return "" if _demo._is_local_only(fid) or _db.is_version_id(fid) else raw
     if kind == "food":
         return raw if raw.startswith(("food:", "starter-food:")) else ""
     return raw if raw.startswith("recipe:") else ""
@@ -172,6 +212,7 @@ def parse_bundle(text: str) -> tuple[list[dict], list[dict], list[str]]:
                 continue
             seen_foods.add(norm)
             food["key"] = _clean_key(row.get("key"), "food")
+            food["marks"] = sorted(set((row.get("marks") or "").split()) & mark_keys())
             foods.append(food)
         elif kind == "recipe":
             name = (row.get("name") or "").strip()
@@ -194,7 +235,7 @@ def recipe_memory_key(recipe: dict) -> str:
 
 
 def incoming_food_hash(food: dict) -> str:
-    return _dec.food_hash(food["nutrients"], food["portions"])
+    return _dec.food_hash(food["nutrients"], food["portions"], food.get("marks"))
 
 
 def _incoming_ingredients(recipe: dict) -> list[tuple]:
@@ -317,6 +358,8 @@ def plan_import(conn, foods: list[dict], recipes: list[dict], groups) -> dict:
         recipe_by_name.setdefault(_dec.norm_name(r["name"]), r)
     taken_foods = set(food_by_name)
     taken_recipes = set(recipe_by_name)
+    nutrient_labels = {k: label for _g, fields in groups for k, label, _u in fields}
+    today = datetime.date.today().isoformat()
 
     food_plans = []
     for idx, food in enumerate(foods):
@@ -332,7 +375,10 @@ def plan_import(conn, foods: list[dict], recipes: list[dict], groups) -> dict:
             memory = _dec.get(conn, key)
             starter = _is_starter_food(row)
             edited = bool(row["user_edited"]) or (starter and _demo.edited_since_load(conn, "foods", row["fdc_id"]))
-            if _dec.food_hash(current, portions) == h:
+            incoming_marks = set(food.get("marks") or [])
+            new_marks = incoming_marks - _local_marks(conn, row["fdc_id"])
+            if (_dec.food_hash(current, portions) == _dec.food_hash(food["nutrients"], food["portions"])
+                    and not new_marks):
                 plan["status"] = "same"
             elif memory and (memory["always_keep"] or memory["content_hash"] == h):
                 plan.update(status="settled", always=bool(memory["always_keep"]))
@@ -351,10 +397,17 @@ def plan_import(conn, foods: list[dict], recipes: list[dict], groups) -> dict:
                     if fields:
                         kept_groups.append({**g, "fields": fields})
                 new_portions = _ir.new_portions(portions, food["portions"])
-                if not kept_groups and not new_portions:
+                seen_marks = set(seen.get("_marks") or [])
+                offered_before += len(new_marks & seen_marks)
+                mark_rows = [{"key": k, "label": mark_label(k, nutrient_labels), "checked": take}
+                             for k in sorted(new_marks - seen_marks)]
+                if not kept_groups and not new_portions and not mark_rows:
                     plan["status"] = "settled"
                 else:
                     plan.update(status="conflict", groups=kept_groups, portion_rows=new_portions,
+                                mark_rows=mark_rows, today=today,
+                                meal_items_before=_db.meal_items_before(conn, row["fdc_id"], today)
+                                if kept_groups or new_portions else 0,
                                 same_count=review["same_count"], offered_before=offered_before,
                                 edited=edited, starter=starter,
                                 default="update" if take else "keep",
@@ -412,12 +465,32 @@ def _add_food(conn, food: dict, name: str, *, with_identity: bool) -> int:
     return fid
 
 
+def _seen(food: dict) -> dict:
+    """What incoming_decisions keeps as offered: the nutrient values, and the
+    marks under "_marks" (no nutrient key starts with "_")."""
+    return {**food["nutrients"], "_marks": list(food.get("marks") or [])}
+
+
+def _write_marks(conn, fdc_id: int, marks) -> None:
+    """Add these data-check marks to a food; never removes one."""
+    for key in marks or []:
+        if key in mark_keys():
+            _db.set_food_data_ignore(conn, fdc_id, key, True)
+
+
+def _valid_date(value) -> str:
+    try:
+        return datetime.date.fromisoformat(str(value or "").strip()).isoformat()
+    except ValueError:
+        return ""
+
+
 def apply_import(conn, foods: list[dict], recipes: list[dict], plan: dict, choices: dict) -> dict:
     """Write the user's choices. choices: {"foods": {idx: {"action", "name",
-    "keys", "portions"}}, "recipes": {idx: {"action", "name"}}}; an item
+    "keys", "portions", "marks", "keep_before"}}, "recipes": {idx: {"action", "name"}}}; an item
     with no usable choice gets its plan's default (new: add; conflict: the
     plan's default). Returns counts and warnings."""
-    out = {"foods_added": 0, "foods_updated": 0, "foods_kept": 0,
+    out = {"foods_added": 0, "foods_updated": 0, "foods_kept": 0, "meal_items_kept": 0,
            "recipes_added": 0, "recipes_replaced": 0, "recipes_kept": 0, "warnings": []}
     food_ids: dict[str, int] = {}   # incoming norm name -> local fdc_id
     changed_foods: list[int] = []
@@ -431,7 +504,8 @@ def apply_import(conn, foods: list[dict], recipes: list[dict], plan: dict, choic
             action = action if action in ("add", "skip") else "add"
             if action == "add":
                 food_ids[norm] = _add_food(conn, food, food["name"], with_identity=True)
-                _dec.record(conn, p["key"], food["name"], p["hash"], seen=food["nutrients"])
+                _write_marks(conn, food_ids[norm], food.get("marks"))
+                _dec.record(conn, p["key"], food["name"], p["hash"], seen=_seen(food))
                 out["foods_added"] += 1
             continue
         if p["status"] in ("same", "settled"):
@@ -441,6 +515,7 @@ def apply_import(conn, foods: list[dict], recipes: list[dict], plan: dict, choic
         if action == "rename":
             name = (c.get("name") or "").strip() or p["suggested_name"]
             food_ids[norm] = _add_food(conn, food, name, with_identity=False)
+            _write_marks(conn, food_ids[norm], food.get("marks"))
             out["foods_added"] += 1
         else:
             food_ids[norm] = p["local_id"]
@@ -450,6 +525,12 @@ def apply_import(conn, foods: list[dict], recipes: list[dict], plan: dict, choic
                       if k in offered and k in food["nutrients"]}
             picked = {d.strip().lower() for d in c.get("portions", [])}
             additions = [x for x in p["portion_rows"] if str(x["description"]).strip().lower() in picked]
+            marks = [k for k in c.get("marks", []) if k in {m["key"] for m in p.get("mark_rows", [])}]
+            keep_before = _valid_date(c.get("keep_before"))
+            if keep_before and (chosen or additions):
+                kept = _db.create_food_version(conn, p["local_id"], keep_before)
+                if kept:
+                    out["meal_items_kept"] += kept["meal_items"]
             if chosen:
                 _db.merge_user_supplied_nutrients(
                     conn, p["local_id"], chosen, overwrite=True,
@@ -459,12 +540,14 @@ def apply_import(conn, foods: list[dict], recipes: list[dict], plan: dict, choic
                 row = _db.get_cached_food(conn, p["local_id"])
                 current = json.loads(row["portions_json"] or "[]") or []
                 _db.update_food_fields(conn, p["local_id"], portions=current + additions)
+            _write_marks(conn, p["local_id"], marks)
             if chosen or additions:
                 changed_foods.append(p["local_id"])
+            if chosen or additions or marks:
                 out["foods_updated"] += 1
         elif action in ("keep", "always"):
             out["foods_kept"] += 1
-        _dec.record(conn, p["key"], food["name"], p["hash"], seen=food["nutrients"],
+        _dec.record(conn, p["key"], food["name"], p["hash"], seen=_seen(food),
                     always_keep=True if action == "always" else None)
 
     for fid in changed_foods:
@@ -556,7 +639,8 @@ def choices_from_form(form, plan: dict) -> dict:
     """Read the import screen's fields: for a new item the checkbox
     food-<i>-add / recipe-<i>-add (unticked sends nothing, so it means
     skip); for a conflict food-<i>-action, food-<i>-name, food-<i>-keys
-    (several), food-<i>-portions (several), recipe-<i>-action,
+    (several), food-<i>-portions (several), food-<i>-marks (several),
+    food-<i>-keep_version with food-<i>-keep_before, recipe-<i>-action,
     recipe-<i>-name."""
     def _action(kind: str, p: dict) -> str:
         if p["status"] == "new":
@@ -569,7 +653,10 @@ def choices_from_form(form, plan: dict) -> dict:
         out["foods"][i] = {"action": _action("food", p),
                            "name": form.get(f"food-{i}-name") or "",
                            "keys": [k for k in form.getlist(f"food-{i}-keys") if k in NUTRIENT_COLUMNS],
-                           "portions": form.getlist(f"food-{i}-portions")}
+                           "portions": form.getlist(f"food-{i}-portions"),
+                           "marks": [k for k in form.getlist(f"food-{i}-marks") if k in mark_keys()],
+                           "keep_before": (form.get(f"food-{i}-keep_before") or "")
+                           if form.get(f"food-{i}-keep_version") else ""}
     for p in plan["recipes"]:
         i = p["idx"]
         out["recipes"][i] = {"action": _action("recipe", p),
