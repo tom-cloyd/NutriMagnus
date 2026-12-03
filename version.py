@@ -1,4 +1,4 @@
-VERSION = "2026-12-02:2023"
+VERSION = "2026-12-02:2039"
 
 # RELEASE_VERSION is the human-facing SemVer identifier (MAJOR.MINOR.PATCH,
 # optionally with a -rc.N/-beta.N/-alpha.N pre-release suffix) shown to users
@@ -35,6 +35,6 @@ NEW_VERSION_NOTE = (
     "SUMMARY:\n"
     "* Shared files carry GI and DIAAS estimates, offered one by one\n"
     "* With sex \"other\", every daily target is now the midpoint of the male and female values\n"
-    "DETAILS: With sex \"other\" in the profile, the thiamin, riboflavin, niacin and (from age 51) vitamin B6 targets are now halfway between the male and female values (1.15 mg, 1.2 mg, 15 mg, 1.6 mg), as every other target already was; they had taken the female value. Days that follow the current profile are scored with the new targets at once. A shared file now carries each food's glycemic index and DIAAS estimates, with their sources, and its GI-not-needed mark; bringing it in offers each on its own row. A GI from the 2021 international GI tables is never sent, since their license forbids it, and the review says so."
+    "DETAILS: With sex \"other\" in the profile, the thiamin, riboflavin, niacin and (from age 51) vitamin B6 targets are now halfway between the male and female values (1.15 mg, 1.2 mg, 15 mg, 1.6 mg), as every other target already was; they had taken the female value. Days that follow the current profile are scored with the new targets at once. A shared file now carries each food's glycemic index and DIAAS estimates, with their sources, and its GI-not-needed mark; bringing it in offers each on its own row. A GI from the 2021 international GI tables is never sent, since their license forbids it, and the review says so. When USDA rejects an API key, the message now points to Settings → 6. USDA API Key. Warnings from a food or recipe CSV import name the row as a spreadsheet numbers it."
 )
 

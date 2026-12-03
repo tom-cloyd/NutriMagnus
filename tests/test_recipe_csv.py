@@ -217,3 +217,164 @@ class TestParseRecipesCsv:
         assert len(recipes) == 1
         assert recipes[0]["ingredients"] == []
         assert not warnings
+
+
+# ── Mutation round 2026-12-02: every skip in import_recipe_bundle()
+# survived continue -> break (one unusable item would have stopped the
+# rest), dropping total_weight_unit survived, and recipe_records()'s
+# empty-field defaults were unpinned. ───────────────────────────────────
+
+def _recipe(name, ingredients, **extra) -> dict:
+    return {"name": name, "description": "", "servings": 1.0, "total_weight": None,
+            "total_weight_unit": None, "instructions": "", "ingredients": ingredients, **extra}
+
+
+def _ing(name, amount, unit, sub=False) -> dict:
+    return {"food_name": name, "amount": amount, "unit": unit, "notes": None, "is_subrecipe": sub}
+
+
+class TestImportSkipsOnlyWhatItMust:
+    def test_unusable_items_are_skipped_and_everything_after_them_still_imports(self) -> None:
+        with _db.get_db() as conn:
+            _make_food(conn, 1, "Oats")
+            toast_id = _db.recipe_create(conn, "Toast", "", 1, "")
+            recipes = [
+                _recipe("Toast", [_ing("Oats", 10.0, "10 g")]),        # already there: left alone
+                _recipe("Porridge", [
+                    _ing("Unicorn", 5.0, "5 g"),                        # no such food
+                    _ing("Oats", 50.0, "50 g"),
+                    _ing("Nope", 1.0, "1 serving", sub=True),           # no such recipe
+                    _ing("Toast", 1.0, "1 serving", sub=True),
+                ], total_weight=300.0, total_weight_unit="g", notes="Breakfast"),
+                _recipe("Muesli", [_ing("Oats", 40.0, "40 g")]),
+            ]
+            oats_row = {"name": "Oats", "data_type": "Foundation", "brand": None, "serving_size": None,
+                        "serving_unit": None, "notes": None, "portions": [],
+                        "nutrients": {"calories": 100.0, "protein_g": 5.0}}
+            result = import_recipe_bundle(conn, recipes, [oats_row])  # matched to the cached Oats
+            by_name = {r["name"]: r["id"] for r in _db.recipe_list(conn)}
+            porridge = _db.recipe_get(conn, by_name["Porridge"])
+            porridge_ings = [(i["food_name"], i["fdc_id"], i["ref_recipe_id"])
+                             for i in _db.recipe_get_ingredients(conn, by_name["Porridge"])]
+            muesli = _db.recipe_get(conn, by_name["Muesli"])
+            muesli_ings = [i["food_name"] for i in _db.recipe_get_ingredients(conn, by_name["Muesli"])]
+            toast_ings = _db.recipe_get_ingredients(conn, toast_id)
+
+        assert (result["recipes_created"], result["recipes_reused"], result["foods_created"]) == (2, 1, 0)
+        assert result["warnings"] == [
+            "'Porridge': ingredient 'Unicorn' could not be resolved — skipped.",
+            "'Porridge': sub-recipe ingredient 'Nope' could not be resolved — skipped.",
+        ]
+        assert porridge_ings == [("Oats", 1, None), ("Toast", 0, toast_id)]
+        assert (porridge["total_weight"], porridge["total_weight_unit"], porridge["notes"]) == (300.0, "g", "Breakfast")
+        assert muesli_ings == ["Oats"]
+        assert muesli["total_weight"] == 40.0  # worked out from its ingredients
+        assert toast_ings == []                # an existing recipe is never added to
+
+
+class TestRecipeRecordsWhole:
+    def test_empty_fields_export_as_blanks(self) -> None:
+        from numa_app.services.recipe_csv import recipe_records
+        row = {"name": "Soup", "description": None, "servings": 2.0, "total_weight": None,
+               "total_weight_unit": None, "instructions": None, "notes": None}
+        ings = [{"food_name": "Leek", "amount": 100.0, "unit": None, "notes": None, "ref_recipe_id": None},
+                {"food_name": "Stock", "amount": 1.0, "unit": "1 serving", "notes": "homemade",
+                 "ref_recipe_id": 7}]
+        base = {"recipe_name": "Soup", "recipe_description": "", "servings": 2.0, "total_weight": "",
+                "total_weight_unit": "", "instructions": "", "recipe_notes": ""}
+        assert recipe_records({"row": row, "ingredients": ings}) == [
+            {**base, "ingredient_food_name": "Leek", "ingredient_amount": 100.0, "ingredient_unit": "",
+             "ingredient_notes": "", "ingredient_is_subrecipe": ""},
+            {**base, "ingredient_food_name": "Stock", "ingredient_amount": 1.0, "ingredient_unit": "1 serving",
+             "ingredient_notes": "homemade", "ingredient_is_subrecipe": "1"},
+        ]
+        assert recipe_records({"row": row, "ingredients": []}) == [base]
+
+    def test_a_filled_recipe_keeps_every_field_and_ingredient_names_can_be_renamed(self) -> None:
+        from numa_app.services.recipe_csv import recipe_records
+        row = {"name": "Bread", "description": "Rye", "servings": 8.0, "total_weight": 0.0,
+               "total_weight_unit": "g", "instructions": "Bake.", "notes": "Old family recipe"}
+        ing = {"food_name": "old name", "amount": 500.0, "unit": "500 g", "notes": None, "ref_recipe_id": None}
+        rec = recipe_records({"row": row, "ingredients": [ing]}, lambda i: "Rye flour")[0]
+        assert (rec["recipe_description"], rec["total_weight"], rec["total_weight_unit"], rec["instructions"],
+                rec["recipe_notes"], rec["ingredient_food_name"]) == (
+            "Rye", 0.0, "g", "Bake.", "Old family recipe", "Rye flour")
+
+
+class TestGroupRecipeRowsWhole:
+    def test_a_mixed_file_reads_every_usable_row(self) -> None:
+        from numa_app.services.recipe_csv import group_recipe_rows
+        rows = [
+            {"recipe_name": "", "ingredient_food_name": "Lost"},                          # no name: skipped
+            {"recipe_name": " Empty ", "servings": "", "recipe_description": " A shell "},  # no ingredients
+            {"recipe_name": "Stew", "servings": "two", "total_weight": "heavy",
+             "total_weight_unit": " g ", "instructions": " Simmer. ", "recipe_notes": " family ",
+             "ingredient_food_name": " Beans ", "ingredient_amount": "200",
+             "ingredient_unit": " 200 g ", "ingredient_notes": "  ", "ingredient_is_subrecipe": "0"},
+            {"recipe_name": "Stew", "ingredient_food_name": "Broth", "ingredient_amount": "x"},  # bad amount
+            {"recipe_name": "Stew", "ingredient_food_name": "Base", "ingredient_amount": "",
+             "ingredient_unit": "1 serving", "ingredient_notes": "mine", "ingredient_is_subrecipe": "1"},
+            {"recipe_name": "Bread", "servings": "8", "total_weight": "900",
+             "ingredient_food_name": "Flour", "ingredient_amount": "500"},
+        ]
+        warnings: list[str] = []
+        recipes = group_recipe_rows(enumerate(rows, 2), warnings)
+        assert warnings == [
+            "Row 2: missing 'recipe_name' — skipped.",
+            "Row 4 ('Stew'): 'servings' value 'two' is not a number — defaulting to 1.",
+            "Row 4 ('Stew'): 'total_weight' value 'heavy' is not a number — ignored.",
+            "Row 5 ('Stew'): ingredient 'Broth' amount 'x' is not a number — skipped.",
+        ]
+        empty = {"name": "Empty", "description": "A shell", "servings": 1.0, "total_weight": None,
+                 "total_weight_unit": None, "instructions": "", "notes": "", "ingredients": []}
+        stew = {"name": "Stew", "description": "", "servings": 1.0, "total_weight": None,
+                "total_weight_unit": "g", "instructions": "Simmer.", "notes": "family", "ingredients": [
+                    {"food_name": "Beans", "amount": 200.0, "unit": "200 g", "notes": None, "is_subrecipe": False},
+                    {"food_name": "Base", "amount": 0.0, "unit": "1 serving", "notes": "mine", "is_subrecipe": True},
+                ]}
+        bread = {"name": "Bread", "description": "", "servings": 8.0, "total_weight": 900.0,
+                 "total_weight_unit": None, "instructions": "", "notes": "", "ingredients": [
+                     {"food_name": "Flour", "amount": 500.0, "unit": "", "notes": None, "is_subrecipe": False}]}
+        assert recipes == [empty, stew, bread]
+
+
+class TestImportKeepsWhatItShould:
+    def test_an_archived_recipe_of_the_same_name_is_reused_not_duplicated(self) -> None:
+        with _db.get_db() as conn:
+            rid = _db.recipe_create(conn, "Toast", "", 1, "")
+            _db.set_recipe_archived(conn, rid, True)
+            result = import_recipe_bundle(conn, [_recipe("Toast", [])], [])
+            names = [r["name"] for r in _db.recipe_list(conn, include_archived=True)]
+        assert (result["recipes_created"], result["recipes_reused"], names) == (0, 1, ["Toast"])
+
+    def test_description_and_ingredient_notes_come_through(self) -> None:
+        with _db.get_db() as conn:
+            _make_food(conn, 1, "Oats")
+            oats = {"name": "Oats", "data_type": "Foundation", "brand": None, "serving_size": None,
+                    "serving_unit": None, "notes": None, "portions": [], "nutrients": {"calories": 100.0}}
+            base = _recipe("Base", [])
+            bowl = _recipe("Bowl", [
+                {**_ing("Oats", 40.0, "40 g"), "notes": "rolled"},
+                {**_ing("Base", 1.0, "1 serving", sub=True), "notes": "warm"},
+            ], description="Morning bowl")
+            import_recipe_bundle(conn, [base, bowl], [oats])
+            bowl_id = {r["name"]: r["id"] for r in _db.recipe_list(conn)}["Bowl"]
+            notes = [i["notes"] for i in _db.recipe_get_ingredients(conn, bowl_id)]
+            description = _db.recipe_get(conn, bowl_id)["description"]
+        assert (description, notes) == ("Morning bowl", ["rolled", "warm"])
+
+
+class TestRowNumbersMatchTheSpreadsheet:
+    """Row 1 is the header, so the first recipe or food is row 2, as a
+    spreadsheet shows it (both importers counted from 1 until 2026-12-02)."""
+
+    def test_recipes_csv(self) -> None:
+        recipes, warnings = parse_recipes_csv("recipe_name,servings\nSoup,lots\n")
+        assert warnings == ["Row 2 ('Soup'): 'servings' value 'lots' is not a number — defaulting to 1."]
+
+    def test_recipes_csv_without_its_name_column(self) -> None:
+        assert parse_recipes_csv("name\nSoup\n") == ([], ["CSV has no 'recipe_name' column — nothing to import."])
+
+    def test_foods_csv(self) -> None:
+        _foods, warnings = parse_foods_csv("name,calories\n,5\n")
+        assert "Row 2: missing 'name' — skipped." in warnings

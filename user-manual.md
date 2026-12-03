@@ -1,6 +1,6 @@
 # NutriMagnus User Manual
 
-*Updated 2026-12-02:2023* / Reading time: 8 hours, 56 minutes
+*Updated 2026-12-02:2039* / Reading time: 8 hours, 56 minutes
 
 *Last full audit: 2026-12-02* / [Disclaimer](/disclaimer)
 
@@ -6588,9 +6588,14 @@ DETAILS:
 * Days that follow the current profile are scored with the new targets at once.
 * A shared file now carries each food's glycemic index and DIAAS estimates, with their sources, and its GI-not-needed mark; bringing it in offers each on its own row.
 * A GI from the 2021 international GI tables is never sent, since their license forbids it, and the review says so.
+* When USDA rejects an API key, the message now points to Settings → 6.
+* USDA API Key.
+* Warnings from a food or recipe CSV import name the row as a spreadsheet numbers it.
 
 **Every change in this release, newest first:**
 
+- **4.** A warning from importing a food or recipe CSV names the row as a spreadsheet numbers it (the first item is row 2) [learn more...](#csv-transfer)
+- **3.** When USDA rejects your API key, the message points to **Settings → 6. USDA API Key**, not a "Settings → Advanced" that no longer exists [learn more...](#usda-api-key)
 - **2.** Shared files carry each food's glycemic index and DIAAS estimates, offered one by one; a GI from the 2021 tables is never sent, as their license doesn't allow it [learn more...](#share-estimates)
 - **1.** With sex "other", the thiamin, riboflavin, niacin and (from 51) vitamin B6 targets are now the midpoint of the male and female values, like every other target [learn more...](#rda)
 

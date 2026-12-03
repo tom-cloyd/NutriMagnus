@@ -2762,3 +2762,77 @@ class TestConfigStorage:
     def test_a_bad_stored_depth_falls_back_to_the_default(self):
         _usda_api._save_config({"search_boost_page_size": "lots"})
         assert _usda_api.get_search_boost_page_size() == _usda_api._DEFAULT_SEARCH_BOOST_PAGE_SIZE
+
+
+# ── _get(): the request and every error it turns into a message (mutation
+# round 2026-12-02: 52 survivors; the 401/403 message still named a
+# "Settings → Advanced" that no longer exists). ────────────────────────
+
+class TestGet:
+    @pytest.fixture()
+    def opened(self, monkeypatch):
+        import urllib.request
+        seen = []
+
+        def fake_urlopen(req, timeout):
+            seen.append((req, timeout))
+            behavior = seen_behavior[0]
+            if isinstance(behavior, Exception):
+                raise behavior
+            import io
+            class Resp(io.BytesIO):
+                def __enter__(self): return self
+                def __exit__(self, *a): return False
+            return Resp(json.dumps(behavior).encode())
+        seen_behavior = [{"ok": True}]
+        monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+        monkeypatch.setattr(_usda_api, "get_api_key", lambda: None)
+        return seen, seen_behavior
+
+    def test_a_request_carries_the_key_and_returns_the_json(self, opened):
+        seen, _ = opened
+        assert _usda_api._get("foods/search", {"query": "oats"}, api_key="MYKEY") == {"ok": True}
+        req, timeout = seen[0]
+        assert req.full_url == f"{_usda_api._BASE_URL}/foods/search?query=oats&api_key=MYKEY"
+        assert req.get_header("User-agent") == "numa/0.1" and timeout == 10
+
+    def test_no_key_of_your_own_uses_the_demo_key(self, opened):
+        seen, _ = opened
+        _usda_api._get("food/1", {})
+        assert seen[0][0].full_url.endswith("api_key=DEMO_KEY")
+
+    @pytest.mark.parametrize("code, reason", [
+        (400, "bad request — query may be malformed"),
+        (401, "API key rejected — check Settings → 6. USDA API Key"),
+        (403, "API key rejected — check Settings → 6. USDA API Key"),
+        (404, "endpoint not found — possible API change"),
+        (429, "rate limit hit — too many requests; wait a minute and try again"),
+        (500, "USDA server error — not your key or query; try again shortly"),
+        (503, "USDA server temporarily unavailable — overloaded or under maintenance, "
+              "not an issue on your end; usually resolves in a few minutes"),
+        (418, "unexpected HTTP 418"),
+    ])
+    def test_each_http_error_says_what_it_means(self, opened, code, reason):
+        import urllib.error
+        _, behavior = opened
+        behavior[0] = urllib.error.HTTPError("u", code, "x", {}, None)
+        with pytest.raises(_usda_api.USDAError) as exc:
+            _usda_api._get("food/1", {}, api_key="MYKEY")
+        assert str(exc.value) == f"USDA API {code}: {reason}"
+        assert (exc.value.status, exc.value.demo_limit) == (code, False)
+
+    def test_the_demo_keys_limit_is_its_own_error(self, opened):
+        import urllib.error
+        _, behavior = opened
+        behavior[0] = urllib.error.HTTPError("u", 429, "x", {}, None)
+        with pytest.raises(_usda_api.USDAError) as exc:
+            _usda_api._get("food/1", {})
+        assert str(exc.value) == f"USDA API 429: {_usda_api.DEMO_LIMIT_REASON}"
+        assert exc.value.demo_limit and _usda_api.demo_limit_hit(exc.value)
+
+    def test_no_connection(self, opened):
+        import urllib.error
+        _, behavior = opened
+        behavior[0] = urllib.error.URLError("no route")
+        with pytest.raises(_usda_api.USDAError, match="^Network error: no route$"):
+            _usda_api._get("food/1", {})

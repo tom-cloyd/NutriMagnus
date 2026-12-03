@@ -543,7 +543,7 @@ _SEARCH_SORT_MODES = {"grouped", "relevance"}
 def _fetch_usda_candidates(api_query: str, limit: int) -> list[dict]:
     # SR Legacy and Foundation come from NuMa's bundled copy (usda_local),
     # never the network; only Branded foods are searched online. The local
-    # pass is capped by Settings → Advanced's search depth (0 = no cap) and
+    # pass is capped by Settings → 6's search depth (0 = no cap) and
     # leads, so plain/raw foods (the ones with amino-acid data) aren't buried
     # under branded products — see _search_logic for the "potato" case. The
     # alias list (usda.search_aliases) adds, or relabels, foods USDA's names

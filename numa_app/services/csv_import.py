@@ -45,7 +45,7 @@ def parse_foods_csv(content: str) -> tuple[list[dict], list[str]]:
         warnings.append(f"Ignoring unrecognized column(s): {', '.join(unknown)}")
 
     valid: list[dict] = []
-    for i, row in enumerate(reader, 1):
+    for i, row in enumerate(reader, 2):  # row 1 is the header, as in a spreadsheet
         food = parse_food_row(i, row, warnings)
         if food is not None:
             valid.append(food)

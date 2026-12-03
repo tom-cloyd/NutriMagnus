@@ -10,6 +10,30 @@ Newest first. Entries made after a release are at the top, above the first "Rele
 
 #### December 2 updates
 
+**PROGRAM: CSV IMPORT WARNINGS NAME THE ROW AS A SPREADSHEET SHOWS IT**
+
+A warning from importing a food or recipe CSV file now names the row as your spreadsheet numbers it: the first food or recipe is row 2, under the header. It said row 1. [learn more...](#csv-transfer)
+
+<!--
+
+```
+Scope: csv_import.parse_foods_csv() and recipe_csv.parse_recipes_csv() count rows from 2, as share_bundle.parse_bundle() already did; tests/test_recipe_csv.py TestRowNumbersMatchTheSpreadsheet. Found by recipe_csv's mutation survivors (enumerate(reader, 1) -> 2 survived: no test read a row number). Same round: TestImportSkipsOnlyWhatItMust, TestRecipeRecordsWhole, TestGroupRecipeRowsWhole, TestImportKeepsWhatItShould (an archived recipe of the same name is reused, description and ingredient notes kept).
+```
+
+-->
+
+**PROGRAM: A REJECTED USDA KEY POINTS TO THE RIGHT SETTING**
+
+When USDA rejects your API key, the message now says to check **Settings → 6. USDA API Key**; it named a "Settings → Advanced" that no longer exists. [learn more...](#usda-api-key)
+
+<!--
+
+```
+Scope: usda_api._get() (401/403 reasons); README (two "Settings → Advanced settings" paths -> Settings → 4), a backend.py comment. Found by the group 2 mutation round's _get() survivors; tests/test_usda.py TestGet pins every message, the request (key, DEMO_KEY, User-Agent, timeout) and the demo-limit error.
+```
+
+-->
+
 **PROGRAM: SHARED FILES CARRY GI AND DIAAS ESTIMATES**
 
 A shared file now carries each food's glycemic index and DIAAS estimates, with where each came from, and its "GI not needed" mark. Bringing it in offers each one on its own row, yours beside the sender's, to take or leave. A GI from the 2021 international GI tables is never sent, since their license doesn't allow it; the review says so. [learn more...](#share-estimates)

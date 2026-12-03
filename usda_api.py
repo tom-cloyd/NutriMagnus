@@ -310,8 +310,8 @@ def _get(path: str, params: dict, api_key: str | None = None) -> Any:
     except urllib.error.HTTPError as e:
         _HTTP_REASONS = {
             400: "bad request — query may be malformed",
-            401: "API key rejected — check Settings → Advanced → USDA API key",
-            403: "API key rejected — check Settings → Advanced → USDA API key",
+            401: "API key rejected — check Settings → 6. USDA API Key",
+            403: "API key rejected — check Settings → 6. USDA API Key",
             404: "endpoint not found — possible API change",
             429: "rate limit hit — too many requests; wait a minute and try again",
             500: "USDA server error — not your key or query; try again shortly",

@@ -136,7 +136,7 @@ def parse_recipes_csv(content: str) -> tuple[list[dict], list[str]]:
         warnings.append("CSV has no 'recipe_name' column — nothing to import.")
         return [], warnings
 
-    return group_recipe_rows(enumerate(reader, 1), warnings), warnings
+    return group_recipe_rows(enumerate(reader, 2), warnings), warnings  # row 1 is the header
 
 
 def group_recipe_rows(rows, warnings: list[str]) -> list[dict]:
