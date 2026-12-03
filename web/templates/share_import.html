@@ -99,7 +99,7 @@ and <strong>{{ plan.recipes|length }} recipe{{ "s" if plan.recipes|length != 1 }
         <div class="form-check"><label class="form-check-label"><input class="form-check-input" type="radio" name="food-{{ i }}-action" value="always"> Keep mine, and never ask about this food again</label></div>
       </div>
       <details {{ "open" if p.default == "update" }}>
-        <summary><small>Values that differ ({{ p.groups|map(attribute="fields")|map("length")|sum }}{% if p.portion_rows %}, and {{ p.portion_rows|length }} new portion{{ "s" if p.portion_rows|length != 1 }}{% endif %}{% if p.mark_rows %}, and {{ p.mark_rows|length }} data-check mark{{ "s" if p.mark_rows|length != 1 }}{% endif %})</small></summary>
+        <summary><small>Values that differ ({{ p.groups|map(attribute="fields")|map("length")|sum }}{% if p.portion_rows %}, and {{ p.portion_rows|length }} new portion{{ "s" if p.portion_rows|length != 1 }}{% endif %}{% if p.estimate_rows %}, and {{ p.estimate_rows|length }} estimate{{ "s" if p.estimate_rows|length != 1 }}{% endif %}{% if p.mark_rows %}, and {{ p.mark_rows|length }} data-check mark{{ "s" if p.mark_rows|length != 1 }}{% endif %})</small></summary>
         <p class="mt-1 mb-1">
           <button type="button" class="btn btn-sm btn-outline-secondary py-0" data-tick="all">Tick all</button>
           <button type="button" class="btn btn-sm btn-outline-secondary py-0" data-tick="none">Tick none</button>
@@ -126,6 +126,18 @@ and <strong>{{ plan.recipes|length }} recipe{{ "s" if plan.recipes|length != 1 }
               <td class="text-end"><strong>{{ x.gram_weight }} g</strong></td>
             </tr>
           {% endfor %}
+          {% if p.estimate_rows %}
+            <tr><td></td><td colspan="3" class="muted"><small><strong>Estimates</strong> (Annotate a Food)</small></td></tr>
+            {% for e in p.estimate_rows %}
+            <tr>
+              <td><input type="checkbox" class="form-check-input share-value" name="food-{{ i }}-estimates" value="{{ e.key }}" id="food-{{ i }}-est-{{ e.key }}" {{ "checked" if e.checked }}></td>
+              <td><label for="food-{{ i }}-est-{{ e.key }}">{{ e.label }}</label>{% if e.status == "fill" %} <small class="muted">(you have none)</small>{% endif %}
+                {% if e.source %}<br><small class="muted">Source: {{ e.source }}</small>{% else %}<br><small class="muted">The sender's own estimate</small>{% endif %}</td>
+              <td class="text-end muted">{{ "%g"|format(e.current) if e.current is not none else "—" }}</td>
+              <td class="text-end"><strong>{{ "%g"|format(e.incoming) }}</strong></td>
+            </tr>
+            {% endfor %}
+          {% endif %}
           {% if p.mark_rows %}
             <tr><td></td><td colspan="3" class="muted"><small><strong>Data-check marks</strong> (Foods → 9: what the sender's copy says needs no checking)</small></td></tr>
             {% for m in p.mark_rows %}
@@ -145,6 +157,9 @@ and <strong>{{ plan.recipes|length }} recipe{{ "s" if plan.recipes|length != 1 }
           {% if p.offered_before %}{{ p.offered_before }} value{{ "s" if p.offered_before != 1 }} you turned down before, unchanged since, {{ "aren't" if p.offered_before != 1 else "isn't" }} shown. {% endif %}
           Your own portions and marks are never changed or removed; ticked new ones are added.</small></p>
       </details>
+      {% if p.gi_withheld %}
+      <p class="muted mb-0 mt-1 share-gi-withheld"><small>The sender's glycemic index for this food wasn't included: it comes from the 2021 international GI tables, whose license doesn't allow passing their values on. {{ manual_link("share-estimates") }}</small></p>
+      {% endif %}
       {% if p.meal_items_before %}
       <div class="form-check mt-2 share-keep-version">
         <input class="form-check-input" type="checkbox" name="food-{{ i }}-keep_version" value="1" id="food-{{ i }}-keep_version">
@@ -192,7 +207,8 @@ and <strong>{{ plan.recipes|length }} recipe{{ "s" if plan.recipes|length != 1 }
     <li><label><input type="checkbox" class="form-check-input" name="recipe-{{ p.idx }}-add" value="1" checked> Recipe: <strong>{{ p.name }}</strong> <small class="muted">({{ p.ingredient_count }} ingredient{{ "s" if p.ingredient_count != 1 }})</small></label></li>
     {% endfor %}
     {% for p in new_foods %}
-    <li><label><input type="checkbox" class="form-check-input" name="food-{{ p.idx }}-add" value="1" checked> Food: <strong>{{ p.name }}</strong></label></li>
+    <li><label><input type="checkbox" class="form-check-input" name="food-{{ p.idx }}-add" value="1" checked> Food: <strong>{{ p.name }}</strong></label>{% if p.gi_withheld %}
+      <small class="muted share-gi-withheld">(its glycemic index from the 2021 GI tables wasn't included: their license doesn't allow passing them on)</small>{% endif %}</li>
     {% endfor %}
   </ul>
   {% endif %}

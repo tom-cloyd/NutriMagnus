@@ -400,12 +400,12 @@ def compute_rda(profile: UserProfile, diet_pref: str = "all") -> dict[str, tuple
     vitamin_k_mcg = 120.0 if male else 90.0 if female else 105.0
 
     # B vitamins (RDA)
-    thiamin_mg    = 1.2 if male else 1.1
-    riboflavin_mg = 1.3 if male else 1.1
-    niacin_mg     = 16.0 if male else 14.0
+    thiamin_mg    = 1.2 if male else 1.1 if female else 1.15
+    riboflavin_mg = 1.3 if male else 1.1 if female else 1.2
+    niacin_mg     = 16.0 if male else 14.0 if female else 15.0
 
     if age >= 51:
-        b6_mg = 1.7 if male else 1.5
+        b6_mg = 1.7 if male else 1.5 if female else 1.6
     else:
         b6_mg = 1.3
 

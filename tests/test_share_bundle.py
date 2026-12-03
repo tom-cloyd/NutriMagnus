@@ -550,3 +550,94 @@ def test_review_page_offers_marks_and_keeping_past_meals(client: TestClient) -> 
     assert "1 logged meal item keeps the values it was eaten with" in done
     with _db.get_db() as conn:
         assert "aa" in _marks(conn, mine)
+
+
+# ── GI and DIAAS estimates (2026-12-02) ───────────────────────────────────
+
+_GI_2008 = "Atkinson 2008 international GI tables: Oats, rolled"
+_GI_2021 = "Atkinson 2021 international GI tables: Oats, rolled"
+
+
+def _bundle_with_estimates(**cols) -> str:
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=sb.BUNDLE_COLUMNS, extrasaction="ignore")
+    w.writeheader()
+    w.writerow({"kind": "food", "key": "", "name": "Oats", "portions": "[]", **_nut(), **cols})
+    return buf.getvalue()
+
+
+def test_export_carries_shareable_estimates_and_withholds_a_2021_gi(db_conn: sqlite3.Connection) -> None:
+    shared = _custom_food(db_conn, "Oats", _nut())
+    _db.upsert_food_annotation(db_conn, shared, gi_estimate=55, gi_source=_GI_2008,
+                               diaas_estimate=0.57, diaas_source="FAO 2013")
+    held = _custom_food(db_conn, "Rye", _nut())
+    _db.upsert_food_annotation(db_conn, held, gi_estimate=48, gi_source=_GI_2021, gi_no_prompt=1)
+    text, _ = sb.build_bundle(db_conn, [shared, held], [])
+    assert "Atkinson 2021" not in text
+    foods, _r, _w = sb.parse_bundle(text)
+    oats, rye = sorted(foods, key=lambda f: f["name"])
+    assert oats["estimates"] == {"gi": (55.0, _GI_2008), "diaas": (0.57, "FAO 2013")}
+    assert not oats["gi_withheld"]
+    assert rye["estimates"] == {} and rye["gi_withheld"] and "gi" in rye["marks"]
+
+
+def test_a_new_food_arrives_with_its_estimates_and_gi_mark(db_conn: sqlite3.Connection) -> None:
+    text = _bundle_with_estimates(gi_estimate="55", gi_source="", diaas_estimate="0.6", marks="gi")
+    foods, recipes, plan, _w = _plan(db_conn, text)
+    sb.apply_import(db_conn, foods, recipes, plan, {})
+    fid = _db.list_cached_foods(db_conn)[0]["fdc_id"]
+    ann = _db.get_food_annotation(db_conn, fid)
+    assert (ann["gi_estimate"], ann["gi_source"]) == (55.0, sb.SHARED_SOURCE)
+    assert (ann["diaas_estimate"], ann["gi_no_prompt"]) == (0.6, 1)
+
+
+def test_each_estimate_is_offered_and_only_ticked_ones_are_written(db_conn: sqlite3.Connection) -> None:
+    mine = _custom_food(db_conn, "Oats", _nut())
+    _db.upsert_food_annotation(db_conn, mine, diaas_estimate=0.5, diaas_source="mine")
+    text = _bundle_with_estimates(gi_estimate="55", gi_source=_GI_2008, diaas_estimate="0.57")
+    foods, recipes, plan, _w = _plan(db_conn, text)
+    p = plan["foods"][0]
+    # The values are the same: the estimates alone make it another version.
+    assert p["status"] == "conflict"
+    rows = {e["key"]: (e["status"], e["checked"], e["current"], e["incoming"]) for e in p["estimate_rows"]}
+    assert rows == {"gi": ("fill", True, None, 55.0), "diaas": ("differs", False, 0.5, 0.57)}
+
+    sb.apply_import(db_conn, foods, recipes, plan, {"foods": {0: {"action": "update", "estimates": ["gi", "x"]}}})
+    ann = _db.get_food_annotation(db_conn, mine)
+    assert (ann["gi_estimate"], ann["gi_source"], ann["diaas_estimate"]) == (55.0, _GI_2008, 0.5)
+    # The DIAAS turned down, unchanged, isn't asked about again.
+    _f, _r, plan2, _w = _plan(db_conn, text)
+    assert plan2["foods"][0]["status"] == "settled"
+
+
+def test_a_gi_change_can_leave_past_meals_as_eaten(db_conn: sqlite3.Connection) -> None:
+    mine = _custom_food(db_conn, "Oats", _nut())
+    _db.upsert_food_annotation(db_conn, mine, gi_estimate=60, gi_source=_GI_2008)
+    meal = _db.meal_create(db_conn, "B", "2026-01-01")
+    _db.meal_add_food(db_conn, meal, mine, "Oats", 50, "g")
+    foods, recipes, plan, _w = _plan(db_conn, _bundle_with_estimates(gi_estimate="55", gi_source=_GI_2008))
+    p = plan["foods"][0]
+    assert p["meal_items_before"] == 1
+    out = sb.apply_import(db_conn, foods, recipes, plan, {"foods": {0: {
+        "action": "update", "estimates": ["gi"], "keep_before": p["today"]}}})
+    item = _db.meal_get_items(db_conn, meal)[0]
+    assert out["meal_items_kept"] == 1
+    assert _db.get_food_annotation(db_conn, item["fdc_id"])["gi_estimate"] == 60
+    assert _db.get_food_annotation(db_conn, mine)["gi_estimate"] == 55
+
+
+def test_a_food_without_estimates_hashes_as_before() -> None:
+    assert dec.food_hash(_nut(), [], [], {}) == dec.food_hash(_nut(), []) != dec.food_hash(_nut(), [], [], {"gi": 55})
+
+
+def test_review_page_offers_estimates_and_says_why_a_gi_is_missing(client: TestClient) -> None:
+    with _db.get_db() as conn:
+        mine = _custom_food(conn, "Oats", _nut())
+    text = _bundle_with_estimates(diaas_estimate="0.57", gi_withheld="1")
+    preview = client.post("/share/import", data={"action": "preview", "bundle_text": text}).text
+    assert 'name="food-0-estimates" value="diaas"' in preview
+    assert "2021 international GI tables" in preview
+    client.post("/share/import", data={"action": "confirm", "bundle_text": text,
+                                       "food-0-action": "update", "food-0-estimates": "diaas"})
+    with _db.get_db() as conn:
+        assert _db.get_food_annotation(conn, mine)["diaas_estimate"] == 0.57

@@ -8,6 +8,32 @@ Newest first. Entries made after a release are at the top, above the first "Rele
 
 <!-- Insert new updates below here -->
 
+#### December 2 updates
+
+**PROGRAM: SHARED FILES CARRY GI AND DIAAS ESTIMATES**
+
+A shared file now carries each food's glycemic index and DIAAS estimates, with where each came from, and its "GI not needed" mark. Bringing it in offers each one on its own row, yours beside the sender's, to take or leave. A GI from the 2021 international GI tables is never sent, since their license doesn't allow it; the review says so. [learn more...](#share-estimates)
+
+<!--
+
+```
+Scope: numa_app/services/share_bundle.py (BUNDLE_COLUMNS + gi_estimate, gi_source, gi_withheld, diaas_estimate, diaas_source; _estimate_columns() through demo_data.shippable_gi(); GI_MARK "gi" in mark_keys(), read from and written to food_annotations.gi_no_prompt; ESTIMATES, _read_estimates(), estimate_rows in plan_import, _write_estimates() with SHARED_SOURCE for a sourceless value, seen_json["_estimates"]; a GI change counts toward "keep current values for meals before"); incoming_decisions.food_hash(estimates=) (unchanged hash without them); share_import.html (Estimates rows, withheld-GI notes); user-manual.md #csv-share (#share-estimates); README; tests/test_share_bundle.py (6). docs/next-cycle-2026-12.md item 1.
+```
+
+-->
+
+**PROGRAM: SEX "OTHER" GETS THE MIDPOINT FOR EVERY TARGET**
+
+With sex "other" in your profile, the targets for thiamin, riboflavin, niacin and (from 51) vitamin B6 are now halfway between the male and female values, as every other target already was: 1.15 mg, 1.2 mg, 15 mg and 1.6 mg. They had taken the female value. Days that follow your current profile are scored with the new targets at once. [learn more...](#rda)
+
+<!--
+
+```
+Scope: profile.compute_rda() (thiamin, riboflavin, niacin, b6 at 51+); tests/test_profile.py (_dri_other: the midpoint everywhere; B6 boundary test adds "other"); user-manual.md minerals-and-vitamins table (the four * marks and their note gone). Owner's decision, 2026-12-02 (docs/next-cycle-2026-12.md): the stated reason, "the tables give nothing but male and female", held for every nutrient. B6 at 51+ was a fourth such row, found while making the change.
+```
+
+-->
+
 ## Release v2026-12-02-1945 — dated entries released in it
 
 #### December 2 updates

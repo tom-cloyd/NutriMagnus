@@ -1,6 +1,6 @@
 # NutriMagnus User Manual
 
-*Updated 2026-12-02:1945* / Reading time: 8 hours, 54 minutes
+*Updated 2026-12-02:2023* / Reading time: 8 hours, 56 minutes
 
 *Last full audit: 2026-12-02* / [Disclaimer](/disclaimer)
 
@@ -2899,7 +2899,7 @@ Bookmarks are kept by your browser on this computer, and survive manual updates;
 
 ## Part 5 — Skills used everywhere {: #skills}
 
-*(Reading time: 31 minutes)*
+*(Reading time: 32 minutes)*
 
 
 
@@ -3310,14 +3310,16 @@ A [CSV](#gloss-csv) file (a plain spreadsheet file) carries foods, a recipe, or 
 - **Already the same as yours:** nothing to do. These are listed, folded away.
 - **You have it, in a different version:** you choose what happens to each one:
     - **Keep mine as it is.**
-    - **Update my copy with the values I tick** (foods only). A table lists each value that differs, yours beside the incoming one, and only the ticked ones are written. New portions can be added too, and so can the sender's [data check](#checking-your-data) choices, each on its own row: a nutrient group or a single nutrient marked "not needed", "no portions needed", or "these calories are right". Your own portions and choices are never changed or removed.
+    - **Update my copy with the values I tick** (foods only). A table lists each value that differs, yours beside the incoming one, and only the ticked ones are written. New portions can be added too, and so can the sender's [glycemic index](#gloss-gi) and [DIAAS](#gloss-diaas) estimates (from **Annotate a Food**, with where each came from) and their [data check](#checking-your-data) choices, each on its own row: a nutrient group or a single nutrient marked "not needed", "GI not needed", "no portions needed", or "these calories are right". Your own portions and choices are never changed or removed.
     - **Replace mine with the incoming version** (recipes only): its ingredients and their amounts, servings and instructions. Your recipe keeps its name, and meals you logged it in keep working.
     - **Keep mine, and add the incoming one as a separate food (or recipe) named …**, with a name filled in that you can change. A recipe in the file that uses this food uses the new copy.
     - **Keep mine, and never ask about this again.**
 
 Then click **Bring them in**. Every recipe that uses a changed food is recalculated.
 
-**Meals you've already logged.**{: #share-past-meals} If you update a food you have eaten before, its new values would normally change those past meals too. When that's the case, the food's box offers **Keep this food's current values for meals logged before** a date (today, unless you change it), and says how many logged items it affects. Tick it when the food itself has changed, a product reformulated, say, and your past meals should go on counting what you actually ate then. Those meals then use an older version of the food, with a code ending in .1 (or the next number); later meals and every recipe get the new values. This is the same choice a USDA update of a food offers. It's yours alone: the person who sent the file never sees your meals, and an older version of a food is never sent in a shared file.
+**A glycemic index that isn't sent.**{: #share-estimates} A GI taken from the 2021 international GI tables never leaves your computer, because their license doesn't allow passing their values on (see [Upgrading to the 2021 tables](#gi-editions)). NuMa leaves it out of the file, and the person bringing it in sees a note saying so; a GI from the 2008 tables, or one you typed in yourself, is sent.
+
+**Meals you've already logged.**{: #share-past-meals} If you update a food you have eaten before, its new values (or a new glycemic index) would normally change those past meals too. When that's the case, the food's box offers **Keep this food's current values for meals logged before** a date (today, unless you change it), and says how many logged items it affects. Tick it when the food itself has changed, a product reformulated, say, and your past meals should go on counting what you actually ate then. Those meals then use an older version of the food, with a code ending in .1 (or the next number); later meals and every recipe get the new values. This is the same choice a USDA update of a food offers. It's yours alone: the person who sent the file never sees your meals, and an older version of a food is never sent in a shared file.
 
 **How NuMa knows it's "the same" item.** A starter food or recipe keeps a hidden identity, so it is recognized even after you rename it. A [USDA](#gloss-usda) food is recognized by its USDA number, and a food from Open Food Facts or another online database by that database's own number, the same on every computer. Anything else is matched by name (capitals don't matter): your own custom foods, older versions of a food, and recipes, since the numbers NuMa gives those differ from one computer to the next. Two different foods with the same name are offered as two versions of one food; choose **add the incoming one as a separate food** to keep both.
 
@@ -5228,7 +5230,7 @@ From 65 the figures follow the [PROT-AGE Study Group](#gloss-prot-age)[^67], whi
 
 *Search terms: older people, seniors, elderly, over 65, aging, vitamin needs by age.*
 
-Minerals and vitamins use age- and sex-specific values from the US National Academies' Dietary Reference Intakes[^9]. For sex "other", NuMa uses the midpoint of the male and female values, except for the rows marked \*, where the tables give nothing but male and female, so the female value is used.
+Minerals and vitamins use age- and sex-specific values from the US National Academies' Dietary Reference Intakes[^9]. For sex "other", NuMa uses the midpoint of the male and female values.
 
 | Nutrient | Men | Women | Other | Age band that changes it |
 |---|---|---|---|---|
@@ -5245,10 +5247,10 @@ Minerals and vitamins use age- and sex-specific values from the US National Acad
 | Vitamin D | 15 mcg (20 mcg at 70+) | 15 mcg (20 mcg at 70+) | 15 mcg (20 mcg at 70+) | Yes, same for all sexes |
 | Vitamin E | 15 mg | 15 mg | 15 mg | No |
 | Vitamin K | 120 mcg | 90 mcg | 105 mcg | No |
-| Thiamin (B1) | 1.2 mg | 1.1 mg | 1.1 mg\* | No |
-| Riboflavin (B2) | 1.3 mg | 1.1 mg | 1.1 mg\* | No |
-| Niacin (B3) | 16 mg | 14 mg | 14 mg\* | No |
-| Vitamin B6 | 1.3 mg under 51, 1.7 mg at 51+ | 1.3 mg under 51, 1.5 mg at 51+ | 1.3 mg under 51, 1.5 mg at 51+\* | Yes, at 51+ only |
+| Thiamin (B1) | 1.2 mg | 1.1 mg | 1.15 mg | No |
+| Riboflavin (B2) | 1.3 mg | 1.1 mg | 1.2 mg | No |
+| Niacin (B3) | 16 mg | 14 mg | 15 mg | No |
+| Vitamin B6 | 1.3 mg under 51, 1.7 mg at 51+ | 1.3 mg under 51, 1.5 mg at 51+ | 1.3 mg under 51, 1.6 mg at 51+ | Yes, at 51+ only |
 | Folate (B9) | 400 mcg | 400 mcg | 400 mcg | No |
 | Vitamin B12 | 2.4 mcg | 2.4 mcg | 2.4 mcg | No |
 | Choline | 550 mg | 425 mg | 487.5 mg | No |
@@ -6570,6 +6572,27 @@ There's no such thing as a request that's not worth mentioning. If you're not su
 What changed in each release of NuMa, newest first, one line per change. The newest release that hasn't shipped yet is at the top, under **Next release summary to this point**.
 
 <!-- Insert new updates below here -->
+
+#### Next release summary to this point
+
+Version overview:
+
+SUMMARY:
+
+* Shared files carry GI and DIAAS estimates, offered one by one
+* With sex "other", every daily target is now the midpoint of the male and female values
+
+DETAILS:
+
+* With sex "other" in the profile, the thiamin, riboflavin, niacin and (from age 51) vitamin B6 targets are now halfway between the male and female values (1.15 mg, 1.2 mg, 15 mg, 1.6 mg), as every other target already was; they had taken the female value.
+* Days that follow the current profile are scored with the new targets at once.
+* A shared file now carries each food's glycemic index and DIAAS estimates, with their sources, and its GI-not-needed mark; bringing it in offers each on its own row.
+* A GI from the 2021 international GI tables is never sent, since their license forbids it, and the review says so.
+
+**Every change in this release, newest first:**
+
+- **2.** Shared files carry each food's glycemic index and DIAAS estimates, offered one by one; a GI from the 2021 tables is never sent, as their license doesn't allow it [learn more...](#share-estimates)
+- **1.** With sex "other", the thiamin, riboflavin, niacin and (from 51) vitamin B6 targets are now the midpoint of the male and female values, like every other target [learn more...](#rda)
 
 #### Release v2026-12-02-1945 summary
 

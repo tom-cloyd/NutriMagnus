@@ -74,17 +74,21 @@ def _digest(obj) -> str:
     return hashlib.sha256(json.dumps(obj, sort_keys=True).encode()).hexdigest()[:16]
 
 
-def food_hash(nutrients: dict, portions: list | None, marks=None) -> str:
-    """One version of a food's data: its nutrients, portions and data-check
-    marks (food_data_ignores keys: "aa" not needed, "calories_ok"...). The
-    name isn't part of it, so a rename alone doesn't count as a new version.
-    No marks hashes as before marks were shared, so earlier answers hold."""
+def food_hash(nutrients: dict, portions: list | None, marks=None, estimates=None) -> str:
+    """One version of a food's data: its nutrients, portions, data-check
+    marks (food_data_ignores keys: "aa" not needed, "calories_ok"...) and
+    GI/DIAAS estimates ({"gi": 55, "diaas": 0.8}). The name isn't part of
+    it, so a rename alone doesn't count as a new version. No marks and no
+    estimates hash as before either was shared, so earlier answers hold."""
     nut = {k: _num(v) for k, v in (nutrients or {}).items() if v is not None}
     por = sorted((str(p.get("description", "")).strip().lower(), _num(p.get("gram_weight")))
                  for p in (portions or []) if isinstance(p, dict))
     data = {"n": nut, "p": por}
     if marks:
         data["m"] = sorted(set(marks))
+    est = {k: _num(v) for k, v in (estimates or {}).items() if v is not None}
+    if est:
+        data["e"] = est
     return _digest(data)
 
 

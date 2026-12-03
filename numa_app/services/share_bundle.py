@@ -70,15 +70,27 @@ from .csv_import import _create_food, parse_food_row
 from .recipe_csv import RECIPE_COLUMNS, collect_recipe_bundle, group_recipe_rows, recipe_records
 
 BUNDLE_COLUMNS: list[str] = (["kind", "key"] + CSV_COLUMNS
-                             + [c for c in RECIPE_COLUMNS if c != "recipe_name"] + ["marks"])
+                             + [c for c in RECIPE_COLUMNS if c != "recipe_name"]
+                             + ["marks", "gi_estimate", "gi_source", "gi_withheld",
+                                "diaas_estimate", "diaas_source"])
+
+# "GI not needed" (Foods → 9): unlike the other marks it lives in the food's
+# annotation (food_annotations.gi_no_prompt), not in food_data_ignores.
+GI_MARK = "gi"
+# The food's own estimates, offered one by one like its values (2026-12-02).
+ESTIMATES: dict[str, str] = {"gi": "Glycemic index (GI)", "diaas": "DIAAS"}
+# Written as the source of a shared estimate that came without one (the
+# sender typed it in by hand), so the recipient's copy still says where it's from.
+SHARED_SOURCE = "From a shared file (the sender's own estimate)"
 
 
 def mark_keys() -> frozenset[str]:
     """Every data-check mark a shared food may carry: a nutrient group or one
-    nutrient marked not needed, no portions needed, calories confirmed right."""
+    nutrient marked not needed, no portions needed, calories confirmed right,
+    and GI not needed."""
     from . import data_completeness as _completeness
     from . import data_quality as _quality
-    return _completeness.IGNORE_KEYS | {_quality.PORTIONS_IGNORE_KEY, _quality.CALORIES_OK_KEY}
+    return _completeness.IGNORE_KEYS | {_quality.PORTIONS_IGNORE_KEY, _quality.CALORIES_OK_KEY, GI_MARK}
 
 
 def mark_label(key: str, nutrient_labels: dict[str, str] | None = None) -> str:
@@ -89,12 +101,42 @@ def mark_label(key: str, nutrient_labels: dict[str, str] | None = None) -> str:
         return "These calories are right (no calorie check)"
     if key == _quality.PORTIONS_IGNORE_KEY:
         return "No portions needed"
+    if key == GI_MARK:
+        return "Glycemic index (GI): not needed"
     name = _completeness.GROUP_LABELS.get(key) or (nutrient_labels or {}).get(key) or key
     return f"{name}: not needed"
 
 
 def _local_marks(conn, fdc_id: int) -> set[str]:
-    return set(_db.food_data_ignores(conn).get(fdc_id, set())) & mark_keys()
+    marks = set(_db.food_data_ignores(conn).get(fdc_id, set())) & mark_keys()
+    ann = _db.get_food_annotation(conn, fdc_id)
+    if ann is not None and ann["gi_no_prompt"]:
+        marks.add(GI_MARK)
+    return marks
+
+
+def _local_estimates(conn, fdc_id: int) -> dict[str, float | None]:
+    ann = _db.get_food_annotation(conn, fdc_id)
+    return {"gi": ann["gi_estimate"] if ann else None, "diaas": ann["diaas_estimate"] if ann else None}
+
+
+def _estimate_columns(conn, fdc_id: int) -> dict:
+    """A food's estimates for the file. A GI goes only if NuMa may share it
+    (demo_data.shippable_gi(): never a value from the Atkinson 2021 tables,
+    whose license forbids passing them on); one held back sets gi_withheld,
+    so the recipient's review can say why it's missing."""
+    ann = _db.get_food_annotation(conn, fdc_id)
+    if ann is None:
+        return {}
+    out: dict = {}
+    gi = _demo.shippable_gi(ann)
+    if gi:
+        out.update(gi_estimate=_fmt(gi["estimate"]), gi_source=gi["source"] or "")
+    elif ann["gi_estimate"] is not None:
+        out["gi_withheld"] = "1"
+    if ann["diaas_estimate"] is not None:
+        out.update(diaas_estimate=_fmt(ann["diaas_estimate"]), diaas_source=ann["diaas_source"] or "")
+    return out
 
 _KEY_OK = re.compile(r"^(food:\d+|food:-\d+|starter-food:-?\d+|recipe:[0-9a-f]{8,64})$")
 
@@ -159,7 +201,8 @@ def build_bundle(conn, food_ids: list[int], recipe_ids: list[int]) -> tuple[str,
     for row in sorted(foods.values(), key=lambda r: str(r["name"]).lower()):
         key = local_food_key(row)
         writer.writerow({"kind": "food", "key": "" if key.startswith("food-name:") else key,
-                         **food_record(row), "marks": " ".join(sorted(_local_marks(conn, row["fdc_id"])))})
+                         **food_record(row), "marks": " ".join(sorted(_local_marks(conn, row["fdc_id"]))),
+                         **_estimate_columns(conn, row["fdc_id"])})
     for entry in recipes:
         key = _local_recipe_key(conn, entry["row"], stamp=True)
         for rec in recipe_records(entry, ingredient_name):
@@ -213,6 +256,8 @@ def parse_bundle(text: str) -> tuple[list[dict], list[dict], list[str]]:
             seen_foods.add(norm)
             food["key"] = _clean_key(row.get("key"), "food")
             food["marks"] = sorted(set((row.get("marks") or "").split()) & mark_keys())
+            food["estimates"] = _read_estimates(i, row, warnings)
+            food["gi_withheld"] = (row.get("gi_withheld") or "").strip() == "1"
             foods.append(food)
         elif kind == "recipe":
             name = (row.get("name") or "").strip()
@@ -226,6 +271,25 @@ def parse_bundle(text: str) -> tuple[list[dict], list[dict], list[str]]:
     return foods, recipes, warnings
 
 
+def _read_estimates(i: int, row: dict, warnings: list[str]) -> dict:
+    """{"gi"/"diaas": (value, source)} for the estimates a food row carries."""
+    out = {}
+    for key, label in ESTIMATES.items():
+        raw = (row.get(f"{key}_estimate") or "").strip()
+        if not raw:
+            continue
+        try:
+            value = float(raw)
+        except ValueError:
+            warnings.append(f"Row {i}: {label} {raw!r} isn't a number — left out.")
+            continue
+        if value < 0:
+            warnings.append(f"Row {i}: {label} {raw!r} can't be below 0 — left out.")
+            continue
+        out[key] = (value, (row.get(f"{key}_source") or "").strip() or None)
+    return out
+
+
 def food_memory_key(food: dict) -> str:
     return food["key"] or _dec.food_key(name=food["name"])
 
@@ -235,7 +299,8 @@ def recipe_memory_key(recipe: dict) -> str:
 
 
 def incoming_food_hash(food: dict) -> str:
-    return _dec.food_hash(food["nutrients"], food["portions"], food.get("marks"))
+    est = {k: v for k, (v, _src) in (food.get("estimates") or {}).items()}
+    return _dec.food_hash(food["nutrients"], food["portions"], food.get("marks"), est)
 
 
 def _incoming_ingredients(recipe: dict) -> list[tuple]:
@@ -377,8 +442,11 @@ def plan_import(conn, foods: list[dict], recipes: list[dict], groups) -> dict:
             edited = bool(row["user_edited"]) or (starter and _demo.edited_since_load(conn, "foods", row["fdc_id"]))
             incoming_marks = set(food.get("marks") or [])
             new_marks = incoming_marks - _local_marks(conn, row["fdc_id"])
+            mine_est = _local_estimates(conn, row["fdc_id"])
+            new_est = {k: (v, src) for k, (v, src) in (food.get("estimates") or {}).items()
+                       if mine_est.get(k) is None or not _ir._same(mine_est[k], v)}
             if (_dec.food_hash(current, portions) == _dec.food_hash(food["nutrients"], food["portions"])
-                    and not new_marks):
+                    and not new_marks and not new_est):
                 plan["status"] = "same"
             elif memory and (memory["always_keep"] or memory["content_hash"] == h):
                 plan.update(status="settled", always=bool(memory["always_keep"]))
@@ -401,17 +469,32 @@ def plan_import(conn, foods: list[dict], recipes: list[dict], groups) -> dict:
                 offered_before += len(new_marks & seen_marks)
                 mark_rows = [{"key": k, "label": mark_label(k, nutrient_labels), "checked": take}
                              for k in sorted(new_marks - seen_marks)]
-                if not kept_groups and not new_portions and not mark_rows:
+                # Estimates, as values: one the user lacks is ticked; a
+                # different one only when the incoming copy should win.
+                seen_est = seen.get("_estimates") or {}
+                estimate_rows = []
+                for k, (v, src) in new_est.items():
+                    if k in seen_est and _ir._same(seen_est[k], v):
+                        offered_before += 1
+                        continue
+                    fill = mine_est.get(k) is None
+                    estimate_rows.append({"key": k, "label": ESTIMATES[k], "current": mine_est.get(k),
+                                          "incoming": v, "source": src,
+                                          "status": "fill" if fill else "differs", "checked": fill or take})
+                if not kept_groups and not new_portions and not mark_rows and not estimate_rows:
                     plan["status"] = "settled"
                 else:
                     plan.update(status="conflict", groups=kept_groups, portion_rows=new_portions,
-                                mark_rows=mark_rows, today=today,
+                                mark_rows=mark_rows, estimate_rows=estimate_rows,
+                                gi_withheld=food.get("gi_withheld", False), today=today,
                                 meal_items_before=_db.meal_items_before(conn, row["fdc_id"], today)
-                                if kept_groups or new_portions else 0,
+                                if kept_groups or new_portions or estimate_rows else 0,
                                 same_count=review["same_count"], offered_before=offered_before,
                                 edited=edited, starter=starter,
                                 default="update" if take else "keep",
                                 suggested_name=_free_name(food["name"], taken_foods))
+        if plan["status"] == "new":
+            plan["gi_withheld"] = food.get("gi_withheld", False)
         food_plans.append(plan)
 
     recipe_plans = []
@@ -466,16 +549,34 @@ def _add_food(conn, food: dict, name: str, *, with_identity: bool) -> int:
 
 
 def _seen(food: dict) -> dict:
-    """What incoming_decisions keeps as offered: the nutrient values, and the
-    marks under "_marks" (no nutrient key starts with "_")."""
-    return {**food["nutrients"], "_marks": list(food.get("marks") or [])}
+    """What incoming_decisions keeps as offered: the nutrient values, the
+    marks under "_marks" and the estimates under "_estimates" (no nutrient
+    key starts with "_")."""
+    return {**food["nutrients"], "_marks": list(food.get("marks") or []),
+            "_estimates": {k: v for k, (v, _src) in (food.get("estimates") or {}).items()}}
 
 
 def _write_marks(conn, fdc_id: int, marks) -> None:
     """Add these data-check marks to a food; never removes one."""
     for key in marks or []:
-        if key in mark_keys():
+        if key == GI_MARK:
+            _db.upsert_food_annotation(conn, fdc_id, gi_no_prompt=1)
+        elif key in mark_keys():
             _db.set_food_data_ignore(conn, fdc_id, key, True)
+
+
+def _write_estimates(conn, fdc_id: int, estimates: dict, keys) -> None:
+    """Save these incoming estimates ({key: (value, source)}) as the food's
+    own, each with its source (SHARED_SOURCE when the sender typed it in)."""
+    for key in keys:
+        if key not in estimates:
+            continue
+        value, source = estimates[key]
+        if key == "gi":
+            _db.upsert_food_annotation(conn, fdc_id, gi_estimate=value, gi_source=source or SHARED_SOURCE)
+        elif key == "diaas":
+            _db.upsert_food_annotation(conn, fdc_id, diaas_estimate=value,
+                                       diaas_source=source or SHARED_SOURCE)
 
 
 def _valid_date(value) -> str:
@@ -487,7 +588,7 @@ def _valid_date(value) -> str:
 
 def apply_import(conn, foods: list[dict], recipes: list[dict], plan: dict, choices: dict) -> dict:
     """Write the user's choices. choices: {"foods": {idx: {"action", "name",
-    "keys", "portions", "marks", "keep_before"}}, "recipes": {idx: {"action", "name"}}}; an item
+    "keys", "portions", "marks", "estimates", "keep_before"}}, "recipes": {idx: {"action", "name"}}}; an item
     with no usable choice gets its plan's default (new: add; conflict: the
     plan's default). Returns counts and warnings."""
     out = {"foods_added": 0, "foods_updated": 0, "foods_kept": 0, "meal_items_kept": 0,
@@ -505,6 +606,7 @@ def apply_import(conn, foods: list[dict], recipes: list[dict], plan: dict, choic
             if action == "add":
                 food_ids[norm] = _add_food(conn, food, food["name"], with_identity=True)
                 _write_marks(conn, food_ids[norm], food.get("marks"))
+                _write_estimates(conn, food_ids[norm], food.get("estimates") or {}, ESTIMATES)
                 _dec.record(conn, p["key"], food["name"], p["hash"], seen=_seen(food))
                 out["foods_added"] += 1
             continue
@@ -516,6 +618,7 @@ def apply_import(conn, foods: list[dict], recipes: list[dict], plan: dict, choic
             name = (c.get("name") or "").strip() or p["suggested_name"]
             food_ids[norm] = _add_food(conn, food, name, with_identity=False)
             _write_marks(conn, food_ids[norm], food.get("marks"))
+            _write_estimates(conn, food_ids[norm], food.get("estimates") or {}, ESTIMATES)
             out["foods_added"] += 1
         else:
             food_ids[norm] = p["local_id"]
@@ -526,8 +629,9 @@ def apply_import(conn, foods: list[dict], recipes: list[dict], plan: dict, choic
             picked = {d.strip().lower() for d in c.get("portions", [])}
             additions = [x for x in p["portion_rows"] if str(x["description"]).strip().lower() in picked]
             marks = [k for k in c.get("marks", []) if k in {m["key"] for m in p.get("mark_rows", [])}]
+            ests = [k for k in c.get("estimates", []) if k in {e["key"] for e in p.get("estimate_rows", [])}]
             keep_before = _valid_date(c.get("keep_before"))
-            if keep_before and (chosen or additions):
+            if keep_before and (chosen or additions or ests):
                 kept = _db.create_food_version(conn, p["local_id"], keep_before)
                 if kept:
                     out["meal_items_kept"] += kept["meal_items"]
@@ -541,9 +645,10 @@ def apply_import(conn, foods: list[dict], recipes: list[dict], plan: dict, choic
                 current = json.loads(row["portions_json"] or "[]") or []
                 _db.update_food_fields(conn, p["local_id"], portions=current + additions)
             _write_marks(conn, p["local_id"], marks)
-            if chosen or additions:
+            _write_estimates(conn, p["local_id"], food.get("estimates") or {}, ests)
+            if chosen or additions or ests:
                 changed_foods.append(p["local_id"])
-            if chosen or additions or marks:
+            if chosen or additions or marks or ests:
                 out["foods_updated"] += 1
         elif action in ("keep", "always"):
             out["foods_kept"] += 1
@@ -640,6 +745,7 @@ def choices_from_form(form, plan: dict) -> dict:
     food-<i>-add / recipe-<i>-add (unticked sends nothing, so it means
     skip); for a conflict food-<i>-action, food-<i>-name, food-<i>-keys
     (several), food-<i>-portions (several), food-<i>-marks (several),
+    food-<i>-estimates (several: gi, diaas),
     food-<i>-keep_version with food-<i>-keep_before, recipe-<i>-action,
     recipe-<i>-name."""
     def _action(kind: str, p: dict) -> str:
@@ -655,6 +761,7 @@ def choices_from_form(form, plan: dict) -> dict:
                            "keys": [k for k in form.getlist(f"food-{i}-keys") if k in NUTRIENT_COLUMNS],
                            "portions": form.getlist(f"food-{i}-portions"),
                            "marks": [k for k in form.getlist(f"food-{i}-marks") if k in mark_keys()],
+                           "estimates": [k for k in form.getlist(f"food-{i}-estimates") if k in ESTIMATES],
                            "keep_before": (form.get(f"food-{i}-keep_before") or "")
                            if form.get(f"food-{i}-keep_version") else ""}
     for p in plan["recipes"]:

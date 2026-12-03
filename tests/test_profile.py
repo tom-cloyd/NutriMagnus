@@ -778,8 +778,9 @@ class TestWaterBandMutationGaps20261014:
 # ---------------------------------------------------------------------------
 
 # National Academies DRIs for ages 31-50 (RDA or AI), sodium's CDRR limit,
-# IOM water. "other": the midpoint, except thiamin, riboflavin and niacin,
-# which take the female value (manual, Recommended Dietary Allowances, *).
+# IOM water. "other": the midpoint of the two, for every target (since
+# 2026-12-02 also thiamin, riboflavin, niacin and B6 at 51+, which had
+# taken the female value).
 _MIN = "minimum"
 _DRI_31_50 = {
     "male": {
@@ -815,14 +816,11 @@ _DRI_31_50 = {
         "b12_mcg": (2.4, "mcg", _MIN), "choline_mg": (425.0, "mg", _MIN),
     },
 }
-_FEMALE_VALUE_FOR_OTHER = {"thiamin_mg", "riboflavin_mg", "niacin_mg"}
-
-
 def _dri_other() -> dict:
     out = {}
     for key, (m, unit, kind) in _DRI_31_50["male"].items():
         f = _DRI_31_50["female"][key][0]
-        out[key] = (f if key in _FEMALE_VALUE_FOR_OTHER else (m + f) / 2, unit, kind)
+        out[key] = (round((m + f) / 2, 4), unit, kind)
     return out
 
 
@@ -856,7 +854,7 @@ class TestBoundariesMutationRound20261202:
     def test_vitamin_d_rises_to_20_at_exactly_70(self, sex):
         assert (self._rda(69, sex)["vitamin_d_mcg"][0], self._rda(70, sex)["vitamin_d_mcg"][0]) == (15.0, 20.0)
 
-    @pytest.mark.parametrize("sex, at_51", [("male", 1.7), ("female", 1.5)])
+    @pytest.mark.parametrize("sex, at_51", [("male", 1.7), ("female", 1.5), ("other", 1.6)])
     def test_b6_rises_at_exactly_51(self, sex, at_51):
         assert (self._rda(50, sex)["b6_mg"][0], self._rda(51, sex)["b6_mg"][0]) == (1.3, at_51)
 
