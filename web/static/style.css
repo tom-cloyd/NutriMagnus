@@ -155,11 +155,14 @@ html {
   line-height: 1.35;
 }
 .palette-keys { opacity: 0.7; }
+/* Group headings ("On this page", "Everywhere"): not rows, so ↑↓ skip them. */
+.palette-group { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em;
+                 color: var(--bs-secondary-color); padding: .25rem 1rem .05rem; break-after: avoid; }
 @media (min-width: 768px) {
   .palette-dialog { max-width: min(1100px, 96vw); margin-block: 0.75rem; }
   .palette-two-cols { columns: 2; column-gap: 0; }
   /* A long row wraps rather than being cut off, which would hide its keys. */
-  .palette-two-cols > a { display: block; break-inside: avoid; }
+  .palette-two-cols > a, .palette-two-cols > .palette-group { display: block; break-inside: avoid; }
 }
 
 /* ── Navbar brand ────────────────────────────────────────────────────── */

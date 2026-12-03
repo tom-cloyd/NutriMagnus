@@ -1933,9 +1933,10 @@
   })();
   </script>
   <script>
-  // ── Command palette (Alt+Shift+K, or Ctrl+K) ─────────────────────────────
-  // Lists this page's own shortcuts, every menu page, and actions, each with
-  // the keys that reach it, filtered as you type. Pages are read from the
+  // ── Command palette (Alt+Shift+K, Alt+/ or Ctrl+K) ────────────────────────
+  // Lists, under "On this page", this page's own shortcuts, then under
+  // "Everywhere" every menu page and action, each with the keys that reach
+  // it, filtered as you type. The same two groups as cmgr and wmgr. Pages are read from the
   // navbar itself (names, links, letters, menu positions), so the palette
   // can never fall out of step with the menus. README → base.html →
   // "Command palette".
@@ -1979,7 +1980,7 @@
           if (n && strong) label = n[1] + '. ' + label;
         }
         if (label.length > 70) label = label.slice(0, 69) + '…';
-        out.push({label: 'This page: ' + label, key: el.getAttribute('data-ak'), tags: tags});
+        out.push({label: label, key: el.getAttribute('data-ak'), tags: 'this page ' + tags});
       });
       return out;
     }
@@ -2069,16 +2070,28 @@
     function render() {
       var q = clean(input.value);
       var words = q.toLowerCase().split(' ').filter(Boolean);
-      var shown = pageCommands().concat(chipCommands(), navCommands(), ACTIONS).filter(function (c) {
+      function match(c) {
         var hay = (c.label + ' ' + (c.tags || '')).toLowerCase();
         return words.every(function (w) { return hay.indexOf(w) !== -1; });
-      });
+      }
+      var here = pageCommands().filter(match);
+      var everywhere = chipCommands().concat(navCommands(), ACTIONS).filter(match);
       box.textContent = '';
       var cmds = document.createElement('div');
       // Two columns once the list is long: CSS columns fill down, then
       // across, the same order ↑↓ moves through.
-      cmds.className = 'palette-cmds' + (shown.length > 8 ? ' palette-two-cols' : '');
-      shown.forEach(function (c) { cmds.appendChild(row(c)); });
+      cmds.className = 'palette-cmds' + (here.length + everywhere.length > 8 ? ' palette-two-cols' : '');
+      // A heading over each group; not a row, so ↑↓ pass over it.
+      function group(title, list) {
+        if (!list.length) return;
+        var h = document.createElement('div');
+        h.className = 'palette-group';
+        h.textContent = title;
+        cmds.appendChild(h);
+        list.forEach(function (c) { cmds.appendChild(row(c)); });
+      }
+      group('On this page', here);
+      group('Everywhere', everywhere);
       box.appendChild(cmds);
       if (q) {
         var finds = document.createElement('div');
@@ -2133,11 +2146,15 @@
     }
     window.numaPalette = {open: open};
     document.getElementById('palette-btn').addEventListener('click', open);
-    // Ctrl+K: a habit from other programs. Untaught, and on even with the
-    // Alt+Shift shortcuts switched off.
+    // Ctrl+K (a habit from other programs) and Alt+/ (one hand; the same in
+    // cmgr and wmgr): on even with the Alt+Shift shortcuts switched off.
+    // Both close the palette again, as Alt+Shift+K does.
     document.addEventListener('keydown', function (e) {
-      if (!e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) return;
-      if ((e.key || '').toLowerCase() !== 'k' && e.code !== 'KeyK') return;
+      var ctrlK = e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey &&
+                  ((e.key || '').toLowerCase() === 'k' || e.code === 'KeyK');
+      var altSlash = e.altKey && !e.ctrlKey && !e.metaKey &&
+                     (e.key === '/' || (e.code === 'Slash' && !e.shiftKey));
+      if (!ctrlK && !altSlash) return;
       e.preventDefault();
       open();
     });

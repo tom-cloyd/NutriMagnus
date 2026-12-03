@@ -1,6 +1,6 @@
 # NutriMagnus User Manual
 
-*Updated 2026-12-03:1346* / Reading time: 9 hours, 1 minute
+*Updated 2026-12-03:1423* / Reading time: 9 hours, 2 minutes
 
 *Last full audit: 2026-12-02* / [Disclaimer](/disclaimer)
 
@@ -743,7 +743,7 @@ A few other things worth a look, once you've got the basics down:
 
 ## Part 4 — Menu by menu {: #part-3-using-numa}
 
-*(Reading time: 2 hours, 42 minutes)*
+*(Reading time: 2 hours, 43 minutes)*
 
 
 
@@ -780,14 +780,14 @@ The bottom of the page gives the release and build numbers, e.g. *NutriMagnus 0.
 
 ### B. Finding your way around {: #web-shortcuts}
 
-*Search terms: hotkeys, exit, close the program, shut down, list of commands, cheat sheet, open by ID, open by number, recipe code, meal number, go to ID.*
+*Search terms: hotkeys, exit, close the program, shut down, list of commands, cheat sheet, open by ID, open by number, recipe code, meal number, go to ID, command palette, command menu, alt slash, ctrl k.*
 
 Every page has the same navigation bar across the top: **NuMa** (home), **Foods**, **Recipes**, **Compare**, **Meals & Log**, **Analysis**, **Settings** and **Manual** (this document). **Foods**, **Recipes** and **Analysis** open drop-down menus; the others go straight to their page.
 
 **Keyboard shortcuts.** Hold **Alt+Shift** and press the underlined letter of a menu item: `F` Foods, `R` Recipes, `C` Compare, `M` Meals & Log, `N` Analysis, `S` Settings, `A` Manual. Settings sections have them too: `Alt+Shift+3` jumps to section 3, Dietary Preferences; section 10, Daily Starting Items, is `Alt+Shift+0`; sections 11 to 16 use a letter of their name (`L` Meals & Log columns, `T` Starter Data, `B` Browser to Launch, `D` Data Quality Reminder, `E` Keyboard Shortcuts, `Y` System Issues). With a menu open, pressing an item's number opens it; in the Foods menu, item 10 (Archived foods & recipes) is `0`. They work in any desktop browser.
 
 <span id="command-palette"></span>
-**Can't remember a shortcut? Press `Alt+Shift+K`.** It opens the *command palette*: a panel listing every page in the menus, plus anything the page you're on has a shortcut for (its search box, its Items section, Settings' sections), each followed by the keys that reach it, such as *Foods: Food Cache (Alt+Shift+F, then 5)*. So the only shortcut you need to remember is `K`. The **⌘ Alt+Shift+K** button at the right end of the menu bar opens it too.
+**Can't remember a shortcut? Press `Alt+Shift+K`, or `Alt+/`.** It opens the *command palette*, a panel in two parts. **On this page** lists what the page you're on has a shortcut for (its search box, its Items section, Settings' sections). **Everywhere** lists every page in the menus, the manual's keyboard section, the Disclaimer and Quit. Each entry is followed by the keys that reach it, such as *Foods: Food Cache (Alt+Shift+F, then 5)*. So the only shortcut you need to remember is `K`. The **⌘ Alt+Shift+K** button at the right end of the menu bar opens it too, and pressing the same key again closes it.
 
 - Start typing to narrow the list: *cache* leaves Food Cache; *water* leaves Settings' Water Tracking.
 - Whatever you type can also be searched for: the bottom of the list offers *Search foods for …*, *Search recipes for …* and *Meals that contain …*.
@@ -795,7 +795,7 @@ Every page has the same navigation bar across the top: **NuMa** (home), **Foods*
 - Choosing something you could have done with a shortcut does exactly what that shortcut does, on the page you were on.
 - **Quit NuMa** is in the list as well, which is handy in Firefox, where `Ctrl+Q` quits Firefox instead (see below).
 
-Used to other programs? `Ctrl+K` opens the same panel.
+Used to other programs? `Ctrl+K` opens the same panel. `Alt+/` and `Ctrl+K` work even with shortcuts turned off, and do the same in cmgr and wmgr.
 
 - On a drop-down menu the shortcut also puts you on its first item: ↑ and ↓ move, Enter or Space picks, Escape closes.
 - `Alt+Shift+I`, on any page with a search box, puts the cursor in it with the text selected, ready for a new search, and clears the old results (opening the box's section first if it's closed). On [Foods Rich In](#rich-in) it goes to the **Nutrient** list instead, and the results stay.
@@ -806,7 +806,7 @@ Used to other programs? `Ctrl+K` opens the same panel.
 <span id="go-to-id"></span>
 **Opening a recipe or meal by its ID.** On the **Recipes** list, **Meals & Log** and **Search meal history**, every row has an [ID](#gloss-id): the Code column on Recipes (**[R21](#gloss-code)**; type just `21`), the ID column on the meal lists. Press **Alt+Shift+G** (for "go") and let go, type the ID's digits, and press **Enter**: that recipe or meal opens, just as if you'd clicked its name. While you type, a box at the bottom of the window shows the ID so far and the row it matches, so you can see you've got the right one before pressing Enter. **Backspace** removes the last digit, and **Esc** (or any other key) cancels. If no row on the page has that ID, the box says so and nothing opens (only rows shown in the list count; a meal further back, or an archived recipe while archived ones are hidden, needs the list to show it first).
 
-Turn shortcuts on or off in **Settings → Keyboard Shortcuts** (`Alt+Shift+E` there). The setting is kept in your browser and takes effect at once. With shortcuts off, the menu bar's button reads **⌘ Commands** and still opens the command palette, as does `Ctrl+K`; the palette then lists pages without their keys.
+Turn shortcuts on or off in **Settings → Keyboard Shortcuts** (`Alt+Shift+E` there). The setting is kept in your browser and takes effect at once. With shortcuts off, the menu bar's button reads **⌘ Commands** and still opens the command palette, as do `Alt+/` and `Ctrl+K`; the palette then lists pages without their keys.
 
 <span id="quit-numa"></span>
 **To quit NuMa, press `Ctrl+Q`** on any NuMa page. NuMa stops and its window closes; if the page has unsaved changes, it asks first. This works whether or not the Alt+Shift shortcuts are on.
@@ -6590,6 +6590,24 @@ There's no such thing as a request that's not worth mentioning. If you're not su
 What changed in each release of NuMa, newest first, one line per change. The newest release that hasn't shipped yet is at the top, under **Next release summary to this point**.
 
 <!-- Insert new updates below here -->
+
+#### Next release summary to this point
+
+Version overview:
+
+SUMMARY:
+
+* Alt+/ opens the command palette too, as in cmgr and wmgr, and the palette now shows this page's commands and everything else under two headings
+
+DETAILS:
+
+* Alt+/ opens the command palette (as do Alt+Shift+K and Ctrl+K), and pressing it again closes it; like Ctrl+K it works with the Alt+Shift shortcuts turned off.
+* The palette's list now comes in two parts under headings: On this page (the page's own shortcuts, which used to be marked "This page:") and Everywhere (menu pages, the manual's keyboard section, the Disclaimer and Quit).
+* cmgr and wmgr have the same palette, keys and headings.
+
+**Every change in this release, newest first:**
+
+- **1.** **Alt+/** opens the [command palette](#command-palette) too (as in cmgr and wmgr), and closes it again; it works with shortcuts off, like `Ctrl+K`. The palette's list now has two headed parts: **On this page**, then **Everywhere**.
 
 #### Release v2026-12-03-1346 summary
 

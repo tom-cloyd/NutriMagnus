@@ -8,6 +8,18 @@ Newest first. Entries made after a release are at the top, above the first "Rele
 
 <!-- Insert new updates below here -->
 
+#### December 3 updates
+
+**PROGRAM: ALT+/ OPENS THE COMMAND PALETTE; ITS LIST IN TWO PARTS**
+
+Press Alt+/ (or Alt+Shift+K, or Ctrl+K) to open the command palette, and again to close it; Alt+/ works even with shortcuts turned off. The list now has two headed parts: **On this page**, the page's own shortcuts, then **Everywhere**, the menu pages and actions. cmgr and wmgr have the same palette and keys. [learn more...](#command-palette)
+
+<!--
+```
+Scope: web/templates/base.html (palette: Alt+/ in the Ctrl+K listener, both toggling; render() builds two .palette-group headings, here / everywhere; page entries lose the "This page: " prefix, gain a "this page" tag), web/static/style.css (.palette-group), tests/e2e/test_command_palette_e2e.py (headings, Alt+/ open and close and with shortcuts off, Settings fits 1280x720), README and manual.
+```
+-->
+
 ## Release v2026-12-03-1346 — dated entries released in it
 
 #### December 3 updates
