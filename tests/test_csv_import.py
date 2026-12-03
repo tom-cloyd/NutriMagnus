@@ -1,6 +1,8 @@
 """
 Tests for numa_app/services/csv_import.py — Food Cache CSV import parsing.
 """
+import csv
+import io
 import json
 
 from numa_app.services.csv_export import CSV_COLUMNS, foods_to_csv
@@ -101,3 +103,21 @@ class TestParseFoodsCsv:
         assert valid[0]["name"] == "Round Trip Food"
         assert valid[0]["nutrients"] == {"calories": 50.0, "protein_g": 2.0}
         assert valid[0]["portions"] == [{"description": "1 cup", "gram_weight": 120.0}]
+
+
+def test_compare_csv_has_a_column_per_item_and_a_row_per_nutrient() -> None:
+    """Compare's CSV download (csv_export.compare_to_csv): untested anywhere
+    until the 2026-12-02 mutation round."""
+    from numa_app.services import csv_export
+    entries = [{"name": "Oats", "basis_label": "40 g"}, {"name": "Rice"}]
+    groups = [{"name": "Macros", "rows": [
+        {"label": "Protein", "unit": "g", "cells": [{"value": 13.5}, {"value": None}]},
+        {"label": "Fat", "unit": "g", "cells": [{"value": 0}, {"value": 0.3}]},
+    ]}]
+    rows = list(csv.reader(io.StringIO(csv_export.compare_to_csv(entries, groups))))
+    assert rows == [
+        ["Nutrient", "Unit", "Oats (40 g)", "Rice (100 g)"],
+        ["Macros"],
+        ["Protein", "g", "13.5", ""],
+        ["Fat", "g", "0", "0.3"],
+    ]

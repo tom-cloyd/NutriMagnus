@@ -5,6 +5,8 @@ scale_nutrients, sum_nutrients, _parse_food, protein_completeness,
 and nutrient_label are all deterministic and need no mocking.
 """
 
+import json
+
 import pytest
 
 import usda as _usda
@@ -2665,3 +2667,98 @@ class TestSlowCookerBeanRisk:
         assert _usda.slow_cooker_bean_risk(["Beans, black, raw"], "Boil 30 minutes.") == []
         assert _usda.slow_cooker_bean_risk(["Beans, black, canned"], "Slow cooker, 8 hours.") == []
         assert _usda.slow_cooker_bean_risk(["Beans, black, raw"], None) == []
+
+
+# ── _parse_food() whole output (mutation round 2026-12-02: 52 survivors,
+# among them the omega g -> mg conversion, the EPA/DHA ids, and a skipped
+# nutrient ending the whole loop) ──────────────────────────────────────
+
+class TestParseFoodWhole:
+    def test_full_detail_format(self):
+        data = {
+            "fdcId": 999, "description": "Granola bar", "dataType": "Branded",
+            "brandName": "Acme", "servingSize": 40, "servingSizeUnit": "g",
+            "householdServingFullText": "1 bar", "brandedFoodCategory": " Snack bars ",
+            "foodNutrients": [
+                {"nutrient": {"id": 1003}},                      # no value: skipped
+                {"nutrient": {"id": 99999}, "amount": 7},        # not one of ours
+                {"nutrient": {"id": 1003}, "amount": 10.5},
+                {"nutrientId": 1089, "value": 0},                # a measured 0 is kept
+                {"nutrient": {"id": 1404}, "amount": 1.2},       # omegas: g -> mg
+                {"nutrient": {"id": 1278}, "amount": 0.5},
+                {"nutrient": {"id": 1272}, "amount": 0.25},
+                {"nutrient": {"id": 1269}, "amount": 3},
+                {"nutrient": {"id": 2047}, "amount": 380},       # no 1008: Atwater,
+                {"nutrient": {"id": 2048}, "amount": 370},       # Specific first
+            ],
+        }
+        assert _usda_api._parse_food(data) == {
+            "fdcId": 999, "name": "Granola bar", "dataType": "Branded", "brand": "Acme",
+            "servingSize": 40, "servingUnit": "g", "householdServing": "1 bar",
+            "nutrients": {"protein_g": 10.5, "iron_mg": 0.0, "omega3_ala_mg": 1200.0,
+                          "omega3_epa_mg": 500.0, "omega3_dha_mg": 250.0, "omega6_la_mg": 3000.0,
+                          "calories": 370.0},
+            "portions": [{"description": "1 bar", "gram_weight": 40.0}],
+            "category": "Snack bars",
+        }
+
+    def test_abridged_number_format(self):
+        data = {"fdcId": 5, "description": "Walnuts", "brandOwner": "Owner", "brandName": "Name",
+                "foodCategory": {"description": "Nut and Seed Products"},
+                "foodNutrients": [
+                    {"number": "203", "amount": 15.2}, {"number": "851", "amount": 9.1},
+                    {"number": "629", "amount": 0}, {"number": "621", "amount": 0.1},
+                    {"number": "675", "amount": 38}, {"number": "957", "amount": 654},
+                ]}
+        r = _usda_api._parse_food(data)
+        assert r["nutrients"] == {"protein_g": 15.2, "omega3_ala_mg": 9100.0, "omega3_epa_mg": 0.0,
+                                  "omega3_dha_mg": 100.0, "omega6_la_mg": 38000.0, "calories": 654.0}
+        assert (r["brand"], r["category"], r["portions"], r["dataType"]) == (
+            "Owner", "Nut and Seed Products", [], "")
+
+    def test_plain_energy_beats_atwater(self):
+        r = _usda_api._parse_food({"foodNutrients": [
+            {"nutrient": {"id": 1008}, "amount": 100}, {"nutrient": {"id": 2048}, "amount": 90}]})
+        assert r["nutrients"] == {"calories": 100.0}
+        assert (r["name"], r["portions"], r["category"]) == ("Unknown", [], None)
+
+
+# ── API key and settings storage (mutation round 2026-12-02: no test
+# reached these). The config file goes to a temp dir, never the real one. ──
+
+class TestConfigStorage:
+    @pytest.fixture(autouse=True)
+    def temp_config(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(_usda_api, "_CONFIG_FILE", tmp_path / "numa" / "config.json")
+        (tmp_path / "numa").mkdir()
+        monkeypatch.delenv("USDA_API_KEY", raising=False)
+
+    def test_a_key_is_stored_cleaned_and_read_back(self):
+        _usda_api.set_api_key("  abc\u200b123\t\n ")   # a zero-width space isn't printable
+        assert _usda_api.get_api_key() == "abc123"
+        assert json.loads(_usda_api._CONFIG_FILE.read_text())["api_key"] == "abc123"
+
+    def test_clean_api_key_keeps_printable_characters_only(self):
+        assert _usda_api.clean_api_key(" ab\x00c\n") == "abc"
+
+    def test_the_last_check_is_kept_until_the_key_changes(self):
+        _usda_api.set_api_key("key1")
+        _usda_api.record_api_key_check({"status": "ok"})
+        check = _usda_api.get_api_key_check()
+        assert check["status"] == "ok" and len(check["at"]) == 16  # "YYYY-MM-DD HH:MM"
+        _usda_api.set_api_key("key1")                # same key: the check stands
+        assert _usda_api.get_api_key_check()["status"] == "ok"
+        _usda_api.set_api_key("key2")                # another key: it's dropped
+        assert _usda_api.get_api_key_check() is None
+
+    def test_search_depth_defaults_saves_and_refuses_negatives(self):
+        assert _usda_api.get_search_boost_page_size() == _usda_api._DEFAULT_SEARCH_BOOST_PAGE_SIZE
+        _usda_api.set_search_boost_page_size(0)
+        assert _usda_api.get_search_boost_page_size() == 0
+        with pytest.raises(ValueError):
+            _usda_api.set_search_boost_page_size(-1)
+        assert _usda_api.get_search_boost_page_size() == 0
+
+    def test_a_bad_stored_depth_falls_back_to_the_default(self):
+        _usda_api._save_config({"search_boost_page_size": "lots"})
+        assert _usda_api.get_search_boost_page_size() == _usda_api._DEFAULT_SEARCH_BOOST_PAGE_SIZE

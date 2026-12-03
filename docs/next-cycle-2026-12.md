@@ -5,4 +5,4 @@ Written 2026-12-02, during the weekly sweep and monthly check. Held back from th
 ## Pending
 
 - **The seven parked starter foods**: `docs/starter-data-fixes-2026-12-01.md`.
-- **Mutation rotation group 2** (data-source parsing, never run) is due 2026-12-05: README → Maintenance → *Quarterly mutation-testing rotation*.
+- **Mutation rotation group 2's triage** (data-source parsing). All eight modules were run on 2026-12-02, and the Open Food Facts and USDA parsers, the API-key storage and Compare's CSV export got tests. Still open, module by module, in the log under README → Maintenance → *Quarterly mutation-testing rotation*: `recipe_csv.py` first (real gaps already found), then `usda_api.search_foods()`/`_get()`, and the rest.
