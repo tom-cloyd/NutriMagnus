@@ -59,3 +59,20 @@ class TestValidateAndStrip:
         clean, stripped = validate_and_strip({"calories": 100, "protein_g": "unknown"})
         assert clean == {"calories": 100.0}
         assert stripped == ["protein_g"]
+
+
+# ── Mutation round 2026-12-02: the boundary at exactly 0, the message, and
+# a valid key with a non-numeric value. ─────────────────────────────────
+
+def test_a_zero_serving_is_refused_with_its_value_named() -> None:
+    import pytest
+    from numa_app.services.food_import import convert_per_serving
+    with pytest.raises(ValueError, match=r"^serving_size_g must be positive, got 0$"):
+        convert_per_serving({"protein_g": 5}, 0)
+    assert convert_per_serving({"protein_g": 5.0}, 0.5) == {"protein_g": 1000.0}
+
+
+def test_validate_keeps_numbers_and_names_everything_it_drops() -> None:
+    from numa_app.services.food_import import validate_and_strip
+    assert validate_and_strip({"protein_g": 5, "fat_g": "lots", "bogus": 1, "fiber_g": 2.5}) == (
+        {"protein_g": 5.0, "fiber_g": 2.5}, ["fat_g", "bogus"])

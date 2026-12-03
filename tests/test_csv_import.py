@@ -121,3 +121,79 @@ def test_compare_csv_has_a_column_per_item_and_a_row_per_nutrient() -> None:
         ["Protein", "g", "13.5", ""],
         ["Fat", "g", "0", "0.3"],
     ]
+
+
+# ── parse_food_row() / parse_foods_csv() whole output (mutation round
+# 2026-12-02: most fields, the "User Drafted" default and every warning's
+# wording were unpinned). ───────────────────────────────────────────────
+
+def test_a_food_row_every_field_and_warning() -> None:
+    from numa_app.services.csv_import import parse_food_row
+    warnings: list[str] = []
+    row = {"name": " Granola ", "brand": " Acme ", "serving_size": "40", "serving_unit": " g ",
+           "notes": " crunchy ", "data_type": "", "protein_g": "10", "fat_g": "lots",
+           "portions": json.dumps([{"description": "1 cup", "gram_weight": "120"}, {"description": "x"},
+                                   {"description": "bowl", "gram_weight": "big"}])}
+    assert parse_food_row(5, row, warnings) == {
+        "name": "Granola", "data_type": "User Drafted", "brand": "Acme", "serving_size": 40.0,
+        "serving_unit": "g", "notes": "crunchy", "nutrients": {"protein_g": 10.0},
+        "portions": [{"description": "1 cup", "gram_weight": 120.0}],
+    }
+    assert warnings == [
+        "Row 5 ('Granola'): 'fat_g' value 'lots' is not a number — skipped.",
+        "Row 5 ('Granola'): skipped a malformed portion entry.",
+        "Row 5 ('Granola'): skipped a portion with a non-numeric gram_weight.",
+    ]
+
+
+def test_a_food_row_blank_fields_and_bad_cells() -> None:
+    from numa_app.services.csv_import import parse_food_row
+    warnings: list[str] = []
+    f = parse_food_row(3, {"name": "Tea", "data_type": "SR Legacy", "serving_size": "a cup",
+                           "calories": "1", "portions": "not json"}, warnings)
+    assert (f["data_type"], f["brand"], f["serving_size"], f["serving_unit"], f["notes"], f["portions"]) == (
+        "SR Legacy", None, None, None, None, [])
+    assert warnings == ["Row 3 ('Tea'): 'portions' is not valid JSON — ignored.",
+                        "Row 3 ('Tea'): 'serving_size' value 'a cup' is not a number — ignored."]
+    warnings.clear()
+    assert parse_food_row(4, {"name": "Air", "portions": "{}"}, warnings) is None
+    assert warnings == ["Row 4 ('Air'): 'portions' is not a list — ignored.",
+                        "Row 4 ('Air'): no usable nutrient values — skipped."]
+
+
+def test_a_foods_file_without_a_name_column_or_with_unknown_columns() -> None:
+    assert parse_foods_csv("food,calories\nX,1\n") == ([], ["CSV has no 'name' column — nothing to import."])
+    foods, warnings = parse_foods_csv("name,calories,hue,shape\nTea,1,brown,round\n")
+    assert [f["name"] for f in foods] == ["Tea"]
+    assert warnings == ["Ignoring unrecognized column(s): hue, shape"]
+
+
+def test_a_food_record_every_field(db_conn) -> None:
+    """csv_export.food_record(): one cached food as its CSV row (shared by
+    the Food Cache export and the share file)."""
+    from numa_app.services.csv_export import food_record
+    import db as _db
+    _db.cache_food(db_conn, 1, "Granola", "Branded", "Acme", 40.0, "g", {"protein_g": 10.0, "unknown_x": 3},
+                   [{"description": "1 cup", "gram_weight": 120.0}], notes="crunchy")
+    _db.cache_food(db_conn, 2, "Tea", None, None, None, None, {}, None)
+    granola, tea = (food_record(_db.get_cached_food(db_conn, i)) for i in (1, 2))
+    assert granola == {"fdc_id": 1, "name": "Granola", "data_type": "Branded", "brand": "Acme",
+                       "serving_size": 40.0, "serving_unit": "g", "notes": "crunchy",
+                       "portions": '[{"description": "1 cup", "gram_weight": 120.0}]', "protein_g": 10.0}
+    assert tea == {"fdc_id": 2, "name": "Tea", "data_type": "", "brand": "", "serving_size": "",
+                   "serving_unit": "", "notes": "", "portions": "[]"}
+
+
+def test_an_imported_food_is_a_new_custom_food_with_every_field(db_conn) -> None:
+    from numa_app.services.csv_import import _create_food
+    import db as _db
+    fid = _create_food(db_conn, {"name": "Granola", "data_type": "Branded", "brand": "Acme",
+                                 "serving_size": 40.0, "serving_unit": "g", "notes": "crunchy",
+                                 "nutrients": {"protein_g": 10.0},
+                                 "portions": [{"description": "1 cup", "gram_weight": 120.0}]})
+    row = _db.get_cached_food(db_conn, fid)
+    assert fid < 0 and row["user_drafted"] == 1
+    assert (row["name"], row["data_type"], row["brand"], row["serving_size"], row["serving_unit"], row["notes"]) == (
+        "Granola", "Branded", "Acme", 40.0, "g", "crunchy")
+    assert (json.loads(row["nutrients_json"]), json.loads(row["portions_json"])) == (
+        {"protein_g": 10.0}, [{"description": "1 cup", "gram_weight": 120.0}])

@@ -248,3 +248,95 @@ class TestGetFoodDetailById:
             raise _cnf.CNFError("network error")
         monkeypatch.setattr(_cnf, "_http_get", _raise)
         assert _cnf.get_food_detail_by_id(_cnf.cnf_id(1704)) is None
+
+
+# ── Whole-output tests (mutation round 2026-12-02: a skipped list entry
+# could become a stop, and most fields and the omega conversion were
+# unpinned). ────────────────────────────────────────────────────────────
+
+def _stub(monkeypatch, routes: dict):
+    urls = []
+
+    def fake(url):
+        urls.append(url)
+        for part, reply in routes.items():
+            if part in url:
+                if isinstance(reply, Exception):
+                    raise reply
+                return reply
+        raise AssertionError(url)
+    monkeypatch.setattr(_cnf, "_http_get", fake)
+    return urls
+
+
+class TestSearchWhole:
+    def test_unusable_entries_are_skipped_and_the_rest_still_searched(self, monkeypatch):
+        urls = _stub(monkeypatch, {"/food/?": [
+            {"food_code": 1, "food_description": ""},           # no name
+            {"food_description": "Beans, no code"},             # no code
+            {"food_code": 2, "food_description": " Beans, kidney, red "},
+            {"food_code": 3, "food_description": "Rice"},
+            {"food_code": 4, "food_description": "Baked beans"},
+        ]})
+        assert _cnf.search_foods("BEANS") == [
+            {"fdcId": _cnf.cnf_id(2), "description": "Beans, kidney, red", "dataType": "Canadian Nutrient File",
+             "brandOwner": None, "brandName": None, "_from_cnf": True, "_cnf_code": 2},
+            {"fdcId": _cnf.cnf_id(4), "description": "Baked beans", "dataType": "Canadian Nutrient File",
+             "brandOwner": None, "brandName": None, "_from_cnf": True, "_cnf_code": 4},
+        ]
+        assert urls == [f"{_cnf._BASE_URL}/food/?type=json"]
+
+    def test_a_reply_that_isnt_a_list_finds_nothing(self, monkeypatch):
+        _stub(monkeypatch, {"/food/?": {"error": "x"}})
+        assert _cnf.search_foods("beans") == []
+
+
+class TestDetailWhole:
+    def test_every_field_and_the_omega_conversion(self, monkeypatch):
+        urls = _stub(monkeypatch, {
+            "/nutrientamount/": [
+                {"nutrient_name_id": 1, "nutrient_value": 21.5},   # PROT
+                {"nutrient_name_id": 2, "nutrient_value": 0.25},   # EPA, g -> mg
+                {"nutrient_name_id": 3, "nutrient_value": 7},      # not one NuMa keeps
+                {"nutrient_name_id": 1, "nutrient_value": None},   # no value: the 21.5 stands
+                {"nutrient_name_id": 4, "nutrient_value": "n/a"},  # unreadable
+                {"nutrient_name_id": 5, "nutrient_value": 12},     # KCAL, after the bad ones
+            ],
+            "/nutrientname/": [
+                {"nutrient_name_id": 1, "nutrient_symbol": "PROT"},
+                {"nutrient_name_id": 2, "nutrient_symbol": "20:5n-3EPA"},
+                {"nutrient_name_id": 3, "nutrient_symbol": "ODDITY"},
+                {"nutrient_name_id": 4, "nutrient_symbol": "FAT"},
+                {"nutrient_name_id": 5, "nutrient_symbol": "KCAL"},
+                {"nutrient_symbol": "NO_ID"}, "junk",
+            ],
+        })
+        assert _cnf.get_food_detail({"description": "Salmon", "_cnf_code": 42}) == {
+            "fdcId": _cnf.cnf_id(42), "name": "Salmon", "dataType": "Canadian Nutrient File", "brand": None,
+            "servingSize": None, "servingUnit": None, "householdServing": None,
+            "nutrients": {"protein_g": 21.5, "omega3_epa_mg": 250.0, "calories": 12.0},
+            "portions": [], "_from_cnf": True, "_cnf_code": 42,
+        }
+        assert urls[0] == f"{_cnf._BASE_URL}/nutrientamount/?type=json&id=42"
+
+    def test_no_code_is_an_error(self):
+        with pytest.raises(_cnf.CNFError, match="^missing CNF food_code$"):
+            _cnf.get_food_detail({"description": "X"})
+
+    def test_by_id_finds_the_food_in_the_cached_list(self, monkeypatch):
+        _stub(monkeypatch, {"/food/?": [{"food_code": 42, "food_description": "Salmon"}],
+                            "/nutrientamount/": [], "/nutrientname/": []})
+        r = _cnf.get_food_detail_by_id(_cnf.cnf_id(42))
+        assert (r["name"], r["_cnf_code"]) == ("Salmon", 42)
+        assert _cnf.get_food_detail_by_id(_cnf.cnf_id(43)) is None
+
+    def test_by_id_gives_none_when_the_detail_fails(self, monkeypatch):
+        _stub(monkeypatch, {"/food/?": [{"food_code": 42, "food_description": "Salmon"}],
+                            "/nutrientamount/": _cnf.CNFError("HTTP 500")})
+        assert _cnf.get_food_detail_by_id(_cnf.cnf_id(42)) is None
+
+    def test_the_id_range_ends(self):
+        base = _cnf._CNF_ID_BASE
+        assert _cnf.is_cnf_id(base) and _cnf.is_cnf_id(base - 1_000_000_000)
+        assert not _cnf.is_cnf_id(base + 1) and not _cnf.is_cnf_id(base - 1_000_000_001)
+        assert _cnf.cnf_id(1_000_000_005) == base - 5

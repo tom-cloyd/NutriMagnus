@@ -2836,3 +2836,132 @@ class TestGet:
         behavior[0] = urllib.error.URLError("no route")
         with pytest.raises(_usda_api.USDAError, match="^Network error: no route$"):
             _usda_api._get("food/1", {})
+
+
+# ── search_foods() with only _get() stubbed (mutation round 2026-12-02:
+# 83 survivors; nothing ran its own logic). ─────────────────────────────
+
+class TestSearchFoods:
+    @pytest.fixture()
+    def usda(self, monkeypatch):
+        calls = []
+        reply = {"foods": []}
+
+        def fake_get(path, params, api_key=None):
+            calls.append((path, dict(params)))
+            return {"foods": [dict(f) for f in reply["foods"]]}
+        monkeypatch.setattr(_usda_api, "_get", fake_get)
+        return calls, reply
+
+    @staticmethod
+    def _foods(*names):
+        return [{"fdcId": i, "description": n} for i, n in enumerate(names, 1)]
+
+    def test_the_request(self, usda):
+        calls, _ = usda
+        _usda_api.search_foods("oats", page_size=10)
+        _usda_api.search_foods("oats", page_size=100)
+        _usda_api.search_foods("oats", page_size=0, data_types=["Branded"])
+        assert calls == [
+            ("foods/search", {"query": "oats", "dataType": "Foundation,SR Legacy,Branded",
+                              "pageSize": 30, "pageNumber": 1}),
+            ("foods/search", {"query": "oats", "dataType": "Foundation,SR Legacy,Branded",
+                              "pageSize": _usda_api._USDA_MAX_PAGE_SIZE, "pageNumber": 1}),
+            ("foods/search", {"query": "oats", "dataType": "Branded",
+                              "pageSize": _usda_api._USDA_MAX_PAGE_SIZE, "pageNumber": 1}),
+        ]
+
+    def test_only_foods_with_every_word_when_any_have_them(self, usda):
+        _, reply = usda
+        reply["foods"] = self._foods("Rice", "Beans, pinto", "Beans, black, cooked", "Black beans, canned")
+        names = [f["description"] for f in _usda_api.search_foods("Beans BLACK")]
+        assert names == ["Beans, black, cooked", "Black beans, canned"]
+
+    def test_otherwise_within_one_word_of_the_best_most_words_first(self, usda):
+        _, reply = usda
+        reply["foods"] = self._foods("Rice", "Beans, pinto", "Beans, black, cooked")
+        names = [f["description"] for f in _usda_api.search_foods("beans black salted")]
+        assert names == ["Beans, black, cooked", "Beans, pinto"]
+
+    def test_a_single_partial_match_is_still_shown(self, usda):
+        _, reply = usda
+        reply["foods"] = self._foods("Rice", "Beans, pinto")
+        assert [f["description"] for f in _usda_api.search_foods("beans red kidney")] == ["Beans, pinto"]
+
+    def test_results_are_cut_to_the_page_size_unless_uncapped(self, usda):
+        _, reply = usda
+        reply["foods"] = self._foods("Barley a", "Barley b", "Barley c")   # (oats has an alias)
+        assert len(_usda_api.search_foods("barley", page_size=2)) == 2
+        assert len(_usda_api.search_foods("barley", page_size=0)) == 3
+
+    def test_numbers_alone_filter_nothing(self, usda):
+        _, reply = usda
+        reply["foods"] = self._foods("Rice", "Beans")
+        assert [f["description"] for f in _usda_api.search_foods("123", page_size=1)] == ["Rice"]
+        assert len(_usda_api.search_foods("123", page_size=0)) == 2
+
+    def test_no_results(self, usda):
+        assert _usda_api.search_foods("zzz") == []
+
+    def test_a_missed_alias_food_is_added_first_and_a_found_one_relabeled(self, usda):
+        _, reply = usda
+        reply["foods"] = [{"fdcId": 1, "description": "Chia drink"}]
+        results = _usda_api.search_foods("chia")
+        assert [r["fdcId"] for r in results][:2] == [170554, 1]
+        reply["foods"] = [{"fdcId": 170554, "description": "CHIA SEEDS (USDA's own name)"}]
+        assert _usda_api.search_foods("chia")[0]["description"] == "Seeds, chia seeds, dried"
+
+    def test_alias_entries_are_complete(self):
+        assert _usda_api._alias_matches("Ground LINSEED") == [{
+            "fdcId": 169414, "description": "Seeds, flaxseed", "dataType": "SR Legacy",
+            "brandOwner": None, "brandName": None, "_alias_has_aa": True}]
+        assert _usda_api._alias_matches("rice") == []
+
+
+class TestGetFoodDetailRequests:
+    """Each path's exact requests and result (mutation round 2026-12-02:
+    the format=abridged parameter, its value and the nutrient merge all
+    survived, since the existing tests' stubs ignored what was asked for)."""
+
+    @pytest.fixture()
+    def usda(self, monkeypatch):
+        calls, replies = [], []
+
+        def fake_get(path, params, api_key=None):
+            calls.append((path, params))
+            r = replies.pop(0)
+            if isinstance(r, Exception):
+                raise r
+            return r
+        monkeypatch.setattr(_usda_api, "_get", fake_get)
+        return calls, replies
+
+    _FULL = {"fdcId": 7, "description": "Bread", "foodNutrients": [{"nutrient": {"id": 1003}, "amount": 9}]}
+    _ABRIDGED_ONLY_MINERALS = {"foodNutrients": [{"number": "303", "amount": 3.6}]}
+
+    def test_a_normal_food_is_one_request(self, usda):
+        calls, replies = usda
+        replies.append(self._FULL)
+        assert _usda_api.get_food_detail(7)["nutrients"] == {"protein_g": 9.0}
+        assert calls == [("food/7", {})]
+
+    def test_a_404_retries_abridged(self, usda):
+        calls, replies = usda
+        replies += [_usda_api.USDAError("USDA API 404"), {"foodNutrients": [{"number": "203", "amount": 5}]}]
+        assert _usda_api.get_food_detail(7)["nutrients"] == {"protein_g": 5.0}
+        assert calls == [("food/7", {}), ("food/7", {"format": "abridged"})]
+
+    def test_unreadable_nutrients_take_the_abridged_ones(self, usda):
+        calls, replies = usda
+        replies += [{"description": "Bar", "foodNutrients": [{"id": 1, "amount": 2}]},
+                    {"foodNutrients": [{"number": "203", "amount": 5}]}]
+        r = _usda_api.get_food_detail(7)
+        assert (r["name"], r["nutrients"]) == ("Bar", {"protein_g": 5.0})
+        assert calls[1] == ("food/7", {"format": "abridged"})
+
+    def test_missing_macros_are_merged_from_abridged(self, usda):
+        calls, replies = usda
+        full = {"description": "Bread", "foodNutrients": [{"nutrient": {"id": 1089}, "amount": 3.6}]}
+        replies += [full, {"foodNutrients": [{"number": "203", "amount": 8}, {"number": "303", "amount": 3.7}]}]
+        assert _usda_api.get_food_detail(7)["nutrients"] == {"iron_mg": 3.7, "protein_g": 8.0}
+        assert calls == [("food/7", {}), ("food/7", {"format": "abridged"})]
