@@ -14,7 +14,7 @@ Two tables can supply entries, and which one is in use depends on the install:
 * The **bundled** table (`gi_data.json`) is the 2008 edition, which is
   Creative Commons licensed and so may ship with NuMa. Every install has it.
 * An **optional local** table (`gi_data_local.json`) built by the user from the
-  2021 edition, which is published under a licence permitting text and data
+  2021 edition, which is published under a license permitting text and data
   mining but forbidding redistribution — so NuMa ships the parser for it
   (numa_app/services/gi_table_build.py, run from Settings) and never the
   result. When present it supersedes the bundled table, since the builder folds

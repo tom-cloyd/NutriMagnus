@@ -10,6 +10,43 @@ Newest first. Entries made after a release are at the top, above the first "Rele
 
 #### December 2 updates
 
+**PROGRAM: "DID YOU MEAN" KNOWS THE USDA FOODS THAT COME WITH NUMA**
+
+A misspelled search now gets a "Did you mean" suggestion from the USDA foods that come with NuMa too, such as **adzuki beans** for *adzukki beans*. Before, suggestions drew only on your own foods and the UK, Australian and French tables. [learn more...](#search-suggestions)
+
+<!--
+
+```
+Scope: numa_app/services/search_suggest.py (_usda_tokens(): words of the loaded usda_local table, cached by table identity so tests that swap the table don't leak words; added to the static corpus, same 0.72 cutoff; about 1,400 words the three tables lack; 0.14 s to build once); user-manual.md #search-suggestions; README; tests/test_search_suggest.py (2). Found in the monthly check.
+```
+
+-->
+
+**PROGRAM: A HEIGHT OF 5 FT 11.5 IN CAN BE ENTERED**
+
+Your Profile's inches box takes up to 11.9; it stopped at 11, so a height such as 5 ft 11.5 in was refused. [learn more...](#profile-setup)
+
+<!--
+
+```
+Scope: web/templates/settings.html (height_in max 11 -> 11.9, step 0.1 unchanged); tests/test_web.py (test_settings_height_takes_a_half_inch_at_eleven). Found while looking at profile.parse_height()'s mutation survivors: that function is used nowhere since the command line was removed (2026-08-04); the form has its own number boxes. Deleted then, with parse_weight() and their 22 tests (profile.py).
+```
+
+-->
+
+**MANUAL: MONTHLY CHECK**
+
+The manual now says correctly what your dietary preference hides: only what searches and suggestions offer, never a food you already have, and a search's own **show them for this search** button means there's no need to change the setting and back. The Recipes list's column guide describes its **Add to pantry** button (the Pantry column is gone), the what-if workflow mentions the calendar and the list of what you ate, and more sections are found by a manual search for everyday words. [learn more...](#diet)
+
+<!--
+
+```
+Scope: user-manual.md: #diet ("It hides nothing you already have"), #ts-search-empty troubleshooting, Settings menu overview and Step 1 list (food searches only; code/barcode always found); Recipes column guide (Pantry column -> row buttons, ⚠ weight); Workflow 8 (calendar, eaten list, "Apply these changes for real…"); Archiving -> Foods → 10; tips list -> Share foods & recipes; "Print / save recipe" label; search terms: 61 lines pruned of words their own section already has, new lines on #color-coding and Volumes, update words on #home-page-tour; Last full audit. README-numa-documentation.md: Project Structure (11 templates added, _excluded_note, claude_fetch, usda_api descriptions), Route reference (count 142 -> 255; What-if, Share, Foods rich in, review/fill-from, Problems by food, pantry recipes, meal break-up, updates, problem report), Template reference (10 page templates; manual_frame.html replaces a manual.html that no longer existed; usda_local and offline-banner sections moved to Searching for a food), usda_api/usda sections (branded only, demo limit, line counts), Setup (no API key needed), Menu Structure (Foods rich in…), Test infrastructure (6 autouse fixtures). tests/test_profile.py: TestEveryTargetAgainstTheDris (4) and TestBoundariesMutationRound20261202 (5), from the profile.py mutation round (249 -> 106 survivors; README mutation log).
+Method: the manual audit was change-driven (every behavior changed since the last audit, 2026-11-10, searched across the whole manual) plus mechanical checks of every menu path, bold interface label and shortcut; not a line-by-line read.
+```
+
+-->
+
 **PROGRAM: SHARED FILES CARRY "NOT NEEDED" MARKS, AND CAN LEAVE PAST MEALS AS EATEN**
 
 A shared file now carries each food's data check choices ("amino acids not needed", "these calories are right" and the like), and bringing it in offers each one on its own row beside the changed values, to take or leave. When you update a food you've already logged, you can keep its current values for meals before a date, as a USDA update of a food already lets you. And an older version of a food is never matched, by its number, to a different food of yours. [learn more...](#share-past-meals)
@@ -72,7 +109,7 @@ If you type in Your Profile (Settings → 1) and then click another Save button 
 ```
 Scope: web/templates/base.html (leave guard), settings.html (profile form now data-leave-guard, with the Data-entered safety note), _failsafe_note.html (note wording); tests/e2e/test_settings_profile_guard_e2e.py, tests/test_web.py.
 
-Reported from Windows as "saving a dietary preference wipes the profile". Reproduced in the Windows VM: the profile had been typed but never saved; section 3's form reloaded the page, which showed the saved (empty) profile. Not Windows-specific. The generic dirty tracker (numaDirtyGuard) clears every unsaved flag on any submit, so nothing warned. The leave guard now has a window-level bubble submit listener: when another form's submit (not already cancelled by a page handler) would reload the page while a guarded form is dirty, it asks; OK checks validity, fetch()-POSTs the guarded form and, if that succeeds, resubmits the original form with its submitter (marked _numaConfirmed so a data-confirm question isn't repeated); Cancel offers "Save without them" or going back (re-checking numaDirtyGuard's flags).
+Reported from Windows as "saving a dietary preference wipes the profile". Reproduced in the Windows VM: the profile had been typed but never saved; section 3's form reloaded the page, which showed the saved (empty) profile. Not Windows-specific. The generic dirty tracker (numaDirtyGuard) clears every unsaved flag on any submit, so nothing warned. The leave guard now has a window-level bubble submit listener: when another form's submit (not already canceled by a page handler) would reload the page while a guarded form is dirty, it asks; OK checks validity, fetch()-POSTs the guarded form and, if that succeeds, resubmits the original form with its submitter (marked _numaConfirmed so a data-confirm question isn't repeated); Cancel offers "Save without them" or going back (re-checking numaDirtyGuard's flags).
 ```
 -->
 
@@ -658,7 +695,7 @@ Scope: db.py (recipes.on_hand column; set_recipe_on_hand(), recipes_on_hand(); r
 
 **PROGRAM: "COMPARE CHECKED FOODS WITH THIS ONE" TURNS BLUE WHEN READY; COMPARE KEEPS YOUR TICKS**
 
-On **Fill in nutrients from another food** and a custom food's **Edit values** page, the **Compare checked foods with this one** button now starts grey and turns blue once one food is ticked (the page's own food is the other), like the Compare buttons on searches and lists, which turn blue at two. Before, it stayed a blue outline whatever was ticked. And every Compare button (these two, and Compare nutrition of selected on searches and lists) now keeps your ticks after comparing: coming back (its **← Back** button), the foods you ticked are still ticked, so you can untick or add one and compare again; before, comparing cleared them. **Clear all picks** unticks them all. [learn more...](#compare-picks)
+On **Fill in nutrients from another food** and a custom food's **Edit values** page, the **Compare checked foods with this one** button now starts gray and turns blue once one food is ticked (the page's own food is the other), like the Compare buttons on searches and lists, which turn blue at two. Before, it stayed a blue outline whatever was ticked. And every Compare button (these two, and Compare nutrition of selected on searches and lists) now keeps your ticks after comparing: coming back (its **← Back** button), the foods you ticked are still ticked, so you can untick or add one and compare again; before, comparing cleared them. **Clear all picks** unticks them all. [learn more...](#compare-picks)
 
 <!--
 ```

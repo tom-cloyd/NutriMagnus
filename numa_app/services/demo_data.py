@@ -73,9 +73,9 @@ _STAMP_RE = re.compile(r"^\d{4}-\d{2}-\d{2}:\d{4}$")
 # exported: ones picked from the 2008 international GI tables (Creative
 # Commons licensed, and bundled with NuMa anyway), and ones typed in by hand
 # with no source recorded. A value from the Atkinson 2021 tables never ships:
-# their licence permits mining them for your own use but forbids passing the
+# their license permits mining them for your own use but forbids passing the
 # data on (see gi_lookup.py). This is an allowlist, not a blocklist, so a
-# source label NuMa doesn't recognise is kept out too.
+# source label NuMa doesn't recognize is kept out too.
 #
 # Both 2008 labels are ones the Annotate page has saved: the first is what it
 # writes now, the second what it wrote before the 2021 upgrade. The last is

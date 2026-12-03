@@ -35,7 +35,7 @@ read from here, so they can't drift apart. The checks themselves:
 - missing_gi_in_use(): foods you use with carbohydrate (5 g/100 g or more)
   but no GI, most-used first — they leave glycemic load incomplete and can't
   be offered as lower-GL swaps. "Not needed" here is the GI "don't prompt me"
-  flag (food_annotations.gi_no_prompt), the one glycemic load already honours.
+  flag (food_annotations.gi_no_prompt), the one glycemic load already honors.
 - gi_not_needed(): every cached food with that flag set, used or not, any
   carbohydrate, GI recorded or not — the full list behind Foods → 9's "Also
   list foods for which the GI is marked 'not needed'" button, so a choice
@@ -195,7 +195,7 @@ def food_issues(nutrients: dict, *, estimated: set[str] = frozenset(),
     "fixes": the one-click corrections Foods → 9 offers for the problem (see
     _fix(); applied by apply_fix()), most likely first; [] when NuMa can't
     tell which value is wrong. `serving_g`, the food's serving in grams,
-    lets a per-serving calorie figure be recognised."""
+    lets a per-serving calorie figure be recognized."""
     out = [{"kind": "impossible", "severity": "problem", "text": t, "fixes": fixes}
            for t, fixes in _impossible_items(nutrients)]
     if "macros" not in ignored:

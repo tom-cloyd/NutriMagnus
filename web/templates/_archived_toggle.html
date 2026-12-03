@@ -8,7 +8,7 @@
 <a href="{{ url }}?{% for k, v in params | dictsort %}{% if v %}{{ k }}={{ v | urlencode }}&amp;{% endif %}{% endfor %}show_archived={{ 0 if show_archived else 1 }}"
    class="btn btn-sm {{ 'btn-secondary' if show_archived else 'btn-outline-secondary' }}"
    aria-pressed="{{ 'true' if show_archived else 'false' }}"
-   title="{% if show_archived %}Archived {{ noun }} are showing (greyed, with an Archived badge) — click to hide them{% else %}Archived {{ noun }} are hidden — click to show them too{% endif %}">
+   title="{% if show_archived %}Archived {{ noun }} are showing (grayed, with an Archived badge) — click to hide them{% else %}Archived {{ noun }} are hidden — click to show them too{% endif %}">
   {%- if show_archived %}Hide archived {{ noun }}{% else %}Show archived {{ noun }}{% endif -%}
 </a>
 {%- endmacro %}

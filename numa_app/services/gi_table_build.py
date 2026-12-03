@@ -30,8 +30,8 @@ publisher's site refuses automated requests (HTTP 403), so the user downloads
 them by hand and hands them over. Which file is which is read from each PDF's
 own "Supplemental Table N." heading, so the order they arrive in doesn't matter.
 
-Licence, and why this is a script rather than shipped data: the 2021 article is
-published under the Elsevier user licence, which expressly permits "access,
+License, and why this is a script rather than shipped data: the 2021 article is
+published under the Elsevier user license, which expressly permits "access,
 download, copy, translate, text and data mine" for non-commercial purposes but
 forbids redistribution. So each user mines their own copy under their own access
 rights, and NuMa ships this parser plus the Creative Commons 2008 table as its
@@ -60,7 +60,7 @@ Extraction approach: word coordinates, read with pdfminer.six (pure Python, so
 it works in the packaged Windows/Linux builds, which have no poppler
 `pdftotext` binary). Fixed-width text cannot be parsed reliably here because
 a food's name wraps onto lines BOTH ABOVE AND BELOW the line carrying its food
-number (the number is vertically centred in its row), so no line-ordering rule recovers the name. Word
+number (the number is vertically centered in its row), so no line-ordering rule recovers the name. Word
 coordinates make row extent exact instead:
 
   * The food-number column is a narrow left column of its own, so every row
@@ -72,7 +72,7 @@ coordinates make row extent exact instead:
     nearest the number. Category headers ("BAKERY PRODUCTS", "Cakes") and the
     standardized-portion notes beneath them share the name column's exact left
     margin, so indentation cannot separate them — but they sit ~14pt from
-    their neighbours where wrapped name lines sit ~5-11pt apart, and no food
+    their neighbors where wrapped name lines sit ~5-11pt apart, and no food
     number falls inside their run.
 
 That removes the 2008 parser's "short, no digits or commas => header"
@@ -98,7 +98,7 @@ from pathlib import Path
 
 import gi_lookup as _gi_lookup
 
-# Never written over the bundled table. The 2021 edition's licence permits text
+# Never written over the bundled table. The 2021 edition's license permits text
 # and data mining but forbids redistribution, so the result must stay local to
 # whoever built it: gi_data_local.json is gitignored and is not in
 # nutrimagnus.spec's datas. gi_lookup.py prefers it when present.
@@ -183,7 +183,7 @@ def _pdf_pages(path: Path) -> list[list[tuple[float, float, str]]]:
     y is taken from each character's BASELINE plus 0.9 x font size, not from
     pdfminer's own bounding-box top. That top is derived from each font's
     descender, so a word set in a different font of the same size sat ~2pt
-    higher than its neighbours, which was enough to push a wrapped name line
+    higher than its neighbors, which was enough to push a wrapped name line
     past _INTRA_ROW_GAP and drop it from its row. Checked against a pdftotext
     build of both tables: every row's name, GI, SEM, year, country, subjects
     and ref come out identical.
@@ -297,7 +297,7 @@ def _page_geometry(lines: list[_Line]) -> dict[str, float] | None:
 
     geom = {"header_bottom": header_bottom, "name_end": cols["country"] - 4.0}
     # Each window runs from its own header anchor to the next column's, with a
-    # small left margin because a cell is centred under its heading.
+    # small left margin because a cell is centered under its heading.
     order = ["country", "year", "gi", "gl", "subjects", "avail"]
     for i, key in enumerate(order):
         if key not in cols:

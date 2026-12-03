@@ -1412,7 +1412,7 @@
   // return. Closing one discards what was typed, so resurrecting it would
   // look like an edit is still pending when it isn't. A panel rendered
   // inside a {% raw %}{% for %}{% endraw %} loop needs the row's own id in its key rather than
-  // its position, or deleting a row hands its state to its neighbour.
+  // its position, or deleting a row hands its state to its neighbor.
   (function () {
     var OPEN_KEY   = 'numa_ui_open:' + window.location.pathname;
     var SCROLL_KEY = 'numa_ui_scroll:' + window.location.pathname + window.location.search;
@@ -1952,7 +1952,7 @@
 
     function shortcutsOn() { return document.documentElement.classList.contains('shortcuts-on'); }
     function clean(t) { return (t || '').replace(/\s+/g, ' ').trim(); }
-    // An element's own words, without its "Learn more →" link or grey hints.
+    // An element's own words, without its "Learn more →" link or gray hints.
     function textOf(el) {
       var c = el.cloneNode(true);
       c.querySelectorAll('.manual-link, .dd-hint, .muted').forEach(function (x) { x.remove(); });
@@ -2316,7 +2316,7 @@
     // form with no editable fields): stray text left in some other small form
     // — e.g. Custom Profiles' "Create a new profile" name box — shouldn't turn
     // that deliberate click into "Leave site?". Window-level bubble listener so
-    // it runs after page handlers and can skip a submit they cancelled (AJAX
+    // it runs after page handlers and can skip a submit they canceled (AJAX
     // row actions, the leave guard's autosave). data-leave-guard forms are
     // substantial edits and keep their warning.
     window.addEventListener('submit', function (e) {
@@ -2600,7 +2600,7 @@
       form.addEventListener('submit', function (e) {
         // A data-confirm question (delete buttons) is asked before this
         // listener runs, which only sees the confirmed second submit; any
-        // other listener that cancelled the submit is respected here
+        // other listener that canceled the submit is respected here
         // instead of firing the request anyway.
         if (e.defaultPrevented) return;
         e.preventDefault();
@@ -2827,7 +2827,7 @@
   // handy for two views at once, puzzling the first time. Until switched
   // off ("Don't show this again", or Settings -> 13), NuMa's window says
   // what is about to happen and how to get back, then opens the tab.
-  // The window is recognised by window.name, set when it arrives from its
+  // The window is recognized by window.name, set when it arrives from its
   // start address (/nutrimagnus?... -> /?numa_window=1, backend.py): the
   // name lasts across this window's navigations and isn't copied to tabs
   // opened from it, so an ordinary tab never shows the notice.

@@ -1566,6 +1566,16 @@ def test_settings_profile_update(client: TestClient) -> None:
     assert profile.sex == "female"
 
 
+def test_settings_height_takes_a_half_inch_at_eleven(client: TestClient) -> None:
+    """The inches box allowed 0-11, so the browser refused 5 ft 11.5 in."""
+    page = client.get("/settings").text
+    box = re.search(r'<input[^>]*name="height_in"[^>]*>', page).group(0)
+    assert 'max="11.9"' in box and 'step="0.1"' in box
+    client.post("/settings", data={"age": 40, "sex": "male", "weight": 80, "activity_level": "moderate",
+                                   "height_unit": "imperial", "height_ft": 5, "height_in": 11.5})
+    assert _profile.load_profile().height_cm == round(_profile.ftin_to_cm(5, 11.5), 1)
+
+
 def test_summary_shows_diet_aware_notes_for_plant_only(client: TestClient, cached_food) -> None:
     client.post("/settings/diet", data={"diet_pref": "plant_only"}, follow_redirects=False)
 

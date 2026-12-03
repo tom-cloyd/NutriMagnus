@@ -12,7 +12,7 @@ NutriMagnus should track **total water** (beverages plus food moisture), show be
 
 ## How evidence strength is rated
 
-This report uses a custom **Evidence Grade** (A–D) that I assigned from the study designs found during research. It rates how well the evidence supports *monitoring or changing fluid intake* for a group, not how important hydration is in general. It is a qualitative judgement, not a formal GRADE (Grading of Recommendations, Assessment, Development and Evaluations) assessment; where a source gives its own formal grade, that is reported alongside.
+This report uses a custom **Evidence Grade** (A–D) that I assigned from the study designs found during research. It rates how well the evidence supports *monitoring or changing fluid intake* for a group, not how important hydration is in general. It is a qualitative judgment, not a formal GRADE (Grading of Recommendations, Assessment, Development and Evaluations) assessment; where a source gives its own formal grade, that is reported alongside.
 
 | Grade | Meaning | Typical basis |
 | --- | --- | --- |
@@ -109,7 +109,7 @@ EFSA beverage figures are calculated as 80% of total water, using EFSA’s own a
 
 ## Recommendations for NutriMagnus
 
-These are design suggestions built on the evidence above; the safety rails and profile choices are my judgement, not research findings.
+These are design suggestions built on the evidence above; the safety rails and profile choices are my judgment, not research findings.
 
 1. **Data model.** For each logged food and beverage, compute water in grams from nutrient #255 times grams consumed,²⁷,²⁸ tagged as beverage or food. Keep metabolic water as an optional derived field, excluded from target comparisons.¹
 2. **Outputs.** Show daily totals and 7-day averages of total, beverage, and food water, plus the food share (%). Compare total water with both the IOM and EFSA values for the user’s age, sex, and life stage, and let the user choose which one sets their target. Offer a third, weight-based option of 25–30 mL/kg/day of total water, scored against water\_g like the IOM and EFSA figures. It comes from guidance for routine intravenous maintenance in hospitalised adults, so label it as a resting-patient minimum, not a target for healthy people.³⁸ Per-kilogram scaling misleads at both ends: water turnover rises only about 0.7 L/day per extra 50 kg of body weight,³ so a linear rule overstates needs for heavy users and understates them for light ones. NICE itself caps the figure at about 3 L/day and uses ideal body weight in obesity.³⁸ At 50 kg it gives only 1.25–1.5 L/day, below both the IOM and EFSA values. Show a warning whenever the weight-based figure falls below the user’s selected reference, and for users aged 65 and over also check drinks against the ESPEN minimum.⁹ Compare beverages with the matching beverage figure (IOM published, or EFSA derived at 80% of total) or the ESPEN drinks target for older adults.¹,²,⁹

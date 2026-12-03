@@ -226,7 +226,7 @@ def _parse_portion_str_raw(
         if w_grams is not None and w and w.group(1).lower() in _PORTION_UNIT_TO_G:
             return w_grams, f"{w_label} ({' '.join(m.group(2).split())})"
 
-    # Normalise "6p1" → "6 p1" so number and portion code can be parsed separately
+    # Normalize "6p1" → "6 p1" so number and portion code can be parsed separately
     raw = re.sub(r'(?i)(\d+)(p\d+)', r'\1 \2', raw)
 
     # pN shortcut — USDA named portion (bare: "p1")
@@ -2020,7 +2020,7 @@ def _rda_css(pct: float, rda_type: str) -> str:
 def _water_capped(max_limits: dict | None) -> bool:
     """True when a fluid limit is set on total water or on drinks — a
     clinician's cap (heart failure, kidney disease). Water's goals then stop
-    nudging for more: no colour on its goal percentages, no 65+ drinks warning."""
+    nudging for more: no color on its goal percentages, no 65+ drinks warning."""
     return bool(max_limits) and bool(max_limits.get(_water.WATER_KEY) or max_limits.get(_water.DRINKS_KEY))
 
 
@@ -2447,7 +2447,7 @@ def _diet_aware_daily_notes(nutrients: dict, rda: dict | None) -> dict:
 
 
 # A day's protein at or above this multiple of its protein goal gets the
-# "protein and water" note (manual #water). A judgement call, not a cited cutoff.
+# "protein and water" note (manual #water). A judgment call, not a cited cutoff.
 _HIGH_PROTEIN_FACTOR = 1.5
 
 
@@ -2800,7 +2800,7 @@ def _protein_section(food_name: str, nutrients: dict) -> dict | None:
     if limiting_score is not None:
         dcp_g = round(protein_digestible * min(1.0, limiting_score), 1)
     # True DIAAS: the lowest after-digestion score. (This dict's "diaas" used
-    # to hold the digestibility itself, labelled DIAAS on the page.)
+    # to hold the digestibility itself, labeled DIAAS on the page.)
     diaas = limiting_score * digestibility if limiting_score is not None else None
     # Incomplete only because of digestion: every amino acid meets the
     # reference in the food, so the absorbed protein is fully in proportion
@@ -6692,7 +6692,7 @@ def food_annotate_gi_lookup(fdc_id: int, q: str = "", population: str = "both"):
         population = "both"
     results = _gi_lookup.search(q, population=population, limit=8)
     # When no row is the food itself (only foods containing it), say so and
-    # offer plain rows for its separate words as clearly-labelled stand-ins.
+    # offer plain rows for its separate words as clearly-labeled stand-ins.
     direct = _gi_lookup.has_direct_match(q, results) if results else False
     stand_ins = [] if direct else _gi_lookup.stand_ins(
         q, population=population, exclude=tuple(r["name"] for r in results))

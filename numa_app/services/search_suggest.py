@@ -4,14 +4,14 @@ returned no results.
 
 A lightweight, dependency-free fuzzy match (stdlib difflib) against every
 food/recipe name this install already knows — cached foods, pantry, recipes
-— plus the food names bundled with the CoFID/AFCD/CIQUAL static datasets
-(numa_app.services.static_source_lookup). No network call, so it works
-offline and costs nothing to try on every empty search.
+— plus the food names bundled with NuMa: USDA's SR Legacy and Foundation
+Foods (usda_local.py, since 2026-12-02) and the CoFID/AFCD/CIQUAL static
+datasets (numa_app.services.static_source_lookup). No network call, so it
+works offline and costs nothing to try on every empty search.
 
 This can't suggest a branded product (e.g. a cracker brand) that's never
-been searched/cached on this install and isn't in the three bundled
-national food-composition tables (which list generic ingredients, not
-brands) — there's no bundled catalog of every branded product name to check
+been searched/cached on this install and isn't in the bundled tables
+(which list generic ingredients, not brands) — there's no bundled catalog of every branded product name to check
 against. In that case suggest() just returns [], same as "nothing close
 enough found".
 
@@ -28,6 +28,7 @@ import afcd_lookup as _afcd
 import ciqual_lookup as _ciqual
 import cofid_lookup as _cofid
 import db as _db
+import usda_local as _usda_local
 
 _TOKEN_RE = re.compile(r"[a-z']+")
 _MIN_TOKEN_LEN = 4
@@ -61,6 +62,20 @@ def _static_tokens() -> frozenset[str]:
     return frozenset(_tokenize_names(names))
 
 
+# The bundled USDA table's words, built once for the table in use (keyed by
+# the loaded table itself, so a test that swaps the table in or out never
+# sees another table's words).
+_usda_cache: tuple[int, frozenset[str]] | None = None
+
+
+def _usda_tokens() -> frozenset[str]:
+    global _usda_cache
+    data = _usda_local._data()
+    if _usda_cache is None or _usda_cache[0] != id(data):
+        _usda_cache = (id(data), frozenset(_tokenize_names(f.get("name") for f in data.get("foods", []))))
+    return _usda_cache[1]
+
+
 def _local_tokens(conn: sqlite3.Connection) -> set[str]:
     names: list[str] = []
     names.extend(r["name"] for r in _db.list_cached_foods(conn))
@@ -90,7 +105,7 @@ def suggest(conn: sqlite3.Connection, query: str, limit: int = 3) -> list[str]:
     if not query:
         return []
     local_corpus = _local_tokens(conn)
-    static_corpus = _static_tokens()
+    static_corpus = _static_tokens() | _usda_tokens()
     words = query.split()
     variants: list[str] = []
     seen: set[str] = {query.lower()}

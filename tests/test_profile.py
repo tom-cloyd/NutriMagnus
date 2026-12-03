@@ -12,7 +12,7 @@ from profile import (
     UserProfile, compute_rda, compute_optimal, compute_optimal_defaults,
     compute_upper_limits, get_max_limits,
     load_profile, save_profile, bmr,
-    parse_weight, parse_height, format_weight, format_height,
+    format_weight, format_height,
     lb_to_kg, kg_to_lb, ftin_to_cm, cm_to_ftin,
 )
 
@@ -595,124 +595,6 @@ class TestUnitConversions:
 
 
 # ---------------------------------------------------------------------------
-# parse_weight
-# ---------------------------------------------------------------------------
-
-class TestParseWeight:
-    def test_plain_number_is_kg(self):
-        kg, unit = parse_weight("80")
-        assert kg == pytest.approx(80.0)
-        assert unit == "kg"
-
-    def test_explicit_kg(self):
-        kg, unit = parse_weight("72.5 kg")
-        assert kg == pytest.approx(72.5)
-        assert unit == "kg"
-
-    def test_lbs_converts_to_kg(self):
-        kg, unit = parse_weight("176 lbs")
-        assert kg == pytest.approx(lb_to_kg(176), rel=1e-4)
-        assert unit == "lb"
-
-    def test_lb_singular(self):
-        kg, unit = parse_weight("155 lb")
-        assert unit == "lb"
-        assert kg == pytest.approx(lb_to_kg(155), rel=1e-4)
-
-    def test_pounds_word(self):
-        kg, unit = parse_weight("140 pounds")
-        assert unit == "lb"
-
-    def test_decimal_lbs(self):
-        kg, unit = parse_weight("165.5 lbs")
-        assert unit == "lb"
-        assert kg == pytest.approx(lb_to_kg(165.5), rel=1e-4)
-
-    def test_empty_returns_none(self):
-        kg, unit = parse_weight("")
-        assert kg is None
-
-    def test_garbage_returns_none(self):
-        kg, unit = parse_weight("heavy")
-        assert kg is None
-
-    def test_case_insensitive(self):
-        kg, unit = parse_weight("150 LBS")
-        assert unit == "lb"
-
-
-# ---------------------------------------------------------------------------
-# parse_height
-# ---------------------------------------------------------------------------
-
-class TestParseHeight:
-    def test_plain_cm(self):
-        cm, unit = parse_height("178")
-        assert cm == pytest.approx(178.0)
-        assert unit == "cm"
-
-    def test_explicit_cm_label(self):
-        cm, unit = parse_height("178 cm")
-        assert cm == pytest.approx(178.0)
-        assert unit == "cm"
-
-    def test_decimal_cm(self):
-        cm, unit = parse_height("172.5")
-        assert cm == pytest.approx(172.5)
-        assert unit == "cm"
-
-    def test_feet_inches_quote_format(self):
-        cm, unit = parse_height("5'10\"")
-        assert cm == pytest.approx(ftin_to_cm(5, 10), rel=1e-3)
-        assert unit == "imperial"
-
-    def test_feet_inches_no_closing_quote(self):
-        cm, unit = parse_height("5'10")
-        assert unit == "imperial"
-        assert cm == pytest.approx(ftin_to_cm(5, 10), rel=1e-3)
-
-    def test_feet_inches_word_units(self):
-        cm, unit = parse_height("5ft 10in")
-        assert unit == "imperial"
-        assert cm == pytest.approx(ftin_to_cm(5, 10), rel=1e-3)
-
-    def test_feet_inches_compact_word(self):
-        cm, unit = parse_height("5ft10in")
-        assert unit == "imperial"
-        assert cm == pytest.approx(ftin_to_cm(5, 10), rel=1e-3)
-
-    def test_six_feet_exactly(self):
-        cm, unit = parse_height("6'0\"")
-        assert unit == "imperial"
-        assert cm == pytest.approx(ftin_to_cm(6, 0), rel=1e-3)
-
-    def test_feet_only_with_quote(self):
-        cm, unit = parse_height("6'")
-        assert unit == "imperial"
-        assert cm == pytest.approx(ftin_to_cm(6, 0), rel=1e-3)
-
-    def test_feet_only_ft_word(self):
-        cm, unit = parse_height("6ft")
-        assert unit == "imperial"
-        assert cm == pytest.approx(ftin_to_cm(6, 0), rel=1e-3)
-
-    def test_empty_returns_none(self):
-        cm, unit = parse_height("")
-        assert cm is None
-
-    def test_garbage_returns_none(self):
-        cm, unit = parse_height("tall")
-        assert cm is None
-
-    def test_out_of_range_cm_returns_valid_value(self):
-        # 2103 cm is out of the accepted range, but parse_height itself just
-        # parses the number; range validation is done in the caller.
-        cm, unit = parse_height("2103")
-        assert cm == pytest.approx(2103.0)
-        assert unit == "cm"
-
-
-# ---------------------------------------------------------------------------
 # format_weight / format_height
 # ---------------------------------------------------------------------------
 
@@ -886,3 +768,97 @@ class TestWaterBandMutationGaps20261014:
         q = _profile.load_profile("old")
         assert (q.name, q.use_oxalate_data, q.glucose_tolerance, q.optimal_targets, q.max_limits) == (
             "old", False, "", {}, {})
+
+
+# ---------------------------------------------------------------------------
+# Every target at once, against the published reference values
+# (mutation round 2026-12-02: single targets such as male thiamin 1.2 -> 2.2,
+# female zinc 8 -> 9, a renamed "folate_mcg" key, or any unit, could change
+# with no test failing; these pin the whole table).
+# ---------------------------------------------------------------------------
+
+# National Academies DRIs for ages 31-50 (RDA or AI), sodium's CDRR limit,
+# IOM water. "other": the midpoint, except thiamin, riboflavin and niacin,
+# which take the female value (manual, Recommended Dietary Allowances, *).
+_MIN = "minimum"
+_DRI_31_50 = {
+    "male": {
+        "carbs_g": (130.0, "g", _MIN), "fiber_g": (38.0, "g", _MIN),
+        "sodium_mg": (2300.0, "mg", "limit"), "water_g": (3700.0, "g", "goal"),
+        "water_drinks_g": (3000.0, "g", "goal"),
+        "omega3_ala_mg": (1600.0, "mg", _MIN), "omega6_la_mg": (17000.0, "mg", _MIN),
+        "calcium_mg": (1000.0, "mg", _MIN), "iron_mg": (8.0, "mg", _MIN),
+        "magnesium_mg": (420.0, "mg", _MIN), "phosphorus_mg": (700.0, "mg", _MIN),
+        "potassium_mg": (3400.0, "mg", _MIN), "zinc_mg": (11.0, "mg", _MIN),
+        "iodine_mcg": (150.0, "mcg", _MIN), "selenium_mcg": (55.0, "mcg", _MIN),
+        "vitamin_a_mcg": (900.0, "mcg", _MIN), "vitamin_c_mg": (90.0, "mg", _MIN),
+        "vitamin_d_mcg": (15.0, "mcg", _MIN), "vitamin_e_mg": (15.0, "mg", _MIN),
+        "vitamin_k_mcg": (120.0, "mcg", _MIN), "thiamin_mg": (1.2, "mg", _MIN),
+        "riboflavin_mg": (1.3, "mg", _MIN), "niacin_mg": (16.0, "mg", _MIN),
+        "b6_mg": (1.3, "mg", _MIN), "folate_mcg": (400.0, "mcg", _MIN),
+        "b12_mcg": (2.4, "mcg", _MIN), "choline_mg": (550.0, "mg", _MIN),
+    },
+    "female": {
+        "carbs_g": (130.0, "g", _MIN), "fiber_g": (25.0, "g", _MIN),
+        "sodium_mg": (2300.0, "mg", "limit"), "water_g": (2700.0, "g", "goal"),
+        "water_drinks_g": (2200.0, "g", "goal"),
+        "omega3_ala_mg": (1100.0, "mg", _MIN), "omega6_la_mg": (12000.0, "mg", _MIN),
+        "calcium_mg": (1000.0, "mg", _MIN), "iron_mg": (18.0, "mg", _MIN),
+        "magnesium_mg": (320.0, "mg", _MIN), "phosphorus_mg": (700.0, "mg", _MIN),
+        "potassium_mg": (2600.0, "mg", _MIN), "zinc_mg": (8.0, "mg", _MIN),
+        "iodine_mcg": (150.0, "mcg", _MIN), "selenium_mcg": (55.0, "mcg", _MIN),
+        "vitamin_a_mcg": (700.0, "mcg", _MIN), "vitamin_c_mg": (75.0, "mg", _MIN),
+        "vitamin_d_mcg": (15.0, "mcg", _MIN), "vitamin_e_mg": (15.0, "mg", _MIN),
+        "vitamin_k_mcg": (90.0, "mcg", _MIN), "thiamin_mg": (1.1, "mg", _MIN),
+        "riboflavin_mg": (1.1, "mg", _MIN), "niacin_mg": (14.0, "mg", _MIN),
+        "b6_mg": (1.3, "mg", _MIN), "folate_mcg": (400.0, "mcg", _MIN),
+        "b12_mcg": (2.4, "mcg", _MIN), "choline_mg": (425.0, "mg", _MIN),
+    },
+}
+_FEMALE_VALUE_FOR_OTHER = {"thiamin_mg", "riboflavin_mg", "niacin_mg"}
+
+
+def _dri_other() -> dict:
+    out = {}
+    for key, (m, unit, kind) in _DRI_31_50["male"].items():
+        f = _DRI_31_50["female"][key][0]
+        out[key] = (f if key in _FEMALE_VALUE_FOR_OTHER else (m + f) / 2, unit, kind)
+    return out
+
+
+class TestEveryTargetAgainstTheDris:
+    @pytest.mark.parametrize("sex", ["male", "female", "other"])
+    def test_every_target_value_unit_and_kind(self, sex):
+        p = UserProfile(age=40, sex=sex, weight_kg=70.0, height_cm=170.0, activity_level="sedentary")
+        rda = compute_rda(p)
+        expected = _dri_other() if sex == "other" else _DRI_31_50[sex]
+        # Protein 0.8 g/kg x 70 kg; calories from BMR x 1.2 (sedentary).
+        expected = {**expected, "protein_g": (56.0, "g", _MIN),
+                    "calories": (float(round(bmr(p) * 1.2)), "kcal", "target")}
+        assert rda == expected
+
+    def test_protein_target_is_rounded_to_one_decimal(self):
+        p = UserProfile(age=40, sex="male", weight_kg=70.33, height_cm=170.0, activity_level="sedentary")
+        assert compute_rda(p)["protein_g"][0] == 56.3  # 0.8 x 70.33 = 56.264
+
+
+class TestBoundariesMutationRound20261202:
+    """Survivors of the 2026-12-02 mutation round once the whole table was
+    pinned: vitamin D's step at exactly 70, B6's at exactly 51 (and its 51+
+    values), and zinc's rounding on a plant-based diet."""
+
+    @staticmethod
+    def _rda(age: int, sex: str, diet: str = "all") -> dict:
+        p = UserProfile(age=age, sex=sex, weight_kg=70, height_cm=170, activity_level="sedentary")
+        return compute_rda(p, diet_pref=diet)
+
+    @pytest.mark.parametrize("sex", ["male", "female"])
+    def test_vitamin_d_rises_to_20_at_exactly_70(self, sex):
+        assert (self._rda(69, sex)["vitamin_d_mcg"][0], self._rda(70, sex)["vitamin_d_mcg"][0]) == (15.0, 20.0)
+
+    @pytest.mark.parametrize("sex, at_51", [("male", 1.7), ("female", 1.5)])
+    def test_b6_rises_at_exactly_51(self, sex, at_51):
+        assert (self._rda(50, sex)["b6_mg"][0], self._rda(51, sex)["b6_mg"][0]) == (1.3, at_51)
+
+    def test_plant_based_zinc_is_rounded_to_one_decimal(self):
+        assert self._rda(40, "other", "plant_only")["zinc_mg"][0] == 14.2  # 9.5 x 1.5 = 14.25

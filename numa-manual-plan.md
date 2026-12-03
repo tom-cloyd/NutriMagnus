@@ -97,7 +97,7 @@ Feature descriptions now in Part 4 (Nutrient Plot, Nutrient Averages, Per-day Pr
 | Change | Words saved (approx.) |
 |---|---:|
 | Part 11 moves out of the manual. The user manual keeps a short "What's new" appendix of release summaries; the dated code-level entries go to `docs/` or the README. *(decision 1)* | 10,000–12,000 |
-| Footnotes: technical asides (script names, JSON files, licence mechanics) move to the README; citations stay. | 1,500 |
+| Footnotes: technical asides (script names, JSON files, license mechanics) move to the README; citations stay. | 1,500 |
 | Part 9's "already implemented" list is deleted; "Editing the manual's source file" (6D) moves to the README. | 1,000 |
 | Duplicates merged: custom foods/supplements (3J and 6E), settings (3I and 6A–B), help (5A and Part 8). | 1,500–2,500 |
 | Part 3D–H's brief menu summaries are replaced by the full Part 4 chapters, not added on top of them. | 3,000–5,000 |

@@ -41,7 +41,7 @@ GI_MIN_CARBS_G = 10.0
 
 # GI bands (Atkinson et al. 2021): Low 55 or under, Medium 56-69, High 70 or
 # over. A figure within GI_NEAR_BAND of a boundary is reported as close to
-# the neighbouring band: a calculated meal GI isn't precise enough for 54 and
+# the neighboring band: a calculated meal GI isn't precise enough for 54 and
 # 57 to be told apart (Dodd et al. 2011 found it 22-50% above measured).
 GI_LOW_MAX = 55
 GI_MEDIUM_MAX = 69
@@ -95,7 +95,7 @@ def gi_band(gi: float | None) -> str | None:
 
 
 def gi_near_band(gi: float | None) -> str | None:
-    """The neighbouring band a GI figure is within GI_NEAR_BAND of, or None."""
+    """The neighboring band a GI figure is within GI_NEAR_BAND of, or None."""
     if gi is None:
         return None
     for boundary, below, above in ((GI_LOW_MAX + 0.5, "Low", "Medium"),

@@ -15,7 +15,7 @@ Sources (user-manual.md #protein-per-meal, footnotes there):
 
 The meal's protein is compared as digestible complete protein (DCP) when
 NuMa can work it out — the studies used high-quality protein, which is what
-DCP measures — and as raw protein otherwise, labelled so. Reads only.
+DCP measures — and as raw protein otherwise, labeled so. Reads only.
 Docs: README-numa-documentation.md, Architecture: "numa_app/services/protein_per_meal.py"; user-manual.md #protein-per-meal
 """
 

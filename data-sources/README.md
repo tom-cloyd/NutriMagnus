@@ -61,12 +61,12 @@ around, and the "GI reference table lookup" passage in
 
 ### Licensing — UNRESOLVED
 
-The PDFs themselves contain **no copyright or licence text**. The 2008 edition
+The PDFs themselves contain **no copyright or license text**. The 2008 edition
 (below) was explicitly Creative Commons licensed, and that was the stated basis
 for embedding it in NuMa; **that basis does not automatically extend to the 2021
 edition.** PubMed marks the article "Free article", which means free to read at
 the publisher — not a grant of redistribution rights. Confirm the 2021 article's
-actual licence terms on the publisher's page before any public release that
+actual license terms on the publisher's page before any public release that
 ships `gi_data.json` built from it.
 
 ---

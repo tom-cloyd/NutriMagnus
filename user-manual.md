@@ -1,8 +1,8 @@
 # NutriMagnus User Manual
 
-*Updated 2026-12-02:1911* / Reading time: 8 hours, 53 minutes
+*Updated 2026-12-02:1945* / Reading time: 8 hours, 54 minutes
 
-*Last full audit: 2026-11-10* / [Disclaimer](/disclaimer)
+*Last full audit: 2026-12-02* / [Disclaimer](/disclaimer)
 
 <!-- WORK TO BE DONE: Denoted by `[//]: #...` at the beginning of a line -->
 
@@ -36,7 +36,7 @@ People in these groups rarely have an accurate sense of the nutritional adequacy
 
 <!-- t:26-11-15 -->
 
-*Search terms: where to start, reading order, which part, overview of the manual, footnote, footnotes, notes, sources, references, go back, get back, back button.*
+*Search terms: where to start, reading order, which part, overview of the manual, sources, references, go back, back button.*
 
 NuMa is a desktop program that runs on your own computer, normally in a window of its own. Once it's installed (see [Quick start](#quick-start)), there's no command line involved.
 
@@ -131,7 +131,7 @@ Your data lives in `~/.local/share/numa` and `~/.config/numa`, not in the progra
 
 #### What kind of program this is {: #install-webapp-note}
 
-*Search terms: offline, no internet, privacy, private, localhost, server, page won't load, site can't be reached, connection refused, hibernate.*
+*Search terms: offline, no internet, privacy, private, localhost, server, site can't be reached, connection refused, hibernate.*
 
 NuMa is a desktop program that runs quietly in the background and shows its screens through a web browser, in a window of its own or a tab. It looks like a website, but it's talking only to itself on your computer. It doesn't need the internet to run, and nothing you enter leaves your computer: it goes online only to look up a food in an online [database](#gloss-database), or to check for a new version. Two things follow:
 
@@ -158,7 +158,7 @@ Go to **Settings**. Until these three are done, NuMa's results are blank or quie
     - **your glucose tolerance**: impaired if you have diabetes, prediabetes or insulin resistance, otherwise normal. It decides which [GI](#gloss-gi) values the lookup shows first, and the note shown beside a GI [measured in people with diabetes](#gi-impaired);
     - the **oxalate lookup** box, if oxalate matters to you (for kidney stones, say);
     - if you like, a **daily glycemic load target**, a ceiling for each day's [GL](#gloss-gl) ([more](#gl-target)).
-2. **Dietary Preferences (section 3):** all foods, vegetarian, or plant-based only. This filters *every* search and suggestion, so a wrong setting hides foods you expect to see.
+2. **Dietary Preferences (section 3):** all foods, vegetarian, or plant-based only. This filters every food search and suggestion, so a wrong setting hides foods you expect to see (each search says how many it hid).
 3. **[USDA](#gloss-usda) [API](#gloss-api) Key (section 6).** Most of NuMa's food data comes from the US government's FoodData Central, which asks every program using it for a **key**: a long code, like a password, free to anyone. Without your own, NuMa shares one key among all its users, and when that's overused your searches can fail for a while. Getting your own takes about a minute ([how](#food-data)).
 
 Then glance at **Computed Daily Targets (section 2)** to check your targets look sensible.
@@ -208,7 +208,7 @@ With NuMa installed and set up, here's a good order for your first week:
 
 ### D. Tips for new users {: #new-user-tips}
 
-*Search terms: getting started, beginner, how to learn, learning curve, practice, weigh, food scale, measuring, guess, help, support, stuck, mouse, touchpad, trackpad, accessibility, tremor, hand pain.*
+*Search terms: getting started, beginner, how to learn, learning curve, practice, food scale, measuring, guess, support, trackpad, accessibility, hand pain.*
 
 - **Start with what's easiest.** NuMa is a powerful program, and unusually deep. Approach it slowly: single foods and simple recipes give real benefit early. Don't expect to learn it all in a few sessions, and [contact us](#feedback) early, not late, if it starts to feel overwhelming.
 - **Use it every day for the first week.** Without daily use for about a week you won't get past the slow-fumbling stage. This is a Boeing 727, not a Piper Cub: learn the cockpit and you can be a world traveler. There are two things to learn: the ideas ([Part 7](#coreNutrition), or the short version in [Part 2](#ideas-primer)) and the menus ([Part 4](#part-3-using-numa)). The learning can be gradual; daily contact is what counts.
@@ -227,7 +227,7 @@ This Part says what NuMa does, explains briefly the handful of ideas behind ever
 
 ### A. What you can do with NuMa {: #what-numa-does}
 
-*Search terms: features, what it does, capabilities, menus.*
+*Search terms: features, what it does, capabilities.*
 
 The main menus in the top navigation bar correspond to the major things you can do with the program (**Compare** and **Manual** have their own items in the bar too):
 
@@ -347,7 +347,7 @@ Why NuMa was built, and the problem it is best at.
 
 #### NutriMagnus addresses two serious problems
 
-*Search terms: older people, seniors, elderly, older adults, over 65, over-65, 65 and over, aging.*
+*Search terms: seniors, elderly, older adults, over 65, over-65, 65 and over, aging.*
 
 Thoughtful diet management requires trustworthy, specific data that is only to be found in research report summaries. Both access and use of this data requires use of computers. 
 
@@ -379,7 +379,7 @@ Beyond the problem of ingesting the right mix of [amino acids](#gloss-amino-acid
 
 #### This protein-management problem is critical for older people and the chronically ill, and especially so for women <!-- tc:rev26-09-16 -->
 
-*Search terms: older people, seniors, elderly, older adults, over 65, over-65, 65 and over, aging.*
+*Search terms: seniors, elderly, older adults, over 65, over-65, 65 and over, aging.*
 
 In very brief summary, as we age, we tend to lose muscle mass, utilize dietary protein less efficiently, and simply eat less. These factors compound to create a perfect storm of vulnerability to general ill-health and the often dire consequences of falls. And these issues affect women more than men. Put simply - getting enough of the right sort of protein matters far more than most people realize. A good diet is utterly necessary, but not by itself sufficient. It must be complemented with adequate resistance exercise.
 
@@ -409,7 +409,7 @@ The full account is in [Data, testing, and validation](#data-testing-validation)
 
 ## Part 3 — Workflow examples {: #sample-workflows-web}
 
-*(Reading time: 21 minutes)*
+*(Reading time: 22 minutes)*
 
 
 <span id="sample-workflows"></span>
@@ -479,7 +479,7 @@ At the end, [A few more things worth trying](#wf-more) lists some features the w
 
 ### Workflow 2 — Log your first day {: #wf-first-day}
 
-*Search terms: log a meal, food diary, record what I ate, first meal, daily log.*
+*Search terms: log a meal, food diary, record what I ate, daily log.*
 
 **What this does:** records one day's eating and shows you what it added up to.
 
@@ -624,13 +624,13 @@ At the end, [A few more things worth trying](#wf-more) lists some features the w
 
 **What this does:** shows how your nutrition would change if you dropped, added or swapped a food, without changing anything you've logged. Then, if you like the result, makes the change.
 
-**Step 1 — Choose the days.** Go to **Analysis → 4. What-if: meals**. Type a date range, one per line, such as `2026-09-01:2026-09-30`.
+**Step 1 — Choose the days.** Go to **Analysis → 4. What-if: meals**. Type a date range, one per line, such as `2026-09-01:2026-09-30`, or click the days on the calendar beside the box.
 
-**Step 2 — Describe the change.** In the first change row, choose **Remove**, **Add**, **Replace** or **Change amount**, and pick the food: type part of its name and choose it from the list. Add more rows with **Add another change**; they all apply together.
+**Step 2 — Describe the change.** In the first change row, choose **Remove**, **Add**, **Replace** or **Change amount**, and pick the food: click its box to list what you ate on those days, most often first, or type part of its name to narrow the list. Add more rows with **Add another change**; they all apply together.
 
 **Step 3 — See the effect.** Click **Show the effect**. NuMa shows your average daily nutrition over those days, before and after, nutrient by nutrient. Switch between averaging over every logged day and only the days the food was eaten, to see both the effect on your diet overall and on the days it mattered.
 
-**Step 4 — Apply it, if you want to.** A what-if changes nothing unless you click **Apply**. To change future eating, just eat differently. To correct the record, for example because you've been logging the wrong food all along, **Analysis → 2. Food and recipe use in meals** has a **Substitute a food or recipe** panel that replaces one food with another throughout the meals you select.
+**Step 4 — Apply it, if you want to.** A what-if changes nothing unless you click **Apply these changes for real…**, which first shows exactly what will change. To change future eating, just eat differently. To correct the record, for example because you've been logging the wrong food all along, **Analysis → 2. Food and recipe use in meals** has a **Substitute a food or recipe** panel that replaces one food with another throughout the meals you select.
 
 **What you now have:** an answer to "what difference would it make?" before you change your eating. **What-if: recipes** does the same for your recipes.
 
@@ -640,7 +640,7 @@ At the end, [A few more things worth trying](#wf-more) lists some features the w
 
 ### Workflow 9 — Comparing foods while you shop {: #wf-compare}
 
-*Search terms: comparison, which is better, versus, vs, grocery.*
+*Search terms: which is better, versus, vs, grocery.*
 
 **What this does:** puts several foods side by side, so you can see which is the better buy for you.
 
@@ -680,7 +680,7 @@ At the end, [A few more things worth trying](#wf-more) lists some features the w
 
 ### Workflow 11 — A kidney-stone concern: oxalate {: #wf-oxalate}
 
-*Search terms: low oxalate diet, kidney stone, stones, calcium oxalate.*
+*Search terms: low oxalate diet, kidney stone, calcium oxalate.*
 
 **What this does:** shows how much oxalate your usual foods contain, for anyone advised to limit it.
 
@@ -698,7 +698,7 @@ At the end, [A few more things worth trying](#wf-more) lists some features the w
 
 ### Workflow 12 — A food is missing nutrient data, or its figures look wrong {: #fix-food-data}
 
-*Search terms: no amino acid data, missing data, missing nutrients, incomplete food, fill gaps, AI help, ask AI, ask Claude, chatbot, ChatGPT, prompt, doubtful values, bad data, wrong numbers, borrow values.*
+*Search terms: missing nutrients, incomplete food, fill gaps, AI help, ask AI, ChatGPT, doubtful values, bad data, wrong numbers.*
 
 **What this does:** gets better figures for a food whose data is incomplete (the common case is "No amino acid data for this food") or looks wrong. There are three ways, and the order matters: each is less certain than the one before it.
 
@@ -739,11 +739,11 @@ A few other things worth a look, once you've got the basics down:
 - **Print or save a page.** A recipe's, food's, meal's or day's page has a printable version, with a half-sheet layout for recipe cards. See [The Recipes menu](#recipes-menu-web).
 - **Two pages at once.** Ctrl+click a link to open it in a browser tab beside NuMa's window. See [Working in two windows](#two-windows).
 - **Protein per meal.** Each meal's page says whether it carries the amount of protein research links with keeping muscle, worked out for your weight and age. See [Protein per meal](#protein-per-meal) and [When to eat protein](#protein-timing).
-- **Move foods and recipes to another computer** as CSV files. See [Moving foods and recipes with CSV files](#csv-transfer).
+- **Share foods and recipes with someone else, or move them to another computer:** **Recipes → 4. Share foods & recipes** puts any mix of them in one file, and bringing it in asks about anything you already have. See [Several foods and recipes in one file](#csv-share), and [Moving foods and recipes with CSV files](#csv-transfer) for the separate food and recipe files, which a spreadsheet can also open.
 
 ## Part 4 — Menu by menu {: #part-3-using-numa}
 
-*(Reading time: 2 hours, 40 minutes)*
+*(Reading time: 2 hours, 41 minutes)*
 
 
 
@@ -759,7 +759,7 @@ Start NuMa the way it was set up on your computer: a desktop icon, an applicatio
 
 #### What you see on the home page {: #home-page-tour}
 
-*Search terms: start page, dashboard.*
+*Search terms: start page, dashboard, new version, upgrade NuMa, update NuMa, install an update.*
 
 The home page starts with a short reminder that NuMa is not medical advice, then the **Welcome to NutriMagnus** heading, a one-line description, and these status lines:
 
@@ -780,7 +780,7 @@ The bottom of the page gives the release and build numbers, e.g. *NutriMagnus 0.
 
 ### B. Finding your way around {: #web-shortcuts}
 
-*Search terms: hotkeys, menu bar, exit, close the program, shut down, command palette, list of commands, cheat sheet, Ctrl+K, open by ID, open by number, recipe code, meal number, go to ID.*
+*Search terms: hotkeys, exit, close the program, shut down, list of commands, cheat sheet, open by ID, open by number, recipe code, meal number, go to ID.*
 
 Every page has the same navigation bar across the top: **NuMa** (home), **Foods**, **Recipes**, **Compare**, **Meals & Log**, **Analysis**, **Settings** and **Manual** (this document). **Foods**, **Recipes** and **Analysis** open drop-down menus; the others go straight to their page.
 
@@ -836,7 +836,7 @@ This lasts as long as the browser tab stays open. **Clear search** (beside the s
 
 #### Working in two windows {: #two-windows}
 
-*Search terms: new tab, second window, side by side, ctrl click, middle click, browser tab, print page, opens in Chromium, default browser.*
+*Search terms: new tab, second window, side by side, ctrl click, middle click, print page, opens in Chromium, default browser.*
 
 NuMa's own window has no tabs, but you can still have two NuMa pages open, say a recipe beside the Food Cache. **Hold `Ctrl` and click a NuMa link** (or middle-click it, or `Shift`+click it). That page opens in an ordinary browser tab, and NuMa's window stays as it was. This works in the User Manual too: Ctrl+click a section in its contents, or a link in its text, and that section opens in a tab. On a page with a **Contents** sidebar (a meal, a day, a recipe), Ctrl+clicking an entry opens a second copy of the same page in a tab, at that part.
 
@@ -957,7 +957,7 @@ Either way, your own matches come first, above a divider, with online results be
 
 **Source filter.** Checkboxes beside every food search box choose which sources to search: Pantry, Food Cache, Recipes, [USDA](#gloss-usda) FoodData Central, Open Food Facts, the Canadian Nutrient File, CoFID (UK), AFCD (Australia) and CIQUAL (France). Ticking or unticking one re-runs the search; unticking all of them counts as ticking all; **Select all sources** ticks every box. **What are these sources? →** explains each ([Food data](#food-data)). Your choice is kept for every search box with this filter: Foods → Search, Analyze a food portion, Convert, Compare, My Pantry, a meal's "Add Food or Recipe", a recipe's ingredient search, and the "copy from another food" searches on Edit Custom Profile.
 
-**"Did you mean" suggestions.**{: #search-suggestions} A search with no results offers likely corrections: "brocoli" suggests **broccoli**. Click one to search again with it, or press Esc to keep what you typed. Suggestions come from your own foods, pantry and recipes, then the names in the bundled CoFID/[AFCD](#gloss-afcd)/CIQUAL [databases](#gloss-database), so they work offline but can't guess a brand name NuMa has never seen. The filter boxes on [Food Cache](#food-cache-web), [Annotate](#annotate), [Recipes](#recipes-menu-web), [Search meal history](#meal-history) and Custom food profiles' "Copy a cached food as a draft" search offer them too.
+**"Did you mean" suggestions.**{: #search-suggestions} A search with no results offers likely corrections: "brocoli" suggests **broccoli**. Click one to search again with it, or press Esc to keep what you typed. Suggestions come from your own foods, pantry and recipes, then the names of the foods that come with NuMa ([USDA](#gloss-usda)'s SR Legacy and Foundation Foods, and the CoFID/[AFCD](#gloss-afcd)/CIQUAL [databases](#gloss-database)), so they work offline but can't guess a brand name NuMa has never seen. The filter boxes on [Food Cache](#food-cache-web), [Annotate](#annotate), [Recipes](#recipes-menu-web), [Search meal history](#meal-history) and Custom food profiles' "Copy a cached food as a draft" search offer them too.
 
 **Omitted-source warning.** Because your Source choice is kept everywhere, a box unticked once stays unticked, and a missing food can look like a search bug. So on Foods → Search and a meal's "Add Food or Recipe", a small red note beside **Sort by** names any unticked source: **Omitted from search: RECIPE**, for example.
 
@@ -982,7 +982,7 @@ Converts amounts for one food, with no nutrient analysis. Search for the food, t
 
 #### Food Cache {: #food-cache-web}
 
-*Search terms: cached foods, saved foods, food list, stored foods, my foods, most eaten, frequent foods, usable protein, high protein.*
+*Search terms: saved foods, food list, stored foods, my foods, most eaten, frequent foods, usable protein, high protein.*
 
 Every food NuMa has fetched from [USDA](#gloss-usda), Open Food Facts[^3] or another source, plus every food you've created, is kept here: your own copy, usable offline. The columns are explained in the [Food Cache column guide](#cached) below.
 
@@ -1110,7 +1110,7 @@ Columns:
 
 Archiving hides a food, pantry entry or recipe from everyday use (lists, food searches and complement suggestions) without deleting it: a seasonal ingredient, an old recipe you might make again, a pantry item you've used up.
 
-**Archive/Restore** on each row of Food Cache, My Pantry and Recipes switches an entry between the two (a recipe's own page has **Archive recipe** / **Restore recipe** too). **Show archived …** / **Hide archived …** on each of those pages shows or hides archived entries; the button is filled in while they're showing, and each page remembers your choice.
+**Archive/Restore** on each row of Food Cache, My Pantry and Recipes switches an entry between the two (a recipe's own page has **Archive recipe** / **Restore recipe** too). **Show archived …** / **Hide archived …** on each of those pages shows or hides archived entries; the button is filled in while they're showing, and each page remembers your choice. To see only what you've archived, use [Foods → 10. Archived foods & recipes](#archived-web) (also Recipes → 3).
 
 What archiving does NOT do:
 
@@ -1129,7 +1129,7 @@ Archiving something still in use (in a pantry entry, a recipe or a logged meal) 
 
 ##### Foods to Import Review Table {: #food-import}
 
-*Search terms: Claude import, import preview, missing ID, fdc_id, wrong food, skipped.*
+*Search terms: Claude import, import preview, missing ID, wrong food, skipped.*
 
 Shown when you click **Review** on the Import Claude response page: a preview of what importing will do, before anything is saved.
 
@@ -1230,7 +1230,7 @@ Once saved, the food appears in every search and works in meals and recipes like
 
 ##### A food no database has: asking Claude AI for the whole profile {: #custom-food-from-claude}
 
-*Search terms: food not found, unknown food, rare food, heirloom bean, estimate nutrients, AI estimate, no data anywhere.*
+*Search terms: food not found, unknown food, rare food, estimate nutrients, AI estimate, no data anywhere.*
 
 Some foods aren't in any of NuMa's databases: an heirloom bean, a regional vegetable, a wild plant. You can still get a full nutrient profile for one by making an empty custom food and having Claude [AI](#gloss-artificial-intelligence) fill it in. (Claude is the AI chatbot at [claude.ai](https://claude.ai).) Only the name is required to create a custom food, so you don't need any figures to start.
 
@@ -1260,7 +1260,7 @@ Claude's figures for a rarely studied food are often estimates drawn from close 
 
 ##### Dietary supplements — tablets, capsules, softgels {: #supplements}
 <span id="supplement-mode"></span>
-*Search terms: supplement, vitamin tablet, B12 tablet, capsule, softgel, from supplements, supplement mode.*
+*Search terms: vitamin tablet, B12 tablet.*
 
 Supplement labels give amounts per tablet, not per 100 g. NuMa handles this with **supplement mode**: create a custom food profile as above, set the serving size to **1** with a unit of `tablet`, `capsule`, `softgel`, `pill`, `gummy`, `scoop` or similar, then enter the nutrient amounts exactly as printed on the label (`400 IU` — [IU](#gloss-iu) — and `25 mcg` both work). When you save, NuMa adds a "1 tablet" portion to the food and says so. Logging `1 tablet` in a meal then adds exactly those label amounts to your totals, and `2 tablets` twice them — no weighing involved, and no conversion math on your part.
 
@@ -1308,7 +1308,7 @@ To change a custom food's nutrients, open it from the Food Cache or this list an
 
 #### Annotate {: #annotate-web}
 
-*Search terms: GI estimate, DIAAS estimate, annotation, food notes.*
+*Search terms: GI estimate, annotation, food notes.*
 
 A list of your cached foods, where you record a glycemic index (GI) or [DIAAS](#gloss-diaas) estimate and a preparation note, or tell NuMa to stop asking for one. NuMa also opens a food's Annotate page by itself after you add a food that's missing them; **Skip for now** puts it off. The filter box offers ["Did you mean"](#search-suggestions) corrections.
 
@@ -1401,7 +1401,7 @@ Every result NuMa gives you is only as good as the food data underneath it. A fo
 
 ##### Problems by food {: #problems-by-food}
 
-*Search terms: everything wrong with a food, all problems for one food, fix a food, food checklist, ignore a problem, dismiss, borrow, copy values.*
+*Search terms: everything wrong with a food, all problems for one food, fix a food, food checklist, ignore a problem, dismiss, copy values.*
 
 Foods → 9 lists by kind of problem, so a food with three things wrong turns up in three places on that page. **Problems by food** (the button at the top of Foods → 9) turns it around: one entry per food, with everything NuMa found on it and a button for each fix, so you can put a food right in one visit. Each item is tagged:
 
@@ -1450,7 +1450,7 @@ A food's **Portions page** shows the same list for that food after you add, chan
 
 If the other copies have values the kept one lacks or differs on, or extra portions, the button reads **Keep this one, reviewing the others' values first**, and you choose, value by value (yours marked "(yours)"), before anything is deleted. NuMa preselects the sensible choice: blanks are filled, and your own edit on another copy wins unless the kept value is also yours. A copied value counts as your edit, so a later [Refresh from USDA](#review-incoming) asks before replacing it. Missing portions are ticked to be added.
 
-Every recipe, meal and pantry entry using the other copies then switches to the kept one, keeping its own name and amount, and the others are deleted; "what this change did" shows how totals moved. Two pantry entries become one. If the foods really differ (raw and cooked), click **Not duplicates**; **Show groups marked "not duplicates"** brings them back. An unused copy has a **Delete** button (greyed out on a copy in use). A "\* " food is [starter data](#starter-data): keeping your own copy deletes the starter one.
+Every recipe, meal and pantry entry using the other copies then switches to the kept one, keeping its own name and amount, and the others are deleted; "what this change did" shows how totals moved. Two pantry entries become one. If the foods really differ (raw and cooked), click **Not duplicates**; **Show groups marked "not duplicates"** brings them back. An unused copy has a **Delete** button (grayed out on a copy in use). A "\* " food is [starter data](#starter-data): keeping your own copy deletes the starter one.
 
 **Foods in your pantry more than once** is the last list. Adding a food already in your pantry reuses the existing entry (restoring it if archived), and NuMa merges older doubles when it starts. Any left over are listed with **Merge into one**, which keeps the oldest entry and combines the notes.
 
@@ -1514,7 +1514,7 @@ Under each food's name are the ways to fix it by hand: **Refresh from USDA** (US
 
 #### Archived foods & recipes (Foods → 10) {: #archived-web}
 
-*Search terms: archive, hidden foods, retired recipes, restore, unarchive, old foods.*
+*Search terms: hidden foods, retired recipes, unarchive, old foods.*
 
 **Archiving** a food or recipe hides it from search, suggestions and the default lists without deleting it. That's useful for something you no longer eat. But every meal you already logged with it still counts in your daily totals and in your long-run nutrient averages. If an archived food is missing data (no vitamin values, say), those past days come out too low for those nutrients, and nothing reminds you, because Foods → 9's completeness checks look only at foods in current use.
 
@@ -1594,6 +1594,9 @@ With a profile set, the goal columns appear (**Minimum**, **Target**, **Maximum*
     day total %  All meals logged that day as a percentage of your daily goal.
 
 #### Color coding (meal % and day total % columns) {: #color-coding}
+
+*Search terms: what the colors mean, red numbers, highlighted percentages, too much, not enough.*
+
     Green    Met — at or above a minimum, or within the comfortable range
              around a target (e.g. calories), or safely under a limit.
     Blue     Near — approaching a minimum from below, or drifting toward
@@ -1614,7 +1617,7 @@ A nutrient with a custom [max limit](#maxlimits) is highlighted (orange, then re
 
 #### Top Contributors Table {: #top-contributors}
 
-*Search terms: which foods supply, biggest sources, main sources, ranking foods.*
+*Search terms: biggest sources, main sources, ranking foods.*
 
 On meal and recipe pages, just above the Nutrient Analysis Table. Pick a nutrient under **Rank by** to see which foods supply most of it. NuMa remembers your **Rank by** and **Show** choices, separately for meal pages, recipe pages and the Daily Summary, so the table stays as you set it when you add a food, change something else on the page, or open another meal. A nutrient a page doesn't offer (nothing there has it) falls back to protein there, and your choice still applies where it's offered.
 
@@ -1795,7 +1798,7 @@ A recipe's page uses the meal's per-ingredient table ([Meal Protein Digestibilit
 
 #### Glycemic Load Output {: #glycemic}
 
-*Search terms: GL bands, GL figure.*
+*Search terms: GL bands.*
 
 The estimated glycemic load ([GL](#gloss-gl)) of a food portion, meal, recipe or whole day.
 
@@ -1906,7 +1909,7 @@ Changing a recipe's ingredients or servings recalculates its [DCP](#gloss-dcp), 
 - **New recipe** — a short form (name, description, servings, total yield) that opens the recipe for editing.
 - **Edit** — the recipe's details, with one **Save recipe details** button, and its ingredients. Details include an **Introduction** (where the recipe came from, why you like it, serving notes) and, below Instructions, **Notes and documentation** (sources, substitutions tried, changes for next time), which print at the bottom of the recipe's analysis and go into its [CSV](#gloss-csv) export and [AI](#gloss-artificial-intelligence) translation. Add an ingredient by searching (the [usual results table](#food-search)) and typing an amount (`150 g`, `1/2 cup`, `p1`). NuMa saves it as grams at that moment, so later changes to the food's portions don't alter it ([why](#food-edit-consequences)). Reorder ingredients with the arrows, or edit or remove one in place. A **Running totals** card shows calories, protein and DCP for the whole recipe and per serving as you go.
 - **Detail** — like a food's page: Introduction, Protein Summary, Ingredients, Instructions, Nutritional Analysis, [Complete Protein Analysis](#meal-diaas) per ingredient, Missing [AA](#gloss-aa) Profiles, Complement Suggestions, [Glycemic Load](#glycemic) and Anti-nutrients, with a servings box to analyze a different batch size.
-- **Print/save recipe** opens a print-friendly version (**Back to recipe** returns). Tick what to include (Introduction is one choice), and choose **Print layout** (Full sheet, or Half sheet, which is more compact) and **Paper size** (US Letter or A4, for your browser's Print / Save as [PDF](#gloss-pdf)); both choices are remembered. Food, meal and day pages have the same printable version.
+- **Print / save recipe** opens a print-friendly version (**Back to recipe** returns). Tick what to include (Introduction is one choice), and choose **Print layout** (Full sheet, or Half sheet, which is more compact) and **Paper size** (US Letter or A4, for your browser's Print / Save as [PDF](#gloss-pdf)); both choices are remembered. Food, meal and day pages have the same printable version.
 
 #### Recipes List Table {: #recipes}
 
@@ -1939,18 +1942,21 @@ Columns:
                 button above the table recomputes every recipe at once.
     Complete    Ticked if you have marked the recipe finished. Tick or
                 untick it right here; it's saved at once.
-    Pantry      Ticked if a batch is made and on hand: the recipe is in
-                My Pantry, and complement suggestions offer it as something
-                you have (see Recipes in your pantry). Tick or untick it
-                right here; it's saved at once.
     Drink       Ticked if the recipe is a drink: its water counts as
                 water from drinks in your totals (see Water). Tick or
                 untick it right here; it's saved at once, and the recipes
                 and meals that use it are updated. Not shown when water
                 tracking is turned off in Settings.
     Created     Date the recipe was first saved.
+    (buttons)   Add to pantry: a batch is made and on hand, so the recipe
+                goes in My Pantry and complement suggestions offer it as
+                something you have (see Recipes in your pantry). It's saved
+                at once and the button turns green, reading ✓ In pantry;
+                click it again to take the recipe out. "⚠ weight" after it
+                means the recipe has no serving weight yet; click it to set
+                one. Then Edit, Copy, Archive (or Restore) and Delete.
 
-A filter box narrows the list by name (a misspelling offers a ["Did you mean"](#search-suggestions) correction). **Show archived recipes** shows archived ones, greyed, with an "Archived" badge ([Archiving](#archive)). Meals and recipes still naming a deleted recipe are listed on [Foods → 9](#db-check).
+A filter box narrows the list by name (a misspelling offers a ["Did you mean"](#search-suggestions) correction). **Show archived recipes** shows archived ones, grayed, with an "Archived" badge ([Archiving](#archive)). Meals and recipes still naming a deleted recipe are listed on [Foods → 9](#db-check).
 
 
 
@@ -1976,7 +1982,7 @@ A recipe used as an ingredient (code starting with R) is scaled from its serving
 
 #### Seeing what an ingredient change does {: #recipe-edit-effects}
 
-*Search terms: ingredient change effect, swap an ingredient, substitute ingredient, recipe development, before and after, nutrient change report, recipe-edit-effects-data.md.*
+*Search terms: ingredient change effect, swap an ingredient, substitute ingredient, recipe development, before and after, nutrient change report.*
 
 While you work on a recipe, NuMa can tell you how a change moved its nutrients. Nothing happens unless you ask.
 
@@ -2001,7 +2007,7 @@ Each report numbers the changes it covers and shows a table for each group, per 
 
 #### Deleting a recipe that's used elsewhere {: #delete-recipe-elsewhere}
 
-*Search terms: remove recipe, recipe in use, can't delete, broken recipe references, relink, reconnect.*
+*Search terms: remove recipe, can't delete, broken recipe references.*
 
 A recipe logged in a meal, or used inside another recipe, can't be deleted. **Delete** (on the list or the recipe's page) says how many meals it's in, between which dates, and which recipes use it, and offers **Archive** instead: the recipe leaves lists and searches but keeps working where it's used, and can be restored any time. A recipe nothing uses is deleted after you confirm. Removing it from every meal and recipe makes it deletable.
 
@@ -2021,7 +2027,7 @@ Saves any mix of foods and recipes as one file for someone else's NuMa, and brin
 
 ### F. Compare {: #compare-web}
 
-*Search terms: compare foods, comparison, which is better.*
+*Search terms: compare foods, which is better.*
 
 Puts up to eight foods and recipes side by side. Pick them with checkboxes in search results here or on other pages ([Picking from several searches](#compare-picks)), set an amount for each if you like, and save the comparison under a name to reopen, rename or delete later. The page is described in [Comparison Tables](#comparison).
 
@@ -2152,7 +2158,7 @@ The same columns appear on the Daily Summary's Recent Days table, added up per d
 
 #### Meal Items Table {: #meal-detail}
 
-*Search terms: foods in a meal, edit meal, comment, memo, timestamp, clock, when eaten, view, ingredients, break down, recipes whole, mistake, wrong amount, take back.*
+*Search terms: foods in a meal, edit meal, comment, memo, timestamp, when eaten, break down, recipes whole, mistake, wrong amount, take back.*
 
 Shows the foods and recipes logged in a single meal.
 
@@ -2234,7 +2240,7 @@ Both Food and Recipe Use pages can also replace one food or recipe with another 
 
 #### Daily summary (Analysis → 1) {: #daily-summary}
 
-*Search terms: daily totals, day view, daily report, warning sign, weight changed, settle.*
+*Search terms: daily totals, day view, daily report, warning sign, weight changed.*
 
 Your recent days side by side, and the starting point for looking across several days:
 
@@ -2244,7 +2250,7 @@ Your recent days side by side, and the starting point for looking across several
 
 #### Nutrient Averages Over a Period {: #trend}
 
-*Search terms: trends, several days, weekly average, chronic shortfall, multi-day, top contributors, where does it come from, which foods.*
+*Search terms: trends, several days, weekly average, chronic shortfall, multi-day, where does it come from.*
 
 Every other comparison with your targets looks at one day. That shows whether today was enough, but not a nutrient that's a little short every day: one low day means little, two weeks of them is a pattern.
 
@@ -2294,7 +2300,7 @@ Open it from **Analysis → Daily summary → Nutrient plot**. Tick up to 8 nutr
 
 **Scaling, in two steps, both adjustable.**
 
-*Step 1 — Scale factor.* When one nutrient's numbers dwarf another's (calories beside protein), the smaller would flatten along the bottom. So NuMa divides every nutrient but the steadiest by a **Scale factor**, based on how much each swings, to bring their swings to a similar size. The box shows the computed value greyed; leave it blank to use it, or type your own and click Plot.
+*Step 1 — Scale factor.* When one nutrient's numbers dwarf another's (calories beside protein), the smaller would flatten along the bottom. So NuMa divides every nutrient but the steadiest by a **Scale factor**, based on how much each swings, to bring their swings to a similar size. The box shows the computed value grayed; leave it blank to use it, or type your own and click Plot.
 
 *Step 2 — Per-nutrient factors.* With three or more nutrients, one can still end up nearly flat, so any nutrient swinging less than a quarter as much as the liveliest gets its own multiplier ("×2.4" in the legend). Each has a **Per-nutrient factors** box, used the same way.
 
@@ -2335,7 +2341,7 @@ Both save the same plot as an image, stored differently.
 
 #### Food and Recipe Use in Meals — Column Guide {: #fooduse}
 
-*Search terms: how often, most eaten foods, food usage, food use, recipe use, which days, where eaten, whole recipes.*
+*Search terms: most eaten foods, food usage, food use, where eaten, whole recipes.*
 
 Everything you actually ate across the meals you choose: foods logged alone, recipes, the sub-recipes inside them, and every food inside a recipe. Choose one or more date ranges, or a list of meal numbers (not both), and all foods or only those with protein. To find one item in a long table, type part of its name (or its exact code) in **Show only foods and recipes whose name contains**{: #fooduse-name} and click **Analyze**; counts and percentages still cover the whole selection, and **Clear name filter** shows everything again.
 
@@ -2528,7 +2534,7 @@ Unselected recipes that use a changed recipe are listed under the grid, since th
 
 #### Glycemic load in a what-if {: #whatif-gl}
 
-*Search terms: what-if GL, glycemic load before and after.*
+*Search terms: what-if GL.*
 
 Both what-if pages show [glycemic load](#gl) before and after, from the same changed foods.
 
@@ -2577,7 +2583,7 @@ It also says what stays as it is: on What-if: Meals, a food inside a recipe (cha
 
 #### Foods Rich In (Analysis → 6) {: #rich-in}
 
-*Search terms: high in, good sources, best sources, richest foods, top foods, nutrient-dense, find foods, which foods have, vegetarian, vegan, plant-based.*
+*Search terms: high in, good sources, best sources, richest foods, top foods, nutrient-dense, find foods, which foods have, vegan.*
 
 Pick any nutrient NuMa tracks and this page lists the foods with the most of it. It looks in two places, in this order: the foods in your [Food Cache](#gloss-food-cache), then the roughly 16,000 foods in the four food tables NuMa carries on your computer: [USDA](#gloss-usda)'s [SR](#gloss-sr) Legacy and Foundation Foods (about 8,200 American foods, most with [amino acid](#gloss-amino-acid) data), UK [CoFID](#gloss-cofid), French [CIQUAL](#gloss-ciqual) and Australian [AFCD](#gloss-afcd) (see [Food data](#food-data)). Nothing is downloaded, so it works offline and answers at once.
 
@@ -2602,13 +2608,13 @@ Each row gives the amount per 100 kcal and per 100 g (the column the list is ran
 
 ### I. The Settings menu {: #settings}
 
-*Search terms: preferences, options, configuration, setup.*
+*Search terms: options, configuration, setup.*
 
 Settings has sixteen numbered sections, each opening and closing. The **Contents** sidebar on the left lists them all: click one to open it and go straight to it.
 
 - **1. [Your Profile](#profile-setup)** — age, sex, weight, height, activity level (this drives all your daily nutrient targets), plus a checkbox enabling [oxalate](#oxalate) lookup, your [glucose tolerance](#gi-impaired) (the [GI](#gloss-gi) lookup default, and which advice [GI](#gloss-gi) notes give you), and an optional [daily glycemic load target](#gl-target).
 - **2. Computed Daily Targets** — see [Computed Daily Targets (Settings → 2)](#daily-nutrient-targets).
-- **3. Dietary Preferences** — affects complement suggestions, [B12/iron/zinc guidance](#diet-bioavailability), and (see [Dietary Preferences](#diet)) every search and lookup in the program.
+- **3. Dietary Preferences** — affects complement suggestions, [B12/iron/zinc guidance](#diet-bioavailability), and (see [Dietary Preferences](#diet)) every food search (searching by a food's code or barcode always finds it).
 - **4. Protein Digestibility Overrides** — custom digestibility numbers for specific foods.
 - **5. Nutrient Targets - Researched** — optional per-nutrient [Revised Optimal (Recent Research)](#optimal) targets and [Max limits](#maxlimits), with a one-click button to load recommended defaults.
 - **6. [USDA](#gloss-usda) [API](#gloss-api) Key** — lets you use your own free personal code from USDA's website instead of the one NuMa shares with every user by default, so your searches are less likely to get temporarily blocked when many people are using NuMa at once (NuMa checks a key with USDA before saving it; see [Food data](#usda-api-key) for how to get one); also has the [search result depth](#search-ranking) setting.
@@ -2669,7 +2675,7 @@ A few things stand out. The older pair need fewer calories but no less of most n
 
 #### Per-Day Profile Tracking {: #day-profile}
 
-*Search terms: profile changes, past days, history, rescoring, pinned profile.*
+*Search terms: history, rescoring, pinned profile.*
 
 Your profile changes over time (weight, activity, which profile is active), but logged meals don't. If past days were always scored against today's profile, an old day could be judged by numbers that weren't true of you then. So each day can keep its own profile.
 
@@ -2692,7 +2698,7 @@ Your profile changes over time (weight, activity, which profile is active), but 
 
 #### Computed Daily Targets (Settings → 2) {: #daily-nutrient-targets}
 
-*Search terms: daily targets, goals table.*
+*Search terms: goals table.*
 
 A read-only table of your targets, worked out from your profile: calories, protein, carbohydrate, fiber and every tracked mineral and vitamin, each labeled minimum, target or upper limit. It updates when your profile changes; if it looks empty or wrong, check your profile. The formulas are in [Daily Nutrient Goals](#goals), the reference values in [RDA](#rda).
 
@@ -2714,7 +2720,7 @@ It's kept between sessions, and applies to exported reports too.
 
 **A quick switch above every Protein Complement Suggestions list** changes it at once and reloads the suggestions, so you can see what a plant-only complement would look like and switch back; **Change settings** opens this section.
 
-**It also filters food searches.** With "plant-based only" or "vegetarian", other foods appear nowhere in NuMa, not even by [FDC ID](#gloss-fdc-id). If a search finds nothing, check this setting; to look something up anyway, switch to "All animal foods" for the search, then back.
+**It hides nothing you already have.** It decides only what searches and suggestions offer: foods already in your Food Cache, pantry, recipes and meals stay where they are, in every list, and every analysis counts them. If a search seems to be missing a food, read its first line, or click **show them for this search** there; there's no need to change this setting and back.
 
 #### Protein Digestibility Overrides {: #dcp-overrides}
 
@@ -2740,7 +2746,7 @@ In **Settings → 4**, enter the food's exact name, a figure from 0.00 to 1.00 a
 
 #### Browser to Launch
 
-*Search terms: default browser, which browser opens, desktop app, standalone window, app mode, no tabs, address bar.*
+*Search terms: default browser, which browser opens, desktop app, standalone window, app mode.*
 
 NuMa normally opens in **its own window**: no tabs, no address bar, its own icon in the taskbar and Alt+Tab, like a desktop program. This needs Chrome, Chromium, Brave, Microsoft Edge or Vivaldi installed (you needn't use it otherwise, or have it running); Firefox and GNOME Web can't do it. To use a normal browser tab instead, untick **Open NuMa in its own window**; it takes effect next time NuMa starts.
 
@@ -2772,7 +2778,7 @@ These lists stay until you act on them, and a skipped version's changes are incl
 
 ##### New starter foods between updates {: #starter-updates}
 
-*Search terms: download starter foods, new starter recipes, starter set, update starter data.*
+*Search terms: download starter foods, new starter recipes, update starter data.*
 
 New starter foods and recipes don't have to wait for a new version of NuMa: they can be published on their own, the way a newer User Manual can. When there's a newer set that would give you something, a new item or a better version of one you have, the home page shows **NEW STARTER FOODS AVAILABLE** and says what it would add. It doesn't appear while a program update is waiting, since the update brings its own starter set.
 
@@ -2807,7 +2813,7 @@ The Home page also shows a banner for each new entry, with its own **Got it** bo
 
 #### Daily Starting Items {: #daily-start}
 
-*Search terms: every day, routine, supplements, vitamins, automatic, default foods, template.*
+*Search terms: routine, supplements, vitamins, automatic, default foods, template.*
 
 Some things you have every day: a vitamin pill, a morning coffee, the same breakfast cereal. **Settings → 10. Daily Starting Items** saves you adding them by hand each day. List them once, and whenever you create a meal on a date that has no meals yet, NuMa adds them to that meal for you.
 
@@ -2857,7 +2863,7 @@ The search box is at the top of the sidebar.
 
 #### Finding your way around the table of contents {: #toc-howto}
 
-*Search terms: outline, navigation, open all, close all, go back, return, back button, previous page, forward.*
+*Search terms: outline, navigation, open all, close all, go back, back button, previous page.*
 
 The table of contents opens one level at a time, so even the biggest Parts are easy to get into.
 
@@ -2948,6 +2954,9 @@ A weight is the most accurate entry: used exactly as typed, never marked as an e
 
 #### Volumes (cups and spoons)
 
+*Search terms: measuring cup, spoonful, metric, conversion.*
+
+
     c  cup  cups                       cups          (1 c = 236.6 ml)
     T  tbsp  tablespoon  tablespoons   tablespoons   (1 T = 14.8 ml)
     t  tsp  teaspoon  teaspoons        teaspoons     (1 t = 4.9 ml)
@@ -3028,7 +3037,7 @@ Nothing is added or changed, your text stays in the box, and the message says wh
 
 #### Practical compromises: dry pasta, weighed dry {: #dry-weight-compromise}
 
-*Search terms: uncooked, cooked weight, dried, water weight, noodles, spaghetti, grains, rice, oats, beans, lentils, workaround.*
+*Search terms: uncooked, water weight, noodles, spaghetti, grains, workaround.*
 
 Sometimes the "right" food profile is hard to use, and a compromise works as well. Cooked-pasta profiles are scarce, and cooked weight depends on shape and cooking time; dry pasta profiles are everywhere, and dry pasta is easy to weigh.
 
@@ -3091,7 +3100,7 @@ After you save a food, its page shows any problem NuMa can see; [Checking your d
 
 ### C. Setting up a Food or Recipe search {: #search-ranking}
 
-*Search terms: search order, search ranking, search by code, result order, best match, partial word, exclude, not, leave out, without, hidden matches, cooked, canned, preparation words, word order, reverse, search again, branded products, vegan, meat-free.*
+*Search terms: search order, search ranking, search by code, result order, best match, partial word, not, leave out, hidden matches, search again, vegan, meat-free.*
 
 **Searching by code.**{: #search-by-code} Every food and recipe search box also takes a [code](#gloss-code): **[R21](#gloss-code)** for a recipe, **U171477**, **[UD4](#gloss-code)** or **[OFF3](#gloss-code)** for a food, **U171477.1** for an older version of one (any case). The search then shows just that item, at once and offline, whatever the Source boxes say, even if archived. A plain number works when it's the [FDC ID](#gloss-fdc-id) of a food in your Food Cache. A code or number NuMa has nothing for is searched as ordinary text, so an FDC ID you haven't used still finds the food online. A hint under each search box sums up word order, `!` and codes, linking to [Word order matters, too](#search-word-first).
 
@@ -3176,7 +3185,7 @@ Day pages and Meal History Search flag the item too. Differences under 1% are ig
 
 #### What changes in Number of servings or Total yield weight affect {: #servings-yield-effects}
 
-*Search terms: cooked weight, raw weight, batch weight, portion size, yield, recipe weight correction.*
+*Search terms: batch weight, portion size, recipe weight correction.*
 
 On Edit Recipe, **Number of servings** and **Total yield weight** together say what one serving is: how many portions the finished dish is divided into, and what the whole dish weighs. One serving weighs the total divided by the number of servings (1,200 g in 4 servings: 300 g each). The two fields affect different things.
 
@@ -3264,7 +3273,7 @@ Food data is never complete: many foods lack [amino acid](#gloss-amino-acid) fig
 
 ### F. Moving foods and recipes with CSV files {: #csv-transfer}
 
-*Search terms: export, import, share recipes, share foods, spreadsheet, transfer, send to a friend, another computer.*
+*Search terms: export, import, share recipes, share foods, send to a friend, another computer.*
 
 A [CSV](#gloss-csv) file (a plain spreadsheet file) carries foods, a recipe, or any mix of foods and recipes ([in one file](#csv-share)), to another NuMa install: to share with a friend, or copy to a second computer. It isn't a backup: meals, pantry, profile and settings stay behind ([Backing up your data](#backup)).
 
@@ -3340,7 +3349,7 @@ If something seems broken or confusing, the answer may well be below. Topics are
 
 #### The program crashes unexpectedly {: #ts-crash}
 
-*Search terms: freeze, hang, not responding, internal server error, error log, restart after update.*
+*Search terms: freeze, hang, not responding, error log, restart after update.*
 
 If NuMa crashes or freezes, nothing you saved is lost: every action is saved at once. Just restart it and carry on.
 
@@ -3480,11 +3489,11 @@ When you're done, delete the proxy food so it stays out of searches, unless you'
 
 Try other words: "beans cooked" and "beans canned" find different things. Try your words in another order too ([why](#search-word-order)), or a [`!` word](#search-exclude) may be hiding it.
 
-Check your **Dietary Preferences** (Settings → 3): "Plant-based only" or "Vegetarian" hides other foods from every search. Switch to "All animal foods" to search, then back. Also check that no Source box is unticked (a red **Omitted from search** note says so).
+Check the first line of the results: with "Plant-based only" or "Vegetarian" chosen in **Dietary Preferences** (Settings → 3), it says how many foods the setting hid, and **show them for this search** shows them without changing the setting ([more](#search-diet)). Also check that no Source box is unticked (a red **Omitted from search** note says so).
 
 #### The food I wanted wasn't at the top of the search results {: #ts-search-order}
 
-*Search terms: search order, wrong result first, word order.*
+*Search terms: search order, wrong result first.*
 
 Usually it's word order: when results tie on how many of your words they contain, matching your earlier words wins, so `milk dry instant` favors "milk dry ..." over "milk instant ...". Put the word you care most about first ([how ranking works](#search-ranking)).
 
@@ -3594,7 +3603,7 @@ User-derived issues get immediate priority in the program-development process!
 
 ### A. Protein {: #science-protein}
 
-*Search terms: protein science, amino acids, protein quality, complete protein.*
+*Search terms: protein science, amino acids, complete protein.*
 
 Why protein quality matters, how NuMa measures it, and how it suggests complements. Start with the primer, which explains the whole subject in plain terms; the sections after it go into each idea in detail, and the chapter ends with a fully worked example you can check by hand.
 
@@ -3916,7 +3925,7 @@ So 30 g of protein with a [DIAAS](#gloss-diaas) of 0.70 and several gaps gives l
 
 ##### Protein per meal {: #protein-per-meal}
 <span id="protein-distribution"></span><span id="protein-per-meal-amount"></span>
-*Search terms: protein per meal, protein distribution, how much protein in one meal, leucine threshold, muscle protein synthesis, older people, seniors, elderly, older adults, over 65, over-65, 65 and over, aging.*
+*Search terms: protein distribution, how much protein in one meal, leucine threshold, muscle protein synthesis, older people, seniors, elderly, older adults, over 65, over-65, aging.*
 
 For **when** to eat it — around exercise, before sleep, at breakfast — see [When to eat protein](#protein-timing).
 
@@ -4347,7 +4356,7 @@ The small differences (1-3 mg/g) reflect different published [FAO](#gloss-fao) t
 
 #### When to eat protein {: #protein-timing}
 <span id="when-to-eat-protein"></span><span id="protein-timing-exercise"></span><span id="nutrient-timing"></span>
-*Search terms: protein timing, when to eat protein, protein before or after exercise, anabolic window, workout, resistance training, endurance, protein before bed, pre-sleep protein, breakfast protein, time of day, meal timing.*
+*Search terms: protein timing, protein before or after exercise, anabolic window, workout, resistance training, endurance, protein before bed, pre-sleep protein, breakfast protein, time of day, meal timing.*
 
 What the research says about *when* to eat protein, as distinct from [how much per meal](#protein-per-meal). Most of it comes from studies of muscle building in healthy, often young and trained, adults; where a finding is narrower than that, it says so.
 
@@ -4378,7 +4387,7 @@ A dose of slowly digested protein before sleep can keep muscle building going ov
 
 ##### Time of day: is breakfast special?
 
-*Search terms: older people, seniors, elderly, older adults, over 65, over-65, 65 and over, aging.*
+*Search terms: older people, seniors, elderly, older adults, over 65, over-65, aging.*
 
 There's emerging evidence that protein early in the day may matter more for muscle than the same protein late in the day, linked to the muscle's own daily (circadian) clock. In mice, protein at the first meal of their active period built more muscle than protein at the last, an effect that vanished in mice with a disrupted muscle clock; and among 60 women aged 65 and over, those who ate a larger share of their protein at breakfast had better muscle function[^76]. The human part of that evidence is observational, so it shows association, not cause. But it points the same way as the distribution advice above: since breakfast is usually the lowest-protein meal, raising it is a good first step.
 
@@ -4705,7 +4714,7 @@ The scale factor is capped at 1.0 because a food can never be "more than 100% co
 
 ### B. Blood sugar: glycemic index and load {: #science-glycemic}
 
-*Search terms: blood sugar, glucose, diabetes, carbohydrate quality.*
+*Search terms: diabetes, carbohydrate quality.*
 
 What glycemic index and glycemic load mean, where NuMa's values come from, how to choose one, and how the published figures compare with what a glucose meter would show you.
 
@@ -4806,7 +4815,7 @@ Like the rest of your profile, the target is [pinned to each day](#day-profile) 
 
 ##### Choosing a daily glycemic load target {: #gl-target-choose}
 
-*Search terms: GL target, what number, recommended GL.*
+*Search terms: what number, recommended GL.*
 
 **There is no official number.** No diabetes or nutrition guideline sets a daily [GL](#gloss-gl) target. The American Diabetes Association's Standards of Care set none, and the UK's NICE (National Institute for Health and Care Excellence) and Diabetes Canada recommend low-[GI](#gloss-gi) carbohydrate choices without giving a figure[^64]. The research shows a slope, not a line: across large long-term studies, the risk of type 2 diabetes rises steadily with daily [GL](#gloss-gl), with no level below which it stops mattering[^63]. So any target is a point you choose on that slope — lower is better, on average — and the useful question is which starting point suits you.
 
@@ -5046,7 +5055,7 @@ For clinical guidance without [CGM](#gloss-cgm), dietitians working with people 
 
 ### C. Daily targets {: #science-targets}
 
-*Search terms: nutrient targets, requirements, how much do I need, goals, limits.*
+*Search terms: nutrient targets, requirements, how much do I need.*
 
 Where your daily targets come from: the official Recommended Dietary Allowances, the age- and sex-adjusted goals NuMa builds from them, optional research-based targets, upper limits, and how a plant-based diet changes what you need.
 
@@ -5131,7 +5140,7 @@ Nutrients without a Dietary Reference Intake ([phytonutrients](#gloss-phytonutri
 
 #### Daily Nutrient Goals {: #goals}
 
-*Search terms: daily goals, targets.*
+*Search terms: targets.*
 
 NuMa works out your daily goals from your profile (Settings → 1). Each goal is one of three types:
 
@@ -5217,7 +5226,7 @@ From 65 the figures follow the [PROT-AGE Study Group](#gloss-prot-age)[^67], whi
 
 ##### Minerals and vitamins — every age/sex band, in full
 
-*Search terms: older people, seniors, elderly, over 65, aging, women, men, vitamin needs by age.*
+*Search terms: older people, seniors, elderly, over 65, aging, vitamin needs by age.*
 
 Minerals and vitamins use age- and sex-specific values from the US National Academies' Dietary Reference Intakes[^9]. For sex "other", NuMa uses the midpoint of the male and female values, except for the rows marked \*, where the tables give nothing but male and female, so the female value is used.
 
@@ -5324,7 +5333,7 @@ Both are general guidance; with a diagnosed deficiency or absorption problem, fo
 
 ### D. Other nutrients and food factors {: #science-other}
 
-*Search terms: omega-3, antinutrients, oxalate, water, hydration.*
+*Search terms: hydration.*
 
 Omega-3 fats, antinutrients, oxalate and water: four topics that matter to many people, each with its own data in NuMa.
 
@@ -5495,7 +5504,7 @@ The table's source, the Harvard T.H. Chan School of Public Health, is named unde
 
 #### Water: from drinks and from food {: #water}
 
-*Search terms: fluids, hydration, beverages, dough, batter, grams of water, how much to drink.*
+*Search terms: fluids, hydration, grams of water, how much to drink.*
 
 NuMa counts the water in everything you log, not just drinks: an apple is about 86% water, and milk, soup and cooked grains are mostly water too, so food supplies a real share. (To stop tracking water, turn it off in Settings → 9; nothing is deleted.)
 
@@ -5537,7 +5546,7 @@ So when a food's name (or the name you gave it) says dry (*flour*, *powder*, *dr
 
 ##### Cooked dishes: water after cooking {: #cooked-water}
 
-*Search terms: baking, baked, bread, moisture loss, evaporation, boiled down, reduced, simmered, yield.*
+*Search terms: baked, moisture loss, evaporation, boiled down, reduced, simmered, yield.*
 
 A recipe's water starts as its raw ingredients' water: the 4 cups in bread dough plus the little in the flour. Baking, simmering and roasting drive some off, so servings would count too much.
 
@@ -5551,12 +5560,12 @@ It counts as water from food, unless the recipe is marked as a drink.
 
 ##### Water and older people {: #water-older}
 
-*Search terms: older people, seniors, elderly, older adults, over 65, over-65, 65 and over, aging.*
+*Search terms: seniors, elderly, older adults, over 65, over-65, 65 and over, aging.*
 
 Older people don't need less water than younger adults, and need to take more care to get it. NuMa keeps the same Institute of Medicine (IOM) goals at every adult age, for three reasons:
 
 - **Less water from food.** Older people eat less, so get less of the fifth or so of daily water food supplies[^77]; more must come from drinks.
-- **Kidneys that save less water.** Ageing kidneys concentrate urine less, so the same waste takes more water. In healthy men without water for 12 hours, the oldest group's most concentrated urine was about a fifth weaker than the youngest's[^80], and dehydration becomes more common with age[^82].
+- **Kidneys that save less water.** Aging kidneys concentrate urine less, so the same waste takes more water. In healthy men without water for 12 hours, the oldest group's most concentrated urine was about a fifth weaker than the youngest's[^80], and dehydration becomes more common with age[^82].
 - **More protein, more urea.** From 65, at least 1.0–1.2 g of protein per kg a day is advised, against 0.8 g for younger adults ([PROT-AGE](#gloss-prot-age)[^67]). Each gram leaves about 5.7 milliosmoles of urea to clear (its nitrogen, about 16% of its weight, ÷ 28)[^83]. Going from 60 to 100 g a day adds about 230 milliosmoles: at an older kidney's concentration, at least a quarter liter more urine a day.
 
 And **thirst fades with age**: healthy men aged 67 to 75, kept without water for 24 hours, felt less thirsty and drank less afterward than young men[^81]. About one older adult in four living at home is mildly dehydrated[^79].
@@ -5768,7 +5777,7 @@ Each entry ends with the nutrient's **[data key](#gloss-data-key)**, the name Nu
 
 ##### When a food has no data for a nutrient {: #key-sources}
 
-*Search terms: where to find values, data sources, nutrient data, missing data.*
+*Search terms: where to find values, data sources, missing data.*
 
 A food with no figure for a nutrient adds nothing to a meal's or recipe's total for it, so the total comes out too low. Under [Top Contributors](#top-contributors), the list of foods with no data shows which foods those are, with a **Find this data** button beside each; Foods → 9 lists every food you use that has [missing nutrient data](#data-completeness).
 
@@ -5854,7 +5863,7 @@ The water a food or drink contains, measured as its moisture. NuMa adds it up fr
 
 ##### Omega Fatty Acids
 
-*Search terms: fish oil, essential fatty acids, PUFA.*
+*Search terms: fish oil, PUFA.*
 
 **Grouped below by fatty acid family (omega-3 vs. omega-6) — a real biochemical classification, but not a sum like Carbohydrates/Fat above:** there's no single "total omega-3" figure these three add up to; [ALA](#gloss-ala), [EPA](#gloss-epa), and [DHA](#gloss-dha) are each reported and goal-tracked independently. See [Omega-3 Fatty Acids](#omega3) for the full discussion, including why only ALA has an official intake goal and how the ALA→EPA→DHA conversion pathway works. External (covers this entire group): Linus Pauling Institute, *Essential Fatty Acids*[^23].
 
@@ -6210,7 +6219,7 @@ In addition, the following internal data sources are used:
 
 <!-- t:26-10-28 -->
 
-*Search terms: quality control, quality assurance, accuracy, reliability, code testing, program testing.*
+*Search terms: quality control, quality assurance, accuracy, reliability, program testing.*
 
 **Every change to [NuMa](#gloss-numa) has to pass an automated test suite before it can ship.** As of November 2026 that suite holds about 2,500 tests, in about 85 files, covering everything from "does this page load" to "does this protein-quality calculation come out to exactly the right number." They run on every change, on my machine and again on GitHub, and a release can't be built at all unless every one passes.
 
@@ -6230,7 +6239,7 @@ In addition, the following internal data sources are used:
 
 <!-- t:26-10-28 -->
 
-*Search terms: maintenance, upkeep, audit, schedule, checkups, manual review, database updates.*
+*Search terms: upkeep, audit, schedule, checkups, manual review, database updates.*
 
 **Automated tests catch a program doing the wrong thing. They can't catch a manual that has quietly fallen behind the program, or a food database that has published a newer edition.** That's the job of a scheduled review, done by hand (with Claude AI's help), on four timescales:
 
@@ -6479,7 +6488,7 @@ Ideas below are listed in their current likely probability of being implemented.
 
 #### Expanding Revised Optimal (Recent Research) targets {: #expand-revised-optimal}
 
-*Search terms: older people, seniors, elderly, older adults, over 65, over-65, 65 and over, aging.*
+*Search terms: seniors, elderly, over 65, over-65, 65 and over, aging.*
 
 ☑ **Age/sex-banded [RDA](#gloss-rda) (completed, existing feature)** and ☑ **research-backed maximum nutrient levels (completed 2026-08-11)** are both done — see [Daily Nutrient Goals](#goals) for the full RDA age/sex band table and [Maximum Nutrient Limits](#maxlimits) for all 12 built-in Tolerable Upper Intake Levels, each sourced to the [NIH](#gloss-nih) DRI tables[^9].
 
@@ -6600,10 +6609,15 @@ DETAILS:
 * A shared file now carries each food's data check choices (a nutrient group or one nutrient not needed, no portions needed, calories confirmed right), offered one by one on import beside the changed values.
 * Updating a food from a shared file can keep its current values for meals logged before a date, as a USDA update of a food can.
 * An older version of a food is no longer sent under its number, which on another computer belongs to an unrelated food.
+* A misspelled search's "Did you mean" suggestions now include the USDA foods that come with NuMa.
+* Your Profile's inches box takes a half inch at 11 (5 ft 11.5 in).
 * The page framework NuMa is built with, Bootstrap, is updated to 5.3.9, a bug-fix release.
 
 **Every change in this release, newest first:**
 
+- **17.** "Did you mean" suggestions for a misspelled search now include the USDA foods that come with NuMa [learn more...](#search-suggestions)
+- **16.** Your Profile's inches box takes a half inch at 11 (5 ft 11.5 in), which it refused [learn more...](#profile-setup)
+- **15.** MANUAL: Monthly check: what your dietary preference hides (only search results, never your own foods), the Recipes list's **Add to pantry** button, and the what-if workflow brought up to date [learn more...](#diet)
 - **14.** Shared files carry each food's "not needed" and "calories are right" marks, offered one by one; updating a food you've logged can keep past meals as eaten; an older version of a food is never mistaken for a different food [learn more...](#share-past-meals)
 - **13.** A search brings its results to the top of the window again on Analyze Portion and Convert, where they could stop part way down [learn more...](#search-keys)
 - **12.** MANUAL: Weekly sweep: the Glossary says which USDA foods come with NuMa and need no internet, and more everyday words find the right sections in a manual search [learn more...](#gloss-sr)

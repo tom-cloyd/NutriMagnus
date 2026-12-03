@@ -6,7 +6,7 @@ documentation). Users do this from Settings -> Glycemic Index Reference Table
 instead: upload the two PDFs, click Build.
 
 Writes gi_data_local.json beside gi_lookup.py (the repo root) by default, or to
---output. That file is gitignored and never bundled: the 2021 tables' licence
+--output. That file is gitignored and never bundled: the 2021 tables' license
 forbids redistribution. Do not commit it or ship it.
 
 Usage:

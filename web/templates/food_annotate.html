@@ -78,7 +78,7 @@
 {% else %}
 {# ── Edit view ── #}
 {# Always opens at the top, so a food with nothing on file reads from the
-   start: no remembered scroll offset (base.html honours this marker), and
+   start: no remembered scroll offset (base.html honors this marker), and
    no [autofocus] down at the Skip / Back button, which the browser scrolled
    to. The script at the foot of the page sets focus without scrolling. #}
 <span hidden data-no-scroll-restore></span>
@@ -145,7 +145,7 @@
 
       {# Opted out of GI data: the field stays reachable, because a deliberate
          visit to this page is not numa asking, but it is folded away and
-         labelled as off rather than presented as a question. Nothing already
+         labeled as off rather than presented as a question. Nothing already
          saved is hidden — an existing value keeps the block open. #}
       {% if gi_opt_out %}
       <details class="mb-3" {% if annotation and annotation.gi_estimate is not none %}open{% endif %}>
@@ -412,7 +412,7 @@ GI 20 · 2008 edition · Impaired · ref Bread, 2h 76</code></pre>
       which is all that edition recorded.{% else %}On these <strong>2008</strong> rows it is
       which of that edition's two tables the row sat in — all that edition recorded — so it
       also picks up some rows flagged only for very few subjects or widely scattered
-      results. Be sceptical of extreme Impaired values.{% endif %}
+      results. Be skeptical of extreme Impaired values.{% endif %}
       {{ manual_link("choosing-gi-values", "Which to use") }}</li>
     <li><strong>ref {% if not (gi_table and gi_table.edition == 2021) %}Bread, 2h {% endif %}76</strong>
       — which source study the value came from ({% if gi_table and gi_table.edition == 2021 %}<strong>76</strong>{% else %}the
@@ -465,7 +465,7 @@ GI 20 · 2008 edition · Impaired · ref Bread, 2h 76</code></pre>
   var saveBtn    = document.getElementById('save-annotation-btn');
   var srcInput   = document.getElementById('gi_source');
   // True while the source box holds what the lookup put there (or a saved
-  // value written by it, recognised by the wording the lookup uses, below and
+  // value written by it, recognized by the wording the lookup uses, below and
   // in older saves), rather than something typed by hand.
   var LOOKUP_SOURCE_RE = /^(Atkinson 20(08|21) international GI tables|Foster-Powell 2008)/;
   var srcFromLookup = !!(srcInput && LOOKUP_SOURCE_RE.test(srcInput.value));

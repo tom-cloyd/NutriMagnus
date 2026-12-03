@@ -52,3 +52,16 @@ def test_suggest_returns_nothing_when_every_word_is_already_known(db_conn) -> No
 
 def test_suggest_respects_the_limit(db_conn) -> None:
     assert len(search_suggest.suggest(db_conn, "brocoli", limit=1)) <= 1
+
+
+def test_suggest_corrects_a_word_only_the_bundled_usda_table_has(db_conn, usda_table) -> None:
+    """Adzuki beans are in USDA's SR Legacy, not in CoFID/AFCD/CIQUAL."""
+    assert "adzuki" not in search_suggest._static_tokens()
+    assert "adzuki beans" in search_suggest.suggest(db_conn, "adzukki beans")
+
+
+def test_an_empty_usda_table_adds_no_words(db_conn) -> None:
+    # conftest's autouse no_usda_table: the words follow the table in use.
+    assert search_suggest._usda_tokens() == frozenset()
+    # (CoFID's own spelling, "aduki", may still be offered.)
+    assert "adzuki beans" not in search_suggest.suggest(db_conn, "adzukki beans")

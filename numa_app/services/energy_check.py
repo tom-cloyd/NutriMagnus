@@ -18,7 +18,7 @@ Two checks, both from a food's own macronutrients (per 100 g):
   macronutrients in the completeness check instead.
 - mismatch: a stored calorie value far from what the macros imply. Flags,
   never changes anything — the gap can be real (alcohol, sugar alcohols and
-  very high fibre all carry energy 4/4/9 doesn't model), so the user decides.
+  very high fiber all carry energy 4/4/9 doesn't model), so the user decides.
 
 Docs: README-numa-documentation.md, Architecture: "numa_app/services/energy_check.py — calorie checks"
 """
@@ -28,7 +28,7 @@ _MACROS = ("protein_g", "carbs_g", "fat_g")
 
 # A stored value outside [low, high] of the macro-based estimate counts as a
 # mismatch. Two estimates bound the plausible range: general 4/4/9, and one
-# counting fibre at 0 kcal/g (high-fibre foods measure well under 4/4/9). The 25% band plus a 25 kcal floor keep very-low-calorie foods (herbs,
+# counting fiber at 0 kcal/g (high-fiber foods measure well under 4/4/9). The 25% band plus a 25 kcal floor keep very-low-calorie foods (herbs,
 # broth, greens) from tripping it on rounding alone.
 MISMATCH_FRACTION = 0.25
 MISMATCH_FLOOR_KCAL = 25.0
@@ -47,14 +47,14 @@ def atwater_estimate(nutrients: dict) -> float | None:
             + 9 * float(nutrients["fat_g"]))
 
 
-def _fibre_adjusted_estimate(nutrients: dict) -> float | None:
+def _fiber_adjusted_estimate(nutrients: dict) -> float | None:
     base = atwater_estimate(nutrients)
     if base is None:
         return None
-    fibre = min(float(nutrients.get("fiber_g") or 0), float(nutrients["carbs_g"]))
-    # Fibre at 0 kcal: the low end of what's measured (cocoa powder, 37 g
-    # fibre, is 228 kcal against a 4/4/9 433).
-    return base - 4 * fibre
+    fiber = min(float(nutrients.get("fiber_g") or 0), float(nutrients["carbs_g"]))
+    # Fiber at 0 kcal: the low end of what's measured (cocoa powder, 37 g
+    # fiber, is 228 kcal against a 4/4/9 433).
+    return base - 4 * fiber
 
 
 def calories_missing(nutrients: dict) -> bool:
@@ -83,9 +83,9 @@ def calorie_mismatch(nutrients: dict) -> dict | None:
     general = atwater_estimate(nutrients)
     if stored is None or general is None:
         return None
-    fibre_adj = _fibre_adjusted_estimate(nutrients)
-    low = min(general, fibre_adj) * (1 - MISMATCH_FRACTION) - MISMATCH_FLOOR_KCAL
-    high = max(general, fibre_adj) * (1 + MISMATCH_FRACTION) + MISMATCH_FLOOR_KCAL
+    fiber_adj = _fiber_adjusted_estimate(nutrients)
+    low = min(general, fiber_adj) * (1 - MISMATCH_FRACTION) - MISMATCH_FLOOR_KCAL
+    high = max(general, fiber_adj) * (1 + MISMATCH_FRACTION) + MISMATCH_FLOOR_KCAL
     stored = float(stored)
     if low <= stored <= high:
         return None

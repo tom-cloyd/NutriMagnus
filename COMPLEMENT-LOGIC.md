@@ -75,7 +75,7 @@ Before any scoring happens, these filters apply:
 
 A candidate that has real macronutrients but **no amino acid panel of its own** is not
 thrown away. Its AA profile is borrowed from whichever curated entry its name matches
-and rescaled to its own protein content. Those suggestions are labelled "estimated" in
+and rescaled to its own protein content. Those suggestions are labeled "estimated" in
 the display. This is separate from — and never overwrites — the "estimate amino acids
 from another food" tool, which lets you choose the source food yourself and saves the
 result permanently.
@@ -236,7 +236,7 @@ recommend it."*
 
 **The fix:** weight the complement by its true ileal digestibility, looked up the same
 way the base's is, in both the single-food and the pair paths. Both tiers now agree.
-Regression tests pin the new behaviour in
+Regression tests pin the new behavior in
 `tests/test_usda.py::TestComplementCandidateDigestibilityBasis`.
 
 `COMPLEMENT-WORKED-EXAMPLE.md` shows the before/after numbers for a lentil base.

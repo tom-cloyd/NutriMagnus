@@ -10,7 +10,7 @@ section doesn't contain (synonyms, everyday terms, other spellings: *seniors* fo
 section that says "65 and over"), give it a search-terms line:
 
 ```
-*Search terms: seniors, elderly, older adults, over 65, ageing, aging.*
+*Search terms: seniors, elderly, older adults, over 65, aging.*
 ```
 
 - One line on its own, with a blank line after it, just under the heading (after any

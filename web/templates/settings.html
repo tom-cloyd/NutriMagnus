@@ -127,7 +127,7 @@
                    value="{{ profile.height_cm | ftin_ft if profile and profile.height_unit == 'imperial' else '' }}"
                    style="max-width:4rem">
             <input type="number" class="form-control" name="height_in" id="height-in"
-                   min="0" max="11" step="0.1" placeholder="in"
+                   min="0" max="11.9" step="0.1" placeholder="in"
                    value="{{ profile.height_cm | ftin_in if profile and profile.height_unit == 'imperial' else '' }}"
                    style="max-width:4rem">
           </span>

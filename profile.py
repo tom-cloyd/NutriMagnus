@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import json
 import pathlib
-import re
 from dataclasses import asdict, dataclass, field
 from typing import Optional
 
@@ -112,93 +111,6 @@ def format_height(cm: float, unit: str) -> str:
         feet, inches = cm_to_ftin(cm)
         return f"{feet}'{inches:.0f}\"  ({cm:.1f} cm)"
     return f"{cm:.1f} cm"
-
-
-# ---------------------------------------------------------------------------
-# Input parsers
-# ---------------------------------------------------------------------------
-
-def parse_weight(text: str) -> tuple[Optional[float], str]:
-    """
-    Parse a weight string. Returns (kg, unit) where unit is "lb" or "kg".
-    Returns (None, "") if the input cannot be parsed.
-
-    Accepted formats:
-      "80"          → 80.0 kg
-      "80 kg"       → 80.0 kg
-      "176 lbs"     → 176 / 2.20462 kg, unit "lb"
-      "176.4 lb"    → same
-      "176 pounds"  → same
-    """
-    text = text.strip()
-    if not text:
-        return None, ""
-    # Pounds: number + lb/lbs/pound/pounds
-    m = re.match(r"^(\d+(?:\.\d+)?)\s*(?:lbs?|pounds?)$", text, re.IGNORECASE)
-    if m:
-        return lb_to_kg(float(m.group(1))), "lb"
-    # Kilograms: number + optional kg
-    m = re.match(r"^(\d+(?:\.\d+)?)\s*(?:kg)?$", text, re.IGNORECASE)
-    if m:
-        val = float(m.group(1))
-        return val, "kg"
-    return None, ""
-
-
-def parse_height(text: str) -> tuple[Optional[float], str]:
-    """
-    Parse a height string. Returns (cm, unit) where unit is "imperial" or "cm".
-    Returns (None, "") if the input cannot be parsed.
-
-    Accepted formats (imperial):
-      "5'10\""    5 feet 10 inches
-      "5'10"      same, no trailing quote
-      "5 10"      same, space-separated
-      "5ft 10in"  same, word units
-      "5ft10"     same, no space
-      "6'"        6 feet exactly
-      "6ft"       same
-
-    Accepted formats (metric):
-      "178"       178 cm
-      "178.5"     178.5 cm
-      "178 cm"    same
-    """
-    text = text.strip()
-    if not text:
-        return None, ""
-
-    # Feet + inches: 5'10", 5'10, 5 10, 5ft10in, 5ft 10, etc.
-    ftin_patterns = [
-        # 5'10" or 5'10 (quote then digits, optional trailing quote)
-        r"""^(\d+)\s*[''′]\s*(\d+(?:\.\d+)?)\s*[""″]?$""",
-        # 5 ft 10 in / 5ft10in / 5feet10inches
-        r"^(\d+)\s*(?:ft|feet|foot)\s*(\d+(?:\.\d+)?)\s*(?:in|inch|inches)?$",
-        # bare "5 10" — two plain integers (ambiguous but common)
-        r"^(\d{1,1})\s+(\d{1,2})$",
-    ]
-    for pattern in ftin_patterns:
-        m = re.match(pattern, text, re.IGNORECASE)
-        if m:
-            feet, inches = float(m.group(1)), float(m.group(2))
-            # Sanity: feet 3–8, inches 0–11
-            if 3 <= feet <= 8 and 0 <= inches <= 11:
-                return ftin_to_cm(feet, inches), "imperial"
-
-    # Feet only: 6', 6ft, 6feet
-    m = re.match(r"^(\d+(?:\.\d+)?)\s*(?:ft|feet|foot|[''′])$", text, re.IGNORECASE)
-    if m:
-        feet = float(m.group(1))
-        if 3 <= feet <= 8:
-            return ftin_to_cm(feet, 0), "imperial"
-
-    # Metric: number + optional "cm"
-    m = re.match(r"^(\d+(?:\.\d+)?)\s*(?:cm)?$", text, re.IGNORECASE)
-    if m:
-        val = float(m.group(1))
-        return val, "cm"
-
-    return None, ""
 
 
 # ---------------------------------------------------------------------------
@@ -382,7 +294,7 @@ def compute_rda(profile: UserProfile, diet_pref: str = "all") -> dict[str, tuple
                   requirement — a genuine floor, not a target to hit exactly)
       "limit"   — tolerable upper intake / daily limit
       "goal"    — an amount to reach where going past it gains nothing (water
-                  and drinks): coloured like a minimum below it, plain above
+                  and drinks): colored like a minimum below it, plain above
 
     "minimum" here means the DRI/RDA sense of the word: the daily amount
     that meets the needs of ~97-98% of healthy people in that age/sex group
