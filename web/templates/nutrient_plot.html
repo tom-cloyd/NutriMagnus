@@ -90,6 +90,22 @@
         });
       });
     }
+    // A tick past the limit is refused, with a message in the page's own
+    // box (numaAlert, not a browser pop-up that could be blocked); the
+    // server would otherwise drop the extra nutrient without a word.
+    var MAX_NUTRIENTS = {{ max_nutrients }};
+    var plotForm = document.getElementById('nutrient-plot-form');
+    if (plotForm) {
+      plotForm.addEventListener('change', function (e) {
+        var cb = e.target;
+        if (cb.name !== 'nutrients' || !cb.checked) return;
+        var ticked = plotForm.querySelectorAll('input[name="nutrients"]:checked').length;
+        if (ticked <= MAX_NUTRIENTS) return;
+        cb.checked = false;
+        numaAlert('You can plot at most ' + MAX_NUTRIENTS + ' nutrients at once, and ' +
+                  MAX_NUTRIENTS + ' are already ticked. Untick one before ticking another.');
+      });
+    }
   });
 })();
 </script>

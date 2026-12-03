@@ -432,12 +432,11 @@ GI 20 · 2008 edition · Impaired · ref Bread, 2h 76</code></pre>
 
 <script>
 (function () {
-  // Where the cursor starts, without moving the page off its top: the GI box
-  // when the food has no GI yet; the "DIAAS needed" button when GI is on file
-  // but DIAAS is still asked for; otherwise the Skip / Back button.
-  var giBox = document.getElementById('gi_estimate');
+  // Where the cursor starts, without moving the page off its top: the Skip
+  // annotation button at the top of the form, so Enter leaves at once when
+  // you don't want to annotate this food now (Tab moves on to the rest).
   var jump = document.getElementById('diaas-jump');
-  var start = jump || (giBox && !giBox.value && giBox.offsetParent ? giBox : null)
+  var start = document.getElementById('skip-annotation-btn')
               || document.getElementById('annotate-back-btn');
   if (start) start.focus({preventScroll: true});
   window.scrollTo(0, 0);

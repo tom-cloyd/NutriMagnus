@@ -1,5 +1,7 @@
 # Starter data: seven foods to fix (found 2026-12-01)
 
+**Resolved 2026-12-02:** all seven fixed in the curator database (data filled in, or groups marked "not needed"), renamed back to `*`, and exported again; `test_shipped_starter_data_has_no_data_problems` passes.
+
 **Parked 2026-12-02:** all seven were renamed `** …` in the curator database, so the export leaves them out and the release could go ahead (README → Maintenance → *Parking a starter item that isn't ready*). Search Foods for `**` to find them. After fixing each one, change its `**` back to `*` and re-export. The one existing user keeps their copies, which won't receive these fixes automatically (see that README paragraph).
 
 `tests/test_demo_data.py::test_shipped_starter_data_has_no_data_problems` fails because seven starter foods bring data problems into a fresh install: one calorie problem and some missing-nutrient flags.

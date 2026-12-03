@@ -145,7 +145,7 @@ class TestWeb:
         client.post("/food/748608/data-ignore", data={"group": "macros"})
         resp = client.get("/food/748608")
         assert "Some core macronutrients are missing" not in resp.text
-        assert "Marked not needed for this food:" in resp.text and ">Undo<" in resp.text
+        assert 'id="not-needed-note"' in resp.text and ">Undo<" in resp.text
 
     def test_fetch_prompt_skips_ignored_group_and_says_so(self, client):
         _cache(748608, "Oil", OLIVE_OIL)
@@ -244,8 +244,12 @@ def test_food_page_undoes_not_needed_for_this_food_only(client, cached_food, db_
     _db.set_food_data_ignore(db_conn, fid, "omega", True)
     db_conn.commit()
     html = client.get(f"/food/{fid}").text
-    assert "Marked not needed for this food:" in html
+    assert 'id="not-needed-note"' in html
+    # The Omega Fatty Acids table section says so too, not just the note.
+    assert "You marked omega fatty acids not needed for this food" in html
     assert 'name="ignored" value="0"' in html
     assert "db-check#completeness" not in html
     client.post(f"/food/{fid}/data-ignore", data={"group": "omega", "ignored": "0"})
-    assert "Marked not needed for this food:" not in client.get(f"/food/{fid}").text
+    html = client.get(f"/food/{fid}").text
+    assert 'id="not-needed-note"' not in html
+    assert "You marked omega fatty acids not needed" not in html

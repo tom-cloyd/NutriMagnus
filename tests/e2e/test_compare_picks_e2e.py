@@ -134,3 +134,25 @@ def test_fill_from_page_keeps_picks_across_searches(live_server, page):
     assert page.locator('input[name="pick"][form="fill-compare-picks"]').first.is_checked()
     assert "Onions" in page.locator('[data-compare-picks-for="fill-compare-picks"]').inner_text()
     assert "btn-primary" in page.locator('#fill-compare-picks button[type="submit"]').get_attribute("class")
+
+
+def test_a_tick_past_the_limit_is_refused_with_a_message(live_server, page):
+    page.goto(f"{live_server}/food/search?query=Quinoa")
+    page.wait_for_selector("#search-tbody >> text=Quinoa")
+    fdc_id = page.locator("#search-tbody tr", has_text="Quinoa, cooked").first.locator(
+        'input[form="compare-form"]').get_attribute("value")
+    page.goto(f"{live_server}/food/{fdc_id}/fill-from?q=Onions")
+    # Seven picks already (this page's limit) from earlier searches.
+    key = f"numa_compare_picks:/food/custom-profiles/{fdc_id}/compare"
+    picks = [{"key": f"pick:{900000 + i}|", "name": f"Food {i}", "off": ""} for i in range(7)]
+    page.evaluate("([k, v]) => sessionStorage.setItem(k, JSON.stringify(v))", [key, picks])
+    page.reload()
+    box = page.locator('input[name="pick"][form="fill-compare-picks"]').first
+    box.click()
+    # The box stays unticked, and the page's own message box says why.
+    message = page.locator("#numa-confirm")
+    message.wait_for(state="visible")
+    assert "at most 7" in page.locator("#numa-confirm-text").inner_text()
+    assert not box.is_checked()
+    note = page.locator('[data-compare-picks-for="fill-compare-picks"]')
+    assert "Picked for comparison (7 of 7)" in note.inner_text()

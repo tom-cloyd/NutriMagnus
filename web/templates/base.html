@@ -2515,6 +2515,16 @@
       if (!g) return;
       var key = keyOf(cb.name, cb.value);
       var picks = load(g).filter(function (p) { return p.key !== key; });
+      // At the limit already: refuse the tick and say why, in the page's
+      // own message box (not a browser pop-up, which a browser can block).
+      if (cb.checked && picks.length >= g.max) {
+        cb.checked = false;
+        numaAlert('You can pick at most ' + g.max +
+                  (g.min ? ' foods to compare with this one' : ' foods or recipes to compare') + ', and ' + picks.length +
+                  ' are already picked. Untick one (or remove it with its ✕ in the ' +
+                  '"Picked for comparison" list) before picking another.');
+        return;
+      }
       if (cb.checked) picks.push({key: key, name: nameOf(cb), off: offCodeOf(cb)});
       save(g, picks);
       refresh();

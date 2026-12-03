@@ -47,3 +47,18 @@ def test_legend_change_reaches_address_bar_and_home_page(live_server, page):
 
     home = urllib.request.urlopen(f"{live_server}/", timeout=10).read().decode()
     assert "legend=right" in home
+
+
+def test_a_nutrient_tick_past_the_limit_is_refused_with_a_message(live_server, page):
+    page.goto(f"{live_server}/summary/nutrient-plot")
+    page.click("#clear-nutrient-checkmarks")
+    boxes = page.locator('#nutrient-plot-form input[name="nutrients"]')
+    for i in range(8):
+        boxes.nth(i).check()
+    ninth = boxes.nth(8)
+    ninth.click()
+    # The box stays unticked, and the page's own message box says why.
+    page.locator("#numa-confirm").wait_for(state="visible")
+    assert "at most 8" in page.locator("#numa-confirm-text").inner_text()
+    assert not ninth.is_checked()
+    assert page.locator('#nutrient-plot-form input[name="nutrients"]:checked').count() == 8

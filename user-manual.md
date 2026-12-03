@@ -1,6 +1,6 @@
 # NutriMagnus User Manual
 
-*Updated 2026-12-02:2039* / Reading time: 8 hours, 56 minutes
+*Updated 2026-12-02:2310* / Reading time: 8 hours, 58 minutes
 
 *Last full audit: 2026-12-02* / [Disclaimer](/disclaimer)
 
@@ -936,7 +936,7 @@ Click a result to open it. A food not yet in your Food Cache is fetched and save
 
 **Compare selected.**{: #compare-checkboxes} Each row has a **Compare** checkbox. Tick any mix of foods and recipes and click **Compare nutrition of selected (up to 8)** to open [Comparison](#comparison) with them already added. The same checkbox and button are on [Food Cache](#food-cache-web), [My Pantry](#pantry) and the [Recipes list](#recipes-menu-web).
 
-**Picking from several searches.**{: #compare-picks} Ticks in a **Compare** column are kept when you search again or go to another list, so you can gather items from many searches: tick two kinds of salmon, search for lentils and tick one, tick a recipe on the Recipes list, then click any **Compare nutrition of selected** button, and all four go in. This works across Foods → Search, [My Pantry](#pantry), the [Recipes list](#recipes-menu-web), [Food Cache](#food-cache-web) and [Compare](#comparison)'s own search. A note under each Compare button lists your picks, with **✕** to drop one and **Clear all picks**; a picked item shows ticked whenever it appears in a later search. Only the first 8 are used (the note warns you in red if you pick more). Picks are kept after Compare opens too, so you can come back (**← Back**), untick or add some, and compare again; **Clear all picks** starts afresh. They last only while the browser tab is open.
+**Picking from several searches.**{: #compare-picks} Ticks in a **Compare** column are kept when you search again or go to another list, so you can gather items from many searches: tick two kinds of salmon, search for lentils and tick one, tick a recipe on the Recipes list, then click any **Compare nutrition of selected** button, and all four go in. This works across Foods → Search, [My Pantry](#pantry), the [Recipes list](#recipes-menu-web), [Food Cache](#food-cache-web) and [Compare](#comparison)'s own search. A note under each Compare button lists your picks, with **✕** to drop one and **Clear all picks**; a picked item shows ticked whenever it appears in a later search. You can pick up to 8: with 8 picked, a further tick is refused, and a message says why (untick one, or drop it with its **✕**, to pick another). Picks are kept after Compare opens too, so you can come back (**← Back**), untick or add some, and compare again; **Clear all picks** starts afresh. They last only while the browser tab is open.
 
 **Sort order.** A drop-down above the results offers two orders, and remembers your choice:
 
@@ -1297,7 +1297,7 @@ Custom foods live in your [Food Cache](#gloss-food-cache) and appear in every fo
 
 To change a custom food's nutrients, open it from the Food Cache or this list and click **Edit nutrients**. You edit the food itself, not a copy.
 
-**Comparing search results before you copy.** On the edit page, results of both searches ("Copy nutrient values from another food" and "Estimate amino acids from another food") have **Compare** checkboxes. Tick the ones to weigh up, from as many searches as you like (up to 7), and click **Compare checked foods with this one**. These ticks belong to this profile only. The button turns blue once one food is ticked. [Compare](#comparison) opens with your profile first and the ticked foods beside it, per 100 g; **← Back to editing …** returns you, with your ticks still in place, so you can untick one and compare again. **Clear all picks**, in the note under the button, unticks them all. Unsaved edits are saved first, as with a search, and the Undo offer waits for you when you come back.
+**Comparing search results before you copy.** On the edit page, results of both searches ("Copy nutrient values from another food" and "Estimate amino acids from another food") have **Compare** checkboxes. Tick the ones to weigh up, from as many searches as you like (up to 7; a further tick is refused, with a message saying why), and click **Compare checked foods with this one**. These ticks belong to this profile only. The button turns blue once one food is ticked. [Compare](#comparison) opens with your profile first and the ticked foods beside it, per 100 g; **← Back to editing …** returns you, with your ticks still in place, so you can untick one and compare again. **Clear all picks**, in the note under the button, unticks them all. Unsaved edits are saved first, as with a search, and the Undo offer waits for you when you come back.
 
 **Estimating amino acids from another food.** Wherever NuMa asks for a food's [amino acids](#gloss-amino-acid) (creating or copying a custom food, or editing any food's data), you can pick a similar food that has [amino acid](#gloss-amino-acid) data instead of typing values. Its [amino acids](#gloss-amino-acid) are **scaled to this food's protein content**, not copied as they are: a food with half the protein gets half the [amino acids](#gloss-amino-acid). A note naming the source food and the scale factor is offered for the Note field. On the custom-profile edit page this is the "Estimate amino acids from another food" panel. Editing any food this way marks it user-drafted, like any other edit.
 
@@ -1355,7 +1355,7 @@ What you can set:
 
 **Saving settles the food.** Change anything on the page and **Save annotation** lights up (solid blue, red border). Saving tells NuMa you've dealt with this food: it stops asking when you add the food to a meal or the pantry, even if you left an estimate blank on purpose. **Skip for now** saves nothing, so NuMa asks again next time. **Skip annotation**, at the top of the form, does the same without scrolling down: it leaves without saving, back where you came from (or to the list of foods).
 
-**When only one estimate is still wanted**, the page says which. The form always shows both fields, badged **Asking for this one** and **Settled — not being asked about**. The cursor starts in the GI box when GI is missing; when only DIAAS is, **DIAAS needed, click to go there** jumps down to it. Each estimate being asked for has a **Skip** button beside it: with both asked for, the GI **Skip** leaves GI blank and moves you to DIAAS; otherwise **Skip** works like **Skip for now**.
+**When only one estimate is still wanted**, the page says which. The form always shows both fields, badged **Asking for this one** and **Settled — not being asked about**. The cursor starts on **Skip annotation**, at the top of the form, so Enter leaves at once; Tab moves on to the fields. When only DIAAS is wanted, **DIAAS needed, click to go there** jumps down to it. Each estimate being asked for has a **Skip** button beside it: with both asked for, the GI **Skip** leaves GI blank and moves you to DIAAS; otherwise **Skip** works like **Skip for now**.
 
 Your estimates are used wherever the food is: the Food Cache list, and food, recipe and meal analysis.
 
@@ -1479,6 +1479,8 @@ Every recipe, meal and pantry entry using the other copies then switches to the 
 **When a food has none.**{: #data-completeness-has-none} Some gaps aren't missing data: meat has no phytonutrients, a vitamin pill no macronutrients, sugar no omega fats. Tick **has none (0)** and save; after you confirm, NuMa records 0 for that group's missing values (keeping any it has) and updates meals and recipes using the food, which then counts as 0 everywhere instead of being skipped. **Mark column has none** ticks a whole column. [Amino acids](#gloss-amino-acid) have no such box, since a food with protein has [amino acids](#gloss-amino-acid). Use **has none** only when you know; otherwise **not needed** keeps the value honestly blank. To change a recorded 0, edit the food. For one nutrient rather than a group, see the no-data list under [Top Contributors](#contrib-no-data-answers).
 
 **Asking Claude.** To fill real gaps, tick **ask AI** under each gap (or **all** under a column) and click **Build a Claude AI prompt for the gaps checked "ask AI"** ([how it works](#fetch)). A food's own page offers the same: a missing-macronutrients warning has **Ask Claude AI for the missing data** and **Macronutrients not needed for this food**, and other missing groups are named below it (with **Amino acids not needed for this food** when [amino acids](#gloss-amino-acid) are missing).
+
+**Seeing what you marked.** A food's page says plainly what you marked not needed for it: a line near the top, **✓ You marked these not needed for this food**, names each group (each with **Undo**). Each Nutritional Analysis block you marked opens with the same check mark, so its blank rows don't read as a gap, and with amino acids marked, **Protein Quality** says so instead of offering ways to fill them in.
 
 **Calorie checks.**{: #calorie-checks} Protein and carbohydrate supply about 4 kcal per gram and fat about 9, so a food's protein, carbs and fat imply roughly what its calories should be. NuMa uses that two ways:
 
@@ -1657,7 +1659,7 @@ A food that appears more than once in a meal (twice on its own, or also inside a
 - **Has none — record 0**, for a food that truly has none: no vitamin B12, [EPA](#gloss-epa) or [DHA](#gloss-dha) in a plant food, no lycopene in meat, no vitamin C in an oil. NuMa stores 0, the food leaves the list, and meals and recipes update. For Protein (DCP) it reads **Has no protein — record 0** and appears only for a food with no protein figure (a food with protein has [amino acids](#gloss-amino-acid): use **Find amino acid data**, which copies a similar food's, scaled, as an estimate). Use it only when you know: a wrong 0 makes the total too low without saying so. To change a 0, edit the food.
 - **Not needed for this food** (for DCP, **Amino acids not needed**), for a gap too small to matter: the iodine in a pinch of spice, the water in a spoonful of oil. The value stays blank, but the food stops being listed and the nutrient is left out of [Claude AI prompts](#fetch). It covers that one nutrient only (a spice's missing iron still shows); a whole group marked not needed on Foods → 9 counts too.
 
-Foods marked not needed move to a line under the table, each with **undo**; the food's page lists them under "No data, marked not needed for this food".
+Foods marked not needed move to a line under the table, each with **undo**; the food's page lists them on its line "✓ You marked these not needed for this food", each with **Undo**.
 
 **Which to use:** calories never need either, since NuMa estimates them once protein, carbs and fat are known ([why](#calorie-checks)). Macronutrients, EPA/DHA, B12, vitamin D and carotenoids are often truly 0, so **Has none** fits when you know. Minerals, most vitamins, choline, beta-sitosterol and water rarely are: prefer **Find this data**, or **Not needed** for small amounts. Never record 0 water except for an oil, sugar or salt.
 
@@ -2280,7 +2282,7 @@ There are no complement suggestions here: complementing works within about a day
 
 A line plot of nutrients across your logged days.
 
-Open it from **Analysis → Daily summary → Nutrient plot**. Tick up to 8 nutrients (any NuMa tracks, plus Day [DCP](#gloss-dcp); Protein, Calories, Carbs and Fiber come first; **Clear all nutrient checkmarks** starts afresh), then choose the days:
+Open it from **Analysis → Daily summary → Nutrient plot**. Tick up to 8 nutrients (a ninth tick is refused, with a message saying why; any NuMa tracks, plus Day [DCP](#gloss-dcp); Protein, Calories, Carbs and Fiber come first; **Clear all nutrient checkmarks** starts afresh), then choose the days:
 
     (blank days-back)         Every logged day, oldest to newest.
     Days back + Ending on     The N days ending on the date you pick
@@ -2771,7 +2773,7 @@ Loading never touches what you already have (a food you have is skipped), and **
 **When a new version changes the starter set,** NuMa tells you what's different:
 
    - **New items** are marked **(new in this version)** in **Restore individual starter items**, which opens by itself, with a short description of each. Tick and click **Restore selected**. Something you deleted on purpose is never shown as new.
-   - **Improved items** you already have are listed under **Improved in this version of NuMa**, each showing exactly what updating would change in *your* copy (your own edits marked **your edit**). **Update the checked items to the new version** replaces your copy, *your changes included*, so leave edited ones unticked; **Update all N items to the new version** takes them all, after a confirmation. Anything using an updated item keeps working and is recalculated. **Keep all my copies as they are** stops the offer.
+   - **Improved items** you already have are listed under **Improved in this version of NuMa**, each showing exactly what updating would change in *your* copy (your own edits marked **your edit**). **Update the checked items to the new version** replaces your copy, *your changes included*, so leave edited ones unticked; **Update all N items to the new version** takes them all, after a confirmation. Anything using an updated item keeps working and is recalculated. **Keep all my copies as they are** stops the offer. A food counts as improved when its values changed, and also when it now comes marked "not needed" for a nutrient group (or its calories confirmed right): updating adds the mark to your copy, shown as **Marked not needed (adds)**, and never removes one you set yourself.
    - **Your answers are remembered,** together with the ones you give when [bringing in a shared file](#share-remembered): a version you have answered about, by either route, isn't offered again. **Foods and recipes you chose never to be asked about** lists the items you said never to ask about, each with **Ask me again**.
 
 These lists stay until you act on them, and a skipped version's changes are included in the next.
@@ -6581,6 +6583,9 @@ SUMMARY:
 
 * Shared files carry GI and DIAAS estimates, offered one by one
 * With sex "other", every daily target is now the midpoint of the male and female values
+* The seven starter foods held back from the last release are back, with their data fixed
+* A starter food that now comes marked "not needed" counts as improved, so updating gives your copy the mark
+* A food's page says clearly what you marked "not needed" for it
 
 DETAILS:
 
@@ -6588,12 +6593,21 @@ DETAILS:
 * Days that follow the current profile are scored with the new targets at once.
 * A shared file now carries each food's glycemic index and DIAAS estimates, with their sources, and its GI-not-needed mark; bringing it in offers each on its own row.
 * A GI from the 2021 international GI tables is never sent, since their license forbids it, and the review says so.
-* When USDA rejects an API key, the message now points to Settings → 6.
-* USDA API Key.
+* When USDA rejects an API key, the message now points to Settings → 6. USDA API Key.
 * Warnings from a food or recipe CSV import name the row as a spreadsheet numbers it.
+* The seven starter foods parked out of the last release (a wine, wild blueberries, dark chocolate chips, a mayonnaise, a strawberry jam and two Triscuit crackers) are back in the starter set, with their missing data filled in or marked not needed.
+* A starter food now counts as improved when a new version adds a "not needed" mark or confirms its calories, even with its values unchanged; updating it in Settings → 12 adds the mark to your copy, listed as Marked not needed (adds), and never removes one you set.
+* A food's page now shows what you marked not needed on its own line with a check mark, at the top of each Nutritional Analysis block you marked, and in Protein Quality, which no longer offers ways to fill in amino acids you marked not needed.
+* Compare checkboxes (up to 8, or 7 beside a custom profile) and Nutrient Plot's nutrients (up to 8) refuse a tick past the limit, with a message in the page saying why.
+* The Annotate page opens with the cursor on Skip annotation.
 
 **Every change in this release, newest first:**
 
+- **9.** A starter food that now comes marked "not needed" (or with its calories confirmed right) counts as improved in Settings → 12, so updating gives your copy the mark [learn more...](#starter-updates)
+- **8.** The seven starter foods held back from the last release are back, with their data fixed [learn more...](#starter-data)
+- **7.** A food's page says clearly what you marked "not needed": on its own line, in each marked Nutritional Analysis block, and in Protein Quality [learn more...](#data-completeness)
+- **6.** The Annotate page opens with the cursor on **Skip annotation** [learn more...](#annotate)
+- **5.** Compare checkboxes and Nutrient Plot's nutrients refuse a tick past their limit, with a message saying why [learn more...](#compare-picks)
 - **4.** A warning from importing a food or recipe CSV names the row as a spreadsheet numbers it (the first item is row 2) [learn more...](#csv-transfer)
 - **3.** When USDA rejects your API key, the message points to **Settings → 6. USDA API Key**, not a "Settings → Advanced" that no longer exists [learn more...](#usda-api-key)
 - **2.** Shared files carry each food's glycemic index and DIAAS estimates, offered one by one; a GI from the 2021 tables is never sent, as their license doesn't allow it [learn more...](#share-estimates)

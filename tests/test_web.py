@@ -4538,7 +4538,11 @@ def test_food_page_offers_amino_acids_not_needed(client: TestClient, cached_food
     assert resp.headers["location"] == f"/food/{fid}"
     text = client.get(f"/food/{fid}").text
     assert 'id="aa-not-needed"' not in text
-    assert "Marked not needed for this food:" in text
+    assert 'id="not-needed-note"' in text
+    # Protein Quality says it was marked not needed (with Undo), instead of
+    # the steps for filling in the missing amino acids.
+    assert "No amino acid data for this food." not in text
+    assert "You marked amino acids not needed for this food, so it has no protein quality analysis" in text
 
 
 def test_food_page_and_printout_show_its_notes_and_prep_context(client: TestClient, cached_food, db_conn) -> None:
@@ -5230,7 +5234,7 @@ def test_annotation_page_opens_at_top(client: TestClient, cached_food) -> None:
     """The Annotate page always opens at its top: no [autofocus] down at the
     Skip / Back button (the browser scrolled to it, putting the DIAAS field at
     the top of the window), and an opt-out from base.html's remembered-scroll
-    restore. A food with no GI yet starts with the cursor in the GI box."""
+    restore. The cursor starts on Skip annotation, at the top of the form."""
     fdc_id = cached_food["fdcId"]
     page = client.get(f"/food/annotate/{fdc_id}?next=/food/{fdc_id}")
     assert "data-no-scroll-restore" in page.text
@@ -5238,6 +5242,7 @@ def test_annotation_page_opens_at_top(client: TestClient, cached_food) -> None:
     assert "autofocus>Skip for now" not in page.text
     assert "DIAAS needed, click to go there" not in page.text
     assert "Asking for this one" in page.text
+    assert "getElementById('skip-annotation-btn')" in page.text
 
 
 def test_annotation_page_has_a_skip_beside_each_prompt(client: TestClient, cached_food) -> None:
@@ -10037,7 +10042,8 @@ def test_top_contributors_no_data_answers(client: TestClient, db_conn) -> None:
     assert "vitamin_d_mcg" in _db.food_data_ignores(db_conn)[990202]
     b = block()
     assert "all marked not needed" in b and "Spice Thing" in b and 'value="needed"' in b
-    assert "No data, marked not needed for this food:" in client.get("/food/990202").text
+    note = client.get("/food/990202").text.split('id="not-needed-note"')[1].split("</div>")[0]
+    assert "Vitamin D" in note
 
     client.post("/food/990202/data-gap", data={"key": "vitamin_d_mcg", "action": "needed", "next": back})
     assert 990202 not in _db.food_data_ignores(db_conn)

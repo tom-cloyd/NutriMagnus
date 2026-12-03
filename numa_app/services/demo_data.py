@@ -751,15 +751,26 @@ def _recipe_key(recipe: dict) -> str:
     return recipe.get("uid") or recipe["name"]
 
 
+def _manifest_food(f: dict) -> dict:
+    """A food's manifest entry: its content hash, plus its shipped data-check
+    marks ("not needed" groups, calories confirmed right) when it has any.
+    A new mark makes the food improved (diff_manifests) even when its values
+    are unchanged: updating adds the mark to the user's copy."""
+    entry = {"name": f["name"], "hash": _item_hash(f)}
+    if f.get("ignores"):
+        entry["marks"] = sorted(f["ignores"])
+    return entry
+
+
 def starter_manifest(foods: list[dict] | None = None, recipes: list[dict] | None = None) -> dict:
-    """{'foods': {str(fdc_id): {'name', 'hash'}}, 'recipes': {uid: {'name', 'hash'}}}
+    """{'foods': {str(fdc_id): {'name', 'hash'[, 'marks']}}, 'recipes': {uid: {'name', 'hash'}}}
     for the given starter set, or the bundled one by default. Food keys are
     strings so the manifest survives a JSON round trip unchanged; a recipe
     with no uid is keyed by its name."""
     foods = DEMO_FOODS if foods is None else foods
     recipes = DEMO_RECIPES if recipes is None else recipes
     return {
-        "foods": {str(f["fdc_id"]): {"name": f["name"], "hash": _item_hash(f)} for f in foods},
+        "foods": {str(f["fdc_id"]): _manifest_food(f) for f in foods},
         "recipes": {_recipe_key(r): {"name": r["name"], "hash": _item_hash(r)} for r in recipes},
     }
 
@@ -770,9 +781,12 @@ def _empty_changes() -> dict:
 
 def diff_manifests(old: dict, new: dict) -> dict:
     """Items in `new` that `old` lacks (new_*) or has with different content
-    (improved_*). Items dropped from the set are not reported: removing a
-    starter item never touches anyone's copy of it. A recipe `old` keyed by
-    name (from before recipes had uids) is matched by name."""
+    (improved_*), or, for a food, with a data-check mark `old` lacks (a
+    manifest from before marks were recorded counts as having none; _relevant()
+    then drops a food whose copy already matches). Items dropped from the set
+    are not reported: removing a starter item never touches anyone's copy of
+    it. A recipe `old` keyed by name (from before recipes had uids) is matched
+    by name."""
     out = _empty_changes()
     for kind in ("foods", "recipes"):
         before = old.get(kind, {})
@@ -783,7 +797,7 @@ def diff_manifests(old: dict, new: dict) -> dict:
                 prev = before_by_name.get(item.get("name"))
             if prev is None:
                 out[f"new_{kind}"].append(key)
-            elif prev["hash"] != item["hash"]:
+            elif prev["hash"] != item["hash"] or set(item.get("marks", [])) - set(prev.get("marks", [])):
                 out[f"improved_{kind}"].append(key)
     return out
 
@@ -892,6 +906,26 @@ def _relevant(conn, changes: dict, manifest: dict) -> dict:
     bundled_foods = {str(f["fdc_id"]): f for f in DEMO_FOODS}
     bundled_recipes = {_recipe_key(r): r for r in DEMO_RECIPES}
 
+    # What updating rewrites in a food (apply_improvements()); the user's
+    # DIAAS and prep notes are left alone, so they don't count.
+    _UPDATED = ("name", "data_type", "nutrients", "portions", "gi", "gi_source")
+
+    def _would_change(k: str) -> bool:
+        """Updating the user's copy would change something: a value, or a
+        shipped mark the copy lacks. False for a food listed as improved
+        only because an older manifest recorded no marks."""
+        f, local = bundled_foods.get(k), local_ids.get(int(k))
+        entry = foods.get(k) or {}
+        # Not this version's content (a preview of a newer release): trust
+        # its manifest. Same content, the manifest's own marks still count.
+        if f is None or local is None or entry.get("hash") != _item_hash(f):
+            return True
+        if set(entry.get("marks", [])) - _db.food_data_ignores(conn).get(local, set()):
+            return True
+        mine = _food_state(conn, local) or {}
+        new = _bundled_food_state(f)
+        return any(mine.get(field) != new.get(field) for field in _UPDATED)
+
     def _answered(kind: str, k: str) -> bool:
         """Already answered at this version, here or in a shared file."""
         if kind == "foods":
@@ -903,7 +937,7 @@ def _relevant(conn, changes: dict, manifest: dict) -> dict:
     return {
         "new_foods": [_food(k) for k in changes.get("new_foods", []) if k not in food_keys],
         "improved_foods": [_food(k) for k in changes.get("improved_foods", [])
-                           if k in food_keys and not _answered("foods", k)],
+                           if k in food_keys and not _answered("foods", k) and _would_change(k)],
         "new_recipes": [_recipe(k) for k in changes.get("new_recipes", []) if k not in recipe_keys],
         "improved_recipes": [_recipe(k) for k in changes.get("improved_recipes", [])
                              if k in recipe_keys and not _answered("recipes", k)],
@@ -970,12 +1004,27 @@ def _food_differences(conn, food: dict, local_id: int, labels: dict) -> dict:
         unit_txt = f" {unit}" if unit else ""
         rows.append({"what": f"{label} per 100 g", "yours": f"{_fmt(a)}{unit_txt}" if a is not None else "none",
                      "new": f"{_fmt(b)}{unit_txt}" if b is not None else "none", "mine": key in edited})
+    added_marks = sorted(set(food.get("ignores") or []) - _db.food_data_ignores(conn).get(local_id, set()))
+    if added_marks:
+        rows.append({"what": "Marked not needed (adds)", "yours": "not marked",
+                     "new": ", ".join(_mark_label(m) for m in added_marks), "mine": False})
     yours_p = {_portion_text(p) for p in mine_now.get("portions") or []}
     new_p = {_portion_text(p) for p in new.get("portions") or []}
     return {"rows": rows,
             "portions_added": sorted(new_p - yours_p), "portions_removed": sorted(yours_p - new_p),
             "user_edited": bool(_db.get_cached_food(conn, local_id)["user_edited"])
                            if _db.get_cached_food(conn, local_id) else False}
+
+
+def _mark_label(key: str) -> str:
+    """A data-check mark in words, for the improved-food differences."""
+    from numa_app.services import data_completeness as _completeness
+    from numa_app.services import data_quality as _quality
+    if key == _quality.CALORIES_OK_KEY:
+        return "calories confirmed right"
+    if key == _quality.PORTIONS_IGNORE_KEY:
+        return "portions"
+    return _completeness.GROUP_LABELS.get(key, key).lower()
 
 
 def _unstarred(name: str) -> str:

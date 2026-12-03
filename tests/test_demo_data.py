@@ -883,3 +883,64 @@ def test_shipped_ignores_and_kept_amounts_are_loaded(db_conn: sqlite3.Connection
 def test_ignores_and_kept_are_not_an_improvement() -> None:
     base = {"fdc_id": 1, "name": "* A", "data_type": "x", "nutrients": {}, "portions": []}
     assert demo_data._item_hash(base) == demo_data._item_hash({**base, "ignores": ["aa"], "kept": [0]})
+
+
+# ── "Not needed" marks alone make a starter food improved (2026-12-02) ────
+
+def _marked(food: dict, *marks: str) -> dict:
+    return dict(food, ignores=sorted(marks))
+
+
+def test_diff_manifests_counts_an_added_mark_as_improved() -> None:
+    old = demo_data.starter_manifest([_food(1, "* A"), _marked(_food(2, "* B"), "aa", "vitamins")], [])
+    new = demo_data.starter_manifest([_marked(_food(1, "* A"), "aa"), _marked(_food(2, "* B"), "aa")], [])
+    # A gained a mark: improved. B lost one: updating never removes a mark, so not.
+    assert demo_data.diff_manifests(old, new)["improved_foods"] == ["1"]
+
+
+def test_marks_only_change_is_offered_and_applied(db_conn: sqlite3.Connection, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The case that prompted it: a starter wine whose values were right all
+    along, newly marked minerals/vitamins/amino acids not needed and its
+    calories confirmed. The user's copy should get those marks too."""
+    import db as _db
+
+    _starter_set(monkeypatch, [_food(1, "* Wine")], [])
+    demo_data.load_demo_data(db_conn)
+    demo_data.record_version_changes()  # the version the user had
+    _starter_set(monkeypatch, [_marked(_food(1, "* Wine"), "aa", "calories_ok", "minerals", "vitamins")], [])
+
+    changes = demo_data.pending_changes(db_conn)
+    assert [f["fdc_id"] for f in changes["improved_foods"]] == [1]
+    rows = demo_data.change_details(db_conn, changes)["foods"][1]["rows"]
+    assert [r["new"] for r in rows if r["what"] == "Marked not needed (adds)"] == [
+        "amino acids, calories confirmed right, minerals, vitamins"]
+
+    demo_data.apply_improvements(db_conn, [1], [])
+    assert _db.food_data_ignores(db_conn)[1] == {"aa", "calories_ok", "minerals", "vitamins"}
+    assert demo_data.pending_changes(db_conn)["improved_foods"] == []
+
+
+def test_food_whose_copy_already_has_the_marks_is_not_offered(
+    db_conn: sqlite3.Connection, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A manifest from before marks were recorded lists none, so every marked
+    food looks newly marked once; one whose copy already has them (and the
+    same values) has nothing to update and isn't offered."""
+    food = _marked(_food(1, "* Spice"), "aa")
+    _starter_set(monkeypatch, [food], [])
+    demo_data.load_demo_data(db_conn)  # the copy gets the mark on loading
+    state = demo_data.record_version_changes()
+    del state["manifest"]["foods"]["1"]["marks"]  # as an older version recorded it
+    state["manifest"]["recipes"]["changed"] = {"name": "x", "hash": "x"}  # forces a re-diff
+    demo_data._write_versions(state)
+    assert demo_data.pending_changes(db_conn)["improved_foods"] == []
+
+
+def test_preview_shows_a_release_that_only_adds_marks(
+    db_conn: sqlite3.Connection, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _starter_set(monkeypatch, [_food(1, "* A")], [])
+    demo_data.load_demo_data(db_conn)
+    release = demo_data.starter_manifest([_marked(_food(1, "* A"), "aa")], [])
+    preview = demo_data.preview_changes(db_conn, release)
+    assert [f["fdc_id"] for f in preview["improved_foods"]] == [1]

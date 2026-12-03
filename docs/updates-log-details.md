@@ -10,6 +10,66 @@ Newest first. Entries made after a release are at the top, above the first "Rele
 
 #### December 2 updates
 
+**PROGRAM: A STARTER FOOD NEWLY MARKED "NOT NEEDED" COUNTS AS IMPROVED**
+
+When a new version's starter food comes marked "not needed" for a nutrient group, or with its calories confirmed right, Settings → 12 now offers it as improved even if its values haven't changed, and updating adds the mark to your copy. [learn more...](#starter-data)
+
+<!--
+
+```
+Scope: numa_app/services/demo_data.py (starter_manifest/_manifest_food, diff_manifests, _relevant/_would_change, _food_differences, _mark_label); tests/test_demo_data.py. Food "ignores" stay out of the content hash (_item_hash) but the manifest entry now lists them as "marks"; diff_manifests reports a food improved when the new set adds a mark. Older manifests have no marks, so every marked food looks newly marked once: _relevant() now offers an improved food only when apply_improvements() would change the user's copy (a rewritten field differs, or a shipped mark is missing). preview_changes() trusts a release manifest whose content hash differs from the running set, and uses its marks when it doesn't. Settings shows a "Marked not needed (adds)" row. Prompted by the starter wine (174833), fixed only by marks, which a user on the Nov 29 set would otherwise never receive.
+```
+
+-->
+
+**PROGRAM: THE SEVEN PARKED STARTER FOODS ARE BACK**
+
+The wine, wild blueberries, dark chocolate chips, mayonnaise, strawberry jam and two Triscuit crackers held out of the last release are back in the starter set, with their missing data filled in or marked not needed. [learn more...](#starter-data)
+
+<!--
+
+```
+Scope: numa_app/services/starter_data.json (make starter-data); docs/starter-data-fixes-2026-12-01.md marked resolved. Fixed in the curator database, renamed ** back to *, exported; test_shipped_starter_data_has_no_data_problems passes again.
+```
+
+-->
+
+**PROGRAM: A FOOD'S PAGE SAYS WHAT YOU MARKED "NOT NEEDED"**
+
+A food's page now shows the nutrient groups you marked not needed on their own line with a check mark, at the top of each Nutritional Analysis block you marked, and in Protein Quality, which no longer offers ways to fill in amino acids you said aren't needed. [learn more...](#data-completeness)
+
+<!--
+
+```
+Scope: web/templates/food_detail.html; tests/test_data_completeness.py, tests/test_web.py. The "Marked not needed" text had been a small gray tail on the "No data for…" note. Now #not-needed-note (groups and single nutrients, each with Undo), a note under each marked section's heading, the DCP note, the protein summary card, and Protein Quality (.not-needed-aa, with Undo, in place of the "Try these in order" box) all say it.
+```
+
+-->
+
+**PROGRAM: CHECKBOX LIMITS ARE ENFORCED WITH A MESSAGE**
+
+Compare checkboxes (up to 8, or 7 beside a custom profile) and Nutrient Plot's nutrient boxes (up to 8) now refuse a tick past the limit, with a message in the page saying why. [learn more...](#compare-picks)
+
+<!--
+
+```
+Scope: web/templates/base.html (Compare picks change handler), web/templates/nutrient_plot.html; tests/e2e/test_compare_picks_e2e.py, tests/e2e/test_nutrient_plot_e2e.py. Uses numaAlert (an in-page Bootstrap modal), never a browser pop-up, which a browser can block. Before, Compare used only the first 8 picks and Nutrient Plot silently dropped a ninth nutrient.
+```
+
+-->
+
+**PROGRAM: ANNOTATE OPENS ON SKIP ANNOTATION**
+
+The Annotate page now opens with the cursor on **Skip annotation**, so Enter leaves at once. [learn more...](#annotate)
+
+<!--
+
+```
+Scope: web/templates/food_annotate.html (start-focus script); tests/e2e/test_annotate_skip_e2e.py, tests/test_web.py. Replaces the GI box / DIAAS-needed / Skip-for-now choice of starting focus.
+```
+
+-->
+
 **PROGRAM: CSV IMPORT WARNINGS NAME THE ROW AS A SPREADSHEET SHOWS IT**
 
 A warning from importing a food or recipe CSV file now names the row as your spreadsheet numbers it: the first food or recipe is row 2, under the header. It said row 1. [learn more...](#csv-transfer)
