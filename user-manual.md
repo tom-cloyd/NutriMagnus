@@ -6591,7 +6591,7 @@ What changed in each release of NuMa, newest first, one line per change. The new
 
 <!-- Insert new updates below here -->
 
-#### Next release summary to this point
+#### Release v2026-12-03-1346 summary
 
 Version overview:
 

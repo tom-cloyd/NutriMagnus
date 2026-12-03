@@ -8,6 +8,8 @@ Newest first. Entries made after a release are at the top, above the first "Rele
 
 <!-- Insert new updates below here -->
 
+## Release v2026-12-03-1346 — dated entries released in it
+
 #### December 3 updates
 
 **PROGRAM: A FOOD'S COMPLEMENT SUGGESTIONS COUNT ONLY ABSORBED PROTEIN**
