@@ -257,7 +257,7 @@ def _result(total: float, gaps: list[dict], acc: dict | None = None,
     bound when gaps is non-empty — or None when nothing with carbohydrate
     could be counted at all ("at least 0" would say nothing). total_exact is
     the same figure unrounded (0.0 rather than None): anything that adds GLs
-    up — a day's meals, Top Contributors' items — adds these, so rounding
+    up — a day's meals, the Top contributions by nutritional element table's items — adds these, so rounding
     happens once, at the end, not once per part. complete is True only when
     nothing was left out.
 

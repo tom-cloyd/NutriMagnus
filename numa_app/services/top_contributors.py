@@ -1,6 +1,6 @@
 """
 top_contributors.py — rank a meal's or recipe's ingredient-level items by
-their contribution to one nutrient, for the "Top Contributors" analysis
+their contribution to one nutrient, for the "Top contributions by nutritional element" analysis
 section on meal and recipe detail pages.
 
 Operates on the {"food_name", "fdc_id", "nutrients_100g", "grams"} shape

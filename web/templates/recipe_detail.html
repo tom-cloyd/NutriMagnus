@@ -460,7 +460,7 @@
   </script>
 </section>
 
-{# ── Top Contributors ─────────────────────────────────────────────────── #}
+{# ── Top contributions by nutritional element ─────────────────────────────────────────────────── #}
 {% if contributor_options %}
 <section id="sec-contributors" class="analysis-section">
   {{ _contrib.render("/recipe/" ~ recipe.id, contributor_options, contributor_rank, contributors,
@@ -592,7 +592,7 @@
   <p class="muted mt-1"><small>Foods without a meaningful amount of protein (&lt;0.1&thinsp;g) are omitted from this table.</small></p>
   {% endif %}
   <p class="muted mt-1"><small>DCP (digestible complete protein) requires both a digestible protein figure and AA data — foods without AA data show "—".</small></p>
-  <p class="muted mt-1"><small>This DCP is each ingredient's raw protein multiplied by the same single recipe-wide score — every ingredient with AA data gets the same multiplier, so this figure is not that ingredient's own standalone quality, and two ingredients can show the same DCP here simply because they contributed the same grams of protein, even with very different amino acid profiles. (It's also why this table is sorted by raw protein rather than by DCP — with one shared multiplier, the two orderings already agree.) For each ingredient's own quality on its own, see <a href="#sec-contributors">Top Contributors</a>.</small></p>
+  <p class="muted mt-1"><small>This DCP is each ingredient's raw protein multiplied by the same single recipe-wide score — every ingredient with AA data gets the same multiplier, so this figure is not that ingredient's own standalone quality, and two ingredients can show the same DCP here simply because they contributed the same grams of protein, even with very different amino acid profiles. (It's also why this table is sorted by raw protein rather than by DCP — with one shared multiplier, the two orderings already agree.) For each ingredient's own quality on its own, see <a href="#sec-contributors">Top contributions by nutritional element</a>.</small></p>
   {% endif %}
 
   {% if diaas.iaa_rows %}

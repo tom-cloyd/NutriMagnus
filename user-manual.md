@@ -1,6 +1,6 @@
 # NutriMagnus User Manual
 
-*Updated 2026-12-03:1423* / Reading time: 9 hours, 2 minutes
+*Updated 2026-12-06:1430* / Reading time: 9 hours, 4 minutes
 
 *Last full audit: 2026-12-02* / [Disclaimer](/disclaimer)
 
@@ -610,7 +610,7 @@ At the end, [A few more things worth trying](#wf-more) lists some features the w
 
 **Step 3 — Read a meal's glycemic load.** Open a meal. Its **Glycemic Load** section gives the meal's total, rated low, medium or high, and an estimated GI for the meal as a whole. Under the title, the day's glycemic load so far is shown against your target.
 
-**Step 4 — Find swaps.** In **Top Contributors**, rank by glycemic load. For a medium or high meal, NuMa suggests lower-GI foods from your Food Cache with similar carbohydrate, and what each would do to the meal's load.
+**Step 4 — Find swaps.** In **Top contributions by nutritional element**, rank by glycemic load. For a medium or high meal, NuMa suggests lower-GI foods from your Food Cache with similar carbohydrate, and what each would do to the meal's load.
 
 **What you now have:** glycemic load on every meal and day, checked against your target. Published GI values are averages; your own response can differ, and a glucose meter or monitor is the final word.
 
@@ -709,7 +709,7 @@ At the end, [A few more things worth trying](#wf-more) lists some features the w
 - **Copy nutrient values from another food** copies the figures you tick, exactly as the other food has them.
 - **Estimate amino acids from another food** copies only [amino acids](#gloss-amino-acid), scaled to your food's own protein. A food with twice the protein gets twice the [amino acids](#gloss-amino-acid).
 
-Copied values are marked *estimated* on the food's page.
+Copied values, scaled [amino acids](#gloss-amino-acid) included, count as your own edits to the food, as if you'd typed them, and the food's notes record where each came from. A **Refresh from USDA** keeps them unless you tick USDA's figure instead.
 
 **Step 3 — Ask Claude [AI](#gloss-artificial-intelligence).** When neither search turns up anything usable, use the Edit page's third box, **Ask Claude AI for help**. (Claude is the AI chatbot at [claude.ai](https://claude.ai), made by Anthropic.)
 
@@ -1270,7 +1270,7 @@ To convert an existing custom food to supplement mode, edit it and change the se
 
 **A supplement isn't treated as a food.** Saving in supplement mode also ticks **This is a supplement** on the food's page; you can tick or untick it there for any food. While it's ticked:
 
-- **No food checks.** NuMa doesn't ask a supplement for calories, protein, [amino acids](#gloss-amino-acid), a [GI](#gloss-gi), [DIAAS](#gloss-diaas), portions or water. It never appears in Food data problems, the missing-data lists, a meal's calorie note or Top Contributors' no-data list, so there's nothing to mark "not needed".
+- **No food checks.** NuMa doesn't ask a supplement for calories, protein, [amino acids](#gloss-amino-acid), a [GI](#gloss-gi), [DIAAS](#gloss-diaas), portions or water. It never appears in Food data problems, the missing-data lists, a meal's calorie note or the Top contributions by nutritional element table's no-data list, so there's nothing to mark "not needed".
 - **Its nutrients count in full.** Every nutrient on its label counts toward your meal and day totals and your daily targets, and toward upper limits. High-dose vitamin D, zinc or iron tablets can take a day over its upper limit, and NuMa says so as for any food.
 - **It weighs nothing.** A tablet adds nothing to a recipe's weight or its per-100 g figures, and stays out of glycemic load.
 - **It reads per tablet.** The food's page shows its values for **1 tablet**, and adding it to a meal starts at `1 tablet`. A number on its own counts tablets: `2` means 2 tablets, not 2 grams. Meal, day and summary pages list it the same way — **2 capsules**, **0.5 tablet** — never in grams: inside NuMa one tablet is stored as "100 g" so the label's per-tablet figures can be used as they are, but that number isn't a weight, and a supplement counts as 0 g in every weight total.
@@ -1384,7 +1384,7 @@ Every result NuMa gives you is only as good as the food data underneath it. A fo
 | [Amounts converted with a generic density](#generic-density) | A volume amount ("2 T") for a food with no cup or spoon weight of its own, converted with a [generic](#gloss-generic) density for that kind of food | Recipe and meal pages ("≈ generic" mark), Foods → 9 | Measure the food's cup or spoon weight and add it on its Portions page, then correct the amounts |
 | [Old USDA copies](#old-copies) | USDA foods not refreshed in over a year | Foods → 9 | **Refresh from USDA** shows what changed and lets you choose |
 | [Missing amino acid data](#missing-aa) | Foods with protein but no [amino acid](#gloss-amino-acid) figures, left out of protein quality ([DCP](#gloss-dcp), [DIAAS](#gloss-diaas)) | Foods → 9 (foods you use, most eaten first); meal, recipe and food pages; the [AA](#gloss-aa) column in search results, Food Cache and Pantry | Find a Foundation or [SR](#gloss-sr) Legacy version, refresh from USDA, or estimate from a similar food; or tick "not needed" |
-| [Missing GI values](#missing-gi) | A food you use with carbohydrate (5 g or more per 100 g) but no [GI](#gloss-gi), so [glycemic load](#gl) is incomplete wherever it appears and it can't be suggested as a [lower-GI swap](#gl-swaps) | Foods → 9 (foods you use, most eaten first); any incomplete [GL](#gloss-gl) figure; Top Contributors ranked by glycemic load | Look one up on the food's Annotate page; or tick "not needed" (the same as "don't prompt me") |
+| [Missing GI values](#missing-gi) | A food you use with carbohydrate (5 g or more per 100 g) but no [GI](#gloss-gi), so [glycemic load](#gl) is incomplete wherever it appears and it can't be suggested as a [lower-GI swap](#gl-swaps) | Foods → 9 (foods you use, most eaten first); any incomplete [GL](#gloss-gl) figure; Top contributions by nutritional element ranked by glycemic load | Look one up on the food's Annotate page; or tick "not needed" (the same as "don't prompt me") |
 | [Missing portion weights](#ts-no-volume-portion) | A food with no cup, spoon or piece weight, so a volume or count can't become grams | Foods → 9 (foods you use, most eaten first); recipe pages ("No portion/weight data exists"); when you type an amount | Add the weight once on the food's Portions page; or tick "not needed" if you always weigh it |
 | [Duplicate foods](#duplicate-foods) | Two or more foods with the same name, so a fix to one doesn't reach what uses the other | Foods → 9 → **Find duplicate foods** (on request) | Compare them, keep one (the rest are replaced by it everywhere), or mark "not duplicates" |
 | [Recipe weight unknown](#recipe-servings-grams) | A logged recipe whose serving weight can't be worked out; a recipe whose serving size changed after you logged it | Meal pages | Enter the recipe's total weight; review the meal as the page suggests |
@@ -1476,7 +1476,7 @@ Every recipe, meal and pantry entry using the other copies then switches to the 
 
 **Not needed.** Not every gap matters: basil doesn't need macronutrients. Tick **not needed** under such a gap and click **Save "not needed" and "has none" choices**. NuMa stops listing and warning about it, and tells Claude [AI](#gloss-artificial-intelligence) it isn't needed in any prompt. **Mark column not needed** under a column's heading marks the whole column (click again, **Unmark column**, to clear). **Refresh list** checks every food again (asking first if you have unsaved choices). To undo one, open the food's page, where each group marked not needed has an **Undo** button, or tick **Also list foods whose only gaps are marked "not needed"**, untick it and save.
 
-**When a food has none.**{: #data-completeness-has-none} Some gaps aren't missing data: meat has no phytonutrients, a vitamin pill no macronutrients, sugar no omega fats. Tick **has none (0)** and save; after you confirm, NuMa records 0 for that group's missing values (keeping any it has) and updates meals and recipes using the food, which then counts as 0 everywhere instead of being skipped. **Mark column has none** ticks a whole column. [Amino acids](#gloss-amino-acid) have no such box, since a food with protein has [amino acids](#gloss-amino-acid). Use **has none** only when you know; otherwise **not needed** keeps the value honestly blank. To change a recorded 0, edit the food. For one nutrient rather than a group, see the no-data list under [Top Contributors](#contrib-no-data-answers).
+**When a food has none.**{: #data-completeness-has-none} Some gaps aren't missing data: meat has no phytonutrients, a vitamin pill no macronutrients, sugar no omega fats. Tick **has none (0)** and save; after you confirm, NuMa records 0 for that group's missing values (keeping any it has) and updates meals and recipes using the food, which then counts as 0 everywhere instead of being skipped. **Mark column has none** ticks a whole column. [Amino acids](#gloss-amino-acid) have no such box, since a food with protein has [amino acids](#gloss-amino-acid). Use **has none** only when you know; otherwise **not needed** keeps the value honestly blank. To change a recorded 0, edit the food. For one nutrient rather than a group, see the no-data list under [Top contributions by nutritional element](#contrib-no-data-answers).
 
 **Asking Claude.** To fill real gaps, tick **ask AI** under each gap (or **all** under a column) and click **Build a Claude AI prompt for the gaps checked "ask AI"** ([how it works](#fetch)). A food's own page offers the same: a missing-macronutrients warning has **Ask Claude AI for the missing data** and **Macronutrients not needed for this food**, and other missing groups are named below it (with **Amino acids not needed for this food** when [amino acids](#gloss-amino-acid) are missing).
 
@@ -1538,7 +1538,7 @@ A food's page, a recipe's page, a meal's page and a whole day's page all show th
 The sections, roughly in the order a meal's page shows them:
 
 - [Nutritional Analysis](#nutrients): every nutrient, against your daily targets, [color-coded](#color-coding).
-- [Top Contributors](#top-contributors): which foods supply most of a nutrient, with [lower-glycemic swaps](#gl-swaps).
+- [Top contributions by nutritional element](#top-contributors): which foods supply most of a nutrient, with [lower-glycemic swaps](#gl-swaps).
 - Protein: the [Protein Quality](#protein-quality) table for a single food, or [Meal Protein Digestibility Analysis](#meal-diaas) and the [Amino Acid Ratios](#iaa-ratios) table for a recipe, meal or day.
 - [Missing Amino Acid Profiles](#missing-aa): foods whose missing data weakens the protein figures.
 - Complement suggestions: foods that would close a protein gap; see [Protein Complement Suggestions](#comp) for how they're chosen, and [Ignoring a complement suggestion](#ignore-complement).
@@ -1617,7 +1617,7 @@ A nutrient with a custom [max limit](#maxlimits) is highlighted (orange, then re
 [Phytonutrients](#gloss-phytonutrients) (carotenoids, choline, isoflavones…) appear only when the food's data includes them, which many don't. [Amino acids](#gloss-amino-acid) are in the protein sections, not this table. How your goals are worked out: [Daily Nutrient Goals](#goals) and [RDA](#rda).
 
 
-#### Top Contributors Table {: #top-contributors}
+#### Top contributions by nutritional element {: #top-contributors}
 
 *Search terms: biggest sources, main sources, ranking foods.*
 
@@ -1667,7 +1667,7 @@ Foods marked not needed move to a line under the table, each with **undo**; the 
 
 *Search terms: lower GI swaps, swap foods, alternatives, blood sugar swaps.*
 
-When a meal's or recipe's [glycemic load](#gl) is Medium or High and you rank Top Contributors by glycemic load, NuMa suggests swaps for the one or two biggest contributors: foods in your Food Cache that
+When a meal's or recipe's [glycemic load](#gl) is Medium or High and you rank Top contributions by nutritional element by glycemic load, NuMa suggests swaps for the one or two biggest contributors: foods in your Food Cache that
 
 - have a [GI](#gloss-gi) at least 5 points lower (published values vary by a few points, so less isn't a real improvement);
 - have similar carbohydrate per 100 g (within half again either way), so the same weight changes the *kind* of carbohydrate, not the amount;
@@ -1716,7 +1716,7 @@ Background: [DIAAS](#diaas), [limiting amino acids](#gap), [the FAO reference va
 
 Step 1 of the meal [DIAAS](#gloss-diaas) calculation: how much protein from each ingredient is absorbed, before the [limiting amino acid](#gloss-limiting-amino-acid) is taken into account. Sorted by raw protein, highest first.
 
-On meal and recipe pages the table also has a [DCP](#gloss-dcp) column. That's each food's raw protein times one score shared by the whole meal or recipe, not the food's own protein quality (for that, see [Top Contributors](#top-contributors)). So two foods with equal protein show the same DCP, whatever their [amino acids](#gloss-amino-acid).
+On meal and recipe pages the table also has a [DCP](#gloss-dcp) column. That's each food's raw protein times one score shared by the whole meal or recipe, not the food's own protein quality (for that, see [Top contributions by nutritional element](#top-contributors)). So two foods with equal protein show the same DCP, whatever their [amino acids](#gloss-amino-acid).
 
 A food logged more than once in a meal is one row, with the amounts added.
 
@@ -2271,7 +2271,7 @@ The [B12, iron and zinc notes](#diet-bioavailability) apply here too, and this i
 
 Either way the per-day average is what's compared with your goals; a **Total** column beside it gives the whole period's amount (useful for adding up a few meals as one, or a nutrient with weekly guidance), and total [DCP](#gloss-dcp) appears under the average. With meals chosen by number, the average covers only those meals, not the rest of those days; they're listed under **Meals included**.
 
-**Which foods make up an average.**{: #trend-contributors} Under the nutrient tables, a [Top Contributors](#top-contributors) table covers every meal in the period: pick a nutrient under **Rank by**, and the foods that supply it are listed, largest share first. Each food's amount is its **average per logged day** (all of it eaten in the period, divided by the number of days averaged), so the amounts add up to the average in the table above, and **% of total** is its share of that average. Recipes are broken down into their foods, and a food eaten in several meals is one row. It works the same way for the last 7, 14 or 30 days, a range of dates, or meals chosen by number; the page remembers your **Rank by** and **Show** choices.
+**Which foods make up an average.**{: #trend-contributors} Under the nutrient tables, a [Top contributions by nutritional element](#top-contributors) table covers every meal in the period: pick a nutrient under **Rank by**, and the foods that supply it are listed, largest share first. Each food's amount is its **average per logged day** (all of it eaten in the period, divided by the number of days averaged), so the amounts add up to the average in the table above, and **% of total** is its share of that average. Recipes are broken down into their foods, and a food eaten in several meals is one row. It works the same way for the last 7, 14 or 30 days, a range of dates, or meals chosen by number; the page remembers your **Rank by** and **Show** choices.
 
 **Week-by-week averages.**{: #summary-blocks} Shows the Recent Days table a block at a time: each row a run of days (7 by default), averaged per logged day, latest first. Choose **Days in each block**, **Number of blocks** and **Last day of the most recent block**, then **Show these blocks**. Columns are your Recent Days choices with their share of the goal, plus Day [DCP](#gloss-dcp) and Day [GL](#gloss-gl) if tracked; **All nutrients** opens every nutrient's average for that block. Comparing week with week shows whether a change is holding.
 
@@ -2633,7 +2633,7 @@ Settings has sixteen numbered sections, each opening and closing. The **Contents
 - **5. Nutrient Targets - Researched** — optional per-nutrient [Revised Optimal (Recent Research)](#optimal) targets and [Max limits](#maxlimits), with a one-click button to load recommended defaults.
 - **6. [USDA](#gloss-usda) [API](#gloss-api) Key** — lets you use your own free personal code from USDA's website instead of the one NuMa shares with every user by default, so your searches are less likely to get temporarily blocked when many people are using NuMa at once (NuMa checks a key with USDA before saving it; see [Food data](#usda-api-key) for how to get one); also has the [search result depth](#search-ranking) setting.
 - **7. Glycemic Index Reference Table** — which [GI](#gloss-gi) table lookups search, and building the 2021 one (see [Upgrading to the 2021 tables](#gi-editions)).
-- **8. Glycemic Load** — show or hide every [glycemic load](#gl) figure: on food, meal, recipe and day pages (with the [estimated GI](#mixture-gi)), the day's [GL](#gloss-gl) so far under a meal's and a day's title, the [GL](#gloss-gl) columns and sort on Meals & Log and Recent Days, the [GL](#gloss-gl) trend and plot series, Compare, What-if, Top Contributors' [GL](#gloss-gl) ranking and swaps, printouts, and your daily [GL](#gloss-gl) target in Settings → 1. On unless you turn it off. [GI](#gloss-gi) values are still shown and kept, and nothing is deleted: turning it back on brings everything back, including a daily target you'd set. This is separate from **I do not record glycemic index data** in Settings → 7, which only stops NuMa asking you for GI values.
+- **8. Glycemic Load** — show or hide every [glycemic load](#gl) figure: on food, meal, recipe and day pages (with the [estimated GI](#mixture-gi)), the day's [GL](#gloss-gl) so far under a meal's and a day's title, the [GL](#gloss-gl) columns and sort on Meals & Log and Recent Days, the [GL](#gloss-gl) trend and plot series, Compare, What-if, the Top contributions by nutritional element table's [GL](#gloss-gl) ranking and swaps, printouts, and your daily [GL](#gloss-gl) target in Settings → 1. On unless you turn it off. [GI](#gloss-gi) values are still shown and kept, and nothing is deleted: turning it back on brings everything back, including a daily target you'd set. This is separate from **I do not record glycemic index data** in Settings → 7, which only stops NuMa asking you for GI values.
 - **9. Water Tracking** — show or hide everything about [water](#water): the drinks / food split, the drink tick-boxes, the water fill-in and the check for a wet food picked in place of a dry one. On unless you turn it off; turning it off deletes nothing. From age 65, a day's page also warns when its drinks fall below the minimum that ESPEN (the European Society for Clinical Nutrition and Metabolism) recommends for older people.
 - **10. [Daily Starting Items](#daily-start)** — foods and recipes added to the first meal of each new day.
 - **11. [Meals & Log columns](#meal-columns)** — which nutrient columns your meal lists show.
@@ -3433,7 +3433,7 @@ Then choose one of two ways to apply it:
 
 **Option 1 — a new, clearly labeled copy (the usual choice).** Copy the real food as a draft (**Copy a cached food as a draft**, or **Copy as custom-food draft** on a search result), name it plainly ("Graham Cracker, generic (estimated AA)"), and estimate its [amino acids](#gloss-amino-acid) ([AA](#gloss-aa)) from the proxy food. The original stays untouched and refreshable from USDA, but meals and recipes already using the original keep using it until you switch them.
 
-**Option 2 — estimate on the original food.** If you'll always log this exact product, estimating its [amino acids](#gloss-amino-acid) in place means every past and future meal and recipe using it picks up the estimate at once. NuMa marks the food *user-edited*, remembers which values you changed, and keeps them through a **Refresh from USDA** unless you choose otherwise ([details](#review-incoming)); they're remembered as estimates, so real measured values can replace them later. It suits a branded product unlikely ever to gain [amino acid](#gloss-amino-acid) data, such as Nabisco Honey Maid Grahams.
+**Option 2 — estimate on the original food.** If you'll always log this exact product, estimating its [amino acids](#gloss-amino-acid) in place means every past and future meal and recipe using it picks up the estimate at once. NuMa marks the food *user-edited*, remembers which values you changed, and keeps them through a **Refresh from USDA** unless you choose otherwise ([details](#review-incoming)); if USDA later has measured values, a Refresh shows them beside yours to take or leave. It suits a branded product unlikely ever to gain [amino acid](#gloss-amino-acid) data, such as Nabisco Honey Maid Grahams.
 
 **Worked example: graham crackers, no AA data on any brand, made from a 2:1 white-to-whole-wheat flour blend. Nabisco Honey Maid Grahams specifically are already logged in past meals.**
 
@@ -4870,7 +4870,7 @@ The lookup result shows which (`Type 2, n=9`), and so does "Value taken from" on
 
 **If you do have diabetes, pre-diabetes or insulin resistance**, these are the values measured in people like you — prefer them, and the closer the match (type 2 rows if you have type 2), the better. Whatever group a value comes from, your own response is the final word: see [Continuous Glucose Monitoring](#appendix-gl-comparison).
 
-**Where NuMa reminds you.** Once you've saved a value picked from an impaired-tolerance row, NuMa marks it wherever it matters: a note under the value on the Annotate page and the food's own page; a **†** beside its [GI](#gloss-gi) in Top Contributors ranked by glycemic load and in [lower-GI swap](#gl-swaps) suggestions; and, under a meal's, recipe's or day's Glycemic Load figure, a line naming each food whose [GI](#gloss-gi) came from such a row. What the note says depends on **Your glucose tolerance** under [Settings](#settings) → 1. Your Profile: set to impaired, it tells you the value fits you (best when the study's subjects had your own type); set to normal, it tells you to treat the value as an approximation and prefer a normal-tolerance one where the table has it; not set, it gives both readings and offers a link to set it. A value you typed by hand, or picked from a normal-tolerance or not-stated row, isn't marked.
+**Where NuMa reminds you.** Once you've saved a value picked from an impaired-tolerance row, NuMa marks it wherever it matters: a note under the value on the Annotate page and the food's own page; a **†** beside its [GI](#gloss-gi) in Top contributions by nutritional element ranked by glycemic load and in [lower-GI swap](#gl-swaps) suggestions; and, under a meal's, recipe's or day's Glycemic Load figure, a line naming each food whose [GI](#gloss-gi) came from such a row. What the note says depends on **Your glucose tolerance** under [Settings](#settings) → 1. Your Profile: set to impaired, it tells you the value fits you (best when the study's subjects had your own type); set to normal, it tells you to treat the value as an approximation and prefer a normal-tolerance one where the table has it; not set, it gives both readings and offers a link to set it. A value you typed by hand, or picked from a normal-tolerance or not-stated row, isn't marked.
 
 By default the lookup searches both populations at once. If you'd rather it default to just one — say, you have diabetes and always want the impaired-tolerance values shown first — set **Your glucose tolerance** under [Settings](#settings). You can still switch populations for any individual lookup regardless of that default.
 
@@ -5029,7 +5029,7 @@ How GL compares with glucose monitors and prediction apps, especially for diabet
 GI values are only worth entering if they help you choose. How NuMa puts them to work:
 
 1. **Read a meal's or recipe's GL and band**, under **Glycemic Load** (per serving for a recipe); a day's is on its pages and in Recent Days' **Day GL**, on the day scale.
-2. **See which foods drive it**: **Which foods drive it, and lower-GI swaps to try** ranks them ([Top Contributors](#top-contributors)). Usually one or two carry most of it.
+2. **See which foods drive it**: **Which foods drive it, and lower-GI swaps to try** ranks them ([Top contributions by nutritional element](#top-contributors)). Usually one or two carry most of it.
 3. **Change one.** In rough order of effect: a **smaller portion**; a **swap** to a similar lower-GI food (NuMa [suggests some](#gl-swaps)); or **pairing** it with fat, protein, fiber or acid (vinegar, lemon), which slows absorption[^89]<sup>,</sup>[^90]<sup>,</sup>[^93], though the GL number can't show it.
 4. **Check the whole picture first:** each swap suggestion opens [What-if](#whatif-gl), showing GL and every other nutrient before and after.
 5. **Compare candidates:** [Compare](#compare-gl) shows GI and GL per 100 g for up to 8 items.
@@ -5041,7 +5041,7 @@ GI values are only worth entering if they help you choose. How NuMa puts them to
 
 Cooked pearled barley also has about 28 g carbohydrate per 100 g, and the table's "Barley, pearled, boiled 60 min" has a [GI](#gloss-gi) of 35. The same 200 g: 35 × 56 ÷ 100 ≈ **20** — less than half, on the High/Medium line. Same amount of food, same carbohydrate; only the kind of carbohydrate changed. (Halving the rice to 100 g instead would give about 21 — similar, but by eating less.)
 
-To try it: give both foods a GI on their Annotate pages, rank the meal's Top Contributors by glycemic load, and follow the barley suggestion's **see the full effect in What-if**.
+To try it: give both foods a GI on their Annotate pages, rank the meal's Top contributions by nutritional element by glycemic load, and follow the barley suggestion's **see the full effect in What-if**.
 
 #### Glycemic load (GL) and Blood Glucose Comparison {: #appendix-gl-comparison}
 
@@ -5551,7 +5551,7 @@ Going past a water goal gains nothing, so the percentage is colored below the go
 **Gaps in the data.**{: #water-gaps} NuMa began recording water in October 2026, so foods saved earlier show "no data", making water totals too low. To fill them in:
 
 - **All your USDA foods at once:** on Foods → 9, *Missing nutrient data*, click **Fill in water for N USDA foods from USDA**. It fetches only water, fills only blanks, and takes well under a minute for a few hundred foods; if it stops, click again to carry on. Foods USDA has no water for (usual for branded foods) are named; **Show these foods in the list below** turns on the Water column there, with **ask AI** and **not needed** boxes.
-- **One food:** **Find this data** beside it under [Top Contributors](#top-contributors) (ranked by Water), or **Fill in nutrients from another food** on its page ([which source first](#key-sources)).
+- **One food:** **Find this data** beside it under [Top contributions by nutritional element](#top-contributors) (ranked by Water), or **Fill in nutrients from another food** on its page ([which source first](#key-sources)).
 - **Any other food:** tick the **Water** group and ask Claude AI ([Checking your data](#checking-your-data)).
 
 USDA, the Canadian Nutrient File and the UK, Australian and French databases report water (the French for most foods); most Open Food Facts products don't.
@@ -5799,16 +5799,16 @@ Each entry ends with the nutrient's **[data key](#gloss-data-key)**, the name Nu
 
 *Search terms: where to find values, data sources, missing data.*
 
-A food with no figure for a nutrient adds nothing to a meal's or recipe's total for it, so the total comes out too low. Under [Top Contributors](#top-contributors), the list of foods with no data shows which foods those are, with a **Find this data** button beside each; Foods → 9 lists every food you use that has [missing nutrient data](#data-completeness).
+A food with no figure for a nutrient adds nothing to a meal's or recipe's total for it, so the total comes out too low. Under [Top contributions by nutritional element](#top-contributors), the list of foods with no data shows which foods those are, with a **Find this data** button beside each; Foods → 9 lists every food you use that has [missing nutrient data](#data-completeness).
 
 **Try these sources in this order.** Each nutrient's entry below says where it differs.
 
 1. **The same food in [USDA](#gloss-usda)**, in a Foundation or [SR](#gloss-sr) Legacy record — the most complete records there are. Branded USDA records list only what's on the package label. *In NuMa:* **Find this data** (or **Fill in nutrients from another food** on the food's page) searches for the food's own name; pick a USDA match and copy the values it lacks. For a food that is already a USDA food, try **Refresh from USDA** on its page first: USDA sometimes adds values.
 2. **Another national food database**: the Canadian Nutrient File (searched online), and the UK CoFID, Australian AFCD and French CIQUAL databases bundled with NuMa. *In NuMa:* the same search covers all four; their codes say which a result came from: CNF (Canadian Nutrient File), [CoFID](#gloss-cofid), [AFCD](#gloss-afcd) and [CIQUAL](#gloss-ciqual).
 3. **The package label**, for a packaged food: calories, fat, saturated fat, carbohydrate, sugar, fiber, protein and sodium, and on US labels also calcium, iron, potassium and vitamin D. Open Food Facts holds many labels; the same search includes it (code [OFF](#gloss-off)). A label never lists water, [amino acids](#gloss-amino-acid), carotenoids or most vitamins.
-4. **A close, similar food** — tomato purée for a tomato sauce, another bean for a bean. Same search; a value borrowed this way is marked *estimated* on the food's page. A homemade dish is usually better entered as a [recipe](#recipes-menu-web) of its ingredients, so its values come from them.
+4. **A close, similar food** — tomato purée for a tomato sauce, another bean for a bean. Same search; a value borrowed this way counts as your edit, and the food's notes name where it came from. A homemade dish is usually better entered as a [recipe](#recipes-menu-web) of its ingredients, so its values come from them.
 5. **Claude AI.** On the food's Edit page, use **Ask Claude AI for help** ([Workflow 12](#fix-food-data)), or on Foods → 9 tick the food's group in *Missing nutrient data* and [fetch the missing values from Claude](#fetch). Last, because the figures need checking: ask for the source and look at it. An import only fills blanks.
-6. **Nobody has it.** Some nutrients are measured for few foods anywhere (several phytonutrients, below). Then the honest answer is that the total is a minimum. Marking the gap **not needed**, from the Top Contributors list ([how](#contrib-no-data-answers)) or for its whole group in Foods → 9's *Missing nutrient data* list, stops NuMa asking about it and leaves it out of Claude prompts. The total is still a minimum. If you know the food has none, **Has none — record 0** says so instead.
+6. **Nobody has it.** Some nutrients are measured for few foods anywhere (several phytonutrients, below). Then the honest answer is that the total is a minimum. Marking the gap **not needed**, from the Top contributions by nutritional element list ([how](#contrib-no-data-answers)) or for its whole group in Foods → 9's *Missing nutrient data* list, stops NuMa asking about it and leaves it out of Claude prompts. The total is still a minimum. If you know the food has none, **Has none — record 0** says so instead.
 
 **Amino acids.**{: #key-sources-aa} The same order, with these differences. USDA SR Legacy has full [amino acid](#gloss-amino-acid) profiles for thousands of foods, and the Canadian Nutrient File for many; the Australian database has them for about one food in eight; the UK and French databases have none, and labels never list them. When you copy [amino acids](#gloss-amino-acid) from a similar food, NuMa scales them to this food's own protein rather than copying them raw (see [Fill in nutrients from another food](#review-incoming)). A food with very little protein can simply be marked **Amino acids not needed** (see [Missing Amino Acid Profiles](#missing-aa-off)).
 
@@ -6114,7 +6114,7 @@ Filling in changes the food itself, so every meal and recipe using it updates, a
 
 **Amino acids from another food are scaled, not copied**, to this food's protein (or to the source's protein if you tick that too); a food with no protein value needs one first. The notes record the source. Filling only some [amino acids](#gloss-amino-acid) mixes two sources, and the screen says so.
 
-**Estimates give way to measured values:** a later Refresh with USDA's measured figure ticks it, even on an edited food, and a meal's **Refresh from USDA** replaces estimated [amino acids](#gloss-amino-acid) with measured ones automatically.
+**Estimates give way to measured values:** where NuMa worked out a food's calories from its protein, carbs and fat, or a drink's water, a later Refresh ticks USDA's measured figure, even on an edited food. Values you copied from another food, scaled [amino acids](#gloss-amino-acid) included, are your edits: they stay unless you tick USDA's figure.
 
 A meal page's **Refresh from USDA** handles all its foods at once without asking: it only fills blanks, then lists foods whose USDA copy differs elsewhere, linked to this review.
 
@@ -6598,15 +6598,26 @@ Version overview:
 SUMMARY:
 
 * Alt+/ opens the command palette too, as in cmgr and wmgr, and the palette now shows this page's commands and everything else under two headings
+* Values you copy into a food from another food, amino acids included, now count as your edits: a USDA refresh keeps them unless you choose USDA's
+* Calories or water copied from another food are no longer called estimated, or recalculated on the next save
+* The Top Contributors table is now called Top contributions by nutritional element
 
 DETAILS:
 
 * Alt+/ opens the command palette (as do Alt+Shift+K and Ctrl+K), and pressing it again closes it; like Ctrl+K it works with the Alt+Shift shortcuts turned off.
-* The palette's list now comes in two parts under headings: On this page (the page's own shortcuts, which used to be marked "This page:") and Everywhere (menu pages, the manual's keyboard section, the Disclaimer and Quit).
-* cmgr and wmgr have the same palette, keys and headings.
+* The palette's list now comes in two parts under headings: On this page (the page's own shortcuts, which used to be marked "This page:") and Everywhere (menu pages, the manual's keyboard section, the Disclaimer and Quit). cmgr and wmgr have the same palette, keys and headings.
+* Values copied into a food from another food (Fill in nutrients from another food, or picked in Compare) now count as your own edits, as if typed, scaled amino acids included; they used to be marked estimated, so a USDA refresh ticked its figures over them and a meal's Refresh from USDA replaced copied amino acids without asking. Now both keep them, the food's Refresh offering USDA's differing figures unticked.
+* Copied calories or water had been described on the food's page as calculated from protein, carbs and fat, and the next save of the food would have recalculated them (copied raisin calories of 299 kcal would have become about 333).
+* "Estimated" now means only what NuMa works out from a food's own protein, carbs and fat: calories, and a drink's water.
+* A one-time step at startup takes the old marks off foods copied into before.
+* The table that ranks which foods supply a nutrient is now called Top contributions by nutritional element, with its Rank by and Show menus on the line below the title; the manual and page text use the new name.
+* The footer's Page ID has a Copy button.
 
 **Every change in this release, newest first:**
 
+- **4.** Values you copy into a food from another food, scaled [amino acids](#gloss-amino-acid) included, now count as your own edits: a **Refresh from USDA** keeps them unless you tick USDA's figure. Copied calories or water are no longer called estimated, or recalculated when the food is next saved. [learn more...](#review-incoming)
+- **3.** The Top Contributors table is now called **Top contributions by nutritional element**, with its menus on the line below the title. [learn more...](#top-contributors)
+- **2.** The Page ID at the foot of every page has a **Copy** button.
 - **1.** **Alt+/** opens the [command palette](#command-palette) too (as in cmgr and wmgr), and closes it again; it works with shortcuts off, like `Ctrl+K`. The palette's list now has two headed parts: **On this page**, then **Everywhere**.
 
 #### Release v2026-12-03-1346 summary

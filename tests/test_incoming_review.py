@@ -180,6 +180,50 @@ def test_fill_from_another_food_writes_ticked_values_and_marks_edited(client):
     assert "Copied from Source" in (row["notes"] or "")
 
 
+@pytest.mark.parametrize("route", ["review", "many"])
+def test_values_copied_from_another_food_are_edits_not_estimates(client, route):
+    """A value copied from another food is the user's edit, not an estimate
+    (owner's decision, 2026-12-06): calories copied over NuMa's 4/4/9 estimate
+    stop showing as estimated, and a later save keeps the copied figure instead
+    of re-working it (reported: copied raisin calories still called
+    estimated). None is marked, scaled amino acids included."""
+    from numa_app.services import data_quality as _dq
+    _cache(SAMPLE_FDC_ID, "Target", {"protein_g": 3.3, "carbs_g": 79.32, "fat_g": 0.25})
+    _cache(2002, "Source", {"calories": 299.0, "protein_g": 3.0, "iron_mg": 1.9})
+    with _db.get_db() as conn:
+        assert "calories" in _db.estimated_keys(conn, SAMPLE_FDC_ID)
+    if route == "review":
+        client.post(f"/food/{SAMPLE_FDC_ID}/review-incoming", data=_post_data([
+            ("source", "food"), ("source_fdc_id", "2002"), ("next", f"/food/{SAMPLE_FDC_ID}"),
+            ("incoming_json", json.dumps({"name": "Source", "nutrients": {"calories": 299.0, "iron_mg": 1.9}})),
+            ("keys", "calories"), ("keys", "iron_mg")]), follow_redirects=False)
+    else:
+        client.post(f"/food/{SAMPLE_FDC_ID}/fill-from-many",
+                    data={"pick_calories": "2002", "pick_iron_mg": "2002"}, follow_redirects=False)
+    with _db.get_db() as conn:
+        est = _db.estimated_keys(conn, SAMPLE_FDC_ID)
+        assert not est & {"calories", "iron_mg"}
+        assert not [i for i in _dq.issues_for_food(conn, SAMPLE_FDC_ID) if i["kind"] == "calories_estimated"]
+        _db.merge_user_supplied_nutrients(conn, SAMPLE_FDC_ID, {"fat_g": 0.5}, overwrite=True)
+    assert json.loads(_food(SAMPLE_FDC_ID)["nutrients_json"])["calories"] == 299.0
+
+
+def test_one_time_step_unmarks_values_copied_before_the_change():
+    """Copies made before 2026-12-06 marked every value estimated; the startup
+    step keeps only marks NuMa works out from the macros: calories still equal
+    to 4/4/9, water on a drink. Scaled amino acids lose theirs."""
+    _cache(-901, "Copied into", {"calories": 299.0, "protein_g": 3.3, "carbs_g": 79.32, "fat_g": 0.25,
+                                 "water_g": 15.0, "iron_mg": 1.9, "aa_lysine_g": 0.1})
+    _cache(-902, "Calculated", {"protein_g": 1.0, "carbs_g": 10.0, "fat_g": 0.0})   # 4/4/9 calories
+    with _db.get_db() as conn:
+        _db.update_estimated_keys(conn, -901, add={"calories", "water_g", "iron_mg", "aa_lysine_g"})
+        _db.update_estimated_keys(conn, -902, add={"water_g"})
+        _db.set_food_is_drink(conn, -902, True)
+        assert _db.unmark_copied_estimates(conn) == 1
+        assert _db.estimated_keys(conn, -901) == set()
+        assert _db.estimated_keys(conn, -902) == {"calories", "water_g"}
+
+
 # ── meal "Refresh from USDA" ────────────────────────────────────────────
 
 def test_meal_refresh_fills_blanks_only_and_lists_differences(client, monkeypatch):
@@ -203,7 +247,7 @@ def test_meal_refresh_fills_blanks_only_and_lists_differences(client, monkeypatc
     assert f"/food/{SAMPLE_FDC_ID}/review-incoming?source=usda" in page.text
 
 
-# ── amino acids from another food: scaled, and marked as estimates ──────
+# ── amino acids from another food: scaled, and the user's edits ─────────
 
 AA_SOURCE = {"protein_g": 20.0, "aa_tryptophan_g": 0.2, "aa_threonine_g": 0.8, "aa_isoleucine_g": 0.9,
              "aa_leucine_g": 1.6, "aa_lysine_g": 2.0, "aa_methionine_g": 0.5, "aa_valine_g": 1.0,
@@ -251,7 +295,7 @@ def test_fill_from_scales_amino_acids_to_this_foods_protein(client):
     n = json.loads(row["nutrients_json"])
     assert n["aa_lysine_g"] == 1.0 and n["protein_g"] == 10.0 and n["iron_mg"] == 3.0
     assert "AA data estimated by scaling from Source" in row["notes"]
-    assert {"aa_lysine_g", "iron_mg"} <= _estimated(SAMPLE_FDC_ID)
+    assert not _estimated(SAMPLE_FDC_ID)   # the user's edits, scaled amino acids too
 
 
 def test_fill_from_with_protein_ticked_scales_to_incoming_protein(client):
@@ -291,20 +335,25 @@ def test_usda_refresh_ticks_measured_value_over_an_estimate_and_clears_the_mark(
     assert "aa_lysine_g" not in _estimated(SAMPLE_FDC_ID)
 
 
-def test_meal_refresh_replaces_estimated_amino_acids_with_measured(client, monkeypatch):
+def test_meal_refresh_keeps_amino_acids_scaled_from_another_food(client, monkeypatch):
+    """Amino acids the user scaled in from another food are their edits: the
+    meal's Refresh from USDA leaves them alone (owner's decision, 2026-12-06;
+    before, it replaced them with USDA's without asking)."""
     _mock_api(monkeypatch)
-    mine = dict(SAMPLE_NUTRIENTS, aa_lysine_g=1.5)
-    _cache(SAMPLE_FDC_ID, "Mine", mine)
-    with _db.get_db() as conn:
-        _db.update_estimated_keys(conn, SAMPLE_FDC_ID, add={"aa_lysine_g"})
+    _cache(SAMPLE_FDC_ID, "Mine", {k: v for k, v in SAMPLE_NUTRIENTS.items() if not k.startswith("aa_")})
+    _cache(2002, "Source", AA_SOURCE)
+    page = client.get(f"/food/{SAMPLE_FDC_ID}/review-incoming?source=food&source_fdc_id=2002")
+    client.post(f"/food/{SAMPLE_FDC_ID}/review-incoming", data=_post_data(_form(page.text)),
+                follow_redirects=False)
+    scaled = json.loads(_food(SAMPLE_FDC_ID)["nutrients_json"])["aa_lysine_g"]
+    assert scaled != SAMPLE_NUTRIENTS["aa_lysine_g"]
     meal_id = int(client.post("/meals/create", data={"name": "Lunch", "meal_date": "2026-10-02"},
                               follow_redirects=False).headers["location"].rsplit("/", 1)[-1])
     with _db.get_db() as conn:
         _db.meal_add_food(conn, meal_id, SAMPLE_FDC_ID, "Mine", 100.0, "g")
     loc = client.post(f"/meal/{meal_id}/refresh-aa", follow_redirects=False).headers["location"]
-    assert "aa_refreshed=1" in loc and "aa_differs" not in loc
-    assert json.loads(_food(SAMPLE_FDC_ID)["nutrients_json"])["aa_lysine_g"] == SAMPLE_NUTRIENTS["aa_lysine_g"]
-    assert _estimated(SAMPLE_FDC_ID) == set()
+    assert "aa_refreshed=0" in loc
+    assert json.loads(_food(SAMPLE_FDC_ID)["nutrients_json"])["aa_lysine_g"] == scaled
 
 
 # --- Renaming a food (POST /food/{id}/rename) ------------------------------

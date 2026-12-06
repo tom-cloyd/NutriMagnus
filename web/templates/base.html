@@ -356,9 +356,28 @@
         <textarea id="pr-text" class="form-control form-control-sm font-monospace" rows="8" readonly aria-label="The problem report"></textarea>
       </div>
       <small class="text-secondary d-block mt-1" style="font-size:0.85em">Page ID:
-        <span id="page-id" style="user-select:all">{{ page_id() }}</span></small>
+        <span id="page-id" style="user-select:all">{{ page_id() }}</span>
+        <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1 ms-1 align-baseline" id="page-id-copy"
+                style="font-size:0.85em" title="Copy the Page ID">Copy</button></small>
     </div>
     <script>
+    (function () {
+      // The Page ID's Copy button: copies the ID, says so for two seconds.
+      var idBtn = document.getElementById('page-id-copy');
+      idBtn.addEventListener('click', function () {
+        var span = document.getElementById('page-id'), text = span.textContent.trim();
+        function done() {
+          idBtn.textContent = 'Copied';
+          setTimeout(function () { idBtn.textContent = 'Copy'; }, 2000);
+        }
+        function fallback() {
+          var r = document.createRange(); r.selectNodeContents(span);
+          var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+          if (document.execCommand('copy')) { done(); }
+        }
+        if (navigator.clipboard) { navigator.clipboard.writeText(text).then(done, fallback); } else { fallback(); }
+      });
+    })();
     (function () {
       // One button: the report (/problem-report, copied) and, when the page
       // shows any foods or recipes, their share file (/share/export.csv).
@@ -2353,7 +2372,7 @@
   </script>
   <script>
   // If the page loaded with a URL fragment (e.g. a filter/sort control
-  // whose form action carries #section-id, like Top Contributors' "Rank
+  // whose form action carries #section-id, like the Top contributions by nutritional element table's "Rank
   // by" / "Show" selects — see _top_contributors.html), an autofocus field
   // earlier on the page (the food-search box's [autofocus], or a <details>
   // that steals focus per the toggle handler above) can win the page's

@@ -8,6 +8,33 @@ Newest first. Entries made after a release are at the top, above the first "Rele
 
 <!-- Insert new updates below here -->
 
+#### December 6 updates
+
+**PROGRAM: VALUES COPIED FROM ANOTHER FOOD ARE YOUR EDITS, NOT ESTIMATES**
+
+A value you copy into a food from another food, scaled amino acids included, now counts as your own edit, just as if you'd typed it: a Refresh from USDA keeps it unless you tick USDA's figure, and a meal's Refresh from USDA no longer replaces copied amino acids. Copied calories or water are no longer described as calculated from protein, carbs and fat, and stay as copied when the food is next saved. "Estimated" now means only a figure NuMa works out from a food's own protein, carbs and fat: calories, and a drink's water. [learn more...](#review-incoming)
+
+<!--
+```
+Scope: web/backend.py (review-incoming apply and fill-from-many no longer add estimated marks; meal_refresh_aa fills foods with no AA data only, no estimated-AA replacement), db.py (unmark_copied_estimates(), one-time startup step 'unmark-copied-estimates': keeps calories only while equal to 4/4/9, water only on a drink, drops every other mark, AA included), incoming_review.py docstring, README, manual (Workflow step 2, a similar food, Refresh's "Estimates give way", Option 2), tests/test_incoming_review.py, tests/test_web.py.
+Root cause (reported 2026-12-06, raisins #2758980): copied calories were added to estimated_keys, which _calorie_check reads as a 4/4/9 estimate, so the food page's note called them calculated and the next save would have re-worked 299 kcal to ~333. Copied water had the same fault (food page's "water estimated by difference"). Owner's decision: copying is an edit, scaled amino acids too, so no refresh overwrites them unasked.
+```
+-->
+
+**PROGRAM: TOP CONTRIBUTORS RENAMED TOP CONTRIBUTIONS BY NUTRITIONAL ELEMENT**
+
+The table that ranks which foods supply a nutrient is now titled **Top contributions by nutritional element**, with its Rank by and Show menus on the line below the title. Page text and the manual use the new name; the side menus' entries keep the short one. [learn more...](#top-contributors)
+
+<!--
+```
+Scope: web/templates/_top_contributors.html (heading on its own line; form and manual link in the row below), page text in meal/recipe/day templates, food_detail.html, settings.html; manual, README, comments. Unchanged: sb-toggle sidebar entries, the #top-contributors anchor, past changelog entries.
+```
+-->
+
+**PROGRAM: COPY BUTTON FOR THE PAGE ID**
+
+The Page ID at the foot of every page has a **Copy** button, for pasting it into a problem report or a message.
+
 #### December 3 updates
 
 **PROGRAM: ALT+/ OPENS THE COMMAND PALETTE; ITS LIST IN TWO PARTS**

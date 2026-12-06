@@ -1,7 +1,7 @@
 """
 Tests for GL contributor ranking (top_contributors.rank_contributors_by_gl)
 and lower-GL swap suggestions (numa_app/services/gl_swaps.py), plus the
-meal page's Top Contributors "rank by glycemic load" view.
+meal page's Top contributions by nutritional element "rank by glycemic load" view.
 """
 import json
 import re

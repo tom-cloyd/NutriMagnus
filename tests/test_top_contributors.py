@@ -1,6 +1,6 @@
 """
 Tests for numa_app/services/top_contributors.py's missing_contributors():
-the foods a Top Contributors ranking can't count because they have no data
+the foods a Top contributions by nutritional element ranking can't count because they have no data
 for the nutrient (an absent key; a stored 0 is data), or, for DCP, no amino
 acid data. Ranking itself is covered through the web pages in test_web.py
 and, for glycemic load, test_gl_swaps.py. Also source_anchor() and

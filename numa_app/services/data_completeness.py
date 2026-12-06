@@ -128,7 +128,7 @@ def group_keys(groups: list[str]) -> list[str]:
 _GROUP_OF: dict[str, str] = {k: g for g, _, keys in GROUPS for k in keys}
 # Everything food_data_ignores may hold for a nutrient gap: a whole group
 # ("minerals"), or one nutrient ("iodine_mcg") — marked from the no-data list
-# under Top Contributors, where hiding a food's missing iron because its
+# under Top contributions by nutritional element, where hiding a food's missing iron because its
 # iodine doesn't matter would be wrong.
 IGNORE_KEYS: frozenset[str] = frozenset(GROUP_KEYS) | frozenset(_GROUP_OF)
 

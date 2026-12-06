@@ -1,5 +1,5 @@
 """
-Property-based tests for Top Contributors' by-item table
+Property-based tests for the by-item table of Top contributions by nutritional element
 (top_contributors.rank_by_meal_item(), fed by backend._meal_totals()).
 
 The invariant: ranking a meal's items with recipes kept whole gives every

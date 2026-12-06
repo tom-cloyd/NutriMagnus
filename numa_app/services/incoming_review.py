@@ -20,9 +20,10 @@ Each nutrient is classified against what the food has now:
   dropped  — the food has a value the incoming data lacks. Never removed;
              listed so the user knows (only meaningful for a USDA refresh).
 
-Estimated values yield to measured ones: a value NuMa estimated or borrowed
-(see db.estimated_keys — anything filled in from another food, amino acids
-scaled to this food's protein) is ticked for replacement by default when a
+Estimated values yield to measured ones: a value NuMa works out from the
+food's own macros (see db.estimated_keys — calories, a drink's water; values
+copied from another food, scaled amino acids included, are the user's edits,
+unmarked) is ticked for replacement by default when a
 USDA refresh brings a measured figure for it (`estimated`, flag on the row).
 
 From another food, amino acids are not copied raw: they're scaled to this

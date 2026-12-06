@@ -328,7 +328,7 @@
       <input type="hidden" name="action" value="needed">
       <input type="hidden" name="next" value="/food/{{ food.fdc_id }}">
       <button type="submit" class="btn btn-outline-secondary btn-sm py-0 align-baseline"
-              title="Removes the not-needed mark for {{ label }}, so this food is listed again among foods with no {{ label }} data under Top Contributors, and asked about in Claude AI prompts">Undo</button>
+              title="Removes the not-needed mark for {{ label }}, so this food is listed again among foods with no {{ label }} data under Top contributions by nutritional element, and asked about in Claude AI prompts">Undo</button>
     </form>{{ ", " if not loop.last else "." }}
     {% endfor %}</span>{% endif %}
   </div>

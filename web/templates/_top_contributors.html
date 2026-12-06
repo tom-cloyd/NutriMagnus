@@ -1,4 +1,4 @@
-{# Shared "Top Contributors" table for meal.html / recipe_detail.html — a
+{# Shared "Top contributions by nutritional element" table for meal.html / recipe_detail.html — a
    nutrient picker plus a ranked list of which items in this meal/recipe
    contribute the most to the selected nutrient. Backed by
    numa_app.services.top_contributors.rank_contributors(); the picker is a
@@ -47,8 +47,8 @@
 
 {# amount_label / food_level_note: wording for a page that isn't one meal or recipe (the Averages page: per-day averages over a period). #}
 {% macro render(form_action, contributor_options, contributor_rank, contributors, contributor_total, contributor_count, contributor_unit, top_n, top_n_options, is_dcp=False, extra_hidden='', always_food_level=False, gl=None, missing=[], table_heading='', amount_label='', food_level_note='') %}
+<h3 class="section-heading mb-1">Top contributions by nutritional element</h3>
 <div class="d-flex flex-wrap align-items-center gap-3">
-  <h3 class="section-heading mb-0">Top Contributors</h3>
   <form method="get" action="{{ form_action }}#sec-contributors" class="d-flex flex-wrap align-items-center gap-2 js-contrib-form">
     {{ extra_hidden | safe }}
     <label class="muted mb-0" for="rank_nutrient"><small>Rank by</small></label>

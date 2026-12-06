@@ -617,10 +617,12 @@ def init_db() -> None:
                 conn.execute("UPDATE foods SET source_json = ? WHERE fdc_id = ?",
                              (json.dumps(_food_state(_row)), _row["fdc_id"]))
         # foods.estimated_keys_json: the nutrient keys whose values NuMa
-        # estimated rather than measured — amino acids scaled from another
-        # food to this one's protein (incoming_review.py). A Refresh from
-        # USDA ticks a measured value over one of these by default; writing a
-        # measured value clears the key. NULL = none estimated.
+        # worked out from the food's own macros: calories (4/4/9, see
+        # _calorie_check) and a drink's water. Values copied from another
+        # food, scaled amino acids included, are the user's edits, never
+        # marked (unmark_copied_estimates). A Refresh from USDA ticks a
+        # measured value over one of these by default; writing a measured
+        # value clears the key. NULL = none estimated.
         try:
             conn.execute("ALTER TABLE foods ADD COLUMN estimated_keys_json TEXT")
         except sqlite3.OperationalError:
@@ -706,6 +708,9 @@ def init_db() -> None:
                 mark_meals_stale_for_recipes(conn, _rids)
                 log_meal_recalc(conn, _meals, "water from a drink used inside a recipe (tap water in a dough, say) "
                                               "now counts as water from food, unless the recipe is marked as a drink")
+        if not conn.execute("SELECT 1 FROM one_time_steps WHERE name = 'unmark-copied-estimates'").fetchone():
+            conn.execute("INSERT INTO one_time_steps (name) VALUES ('unmark-copied-estimates')")
+            unmark_copied_estimates(conn)
         # foods.is_supplement: counted per unit, not a food — no food checks,
         # no weight, and its nutrients tracked as "from supplements"
         # (numa_app/services/supplements.py). Backfilled from supplement mode
@@ -3682,6 +3687,38 @@ def update_estimated_keys(conn: sqlite3.Connection, fdc_id: int, *,
     keys = (estimated_keys(conn, fdc_id) | set(add)) - set(remove)
     conn.execute("UPDATE foods SET estimated_keys_json = ? WHERE fdc_id = ?",
                  (json.dumps(sorted(keys)) if keys else None, fdc_id))
+
+
+def unmark_copied_estimates(conn: sqlite3.Connection) -> int:
+    """One-time fix (2026-12-06): until then, every value copied from another
+    food was marked estimated. Now a copied value is the user's edit, and the
+    mark means NuMa works the figure out from the food's own macros. The marks
+    copying left behind come off, amino acids scaled from another food's
+    included (the user's edits too, so a Refresh from USDA keeps them unless
+    ticked); a calculated one stays: calories still equal to the 4/4/9 figure
+    (re-worked on every save, so a real estimate always is) and water on a
+    drink (the only food NuMa works water out for). Returns how many foods
+    changed."""
+    from numa_app.services import energy_check as _energy
+    changed = 0
+    for row in conn.execute("SELECT fdc_id, estimated_keys_json, nutrients_json, is_drink FROM foods "
+                            "WHERE estimated_keys_json IS NOT NULL").fetchall():
+        try:
+            keys = set(json.loads(row["estimated_keys_json"]))
+            nutrients = json.loads(row["nutrients_json"]) if row["nutrients_json"] else {}
+        except ValueError:
+            continue
+        keep = set()
+        if "calories" in keys and nutrients.get("calories") is not None:
+            est = _energy.atwater_estimate(nutrients)
+            if est is not None and abs(round(est, 1) - float(nutrients["calories"])) <= 0.05:
+                keep.add("calories")
+        if "water_g" in keys and row["is_drink"]:
+            keep.add("water_g")
+        if keep != keys:
+            update_estimated_keys(conn, row["fdc_id"], remove=keys - keep)
+            changed += 1
+    return changed
 
 
 def correct_food_values(conn: sqlite3.Connection, fdc_id: int, changes: dict, reason: str, *,

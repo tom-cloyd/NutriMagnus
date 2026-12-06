@@ -119,7 +119,7 @@ class TestGetFoodDetailById:
 
 def test_bundled_data_has_water():
     """The shipped afcd_data.json carries water (water_g) for most foods —
-    the Top Contributors "Find this data" search relies on it (see
+    the Top contributions by nutritional element "Find this data" search relies on it (see
     scripts/build_afcd_data.py). Reads the real file, not the fixture."""
     import json
     from pathlib import Path

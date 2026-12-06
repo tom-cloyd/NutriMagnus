@@ -8929,7 +8929,7 @@ def test_fill_from_many_takes_each_nutrient_from_its_chosen_food(client: TestCli
     assert r.status_code == 303 and "incoming_applied=2" in r.headers["location"]
     with _db.get_db() as conn:
         row = _db.get_cached_food(conn, -801)
-        assert set(_db.estimated_keys(conn, -801)) >= {"protein_g", "water_g"}
+        assert not _db.estimated_keys(conn, -801) & {"protein_g", "water_g"}   # copied = the user's edit
     nuts = json.loads(row["nutrients_json"])
     assert nuts["protein_g"] == 9.0 and nuts["water_g"] == 70.0
     assert "Source A" in row["notes"] and "Source B" in row["notes"]
@@ -9039,7 +9039,7 @@ def test_missing_aa_not_needed_button_hides_food(client: TestClient) -> None:
 
 
 def test_small_amount_never_shows_a_nonzero_value_as_zero() -> None:
-    """Top Contributors' amount/% cells: a tiny non-zero share gets extra
+    """The Top contributions by nutritional element table's amount/% cells: a tiny non-zero share gets extra
     decimals instead of reading as 0.0 (confusing next to a non-zero %)."""
     f = backend._small_amount
     assert f(12.345) == "12.3"
@@ -9225,7 +9225,7 @@ def test_top_contributors_choice_is_remembered_per_kind_of_page(client: TestClie
 
 
 def test_averages_page_lists_the_foods_behind_each_average(client: TestClient, cached_food: dict) -> None:
-    """Averages page: Top Contributors over the period, each food at its
+    """Averages page: Top contributions by nutritional element over the period, each food at its
     average per logged day (so the rows add up to the average) and its share."""
     _whatif_meal(client, cached_food, "2026-07-15", "200 g")
     _whatif_meal(client, cached_food, "2026-07-16", "100 g")
@@ -9992,7 +9992,7 @@ def test_subrecipe_amount_takes_fractions_weights_and_volumes(client: TestClient
 
 
 def test_top_contributors_offers_foods_with_no_data(client: TestClient, db_conn) -> None:
-    """Under the Top Contributors table, a folded list names the foods with
+    """Under the Top contributions by nutritional element table, a folded list names the foods with
     no data for the ranked nutrient (key absent, not a stored 0), so their
     share isn't silently missing from the total."""
     for fid, name, nuts in [(990101, "Iron Rich", {"calories": 100, "iron_mg": 5.0}),
@@ -11206,6 +11206,8 @@ def test_every_page_footer_names_its_template_and_address(client) -> None:
     # about one; the footer's Page ID names it exactly.
     html = client.get("/settings?x=1").text
     assert 'id="page-id"' in html and "settings.html · /settings?x=1" in html
+    # 2026-12-04: with a button to copy it.
+    assert 'id="page-id-copy"' in html
 
 
 def test_problem_report_lists_the_page_its_foods_and_settings(client, db_conn) -> None:

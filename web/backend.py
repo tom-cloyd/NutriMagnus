@@ -2251,7 +2251,7 @@ def _nutrient_sections(nutrients: dict, rda: dict | None = None,
 
 
 def _contributor_rank_options(nutrients: dict) -> list[tuple[str, list[tuple[str, str]]]]:
-    """Nutrient picker options for the Top Contributors table: grouped like
+    """Nutrient picker options for the Top contributions by nutritional element table: grouped like
     the main Nutritional Analysis table, filtered to nutrients with a
     nonzero total (no point offering to rank by something that's all zero)."""
     groups = []
@@ -2283,7 +2283,7 @@ def _default_rank_key(options: list[tuple[str, list[tuple[str, str]]]]) -> str |
 
 
 _CONTRIBUTOR_TOP_N_OPTIONS = ["5", "10", "15", "20", "30", "all"]
-# Top Contributors' "rank by glycemic load" option; not a nutrient key.
+# The Top contributions by nutritional element table's "rank by glycemic load" option; not a nutrient key.
 _GL_RANK_KEY = "gl"
 
 
@@ -2309,7 +2309,7 @@ _DEFAULT_CONTRIBUTOR_TOP_N = "10"
 
 
 def _resolve_contributor_top_n(value: str | None, page: str | None = None) -> str:
-    """Top Contributors' Show choice. With `page` ("meal", "day", "recipe"),
+    """The Top contributions by nutritional element table's Show choice. With `page` ("meal", "day", "recipe"),
     a choice made is remembered for that kind of page and used when the
     address has none, so a reload for anything else on the page (adding a
     food, editing an item) keeps it."""
@@ -2320,7 +2320,7 @@ def _resolve_contributor_top_n(value: str | None, page: str | None = None) -> st
 
 
 def _resolve_contributor_rank(rank: str | None, options, page: str) -> str | None:
-    """Top Contributors' Rank by choice, remembered per kind of page like
+    """The Top contributions by nutritional element table's Rank by choice, remembered per kind of page like
     the Show choice above. A remembered nutrient this page doesn't offer
     (nothing here has it) falls back to the default, without being forgotten."""
     valid = {k for _, opts in options for k, _ in opts}
@@ -2335,7 +2335,7 @@ def _resolve_contributor_rank(rank: str | None, options, page: str) -> str | Non
 
 def _build_contributors(ingredients: list[dict], rank: str | None, top_n: str, conn,
                         gl_scope: dict | None = None, leaves: list[dict] | None = None) -> dict:
-    """Rank + slice ingredients for the Top Contributors table.
+    """Rank + slice ingredients for the Top contributions by nutritional element table.
 
     Returns {"items", "total", "count", "top_n", "top_n_options", "is_dcp"} —
     `items` is sliced to top_n, `count` is how many nonzero contributors
@@ -2909,7 +2909,7 @@ templates.env.globals["track_water"] = _track_water
 def _track_gl() -> bool:
     """Settings → 8: whether numa shows glycemic load at all (on unless
     turned off). Off hides every GL figure, column, sort, plot series,
-    trend, What-if row, Top Contributors ranking and the daily GL target,
+    trend, What-if row, Top contributions by nutritional element ranking and the daily GL target,
     with the estimated GI that rides on them. GI values themselves are still
     shown and stored; nothing is deleted, so turning it back on brings it
     all back. Separate from _gi_opt_out(), which only stops numa asking for
@@ -4739,7 +4739,7 @@ def food_cache_claude_fetch(request: Request, fdc_id: list[int] = Form(default=[
                 keys = _data_completeness.group_keys(groups)
             else:
                 gaps = _data_completeness.active_gaps(nutrients, ignored, wanted.get(fid, checked))
-                # Single nutrients marked not needed (Top Contributors) aren't asked for either.
+                # Single nutrients marked not needed (Top contributions by nutritional element) aren't asked for either.
                 keys = [k for k in _data_completeness.requested_keys(nutrients, gaps) if k not in ignored]
             if gi_diaas:
                 ann = anns.get(fid)
@@ -6887,7 +6887,7 @@ def _food_detail_context(
     _all_gaps = [] if _supplements.is_supplement(food) else _data_completeness.missing_groups(nutrients)
     data_gaps = [g for g in _all_gaps if g not in data_ignored]
     data_gaps_ignored = [g for g in _all_gaps if g in data_ignored]
-    # Single nutrients marked not needed from a Top Contributors no-data list.
+    # Single nutrients marked not needed from a Top contributions by nutritional element no-data list.
     _labels = {k: label for _g, fs in _EDIT_NUTRIENT_GROUPS for k, label, _u in fs}
     data_nutrients_ignored = [(k, _labels.get(k, k)) for k in sorted(data_ignored, key=lambda k: _labels.get(k, k))
                               if k in _labels and k not in _data_completeness.GROUP_LABELS
@@ -7249,11 +7249,13 @@ async def food_review_incoming_apply(request: Request, fdc_id: int):
         if chosen:
             _db.merge_user_supplied_nutrients(conn, fdc_id, chosen, overwrite=True, notes=note,
                                               mark_edited=(source == "food"))
-            # Values borrowed from another food are estimates for this one;
-            # USDA's own values are measured, so they clear the mark.
-            if source == "food":
-                _db.update_estimated_keys(conn, fdc_id, add=chosen.keys())
-            else:
+            # From another food, every value (scaled amino acids too) is the
+            # user's edit, as if typed: not marked estimated, so a Refresh
+            # from USDA keeps it unless they tick USDA's (owner's decision,
+            # 2026-12-06). A "calories"/"water_g" mark means NuMa works the
+            # figure out from the macros: the next save would re-work a
+            # copied one. USDA's own values are measured: they clear the mark.
+            if source == "usda":
                 _db.update_estimated_keys(conn, fdc_id, remove=chosen.keys())
         if fields:
             _db.update_food_fields(conn, fdc_id, **fields)
@@ -7283,7 +7285,7 @@ async def food_fill_from_many(request: Request, fdc_id: int):
     can take protein from one food and water from another (2026-12-01).
     Written as review-incoming's fill from a food writes: amino acids scaled
     to protein (the chosen protein if one was picked, else this food's),
-    each value marked an estimate, and a note per source food."""
+    none marked estimated (the user's edits, as in review-incoming), and a note per source food."""
     form = await request.form()
     next_url = _local_next(form.get("next") or "", f"/food/{fdc_id}")
     picks: dict[int, list[str]] = {}
@@ -7335,7 +7337,6 @@ async def food_fill_from_many(request: Request, fdc_id: int):
     with _db.get_db() as conn:
         _db.merge_user_supplied_nutrients(conn, fdc_id, chosen, overwrite=True,
                                           notes="  |  ".join(notes) or None, mark_edited=True)
-        _db.update_estimated_keys(conn, fdc_id, add=chosen.keys())
         _recipe_dcp.cascade_food_change(fdc_id, conn)
     impact = _impact_store(f"Updating {target['name']}", impact_before, _impact_snapshot(*impact_targets))
     if next_url == f"/food/{fdc_id}":
@@ -7355,7 +7356,7 @@ def food_fill_from(request: Request, fdc_id: int):
     # Local matches render now; online ones fill in via /search-rows/fill-from
     _t, search_ctx = _SEARCH_SCREENS["fill-from"](request.query_params, False, fdc_id)
     search_ctx.pop("food")
-    # want: the nutrient a Top Contributors no-data row sent you here for.
+    # want: the nutrient a Top contributions by nutritional element no-data row sent you here for.
     want = request.query_params.get("want", "")
     want_label = None
     if want == "aa":
@@ -8076,13 +8077,13 @@ def _group_ingredients_by_food(ingredients: list[dict]) -> list[dict]:
 
     Without this, a food logged/used more than once (e.g. the same fruit
     eaten twice in one meal, or appearing both standalone and inside a
-    recipe) shows up as separate rows in Top Contributors and the
+    recipe) shows up as separate rows in Top contributions by nutritional element and the
     Meal-Level Protein Analysis breakdown instead of one combined row.
 
     A merged row's own item_* tags are only the first meal item it came
     from, so each row also carries "item_parts": [{"item_id", "item_name",
     "item_fdc_id", "item_recipe_id", "grams"}], one per meal item, for
-    Top Contributors' by-item table (top_contributors.rank_by_meal_item()) —
+    The Top contributions by nutritional element table's by-item table (top_contributors.rank_by_meal_item()) —
     tap water in two recipes is two parts, not all of it in the first."""
     _ITEM_KEYS = ("item_id", "item_name", "item_fdc_id", "item_recipe_id")
     grouped: dict[object, dict] = {}
@@ -8313,7 +8314,7 @@ def _meal_expand_for_diaas(meal_id: int, conn) -> tuple[list, dict, list]:
                     "nutrients_100g": _supplements.tag(nuts_100g, supp),
                     "grams":          grams,
                     "is_supplement":  supp,
-                    # The meal item it is (Top Contributors' by-item table).
+                    # The meal item it is (the by-item table of Top contributions by nutritional element).
                     "item_id":        row["id"],
                     "item_name":      row["food_name"],
                     "item_fdc_id":    row["fdc_id"],
@@ -8331,7 +8332,7 @@ def _meal_expand_for_diaas(meal_id: int, conn) -> tuple[list, dict, list]:
                 total_nutrients[k] = total_nutrients.get(k, 0.0) + v
             # Expand recipe ingredients into DIAAS ingredient list (handles sub-recipes)
             # Each of the recipe's foods remembers the meal item it came
-            # from, so Top Contributors can also rank whole recipes.
+            # from, so Top contributions by nutritional element can also rank whole recipes.
             ingredients.extend({**leaf, "item_id": row["id"], "item_name": row["food_name"],
                                 "item_fdc_id": None, "item_recipe_id": row["recipe_id"]}
                                for leaf in _expand_recipe_ingredients(row["recipe_id"], portion_factor, conn))
@@ -8777,10 +8778,7 @@ def meal_refresh_aa(meal_id: int):
         if data_type == "Branded":
             continue
         nutrients = json.loads(cached["nutrients_json"])
-        with _db.get_db() as conn:
-            estimated = _db.estimated_keys(conn, fdc_id)
-        estimated_aa = {k for k in estimated if k.startswith("aa_")}
-        if _usda.has_confirmed_aa_data(nutrients) and not estimated_aa:
+        if _usda.has_confirmed_aa_data(nutrients):
             continue
         try:
             detail = _usda.get_food_detail(fdc_id)
@@ -8790,15 +8788,14 @@ def meal_refresh_aa(meal_id: int):
         if not _usda.has_amino_acid_data(incoming):
             continue
         # Fill blanks only — never overwrite a value the food already has
-        # (it may be the user's own edit). Foods where USDA's copy also
-        # differs on existing values are listed for a per-value review.
+        # (it may be the user's own edit, amino acids scaled from another
+        # food included). Foods where USDA's copy also differs on existing
+        # values are listed for a per-value review.
         review = _incoming_review.nutrient_review(nutrients, incoming, _EDIT_NUTRIENT_GROUPS,
-                                                  prefer_incoming=False, estimated=estimated_aa)
+                                                  prefer_incoming=False)
         rows = [f for g in review["groups"] for f in g["fields"]]
-        # Measured amino acids replace estimated ones too (the review ticks them).
-        fills = {f["key"]: f["incoming"] for f in rows
-                 if f["status"] == "fill" or (f["status"] == "differs" and f["key"] in estimated_aa)}
-        if any(f["status"] == "differs" and f["key"] not in estimated_aa for f in rows):
+        fills = {f["key"]: f["incoming"] for f in rows if f["status"] == "fill"}
+        if any(f["status"] == "differs" for f in rows):
             differs.append(fdc_id)
         if fills:
             with _db.get_db() as conn:
@@ -9831,7 +9828,7 @@ def _day_context(meal_date: str, from_meal_id: int | None = None,
     gl = combine_gl([_compute_gl(m["id"]) for m in meals])
     meal_ids = [m["id"] for m in meals]
 
-    # Top Contributors over the whole day — the meal page's section, with
+    # Top contributions by nutritional element over the whole day — the meal page's section, with
     # GL swap What-if links scoped to every meal on the date.
     top_n = _resolve_contributor_top_n(top_n, "day")
     contributor_options = _contributor_rank_options(combined_nutrients)
@@ -13033,7 +13030,7 @@ def _multi_day_context(meals, start: str, end: str, by_meals: bool = False,
     if total_dcp is not None:
         totals_display["dcp"] = total_dcp
 
-    # Top Contributors to the averages: every food eaten in the period (recipes
+    # Top contributions by nutritional element to the averages: every food eaten in the period (recipes
     # split into their foods, the same food from different meals one row),
     # each at its average per logged day, so the rows add up to the average
     # shown above them and each one's % is its share of that average.
