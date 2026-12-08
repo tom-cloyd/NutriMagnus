@@ -94,6 +94,19 @@
   </div>
 </details>
 {%- endmacro %}
+{# Move to meal / Copy to meal for one row's logged items (one, or several
+   in the Foods views): they open the shared recent-meals list
+   (#to-meal-panel), whose script posts /meal/{id}/items/to-meal. #}
+{% macro to_meal_buttons(ids, name) -%}
+{%- if other_meals and ids %}
+<button type="button" class="btn btn-outline-secondary btn-sm text-nowrap js-to-meal" data-items="{{ ids | join(',') }}" data-mode="move"
+        data-name="{{ name }}" aria-haspopup="listbox" aria-expanded="false"
+        title="Take {{ name }} out of this meal and put it in another{{ ' (all ' ~ (ids|length) ~ ' logged items)' if ids|length > 1 }}">Move to meal</button>
+<button type="button" class="btn btn-outline-secondary btn-sm text-nowrap js-to-meal" data-items="{{ ids | join(',') }}" data-mode="copy"
+        data-name="{{ name }}" aria-haspopup="listbox" aria-expanded="false"
+        title="Put a copy of {{ name }}, same amount, in another meal; this meal keeps it">Copy to meal</button>
+{%- endif %}
+{%- endmacro %}
 {# A remove button for one or several logged items (/meal/{id}/remove-items). #}
 {% macro remove_ids_button(ids, name, title) -%}
 <form method="post" action="/meal/{{ meal.id }}/remove-items" style="margin:0">
@@ -125,6 +138,12 @@
 {# ── Sidebar ───────────────────────────────────────────────────────────── #}
 {% block sidebar_nav %}
 <nav class="analysis-sidebar" id="analysis-sidebar" aria-label="Page sections">
+{#- Other meals that day: the day's DCP first (backend day_dcp_g, as the
+    Full Day page works it out), linking that page. #}
+{% if sibling_meals and day_dcp_g is not none %}
+<a class="sb-page-title sb-day-dcp" id="sb-day-dcp" href="/meal/{{ meal.id }}/day"
+   title="Digestible complete protein for the whole of {{ meal.meal_date }}: all {{ sibling_meals|length + 1 }} meals, their foods pooled as on the full-day analysis. Click to open it.">Day ({{ sibling_meals|length + 1 }} meals) <span class="sb-page-dcp">&mdash; {{ day_dcp_g }}&thinsp;g DCP</span></a>
+{% endif %}
 <a class="sb-page-title" href="#analysis-content">{{ meal.name }}{% if diaas and diaas.dcp_g is not none %} <span class="sb-page-dcp" title="Digestible complete protein in this meal so far">&mdash; {{ diaas.dcp_g }}&thinsp;g DCP</span>{% endif %}</a>
 <div class="sb-title">Contents</div>
 <ul class="sb-list">
@@ -389,6 +408,12 @@
   </div>
   {% endif %}
   {% if request.query_params.get("split") %}<p class="text-success mb-1" id="just-split"><strong>&check; Broke {{ request.query_params.get("split") }} into its individual ingredients.</strong> Each is listed below, marked <em>part of</em> the recipe; change or remove any of them for this meal.</p>{% endif %}
+  {%- set _to = request.query_params.get("to_meal", "") %}
+  {%- if _to.isdigit() %}{% set _tm = other_meals | selectattr("id", "equalto", _to | int) | first %}
+  <p class="text-success mb-1" id="just-to-meal"><strong>&check; {{ "Copied" if request.query_params.get("to_meal_mode") == "copy" else "Moved" }}
+    {%- set _tf = request.query_params.get("to_meal_fdc", "") %}{% set _tr = request.query_params.get("to_meal_recipe", "") %}
+    {{ request.query_params.get("to_meal_item") }}{{ food_id_tag(_tf | int if _tf.lstrip("-").isdigit() else None, _tr | int if _tr.isdigit() else None) }} to <a href="/meal/{{ _to }}">{% if _tm %}{{ _tm.name }}, {{ _tm.meal_date }}{% else %}the other meal{% endif %}</a>.</strong></p>
+  {%- endif %}
   {% if request.query_params.get("removed") %}<p class="text-success mb-1" id="just-removed"><strong>&check; Removed {{ request.query_params.get("removed") }} from this meal.</strong></p>{% endif %}
   {% include "_food_quality_note.html" %}
 
@@ -786,6 +811,7 @@
           {{ scale_popup(row.item_ids, row.food_name, row.item_grams,
                          label="You logged " ~ row.food_name ~ " " ~ (row.item_ids | length) ~ " times; this changes their total." ~ _also) }}
           {%- endif %}
+          {%- if row.item_ids %}<div class="d-flex gap-1 mt-1">{{ to_meal_buttons(row.item_ids, row.food_name) }}</div>{% endif %}
         </td>
         <td class="fit">
           {%- if row.item_ids and row.whole_recipes %}
@@ -801,8 +827,9 @@
         <td class="fit"><a href="/recipe/{{ row.recipe_id }}">{{ row.food_name }}</a>{{ food_id_tag(None, recipe_id=row.recipe_id) }}</td>
         <td class="fit num-col">{{ row.grams | round(1) }}&thinsp;g</td>
         <td><small class="muted">logged as {{ row.parts }} separate ingredient{{ "" if row.parts == 1 else "s" }}</small></td>
-        <td class="fit">{{ scale_popup(row.item_ids, row.food_name, row.grams, recipe_id=row.recipe_id,
-                                       label=row.food_name ~ ", logged as separate ingredients") }}</td>
+        <td class="fit"><div class="d-flex gap-1">{{ scale_popup(row.item_ids, row.food_name, row.grams, recipe_id=row.recipe_id,
+                                       label=row.food_name ~ ", logged as separate ingredients") }}
+          {{ to_meal_buttons(row.item_ids, row.food_name) }}</div></td>
         <td class="fit">{{ remove_ids_button(row.item_ids, row.food_name, "Remove " ~ row.food_name ~ " from this meal: " ~ ("its one separately logged ingredient" if row.parts == 1 else "all " ~ row.parts ~ " of its separately logged ingredients")) }}</td>
         {% else %}
         <td class="fit muted"><small>{{ row.added_time or "—" }}</small></td>
@@ -819,7 +846,7 @@
         </td>
         <td class="fit num-col">{% if row.recipe_id %}{{ _ramt.amount(row) }}{% else %}{{ _famt.amount(row) }}{% endif %}</td>
         <td>{% if row.notes %}<small class="muted">{{ row.notes }}</small>{% endif %}</td>
-        <td class="fit">{{ edit_popup(row) }}</td>
+        <td class="fit"><div class="d-flex gap-1">{{ edit_popup(row) }}{{ to_meal_buttons([row.id], row.food_name) }}</div></td>
         <td class="fit">{{ remove_ids_button([row.id], row.food_name, "Remove " ~ row.food_name ~ " from this meal") }}</td>
         {% endif %}
       </tr>
@@ -870,6 +897,7 @@
             <button type="submit" class="btn btn-outline-secondary btn-sm" title="Replace this recipe with its individual ingredients, so you can change or remove one of them for this meal">Break into ingredients</button>
           </form>
           {% endif %}
+          {{ to_meal_buttons([item.id], item.food_name) }}
           </div>
         </td>
         <td class="fit">
@@ -907,6 +935,25 @@
       {% endfor %}
     </tbody>
   </table>
+  {% endif %}
+  {% if other_meals %}
+  {#- One list of recent meals (latest first, 6 showing, the rest by
+      scrolling) for every item's Move to meal / Copy to meal: the script
+      below opens it under the button clicked and posts the choice. #}
+  <form method="post" action="/meal/{{ meal.id }}/items/to-meal" id="to-meal-form" style="margin:0">
+    <input type="hidden" name="mode"><input type="hidden" name="q" value="{{ q }}">
+    <input type="hidden" name="item_ids"><input type="hidden" name="name">
+    <input type="hidden" name="target_meal_id">
+  </form>
+  <div id="to-meal-panel" class="card shadow-sm" role="listbox" aria-label="Recent meals" hidden
+       style="position:absolute;z-index:20;min-width:18rem;max-width:26rem;overflow-y:auto">
+    <div class="card-header py-1 px-2 small" id="to-meal-heading"></div>
+    {%- for m in other_meals %}
+    <button type="button" role="option" class="dropdown-item small py-1 px-2 text-wrap" data-meal="{{ m.id }}">
+      <strong>{{ m.meal_date }}</strong> &middot; {{ m.name }} <span class="muted">({{ m.n_items }} item{{ "s" if m.n_items != 1 }})</span>
+    </button>
+    {%- endfor %}
+  </div>
   {% endif %}
   </div>
   {% if item_view_rows is none %}
@@ -1609,6 +1656,76 @@ document.getElementById('complements-form').addEventListener('change', function 
 })();
 </script>
 <script>
+// Items' Move to meal / Copy to meal: one list of recent meals (#to-meal-
+// panel), opened under the button clicked, six meals tall with the rest
+// reached by scrolling. Picking a meal posts /meal/{id}/items/to-meal.
+// Arrow keys move through the list, Enter or a click picks, Escape or a
+// click elsewhere closes it, focus going back to the button.
+(function () {
+  var panel = document.getElementById('to-meal-panel');
+  var form = document.getElementById('to-meal-form');
+  if (!panel || !form) return;
+  document.body.appendChild(panel);   // positioned against the page
+  var heading = document.getElementById('to-meal-heading');
+  var options = Array.prototype.slice.call(panel.querySelectorAll('[data-meal]'));
+  var opener = null;
+  function close(refocus) {
+    if (panel.hidden) return;
+    panel.hidden = true;
+    if (opener) {
+      opener.setAttribute('aria-expanded', 'false');
+      if (refocus) opener.focus();
+    }
+    opener = null;
+  }
+  function open(btn) {
+    opener = btn;
+    btn.setAttribute('aria-expanded', 'true');
+    heading.textContent = (btn.dataset.mode === 'copy' ? 'Copy ' : 'Move ') + btn.dataset.name + ' to:';
+    panel.hidden = false;
+    panel.scrollTop = 0;
+    // Six meals tall, plus the heading.
+    var rowH = options[0].offsetHeight;
+    panel.style.maxHeight = (heading.offsetHeight + rowH * Math.min(6, options.length) + 2) + 'px';
+    var r = btn.getBoundingClientRect();
+    var left = Math.min(r.left, document.documentElement.clientWidth - panel.offsetWidth - 8);
+    panel.style.left = (Math.max(8, left) + window.scrollX) + 'px';
+    panel.style.top = (r.bottom + 2 + window.scrollY) + 'px';
+    options[0].focus({preventScroll: true});
+  }
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.js-to-meal');
+    if (btn) {
+      var same = opener === btn;
+      close(false);
+      if (!same) open(btn);
+      return;
+    }
+    var opt = e.target.closest('#to-meal-panel [data-meal]');
+    if (opt && opener) {
+      form.elements.item_ids.value = opener.dataset.items;
+      form.elements.name.value = opener.dataset.name;
+      form.elements.mode.value = opener.dataset.mode;
+      form.elements.target_meal_id.value = opt.dataset.meal;
+      close(false);
+      form.requestSubmit();
+      return;
+    }
+    if (!e.target.closest('#to-meal-panel')) close(false);
+  });
+  panel.addEventListener('keydown', function (e) {
+    var i = options.indexOf(document.activeElement);
+    if (e.key === 'Escape') { e.preventDefault(); close(true); }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      var n = Math.max(0, Math.min(options.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)));
+      options[n].focus();
+    }
+  });
+  window.addEventListener('resize', function () { close(false); });
+})();
+</script>
+<script>
 // Adding/editing/removing a meal item posts a form and the server redirects
 // back to this same page — a fresh navigation, which browsers scroll to the
 // top of by default, throwing you back up from wherever in the item list
@@ -1619,7 +1736,7 @@ document.getElementById('complements-form').addEventListener('change', function 
   var key = 'numa-meal-scroll-{{ meal.id }}';
   document.addEventListener('submit', function (e) {
     var action = e.target.getAttribute('action') || '';
-    if (!/\/(add|add-recipe|remove-items)$|\/(update|remove)\/|\/confirm-aa\b/.test(action)) return;
+    if (!/\/(add|add-recipe|remove-items|to-meal)$|\/(update|remove)\/|\/confirm-aa\b/.test(action)) return;
     sessionStorage.setItem(key, String(window.scrollY));
   });
   var saved = sessionStorage.getItem(key);

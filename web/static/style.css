@@ -1014,6 +1014,8 @@ table.no-first-indent th:first-child {
 
 .sb-page-title:hover { color: #1d4ed8; }
 .sb-page-dcp { font-weight: 400; white-space: nowrap; }
+/* A meal page's day DCP line, above the meal's own title. */
+.sb-day-dcp { padding-bottom: 0.1rem; font-size: 0.85rem; }
 
 .sb-title {
   font-size: 0.75rem;

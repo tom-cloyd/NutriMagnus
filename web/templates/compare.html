@@ -440,7 +440,7 @@
 <form method="post" action="/food/{{ fill_target.fdc_id }}/fill-from-many" id="fill-many-form"></form>
 <p class="no-print">For each nutrient you want filled in, click the value to take, in the food it should come from; the
 <strong>Filling in</strong> column keeps the food&rsquo;s own value. <span class="muted">Values are per 100 g and copied as they are, except amino acids, which are
-scaled to protein (the protein you choose here, or the food&rsquo;s own). Copied values are marked as estimates. Highest value per row is highlighted.</span></p>
+scaled to protein (the protein you choose here, or the food&rsquo;s own). Copied values count as your own edits. Highest value per row is highlighted. A group&rsquo;s <strong>Choose the highest for its missing values</strong> picks, for each of its nutrients this food has no value for, the highest among the other foods; nothing is saved until you click <strong>Fill in the chosen values</strong>.</span></p>
 {% else %}
 <p class="muted no-print">Check nutrients in the order you want to sort by, then click Sort. Highest value per row is highlighted. {% if basis == "100g" %}Every column is per 100 g of that food or recipe, so this compares nutrient density directly regardless of serving size.{% elif basis == "amounts" %}Each column is for the amount under its name, set beside each item above.{% else %}Each recipe column is for the amount under its name ({{ "one serving" if basis == "serving" else "the whole recipe" }}, as written); a food column is per 100 g.{% endif %}</p>
 {% endif %}
@@ -479,21 +479,27 @@ scaled to protein (the protein you choose here, or the food&rsquo;s own). Copied
   {% for group in compare_groups %}
   <tbody>
     <tr class="table-secondary">
-      <td colspan="{{ entries|length + 1 }}"><strong>{{ group.name }}</strong></td>
+      <td colspan="{{ entries|length + 1 }}"><strong>{{ group.name }}</strong>
+        {#- Fill mode: choose, for each of this group's nutrients the food
+            being filled in has no value for, the highest value among the
+            other foods (the script below); Fill in the chosen values saves. #}
+        {% if fill_target %}<button type="button" class="btn btn-sm btn-outline-primary py-0 ms-2 no-print js-fill-group-max"
+                title="For each {{ group.name }} nutrient {{ fill_target.name }} has no value for, choose the highest value among the other foods. Nothing is saved until you click Fill in the chosen values.">Choose the highest for its missing values</button>{% endif %}</td>
     </tr>
     {% for row in group.rows %}
     <tr class="compare-data-row">
       <td class="compare-nutrient-col">
         {% if not fill_target %}<span class="sort-badge" onclick="toggleSortBadge(this)"></span>{% endif %}{{ row.label }} <span class="muted">{{ row.unit }}</span>
+        {%- if row.readonly %}<br><small class="muted">The food being filled in has its own amino acids, so its DIAAS is worked out from them and a copied one wouldn&rsquo;t be used</small>{% endif %}
       </td>
       {% for cell in row.cells %}
       {% set e = entries[loop.index0] %}
       {% set is_target = fill_target and e.kind == "food" and e.id == fill_target.fdc_id %}
-      {% if fill_target and e.kind == "food" and (is_target or cell.value is not none) %}
+      {% if fill_target and e.kind == "food" and not row.readonly and (is_target or cell.value is not none) %}
       <td class="compare-val-col fill-pick-cell{% if cell.is_max %} compare-max{% endif %}{% if is_target %} fill-target-col{% endif %}">
         <label class="d-flex align-items-center gap-1 mb-0">
           <input type="radio" class="form-check-input mt-0" form="fill-many-form" name="pick_{{ row.key }}"
-                 value="{{ '' if is_target else e.id }}"{% if is_target %} checked{% endif %}
+                 value="{{ '' if is_target else e.id }}"{% if is_target %} checked{% if cell.missing %} data-missing="1"{% endif %}{% else %} data-v="{{ cell.value }}"{% endif %}
                  aria-label="{{ 'Keep ' ~ fill_target.name ~ '’s own' if is_target else 'Take from ' ~ e.name }}: {{ row.label }}">
           {{ cell.value if cell.value is not none else "—" }}</label>
       </td>
@@ -525,6 +531,24 @@ scaled to protein (the protein you choose here, or the food&rsquo;s own). Copied
     });
   }
   document.addEventListener('change', function (e) { if (e.target.form === form) update(); });
+  // A group's "Choose the highest for its missing values": in each of its
+  // rows where the food being filled in has no value, check the other
+  // food's radio with the highest value.
+  document.querySelectorAll('.js-fill-group-max').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var n = 0;
+      for (var tr = btn.closest('tr').nextElementSibling; tr; tr = tr.nextElementSibling) {
+        if (!tr.querySelector('input[data-missing]')) continue;
+        var best = null;
+        tr.querySelectorAll('input[data-v]').forEach(function (r) {
+          if (best === null || parseFloat(r.dataset.v) > parseFloat(best.dataset.v)) best = r;
+        });
+        if (best && !best.checked) { best.checked = true; n++; }
+      }
+      update();
+      btn.textContent = n ? n + ' chosen' : 'Nothing missing to choose';
+    });
+  });
   update();
 })();
 </script>

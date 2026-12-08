@@ -1,6 +1,6 @@
 # NutriMagnus User Manual
 
-*Updated 2026-12-06:1430* / Reading time: 9 hours, 4 minutes
+*Updated 2026-12-07:1614* / Reading time: 9 hours, 11 minutes
 
 *Last full audit: 2026-12-02* / [Disclaimer](/disclaimer)
 
@@ -743,7 +743,7 @@ A few other things worth a look, once you've got the basics down:
 
 ## Part 4 — Menu by menu {: #part-3-using-numa}
 
-*(Reading time: 2 hours, 43 minutes)*
+*(Reading time: 2 hours, 44 minutes)*
 
 
 
@@ -1397,7 +1397,7 @@ Every result NuMa gives you is only as good as the food data underneath it. A fo
 
 **The Home page reminder.**{: #data-check-reminder} When new problems have turned up since you last opened Foods → 9, the Home page says how many, with a link. Opening Foods → 9 clears it until more new ones appear. Problems in NuMa's starter foods and recipes never set it off (they're still listed). **Settings → 14 (Data Quality Reminder)** turns it off, or asks for a reminder every so many weeks regardless. A monthly look is a good habit if you log most days.
 
-**New since your last check.**{: #new-problems} The reminder's **Review them** link opens Foods → 9 at a box listing just the new problems, one per line: the food (or meal or recipe item), what's wrong, and a link to its place in the full lists below. Look here first: a cluster of new problems usually has one cause, such as a food you just added, a Refresh from USDA, or a recipe or portion you edited. The box stays as you work, even if you leave the page and come back; each problem you fix is crossed out and marked **fixed ✓**. Click **Done with these** to clear the box. Problems still open stay in their lists, and only problems that are newer still will bring the box back.
+**New since your last check.**{: #new-problems} The reminder's **Review them** link opens Foods → 9 at a box listing just the new problems, one per line: the food (or meal or recipe item), what's wrong, two ways to it, and how many recipes and meals the food is used in (and whether your pantry holds it). A food used nowhere has a **Delete** button, so a food you added and no longer want can go straight from here; a food still in use can't be deleted (its button is grayed out), and the count links to the list of what uses it. The two ways to a problem: **On its page** opens the food's own page at **Everything to check on this food**, which shows all that food's problems together, each with its fix (usually the quicker way); the link under it goes to the problem's place in the full list below. Look here first: a cluster of new problems usually has one cause, such as a food you just added, a Refresh from USDA, or a recipe or portion you edited. The box stays as you work, even if you leave the page and come back; each problem you fix is crossed out and marked **fixed ✓**. Click **Done with these** to clear the box. Problems still open stay in their lists, and only problems that are newer still will bring the box back.
 
 ##### Problems by food {: #problems-by-food}
 
@@ -2164,7 +2164,7 @@ The same columns appear on the Daily Summary's Recent Days table, added up per d
 
 Shows the foods and recipes logged in a single meal.
 
-The meal's name at the top of the page's **Contents** sidebar also shows the digestible complete protein ([DCP](#dcp)) eaten so far, such as "all day — 78.5 g DCP", so it stays in view as you scroll. It is the same figure as the Protein Summary's, and it changes each time you add, change or remove an item. A meal's Full Day page shows the day's total the same way.
+The meal's name at the top of the page's **Contents** sidebar also shows the digestible complete protein ([DCP](#dcp)) eaten so far, such as "all day — 78.5 g DCP", so it stays in view as you scroll. It is the same figure as the Protein Summary's, and it changes each time you add, change or remove an item. A meal's Full Day page shows the day's total the same way. When the day has other meals, a meal page's sidebar also opens with that day total, above the meal's own name, such as "Day (3 meals) — 112.4 g DCP"; click it to open the Full Day page. It is the Full Day page's figure: the day's foods are pooled, so one meal's protein can fill in amino acids another's lacks, and it can be more than the meals' own DCP added up.
 
 Columns:
 
@@ -2182,6 +2182,9 @@ Columns:
 
 <span id="meal-to-ingredients"></span>
 **Break a recipe into its ingredients.** A recipe you added whole is one row, so you can't change a single ingredient of it for this meal. Its row's **Break into ingredients** button replaces it with one row per food (any recipe used inside it broken down too), at the same amount, so the meal's totals stay the same. Each new row is marked *part of* the recipe; change or remove any of them for this meal. NuMa asks first, and there's no undo, but you can remove the ingredients and add the recipe again. It uses the recipe as it is now. To do this for many meals at once, use a **Break a recipe into its ingredients** change on [What-if: Meals](#whatif) and apply it.
+
+<span id="meal-to-meal"></span>
+**Move or copy an item to another meal.** Logged something in the wrong meal, or eating the same again later? Each row in the Items list, in any of its views, has **Move to meal** and **Copy to meal**. Where a row stands for more than one logged item (in the *Foods* view, a food you logged twice; in *Foods & recipes*, a recipe logged as separate ingredients), they move or copy all of them together. Either opens a list of your recent meals, the latest first: six show at a time, and you scroll for the rest (`↑` and `↓` move through it, `Esc` closes it). Click a meal to choose it. **Move** takes the item out of this meal and puts it in that one; **Copy** puts a copy there, at the same amount and with the same note, and this meal keeps its own. A line at the top of the page then says what was done, with a link to the other meal.
 
 <span id="meal-undo-add"></span>
 **Fix or undo an addition.** Right after you add something, the green **Added …** line above the search results has **Edit** and **Undo** buttons. **Edit** changes the amount (and notes) of what you just added; for a recipe added as individual ingredients, it sets their total amount and scales each one to match. **Undo** takes the addition back out of the meal, all of it, and a green line says what was removed.
@@ -3025,6 +3028,8 @@ Recipes have no `p1`, `p2`… list, and don't need one: `pN` saves weighing a fo
 **A recipe's amount can also be a weight or volume**, on a meal page and for a sub-recipe on Edit Recipe: servings (`1.125 srv`, `1 1/8 servings`), a weight (`200 g`, `8 oz`, or `200`), or a volume (`3/4 c`, `250 ml`). NuMa turns a weight into servings by the serving weight, and a volume by the recipe's **Total yield volume** or, failing that, a **Serving description** that's a measure (`2/3 cup`: so `3/4 c` is 1.125 servings). The hint under the box says which this recipe can take; if it can't convert, it says why and adds nothing. Servings are what's recorded and shown (`1.5 servings`).
 
 A recipe's serving weight comes from **Number of servings** and **Total yield weight** on Edit Recipe: 21 servings from 1,942.5 g makes 92.5 g per serving, wherever the recipe is used.
+
+When you haven't entered a Total yield weight but every ingredient has a weight, the box shows those weights added up, with a note saying so. Save it unchanged and NuMa doesn't store that figure: it keeps adding up the ingredients, so the weight stays right as you add, remove or change them. Type a different figure (the weighed finished dish, after cooking has driven off water) and that one is kept.
 
 (On Convert only, `p1` for a recipe means its one serving.)
 
@@ -6056,7 +6061,7 @@ The water a food or drink contains, measured as its moisture. NuMa adds it up fr
 
 ## Part 8 — Your data {: #your-data}
 
-*(Reading time: 16 minutes)*
+*(Reading time: 17 minutes)*
 
 Where NuMa's food data comes from, what NuMa keeps on your computer, how to back it up, and how NuMa's results are checked.
 
@@ -6096,7 +6101,7 @@ NuMa tracks *which* values you changed, listed on the food's page under **Your c
 **Refreshing a food, or filling it in from another food.**{: #review-incoming} Both open the same review screen: each differing value, current beside incoming, and only ticked values are written.
 
 - **Refresh** (Food Cache list, or **Refresh from USDA** on a USDA food's page) fetches USDA's current copy of the food.
-- **Fill in nutrients from another food** (on a food's page; custom foods have it on their Edit page) searches for a similar food to take values from. **Compare** boxes on results let you weigh several first, each then with a **Fill in ... from ...** button. Your ticks are kept when you search again and when you come back from Compare; **Clear all picks** unticks them. No food with the values? **Write a prompt for Claude AI**, below the search, asks [Claude](#fetch) for the nutrients this food is missing (only its amino acids, when you came for those).
+- **Fill in nutrients from another food** (on a food's page; custom foods have it on their Edit page) searches for a similar food to take values from. **Compare** boxes on results let you weigh several first, each then with a **Fill in ... from ...** button. In Compare's table you can also take each nutrient from whichever food you like: click the value to take (the **Filling in** column keeps the food's own), then **Fill in the chosen values**. Each nutrient group's heading has **Choose the highest for its missing values**: for every nutrient in that group the food has no value for, it chooses the highest among the other foods. You can change any choice before filling in; a value the food already has, even 0, is left alone. The table ends with **GI and DIAAS**, for the foods that have them, so these can be copied too: the copy becomes the food's own GI or DIAAS figure (as if typed on its Annotate page), its source saying which food it came from. A DIAAS is shown as NuMa uses it: worked out from a food's own amino acids when it has them, otherwise its saved figure or NuMa's table. If the food you're filling in has its own amino acids, its DIAAS row can't be chosen, since a copied figure would never be used. Your ticks are kept when you search again and when you come back from Compare; **Clear all picks** unticks them. No food with the values? **Write a prompt for Claude AI**, below the search, asks [Claude](#fetch) for the nutrients this food is missing (only its amino acids, when you came for those).
 
 What's ticked for you:
 
@@ -6601,20 +6606,45 @@ SUMMARY:
 * Values you copy into a food from another food, amino acids included, now count as your edits: a USDA refresh keeps them unless you choose USDA's
 * Calories or water copied from another food are no longer called estimated, or recalculated on the next save
 * The Top Contributors table is now called Top contributions by nutritional element
+* The New since your last check box shows each food's recipe and meal count, with Delete for a food used nowhere
+* On Edit Recipe, a blank Total yield weight shows the ingredients' weights added up, and keeps following them if saved unchanged
+* The New since your last check box links each food's own page, where all its problems and their fixes are together
+* When filling in a food from Compare, each nutrient group can choose the highest value among the other foods for every nutrient the food is missing
+* Compare's fill mode shows each food's GI and DIAAS, so they can be copied across too
+* Moving an ingredient up or down on Edit Recipe no longer makes the page jump
+* Each item in a meal's Items list can be moved or copied to another meal, chosen from a list of recent meals
+* A meal page's sidebar opens with the day's DCP when the day has other meals
 
 DETAILS:
 
 * Alt+/ opens the command palette (as do Alt+Shift+K and Ctrl+K), and pressing it again closes it; like Ctrl+K it works with the Alt+Shift shortcuts turned off.
 * The palette's list now comes in two parts under headings: On this page (the page's own shortcuts, which used to be marked "This page:") and Everywhere (menu pages, the manual's keyboard section, the Disclaimer and Quit). cmgr and wmgr have the same palette, keys and headings.
-* Values copied into a food from another food (Fill in nutrients from another food, or picked in Compare) now count as your own edits, as if typed, scaled amino acids included; they used to be marked estimated, so a USDA refresh ticked its figures over them and a meal's Refresh from USDA replaced copied amino acids without asking. Now both keep them, the food's Refresh offering USDA's differing figures unticked.
+* Values copied into a food from another food (Fill in nutrients from another food, or picked in Compare) now count as your own edits, as if typed, scaled amino acids included; they used to be marked estimated, so a USDA refresh ticked its figures over them and a meal's Refresh from USDA replaced copied amino acids without asking.
+* Now both keep them, the food's Refresh offering USDA's differing figures unticked.
 * Copied calories or water had been described on the food's page as calculated from protein, carbs and fat, and the next save of the food would have recalculated them (copied raisin calories of 299 kcal would have become about 333).
 * "Estimated" now means only what NuMa works out from a food's own protein, carbs and fat: calories, and a drink's water.
 * A one-time step at startup takes the old marks off foods copied into before.
 * The table that ranks which foods supply a nutrient is now called Top contributions by nutritional element, with its Rank by and Show menus on the line below the title; the manual and page text use the new name.
 * The footer's Page ID has a Copy button.
+* Foods → 9's New since your last check box shows how many recipes and meals each food is used in (and pantry, if there), linked to the list of them, and a Delete button for a food used nowhere, which comes back to the box; one in use has the button grayed out.
+* On Edit Recipe, a blank Total yield weight is filled in with the ingredients' weights added up when every ingredient has one, with a note; saved unchanged it isn't stored, so it keeps following the ingredients (the figure NuMa already used for a recipe with no stated weight), while a different figure, such as the weighed cooked dish, is kept.
+* Each food in the New since your last check box also has On its page, opening the food's page at Everything to check on this food, where all its problems are listed with their fixes; the link to its place in the full list stays beneath it.
+* In Compare's fill mode, each nutrient group's heading has Choose the highest for its missing values: for each nutrient in the group the food has no value for (a stored 0 counts as a value), it chooses the highest among the other foods, to review before Fill in the chosen values; the page's note no longer says copied values are marked as estimates.
+* The fill-mode table also ends with a GI and DIAAS group, for the foods that have them: a pick is saved as the food's own GI or DIAAS figure, its source naming the food copied from; DIAAS is shown as NuMa uses it (own amino acids, else the saved figure, else the table), and can't be picked for a food whose DIAAS comes from its own amino acids.
+* On Edit Recipe, an ingredient's up and down arrows now save the move in the background and swap the rows in place, instead of reloading the page (which jumped to the Ingredients section and back); nothing scrolls, and the clicked arrow keeps the focus.
+* Each row of a meal's Items list, in every view, has Move to meal and Copy to meal (a row standing for several logged items moves or copies them all), opening a list of recent meals, latest first, six showing and the rest by scrolling; a move takes the item to that meal, a copy adds one there at the same amount and note while this meal keeps its own, and the page says which, linking the other meal.
+* On a meal's page, when the day has other meals, the Contents sidebar now opens with the day's DCP (the Full Day page's figure, the day's foods pooled), linking that page.
 
 **Every change in this release, newest first:**
 
+- **12.** On a meal's page, when the day has other meals, the Contents sidebar opens with the day's DCP, linking the Full Day page. [learn more...](#meal-detail)
+- **11.** Each item in a meal's Items list has **Move to meal** and **Copy to meal**, which list your recent meals, latest first, to move or copy it to. [learn more...](#meal-to-meal)
+- **10.** On Edit Recipe, an ingredient's ↑ and ↓ arrows move it without reloading the page, so the page no longer jumps, and the arrow you clicked keeps the focus.
+- **9.** In Compare, when filling in a food, the nutrient table also shows each food's **GI and DIAAS**, so they can be copied across like any nutrient. [learn more...](#review-incoming)
+- **8.** In Compare, when filling in a food, each nutrient group has **Choose the highest for its missing values**, which picks the highest value among the other foods for each nutrient the food has none for. [learn more...](#review-incoming)
+- **7.** In Foods → 9's **New since your last check** box, **On its page** opens each food's page at **Everything to check on this food**, where all its problems and their fixes are in one place. [learn more...](#new-problems)
+- **6.** On Edit Recipe, a blank **Total yield weight** shows the ingredients' weights added up, when every ingredient has one; saved unchanged, it keeps following the ingredients. [learn more...](#servings-yield-effects)
+- **5.** Foods → 9's **New since your last check** box shows how many recipes and meals each food is used in, and a **Delete** button for a food used nowhere. [learn more...](#new-problems)
 - **4.** Values you copy into a food from another food, scaled [amino acids](#gloss-amino-acid) included, now count as your own edits: a **Refresh from USDA** keeps them unless you tick USDA's figure. Copied calories or water are no longer called estimated, or recalculated when the food is next saved. [learn more...](#review-incoming)
 - **3.** The Top Contributors table is now called **Top contributions by nutritional element**, with its menus on the line below the title. [learn more...](#top-contributors)
 - **2.** The Page ID at the foot of every page has a **Copy** button.

@@ -76,15 +76,32 @@
     {{ _n }} problem{{ "s" if _n != 1 }}{% if _n != _rows %} in {{ _rows }} {{ _noun }}{% endif %}{% if _n_open != _n %}, {{ _n_open }} still open{% endif %}</h3>
   <p class="mb-2"><small>{% if _n != _rows %}A {{ "food" if _all_foods else "food or item" }} can have more than one problem: each nutrient group it has no data for (amino acids, vitamins&hellip;) counts as one, as the Problem column shows.
   {% endif %}These weren&rsquo;t there at your last check, so something you did since (or a data update)
-  may have caused them. Each is also in its list below. {{ manual_link("new-problems") }}</small></p>
+  may have caused them. <strong>On its page</strong> opens the food&rsquo;s own page at <em>Everything to check on this food</em>: all its problems in one place, each with its fix. Each is also in its list below. {{ manual_link("new-problems") }}</small></p>
   <table class="table table-sm mb-2 bg-transparent">
-    <thead><tr><th>Food or item</th><th>Problem</th><th>Where below</th></tr></thead>
+    <thead><tr><th>Food or item</th><th>Problem</th><th>See it</th><th>Used in</th><th></th></tr></thead>
     <tbody>
     {%- for r in new_problems %}
       <tr{% if r.fixed %} class="text-muted"{% endif %}>
         <td>{% if r.url and r.what %}<a href="{{ r.url }}">{{ r.what }}</a>{% else %}{{ r.what or "—" }}{% endif %}</td>
         <td>{% if r.fixed %}<s>{{ r.problem }}</s> <strong class="text-success">fixed &check;</strong>{% else %}{{ r.problem }}{% endif %}</td>
-        <td>{% if not r.fixed %}<a href="#{{ r.anchor }}">{{ r.where }}</a>{% endif %}</td>
+        {#- Two ways to it: the food's own page, at Everything to check on
+            this food (all its problems, each with its fix), or its place in
+            the full list below. #}
+        <td>{% if not r.fixed %}{% if r.use is defined and not r.gone %}<a href="/food/{{ r.fdc_id }}#food-problems" title="The food&rsquo;s page, at Everything to check on this food: all its problems, each with its fix">On its page</a><br>{% endif %}<small><a href="#{{ r.anchor }}" title="Its place in the full list below">{{ r.where }}</a></small>{% endif %}</td>
+        {#- Its use, and Delete for a food used nowhere (food_cache_delete
+            refuses one in use anyway). #}
+        <td><small>{% if r.use is not defined %}{% elif r.gone %}<span class="muted">deleted</span>{% elif r.use.total %}<a href="/analysis/used-in?food={{ r.fdc_id }}" title="List them, each linked to its recipe or meal">{{ r.use.recipes }} recipe{{ "s" if r.use.recipes != 1 }}, {{ r.use.meals }} meal{{ "s" if r.use.meals != 1 }}</a>{% if r.use.pantry %}, pantry{% endif %}{% else %}<span class="muted">not used</span>{% endif %}</small></td>
+        <td>{% if r.use is defined and not r.gone %}{% if r.use.total %}
+          <button type="button" class="btn btn-sm btn-outline-danger py-0" disabled
+                  title="In use: remove it from its recipes, meals and pantry first, or Archive it on its page">Delete</button>
+          {% else %}
+          <form method="post" action="/food/cache/delete" class="d-inline m-0"
+                data-confirm="Delete {{ r.what or 'this food' }} from your Food Cache? This cannot be undone.">
+            <input type="hidden" name="fdc_id" value="{{ r.fdc_id }}">
+            <input type="hidden" name="return_to" value="/food/cache/db-check">
+            <button type="submit" class="btn btn-sm btn-outline-danger py-0">Delete</button>
+          </form>
+          {% endif %}{% endif %}</td>
       </tr>
     {%- endfor %}
     </tbody>

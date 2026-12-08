@@ -135,13 +135,19 @@
             <label class="col-form-label">Total yield weight <small class="text-muted">(optional)</small></label>
             <div class="input-group" style="max-width:16rem">
               <input type="number" class="form-control" name="total_weight" id="total_weight"
-                     value="{{ recipe.total_weight or '' }}" min="0" step="any">
+                     value="{{ recipe.total_weight or weight_default or '' }}" min="0" step="any">
               <select class="form-select" name="total_weight_unit" style="max-width:5rem">
                 {% for u in ["g","oz","lb","kg"] %}
                 <option value="{{ u }}" {% if recipe.total_weight_unit == u %}selected{% endif %}>{{ u }}</option>
                 {% endfor %}
               </select>
             </div>
+            {#- Filled in with the ingredients' sum (backend weight_default);
+                saved as is, it stays unstored and follows the ingredients. #}
+            {% if weight_default %}
+            <input type="hidden" name="total_weight_default" value="{{ weight_default }}">
+            <div style="font-size:0.75rem" class="muted">Your ingredients&rsquo; weights added up. Left as is, it follows them as you change them. If cooking changes the weight (water boiling off), weigh the finished dish and enter that.</div>
+            {% endif %}
           </div>
           <div class="col-sm-5 col-lg-3">
             <label class="col-form-label d-block">&nbsp;</label>
@@ -513,20 +519,18 @@
         </td>
         <td><small class="muted">{{ ing.notes or "" }}</small></td>
 
-        {# Move up / down #}
+        {# Move up / down: both always rendered (the first row's up and the
+           last row's down hidden), so the script below can move a row in
+           place, with no reload, and show the right arrows after. #}
         <td style="white-space:nowrap">
-          {% if not loop.first %}
-          <form method="post" action="/recipe/{{ recipe.id }}/ingredient/{{ ing.id }}/move" style="display:inline">
+          <form method="post" action="/recipe/{{ recipe.id }}/ingredient/{{ ing.id }}/move" class="js-ing-move" style="display:inline"{% if loop.first %} hidden{% endif %}>
             <input type="hidden" name="direction" value="up">
             <button type="submit" class="btn btn-outline-secondary btn-sm" title="Move up">&uarr;</button>
           </form>
-          {% endif %}
-          {% if not loop.last %}
-          <form method="post" action="/recipe/{{ recipe.id }}/ingredient/{{ ing.id }}/move" style="display:inline">
+          <form method="post" action="/recipe/{{ recipe.id }}/ingredient/{{ ing.id }}/move" class="js-ing-move" style="display:inline"{% if loop.last %} hidden{% endif %}>
             <input type="hidden" name="direction" value="down">
             <button type="submit" class="btn btn-outline-secondary btn-sm" title="Move down">&darr;</button>
           </form>
-          {% endif %}
         </td>
 
         {# Edit inline #}
@@ -740,6 +744,52 @@
   }
   restore();
   window.addEventListener('load', function () { setTimeout(restore, 0); });
+})();
+</script>
+<script>
+// Move up / down moves the row in place: the move is posted in the
+// background and the row swapped with its neighbor, so the page neither
+// reloads nor scrolls, and the clicked arrow keeps focus (the other arrow
+// when the row reaches the top or bottom). The scroll keeper above has
+// already saved a position for this submit; it's cleared here, as no
+// reload follows. With unsaved
+// Recipe details the move is left to the guard below (it saves them, then
+// reloads), and on any failure the form is submitted the ordinary way.
+(function () {
+  var scrollKey = 'numa-recipe-edit-scroll-{{ recipe.id }}';
+  function arrows(tbody) {
+    var rows = tbody.querySelectorAll(':scope > tr');
+    rows.forEach(function (tr, i) {
+      var f = tr.querySelectorAll('form.js-ing-move');
+      if (f.length !== 2) return;
+      f[0].hidden = i === 0;
+      f[1].hidden = i === rows.length - 1;
+      tr.cells[0].textContent = i + 1;
+    });
+  }
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form.classList || !form.classList.contains('js-ing-move') || e.defaultPrevented) return;
+    var details = document.getElementById('recipe-details-form');
+    if (details && window.numaLeaveGuard && window.numaLeaveGuard.isDirty(details)) return;
+    e.preventDefault();
+    try { sessionStorage.removeItem(scrollKey); } catch (err) { /* none kept */ }
+    var tr = form.closest('tr'), up = form.querySelector('[name=direction]').value === 'up';
+    var other = up ? tr.previousElementSibling : tr.nextElementSibling;
+    if (!other) return;
+    fetch(form.action, {method: 'POST', body: new FormData(form), headers: {'X-Numa-Ajax': '1'}})
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (data) {
+        if (!data || !data.ok) { form.submit(); return; }
+        // Move the neighbor, not the clicked row, so the clicked button is
+        // never taken out of the page and keeps its focus.
+        if (up) tr.after(other); else tr.before(other);
+        arrows(tr.parentElement);
+        var btn = form.hidden ? tr.querySelector('form.js-ing-move:not([hidden]) button') : form.querySelector('button');
+        if (btn) btn.focus({preventScroll: true});
+      })
+      .catch(function () { form.submit(); });
+  });
 })();
 </script>
 <script>

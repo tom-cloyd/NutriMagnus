@@ -4376,9 +4376,12 @@ def _build_compare_groups(entries: list[dict]) -> list[dict]:
             label, unit = _usda.nutrient_label(key)
             values = [round(e["nutrients"].get(key) or 0, 3) for e in entries]
             max_val = max(values) if any(v > 0 for v in values) else None
+            # "missing": the item has no value at all (a stored 0 is a value,
+            # though shown as a dash) — what Compare's fill mode fills.
             cells = [
-                {"value": v if v > 0 else None, "is_max": (max_val is not None and v == max_val and v > 0)}
-                for v in values
+                {"value": v if v > 0 else None, "is_max": (max_val is not None and v == max_val and v > 0),
+                 "missing": e["nutrients"].get(key) is None}
+                for v, e in zip(values, entries)
             ]
             if any(c["value"] is not None for c in cells):
                 rows.append({"key": key, "label": label, "unit": unit, "cells": cells})
@@ -4642,7 +4645,8 @@ def food_cache_delete(request: Request, fdc_id: int = Form(...), q: str = Form("
     references it, since that would silently orphan the reference (it would
     keep pointing at an fdc_id with no data behind it, breaking that food's
     page). Use Archive instead to hide a still-referenced food. `return_to`
-    (only the Duplicate Foods page) sends a successful delete back there;
+    (only the Duplicate Foods page, and Foods → 9's New since your last
+    check box) sends a successful delete back there;
     "food-page" (the food's own page) lands on the Food Cache list with a
     "Deleted <name>" note, since the page it came from no longer exists."""
     params = {"q": q, "sort": sort, "show_archived": show_archived}
@@ -4673,6 +4677,8 @@ def food_cache_delete(request: Request, fdc_id: int = Form(...), q: str = Form("
         return RedirectResponse(f"/food/cache?{urlencode({'deleted': name or str(fdc_id)})}", status_code=303)
     if return_to == "/food/cache/duplicates":
         return RedirectResponse("/food/cache/duplicates?deleted=1", status_code=303)
+    if return_to == "/food/cache/db-check":
+        return RedirectResponse("/food/cache/db-check#new-problems", status_code=303)
     return RedirectResponse(f"/food/cache?{urlencode(params)}", status_code=303)
 
 
@@ -5034,7 +5040,8 @@ def _describe_problem_keys(quality: dict, keys) -> list[dict]:
     """Rows for the data-problem keys (data_quality.scan's "keys") in `keys`,
     for Foods → 9's "New since your last check" box: {"keys" (the problem
     keys the row stands for: one food's missing groups share a row), "what"
-    (the food, or "" for a database fault), "problem", "url" (the item's own
+    (the food, or "" for a database fault), "fdc_id" (the food's, or absent
+    for a database fault), "problem", "url" (the item's own
     page, or None), "anchor" (its list on Foods → 9), "where" (that list's
     name)}. Worked out when the problems are found and kept, so a fixed one,
     gone from every list, can still be named."""
@@ -5051,7 +5058,7 @@ def _describe_problem_keys(quality: dict, keys) -> list[dict]:
                 fdc, _, issue = rest.rpartition(":")
                 name, text = food_issue.get((int(fdc), issue), ("", issue.replace("_", " ")))
                 rows.append({"keys": [key], "what": name, "problem": text[:1].upper() + text[1:],
-                             "url": f"/food/{fdc}", "anchor": "calories", "where": "Food data problems"})
+                             "fdc_id": int(fdc), "url": f"/food/{fdc}", "anchor": "calories", "where": "Food data problems"})
             elif kind == "gap":
                 fdc, _, group = rest.rpartition(":")
                 gaps.setdefault(int(fdc), []).append((key, group_label.get(group, group)))
@@ -5059,7 +5066,7 @@ def _describe_problem_keys(quality: dict, keys) -> list[dict]:
                 s = stale[key]
                 owner = "meal" if s["where"] == "meal" else "recipe"
                 url = f"/meal/{s['owner_id']}" if owner == "meal" else f"/recipe/{s['owner_id']}/edit"
-                rows.append({"keys": [key], "what": s["food_name"],
+                rows.append({"keys": [key], "what": s["food_name"], "fdc_id": s["fdc_id"],
                              "problem": f"The amount \u201c{s['typed']}\u201d in the {owner} \u201c{s['owner_label']}\u201d "
                                         f"no longer matches the food\u2019s portions",
                              "url": url, "anchor": "stale-amounts", "where": "Amounts that no longer match"})
@@ -5070,7 +5077,7 @@ def _describe_problem_keys(quality: dict, keys) -> list[dict]:
         except ValueError:
             continue
     for fdc, parts in gaps.items():
-        rows.append({"keys": [k for k, _l in parts], "what": gap_name.get(fdc, ""),
+        rows.append({"keys": [k for k, _l in parts], "what": gap_name.get(fdc, ""), "fdc_id": fdc,
                      "problem": "No data for: " + ", ".join(label for _k, label in parts),
                      "url": f"/food/{fdc}",
                      "anchor": "completeness", "where": "Missing nutrient data"})
@@ -5212,6 +5219,19 @@ def food_cache_db_check_get(request: Request, repaired: int = 0, saved: int = 0,
             new_rows = new_rows + added
             _save_prefs_file({"data_check_new": new_rows, "data_check_new_since": new_since})
     new_problems = [dict(r, fixed=not (set(r.get("keys", [])) & quality["keys"])) for r in new_rows]
+    # Each food's use (recipes, meals, pantry), so one used nowhere can be
+    # deleted from the box; "gone" once it's no longer in the Food Cache.
+    # Rows saved before fdc_id was kept carry it only in their /food/ url.
+    with _db.get_db() as conn:
+        usage = _data_quality.usage_counts(conn)
+        cached = {r[0] for r in conn.execute("SELECT fdc_id FROM foods")}
+    for r in new_problems:
+        fid = r.get("fdc_id")
+        if fid is None and (m := re.fullmatch(r"/food/(-?\d+)", r.get("url") or "")):
+            fid = r["fdc_id"] = int(m.group(1))
+        if fid is not None:
+            r["use"] = usage.get(fid, {"recipes": 0, "meals": 0, "pantry": 0, "total": 0})
+            r["gone"] = fid not in cached
     # Opening this page counts as reviewing every current problem: the Home
     # page reminder only raises ones that appear after this (_data_check_reminder()).
     _save_prefs_file({"data_check_seen": sorted(quality["keys"]),
@@ -7289,14 +7309,20 @@ async def food_fill_from_many(request: Request, fdc_id: int):
     form = await request.form()
     next_url = _local_next(form.get("next") or "", f"/food/{fdc_id}")
     picks: dict[int, list[str]] = {}
+    extra_picks: dict[str, int] = {}   # "gi" / "diaas" -> source fdc_id
     for name, value in form.multi_items():
         key = name[5:] if name.startswith("pick_") else ""
-        if key in _ALL_NUTRIENT_KEYS and str(value).lstrip("-").isdigit() and int(value) != fdc_id:
+        if not (str(value).lstrip("-").isdigit() and int(value) != fdc_id):
+            continue
+        if key in _ALL_NUTRIENT_KEYS:
             picks.setdefault(int(value), []).append(key)
+        elif key in ("gi", "diaas"):
+            extra_picks[key] = int(value)
     with _db.get_db() as conn:
         target = _db.get_cached_food(conn, fdc_id)
     if not target:
         return RedirectResponse(next_url, status_code=303)
+    gi_diaas_written = _fill_gi_diaas_from(fdc_id, extra_picks) if extra_picks else 0
     sources: dict[int, tuple[str, dict]] = {}
     for sid in picks:
         try:
@@ -7331,6 +7357,8 @@ async def food_fill_from_many(request: Request, fdc_id: int):
         if labels:
             notes.append(_aa_estimate.copy_nutrients_note(name, sid, labels))
     if not chosen:
+        if gi_diaas_written and next_url == f"/food/{fdc_id}":
+            next_url += f"?incoming_applied={gi_diaas_written}"
         return RedirectResponse(next_url, status_code=303)
     impact_targets = _impact_targets([fdc_id])
     impact_before = _impact_snapshot(*impact_targets)
@@ -7340,8 +7368,45 @@ async def food_fill_from_many(request: Request, fdc_id: int):
         _recipe_dcp.cascade_food_change(fdc_id, conn)
     impact = _impact_store(f"Updating {target['name']}", impact_before, _impact_snapshot(*impact_targets))
     if next_url == f"/food/{fdc_id}":
-        next_url += f"?incoming_applied={len(chosen)}" + (f"&impact={impact}" if impact else "")
+        next_url += (f"?incoming_applied={len(chosen) + gi_diaas_written}"
+                     + (f"&impact={impact}" if impact else ""))
     return RedirectResponse(next_url, status_code=303)
+
+
+def _fill_gi_diaas_from(fdc_id: int, picks: dict[str, int]) -> int:
+    """Compare's fill mode, GI and DIAAS: copy each picked one ("gi" /
+    "diaas" -> source fdc_id) into this food's annotation as its own figure,
+    its source saying where it was copied from (and the source's own
+    source, if it had one). Returns how many were written. An edit, like
+    any annotation (food_annotate_edit_post)."""
+    written = {}
+    for key, sid in picks.items():
+        try:
+            src = _get_or_cache_source_food(sid)
+        except Exception:
+            continue
+        with _db.get_db() as conn:
+            nuts = json.loads(src["nutrients_json"]) if src["nutrients_json"] else {}
+            info = _food_gi_diaas(conn, sid, src["name"], nuts)
+        value = info[key]
+        if value is None:
+            continue
+        origin = info["gi_source"] if key == "gi" else info["diaas_source"]
+        note = (f"Copied from {src['name']} (#{sid}){': ' + origin if origin else ''}, "
+                f"{datetime.date.today().isoformat()}")[:300]
+        written[key] = (float(value), note)
+    if not written:
+        return 0
+    with _db.get_db() as conn:
+        kw = {}
+        if "gi" in written:
+            kw.update(gi_estimate=written["gi"][0], gi_source=written["gi"][1])
+        if "diaas" in written:
+            kw.update(diaas_estimate=written["diaas"][0], diaas_source=written["diaas"][1])
+        _db.upsert_food_annotation(conn, fdc_id, **kw)
+        _db.mark_user_edited(conn, fdc_id)
+        _recipe_dcp.cascade_food_change(fdc_id, conn)
+    return len(written)
 
 
 @app.get("/food/{fdc_id}/fill-from", response_class=HTMLResponse)
@@ -8850,8 +8915,18 @@ def meal_view(request: Request, meal_id: int, q: str = "", add_error: str = "", 
             dict(m) for m in _db.meal_list_by_date(conn, meal["meal_date"])
             if m["id"] != meal_id
         ]
+        # Items' Move to meal / Copy to meal list: recent meals, latest first.
+        other_meals = [dict(m) for m in _db.meals_recent(conn, exclude_id=meal_id)]
     if not meal:
         return RedirectResponse("/meals", status_code=303)
+    # With other meals that day, the sidebar opens with the day's DCP: the
+    # Full Day page's figure (every meal's foods pooled, _day_analysis), so
+    # the two pages agree.
+    day_dcp_g = None
+    if sibling_meals:
+        _dm, _dn, _day_diaas, _di = _day_analysis(meal["meal_date"])
+        _dd = _build_diaas_display(_day_diaas)
+        day_dcp_g = _dd["dcp_g"] if _dd else None
 
     items, total_nutrients, diaas_result, meal_ingredients = _meal_totals(meal_id)
     # Items' other two views (Foods; Foods & recipes) — built from entry order.
@@ -9011,6 +9086,8 @@ def meal_view(request: Request, meal_id: int, q: str = "", add_error: str = "", 
         "has_ul":             bool(max_limits),
         "has_day_pct":         daily_nutrients is not None,
         "sibling_meals":       sibling_meals,
+        "day_dcp_g":           day_dcp_g,
+        "other_meals":         other_meals,
         "add_error":           add_error,
         "contributor_options": contributor_options,
         "contributor_rank":    rank,
@@ -9490,6 +9567,37 @@ def meal_scale_items(meal_id: int, item_ids: str = Form(""), amount: str = Form(
             _db.meal_replace_food(conn, it["id"], meal_id, it["fdc_id"], it["food_name"],
                                   grams, f"{grams:.4g} g", it["notes"])
     return _redirect()
+
+
+@app.post("/meal/{meal_id}/items/to-meal", response_class=RedirectResponse)
+def meal_items_to_meal(meal_id: int, item_ids: str = Form(""), target_meal_id: int = Form(...),
+                       mode: str = Form("move"), name: str = Form(""), q: str = Form("")):
+    """Items' Move to meal / Copy to meal: these items (one row's: in the
+    Foods views a row can stand for several logged items) moved to, or
+    copied into, another meal; back to this meal with a note linking that
+    one. `name` is what the note calls them (the row's name); ids not in
+    this meal are ignored."""
+    copy = mode == "copy"
+    ids = [int(x) for x in item_ids.replace(" ", "").split(",") if x.isdigit()]
+    done, first = 0, None
+    with _db.get_db() as conn:
+        for item_id in ids:
+            row = conn.execute("SELECT food_name, fdc_id, recipe_id, item_type FROM meal_items "
+                               "WHERE id = ? AND meal_id = ?", (item_id, meal_id)).fetchone()
+            if row and _db.meal_item_to_meal(conn, item_id, meal_id, target_meal_id, copy=copy):
+                done += 1
+                first = first or row
+    params = {"q": q} if q else {}
+    if done:
+        params.update({"to_meal": target_meal_id, "to_meal_item": name or first["food_name"],
+                       "to_meal_mode": "copy" if copy else "move"})
+        # The code beside the name, when the row is one food or recipe.
+        if len(ids) == 1 or not name or name == first["food_name"]:
+            if first["item_type"] == "recipe" and first["recipe_id"]:
+                params["to_meal_recipe"] = first["recipe_id"]
+            elif first["fdc_id"] is not None:
+                params["to_meal_fdc"] = first["fdc_id"]
+    return RedirectResponse(f"/meal/{meal_id}" + (f"?{urlencode(params)}" if params else ""), status_code=303)
 
 
 @app.post("/meal/{meal_id}/remove/{item_id}", response_class=RedirectResponse)
@@ -11358,6 +11466,67 @@ def _build_recipe_ingredient_rows(entries: list[dict]) -> list[dict]:
     return rows
 
 
+_DIAAS_SOURCE_LABEL = {"computed": "worked out from its amino acids",
+                       "saved": "", "table": "NuMa's DIAAS table"}
+
+
+def _food_gi_diaas(conn, fdc_id: int, name: str, nutrients_100g: dict) -> dict:
+    """A food's stored GI and its DIAAS as NuMa would use it
+    (food_protein.food_protein_quality: own amino acids, else the saved
+    figure, else the table), each with where it came from: {"gi",
+    "gi_source", "diaas", "diaas_from" ("computed"/"saved"/"table"/None),
+    "diaas_source"}. For Compare's fill mode, to show and copy them."""
+    cached = _db.get_cached_food(conn, fdc_id)
+    ann = _db.get_food_annotation(conn, fdc_id) if cached else None
+    pq = _food_protein.food_protein_quality(
+        name, nutrients_100g, ann["diaas_estimate"] if ann else None, conn,
+        bool(cached and cached["is_supplement"]))
+    diaas_source = ((ann["diaas_source"] or "") if pq["source"] == "saved" and ann
+                    else _DIAAS_SOURCE_LABEL.get(pq["source"] or "", ""))
+    return {"gi": ann["gi_estimate"] if ann else None, "gi_source": _ann_source(ann),
+            "diaas": pq["diaas"], "diaas_from": pq["source"], "diaas_source": diaas_source}
+
+
+def _compare_fill_extra_group(entries: list[dict], target_id: int) -> dict | None:
+    """Compare's fill mode: a "GI and DIAAS" group for the nutrient table, so
+    these can be chosen and copied like nutrients (fill-from-many writes
+    them as the food's own GI / DIAAS figures). Cells are shaped as
+    _build_compare_groups' are; a recipe gets none. The DIAAS row is
+    "readonly" when the food being filled in has amino-acid data: its DIAAS
+    is then worked out from those, and a copied figure would never be used."""
+    gis, dis, target = [], [], None
+    with _db.get_db() as conn:
+        for e in entries:
+            if e["kind"] != "food":
+                gis.append(None), dis.append(None)
+                continue
+            info = _food_gi_diaas(conn, e["id"], e["name"], e["nutrients"])
+            gis.append(info["gi"])
+            dis.append(round(info["diaas"], 2) if info["diaas"] is not None else None)
+            if e["id"] == target_id:
+                target = info
+    if target is None:
+        return None
+
+    def _row(key, label, values, missing_target):
+        top = max((v for v in values if v is not None), default=None)
+        cells = [{"value": (round(v) if key == "gi" else v) if v is not None else None,
+                  "is_max": key == "diaas" and v is not None and v == top,
+                  "missing": (entries[i]["kind"] == "food" and entries[i]["id"] == target_id
+                              and missing_target)}
+                 for i, v in enumerate(values)]
+        return {"key": key, "label": label, "unit": "", "cells": cells}
+
+    rows = []
+    if any(v is not None for v in gis) and not _gi_opt_out():
+        rows.append(_row("gi", "Glycemic index (GI)", gis, target["gi"] is None))
+    if any(v is not None for v in dis):
+        row = _row("diaas", "DIAAS", dis, target["diaas"] is None)
+        row["readonly"] = target["diaas_from"] == "computed"
+        rows.append(row)
+    return {"name": "GI and DIAAS", "rows": rows, "extra": True} if rows else None
+
+
 @app.get("/compare", response_class=HTMLResponse)
 def compare_get(
     request: Request,
@@ -11375,6 +11544,10 @@ def compare_get(
     amounts = {} if fill_target else _parse_compare_amounts(items)
     entries = _load_compare_entries(item_list, basis, amounts) if item_list else []
     compare_groups = _build_compare_groups(entries) if len(entries) >= 2 else []
+    if fill_target and compare_groups:
+        extra = _compare_fill_extra_group(entries, fill_target["fdc_id"])
+        if extra:
+            compare_groups.append(extra)
     ingredient_rows = _build_recipe_ingredient_rows(entries) if len(entries) >= 2 else []
     protein_quality_rows = _build_protein_quality_rows(entries) if len(entries) >= 2 else []
     gl_rows = _build_gl_compare_rows(entries) if len(entries) >= 2 and _track_gl() else []
@@ -12255,6 +12428,15 @@ def recipe_edit_get(request: Request, recipe_id: int, q: str = "", saved: str = 
         _attach_ingredient_portions(conn, ingredients)
         _mark_generic_density(conn, ingredients)
         _mark_water(conn, ingredients)
+        # Total yield weight left blank: shown filled in with the ingredients'
+        # sum when every one's weight is known (the figure NuMa already uses
+        # then, recipe_serving_grams). Saved unchanged it stays blank, so it
+        # keeps following the ingredients (recipe_edit_post).
+        weight_default = None
+        if not recipe["total_weight"]:
+            _computed = _db.recipe_compute_weight(conn, recipe_id)
+            if _computed and _computed[1] and _computed[0] > 0:
+                weight_default = round(_computed[0], 1)
 
         # Running nutrition totals for edit-page live feedback — reuse the
         # same shared recipe-nutrient helpers the recipe detail page uses
@@ -12296,6 +12478,7 @@ def recipe_edit_get(request: Request, recipe_id: int, q: str = "", saved: str = 
         **_added_food_note(added_check),
         "recipe":             dict(recipe),
         "ingredients":        ingredients,
+        "weight_default":     weight_default,
         **search_ctx,
         "show_add_section":   show_add_section,
         "saved":              saved,
@@ -12369,6 +12552,7 @@ def recipe_edit_post(
     servings: float = Form(1),
     total_weight: str = Form(""),
     total_weight_unit: str = Form("g"),
+    total_weight_default: str = Form(""),
     total_volume: str = Form(""),
     total_volume_unit: str = Form("ml"),
     serving_size: str = Form(""),
@@ -12377,7 +12561,13 @@ def recipe_edit_post(
     notes: str = Form(""),
     complete: str = Form(""),
 ):
+    """`total_weight_default`: the ingredients' sum the page filled the blank
+    Total yield weight with; saved unchanged (in grams) it stays blank, so
+    the weight keeps following the ingredients instead of freezing."""
     tw = float(total_weight) if total_weight.strip() else None
+    if (tw is not None and total_weight_default.strip() and total_weight_unit == "g"
+            and abs(tw - float(total_weight_default)) < 0.05):
+        tw = None
     tv = float(total_volume) if total_volume.strip() else None
     if tv is not None:
         tv *= _PORTION_VOL_TO_ML.get(total_volume_unit.lower(), 1.0)
@@ -12837,19 +13027,26 @@ def recipe_ingredient_edit(
 
 
 @app.post("/recipe/{recipe_id}/ingredient/{ing_id}/move", response_class=RedirectResponse)
-def recipe_ingredient_move(recipe_id: int, ing_id: int, direction: str = Form(...), next: str = Form("edit")):
+def recipe_ingredient_move(request: Request, recipe_id: int, ing_id: int, direction: str = Form(...),
+                           next: str = Form("edit")):
+    """Swap an ingredient with its neighbor. Edit Recipe's arrows send it in
+    the background (X-Numa-Ajax) and move the row themselves, so the page
+    doesn't reload: they get {"ok"} instead of the redirect."""
+    ajax = _is_ajax_row_action(request)
     with _db.get_db() as conn:
         ings = _db.recipe_get_ingredients(conn, recipe_id)
         ids = [i["id"] for i in ings]
         dest = f"/recipe/{recipe_id}" if next == "detail" else f"/recipe/{recipe_id}/edit"
         if ing_id not in ids:
-            return RedirectResponse(dest, status_code=303)
+            return JSONResponse({"ok": False}) if ajax else RedirectResponse(dest, status_code=303)
         idx = ids.index(ing_id)
         if direction == "up" and idx > 0:
             ids[idx], ids[idx - 1] = ids[idx - 1], ids[idx]
         elif direction == "down" and idx < len(ids) - 1:
             ids[idx], ids[idx + 1] = ids[idx + 1], ids[idx]
         _db.recipe_reorder_ingredients(conn, ids)
+    if ajax:
+        return JSONResponse({"ok": True})
     return RedirectResponse(dest + "#sec-ingredients", status_code=303)
 
 

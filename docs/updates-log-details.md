@@ -10,6 +10,91 @@ Newest first. Entries made after a release are at the top, above the first "Rele
 
 #### December 6 updates
 
+**PROGRAM: A MEAL PAGE'S SIDEBAR OPENS WITH THE DAY'S DCP**
+
+On a meal's page, when there are other meals that day, the Contents sidebar now begins with the day's digestible complete protein, above the meal's own name and DCP: "Day (3 meals) — 112.4 g DCP", linking the Full Day page. It is that page's figure (the day's foods pooled), so the two agree. [learn more...](#meal-detail)
+
+<!--
+```
+Scope: web/backend.py (meal page: day_dcp_g from _day_analysis + _build_diaas_display, only when sibling_meals), meal.html (#sb-day-dcp), style.css (.sb-day-dcp), manual (#meal-detail sidebar paragraph), tests/test_web.py (sidebar DCP test extended).
+```
+-->
+
+**PROGRAM: MOVE OR COPY A MEAL ITEM TO ANOTHER MEAL**
+
+Each row of a meal's Items list, in every view, has **Move to meal** and **Copy to meal**; a row standing for several logged items (Foods view, Foods & recipes' separately logged recipe) moves or copies them all. Either opens a list of recent meals, latest first, six showing and the rest by scrolling; ↑/↓ move through it and Esc closes it. Picking a meal moves the item there, or adds a copy (same amount, note and time) while this meal keeps its own, and the page says which, linking the other meal. [learn more...](#meal-to-meal)
+
+<!--
+```
+Scope: db.py (meals_recent, meal_item_to_meal: move keeps the row and its id; copy copies every column but id/meal_id), web/backend.py (POST /meal/{id}/items/to-meal with item_ids; other_meals on the meal page, 60 most recent), meal.html (to_meal_buttons macro in all three views, one shared #to-meal-panel outside the views' branches, moved to body and positioned under the clicked button, scroll keeper covers to-meal), manual (#meal-to-meal), tests/test_web.py, tests/e2e/test_meal_to_meal_e2e.py (new), README (counts, e2e list).
+First shipped in the As logged view only; the owner's remembered view was Foods & recipes, so no buttons showed (2026-12-06). Now in all three.
+```
+-->
+
+**PROGRAM: MOVING AN INGREDIENT NO LONGER MAKES THE PAGE JUMP**
+
+On Edit Recipe, an ingredient's ↑ and ↓ arrows used to reload the whole page, which jumped to the Ingredients section and then scrolled back to where you were. Now the move is saved in the background and the row swaps with its neighbor in place: nothing scrolls, the numbers in the # column are updated, and the arrow you clicked keeps the focus (the other arrow, once the row reaches the top or bottom). With unsaved Recipe details, the move still asks to save them first and reloads, as before.
+
+<!--
+```
+Scope: web/backend.py (recipe_ingredient_move: X-Numa-Ajax -> {"ok"}), recipe_edit.html (both arrows always rendered, first/last hidden; js-ing-move script, falls back to an ordinary submit on any failure), tests/test_web.py, tests/e2e/test_recipe_edit_layout_e2e.py (new browser test), README (test counts, e2e list).
+Cause: the redirect carried #sec-ingredients, so the browser jumped there before the scroll keeper's restore on load.
+```
+-->
+
+**PROGRAM: COMPARE'S FILL MODE COPIES GI AND DIAAS TOO**
+
+When filling in a food from Compare, the nutrient table now ends with a **GI and DIAAS** group showing each food's GI and DIAAS, where it has them, to be chosen and copied like any nutrient (and by the group's **Choose the highest for its missing values**). A copy is saved as the food's own GI or DIAAS figure, as if typed on its Annotate page, with a source naming the food it came from. DIAAS is shown as NuMa uses it (own amino acids, else the saved figure, else the table); when the food being filled in has its own amino acids its DIAAS row can't be picked, as a copy would never be used. The GI row is left out when GI tracking is switched off. [learn more...](#review-incoming)
+
+<!--
+```
+Scope: web/backend.py (_food_gi_diaas, _compare_fill_extra_group appended to compare_groups in fill mode; food_fill_from_many: pick_gi / pick_diaas -> _fill_gi_diaas_from, upsert_food_annotation with "Copied from <name> (#id): <source's source>", mark_user_edited, cascade_food_change), compare.html (readonly row), manual, README test count, tests/test_web.py.
+```
+-->
+
+**PROGRAM: COMPARE CAN CHOOSE THE HIGHEST VALUE FOR EACH MISSING NUTRIENT**
+
+In Compare, when filling in a food (opened from Fill in nutrients from another food), each nutrient group's heading has **Choose the highest for its missing values**. For each nutrient in the group that the food has no value for, it chooses the highest among the other compared foods; the choices can be changed, and nothing is written until **Fill in the chosen values**. A value the food already has, a stored 0 included, is left alone. The page's note no longer says copied values are marked as estimates (they count as your edits since today's earlier change). [learn more...](#review-incoming)
+
+<!--
+```
+Scope: web/backend.py (_build_compare_groups: per-cell "missing" = no stored value), compare.html (group button, data-missing / data-v on the fill radios, script), manual (Fill in nutrients from another food), README test count, tests/test_web.py.
+Checked by hand in headless Chromium: water missing -> highest source chosen; stored 0 fat and own protein kept; Fill button enabled.
+```
+-->
+
+**PROGRAM: NEW-PROBLEMS BOX LINKS EACH FOOD'S OWN CHECKLIST**
+
+In Foods → 9's **New since your last check** box, each food's row now offers **On its page**, opening the food's page at **Everything to check on this food** (all its problems, each with its fix), above the existing link to its place in the full list below. The column is now headed **See it**. [learn more...](#new-problems)
+
+<!--
+```
+Scope: food_cache_db_check.html (See it column: /food/<id>#food-problems for a row whose food is still cached), manual (#new-problems), tests/test_web.py.
+Why: the list link lands on a folded list the user then has to open and search (owner, 2026-12-06).
+```
+-->
+
+**PROGRAM: A BLANK TOTAL YIELD WEIGHT SHOWS THE INGREDIENTS' SUM**
+
+On Edit Recipe, when **Total yield weight** is blank and every ingredient's weight is known, the box now shows those weights added up, with a note. Saving it unchanged stores nothing, so the weight keeps following the ingredients as they change (as it already did behind the scenes); a different figure you type, such as the weighed cooked dish, is kept.
+
+<!--
+```
+Scope: web/backend.py (recipe_edit_get: weight_default from db.recipe_compute_weight when complete and no stated weight; recipe_edit_post: total_weight_default, a submitted weight equal to it in g is stored as None), recipe_edit.html, manual (serving weight section), README test count, tests/test_web.py.
+Why not store it: recipe_serving_grams already falls back to the complete ingredient sum; a stored copy would go stale on the next ingredient change.
+```
+-->
+
+**PROGRAM: NEW-PROBLEMS BOX SHOWS EACH FOOD'S USE, AND DELETES UNUSED FOODS**
+
+Foods → 9's **New since your last check** box has two new columns: **Used in**, giving each food's count of recipes and meals (plus "pantry" if it's in your pantry), linked to the list of them, and a **Delete** button for a food used nowhere, which returns you to the box. A food still in use shows the button grayed out; a food already deleted says "deleted". [learn more...](#new-problems)
+
+<!--
+```
+Scope: web/backend.py (_describe_problem_keys keeps fdc_id; food_cache_db_check_get adds use/gone per row from data_quality.usage_counts, older saved rows' id read from their /food/<id> url; food_cache_delete accepts return_to=/food/cache/db-check), food_cache_db_check.html, manual (#new-problems), tests/test_web.py.
+```
+-->
+
 **PROGRAM: VALUES COPIED FROM ANOTHER FOOD ARE YOUR EDITS, NOT ESTIMATES**
 
 A value you copy into a food from another food, scaled amino acids included, now counts as your own edit, just as if you'd typed it: a Refresh from USDA keeps it unless you tick USDA's figure, and a meal's Refresh from USDA no longer replaces copied amino acids. Copied calories or water are no longer described as calculated from protein, carbs and fat, and stay as copied when the food is next saved. "Estimated" now means only a figure NuMa works out from a food's own protein, carbs and fat: calories, and a drink's water. [learn more...](#review-incoming)

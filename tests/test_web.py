@@ -2968,6 +2968,68 @@ def test_recipe_ingredient_edit_and_move(client: TestClient, cached_food, second
         (recipe_id,),
     ).fetchall()
     assert reordered[0]["id"] == second_id
+    # Edit Recipe's arrows move the row themselves: a background move gets
+    # {"ok"} rather than a redirect, and the page has both arrows on every
+    # row, the first row's up and the last row's down hidden.
+    resp = client.post(f"/recipe/{recipe_id}/ingredient/{second_id}/move", data={"direction": "down"},
+                       headers={"X-Numa-Ajax": "1"}, follow_redirects=False)
+    assert resp.status_code == 200 and resp.json() == {"ok": True}
+    assert db_conn.execute("SELECT id FROM recipe_ingredients WHERE recipe_id = ? "
+                           "ORDER BY COALESCE(sort_order, id), id", (recipe_id,)).fetchone()[0] == first_id
+    page = client.get(f"/recipe/{recipe_id}/edit").text
+    assert page.count('class="js-ing-move"') == 4
+    assert page.count('class="js-ing-move" style="display:inline" hidden') == 2
+
+
+def test_meal_item_move_and_copy_to_another_meal(client: TestClient, cached_food, db_conn) -> None:
+    """Items' Move to meal / Copy to meal: the page lists the other meals,
+    latest first; a move takes the item (same row) to the other meal, a copy
+    leaves it and adds a copy there, and the page says so with a link."""
+    older = _db.meal_create(db_conn, "Older meal", "2026-11-01")
+    here = _db.meal_create(db_conn, "This meal", "2026-12-05")
+    newer = _db.meal_create(db_conn, "Newer meal", "2026-12-06")
+    item = _db.meal_add_food(db_conn, here, cached_food["fdcId"], cached_food["name"], 150.0, "150 g",
+                             notes="with lemon")
+    db_conn.commit()
+    page = client.get(f"/meal/{here}?item_view=logged").text
+    assert f'js-to-meal" data-items="{item}" data-mode="move"' in page
+    assert 'data-mode="copy"' in page and 'id="to-meal-panel"' in page
+    # Every view has them, and the list (2026-12-06: the remembered view was
+    # Foods & recipes, and the buttons were only in As logged).
+    for view in ("whole", "foods"):
+        other = client.get(f"/meal/{here}?item_view={view}").text
+        assert f'js-to-meal" data-items="{item}" data-mode="move"' in other and 'id="to-meal-panel"' in other
+    panel = page.split('id="to-meal-panel"', 1)[1]   # data-meal is used only there
+    assert panel.index(f'data-meal="{newer}"') < panel.index(f'data-meal="{older}"')
+    assert f'data-meal="{here}"' not in panel
+
+    r = client.post(f"/meal/{here}/items/to-meal", data={"item_ids": str(item), "target_meal_id": newer,
+                                                          "mode": "copy", "name": cached_food["name"]},
+                    follow_redirects=False)
+    assert "to_meal_mode=copy" in r.headers["location"]
+    rows = db_conn.execute("SELECT meal_id, amount, notes FROM meal_items WHERE fdc_id = ? ORDER BY id",
+                           (cached_food["fdcId"],)).fetchall()
+    assert [(x["meal_id"], x["amount"], x["notes"]) for x in rows] == [(here, 150.0, "with lemon"),
+                                                                       (newer, 150.0, "with lemon")]
+    note = client.get(r.headers["location"]).text
+    assert "Copied" in note and f'to <a href="/meal/{newer}">Newer meal, 2026-12-06</a>' in note
+    just = note.split('id="just-to-meal"', 1)[1].split("</p>", 1)[0]
+    assert cached_food["name"] in just and str(cached_food["fdcId"]) in just
+
+    client.post(f"/meal/{here}/items/to-meal", data={"item_ids": str(item), "target_meal_id": older, "mode": "move"})
+    assert db_conn.execute("SELECT meal_id FROM meal_items WHERE id = ?", (item,)).fetchone()[0] == older
+    # Not this meal's item any more, or a meal that isn't there: nothing happens.
+    r = client.post(f"/meal/{here}/items/to-meal", data={"item_ids": str(item), "target_meal_id": newer, "mode": "move"},
+                    follow_redirects=False)
+    assert "to_meal" not in r.headers["location"]
+    assert _db.meal_item_to_meal(db_conn, item, older, 999999) is None
+    # In the Foods view a food logged twice is one row: its buttons move both.
+    a = _db.meal_add_food(db_conn, here, cached_food["fdcId"], cached_food["name"], 20.0, "20 g")
+    b = _db.meal_add_food(db_conn, here, cached_food["fdcId"], cached_food["name"], 30.0, "30 g")
+    db_conn.commit()
+    assert f'data-items="{a},{b}" data-mode="move"' in client.get(f"/meal/{here}?item_view=foods").text
+    client.post(f"/meal/{here}/items/to-meal", data={"item_ids": f"{a},{b}", "target_meal_id": newer, "mode": "move"})
+    assert {r[0] for r in db_conn.execute("SELECT meal_id FROM meal_items WHERE id IN (?, ?)", (a, b))} == {newer}
 
 
 def test_recipe_ingredient_volume_display_never_guesses(
@@ -6596,6 +6658,22 @@ def test_meal_and_day_sidebar_titles_show_the_running_dcp(client: TestClient, db
     day = client.get(f"/meal/{meal_id}/day").text
     m_day = re.search(pattern.format("Full Day — 2026-11-30"), day)
     assert m_day is not None and m_day.group(1) == m.group(1)
+    # Alone that day: no day line. With a second meal, the sidebar opens
+    # with the day's DCP, the Full Day page's figure, linking that page.
+    assert 'id="sb-day-dcp"' not in html
+    resp = client.post("/meals/create", data={"name": "second", "meal_date": "2026-11-30"},
+                       follow_redirects=False)
+    second = int(resp.headers["location"].split("?")[0].rsplit("/", 1)[-1])
+    client.post(f"/meal/{second}/add", data={"fdc_id": fdc_id, "food_name": "Chicken breast", "portion_str": "50 g"},
+                follow_redirects=False)
+    html = client.get(f"/meal/{meal_id}").text
+    nav = html.split('id="analysis-sidebar"', 1)[1]
+    assert nav.index('id="sb-day-dcp"') < nav.index('class="sb-page-title" href="#analysis-content"')
+    m_line = re.search(r'id="sb-day-dcp" href="/meal/(\d+)/day"[^>]*>Day \(2 meals\) <span class="sb-page-dcp">'
+                       r'&mdash; ([\d.]+)&thinsp;g DCP', html)
+    m_day = re.search(pattern.format("Full Day — 2026-11-30"), client.get(f"/meal/{meal_id}/day").text)
+    assert m_line and int(m_line.group(1)) == meal_id and m_line.group(2) == m_day.group(1)
+    assert float(m_line.group(2)) > float(m.group(1))
 
 
 def test_food_detail_explains_missing_dcp_without_aa_data(client: TestClient, db_conn):
@@ -8916,6 +8994,57 @@ def test_compare_while_filling_in_offers_a_choice_per_nutrient(client: TestClien
     assert 'id="fill-many-form"' not in plain and 'class="sort-badge"' in plain
 
 
+def test_compare_fill_mode_offers_highest_for_missing_per_group(client: TestClient, db_conn) -> None:
+    """In fill mode each nutrient group has a button that chooses, where the
+    food being filled in has no value, the highest among the other foods:
+    the target's radio is marked missing only for a nutrient it lacks (a
+    stored 0 is a value), and each source's radio carries its value."""
+    for fid, name, nuts in [(-811, "Target", {"protein_g": 1.0, "fat_g": 0.0}),
+                            (-812, "Low", {"protein_g": 2.0, "water_g": 50.0, "fat_g": 3.0}),
+                            (-813, "High", {"protein_g": 3.0, "water_g": 70.0, "fat_g": 4.0})]:
+        _db.cache_food(db_conn, fdc_id=fid, name=name, data_type="User Drafted", brand=None,
+                       serving_size=None, serving_unit=None, nutrients=nuts, portions=[])
+    db_conn.commit()
+    page = client.get("/compare", params={"items": "f-811,f-812,f-813",
+                                          "return_to": "/food/-811/fill-from?q=x"}).text
+    assert "js-fill-group-max" in page and "Choose the highest for its missing values" in page
+    radios = {}
+    for chunk in page.split('<input type="radio"')[1:]:
+        tag = chunk.split(">", 1)[0]
+        if 'name="pick_' in tag:
+            key = tag.split('name="pick_', 1)[1].split('"', 1)[0]
+            radios.setdefault(key, []).append(tag)
+    assert "data-missing" in radios["water_g"][0]          # none at all
+    assert "data-missing" not in radios["fat_g"][0]        # a stored 0
+    assert "data-missing" not in radios["protein_g"][0]
+    assert 'data-v="70.0"' in radios["water_g"][2]
+    plain = client.get("/compare", params={"items": "f-811,f-812"}).text
+    assert "js-fill-group-max" not in plain
+
+
+def test_compare_fill_mode_copies_gi_and_diaas(client: TestClient, db_conn) -> None:
+    """In fill mode the nutrient table ends with a GI and DIAAS group, the
+    food being filled in marked missing where it has neither; a pick copies
+    the figure into its annotation, saying where it came from."""
+    for fid, name in [(-821, "Plain target"), (-822, "Src one"), (-823, "Src two")]:
+        _db.cache_food(db_conn, fdc_id=fid, name=name, data_type="User Drafted", brand=None,
+                       serving_size=None, serving_unit=None, nutrients={"protein_g": 10.0}, portions=[])
+    _db.upsert_food_annotation(db_conn, -822, gi_estimate=40.0, gi_source="Sydney table",
+                               diaas_estimate=0.7, diaas_source="A paper")
+    _db.upsert_food_annotation(db_conn, -823, gi_estimate=55.0, gi_source="Typed")
+    db_conn.commit()
+    params = {"items": "f-821,f-822,f-823", "return_to": "/food/-821/fill-from?q=x"}
+    page = client.get("/compare", params=params).text
+    group = page.split("<strong>GI and DIAAS</strong>", 1)[1].split("</tbody>", 1)[0]
+    assert 'name="pick_gi"' in group and 'name="pick_diaas"' in group
+    assert group.count("data-missing") == 2 and 'data-v="55"' in group and 'data-v="0.7"' in group
+    assert "GI and DIAAS" not in client.get("/compare", params={"items": "f-821,f-822"}).text
+    client.post("/food/-821/fill-from-many", data={"pick_gi": "-823", "pick_diaas": "-822"})
+    ann = _db.get_food_annotation(db_conn, -821)
+    assert ann["gi_estimate"] == 55.0 and ann["gi_source"].startswith("Copied from Src two (#-823): Typed")
+    assert ann["diaas_estimate"] == 0.7 and ann["diaas_source"].startswith("Copied from Src one (#-822): A paper")
+
+
 def test_fill_from_many_takes_each_nutrient_from_its_chosen_food(client: TestClient, db_conn) -> None:
     for fid, name, nuts in [(-801, "Target", {"protein_g": 1.0}),
                             (-802, "Source A", {"protein_g": 9.0, "water_g": 10.0}),
@@ -11092,16 +11221,23 @@ def test_db_check_lists_problems_new_since_last_check(client: TestClient, db_con
     box = page.split('id="new-problems"', 1)[1].split("Done with these", 1)[0]
     assert "New since your last check (2026-11-19)" in box
     assert f'<a href="/food/{fid}">Mystery flour test</a>' in box
-    assert "No calorie value" in box and 'href="#calories">Food data problems</a>' in box
+    assert "No calorie value" in box and '>Food data problems</a>' in box
+    assert f'href="/food/{fid}#food-problems"' in box
     assert "No data for:" in box
     # Several problems, one food: the heading says both, and why.
     assert " in 1 food" in box and "more than one problem" in box
+    # Used nowhere: says so, with a Delete that comes back to the box.
+    assert "not used" in box and f'name="fdc_id" value="{fid}"' in box
+    assert 'name="return_to" value="/food/cache/db-check"' in box
     again = client.get("/food/cache/db-check").text
     assert 'id="new-problems"' in again and "fixed &check;" not in again
-    db_conn.execute("DELETE FROM foods WHERE fdc_id = ?", (fid,))
-    db_conn.commit()
+    resp = client.post("/food/cache/delete", data={"fdc_id": fid, "return_to": "/food/cache/db-check"},
+                       follow_redirects=False)
+    assert resp.headers["location"] == "/food/cache/db-check#new-problems"
     fixed = client.get("/food/cache/db-check").text.split('id="new-problems"', 1)[1]
     assert "<s>No calorie value" in fixed and "fixed &check;" in fixed
+    fixed_box = fixed.split("Done with these", 1)[0]
+    assert ">deleted<" in fixed_box and f'name="fdc_id" value="{fid}"' not in fixed_box
     client.post("/food/cache/db-check/new-done")
     assert 'id="new-problems"' not in client.get("/food/cache/db-check").text
 
@@ -11111,6 +11247,23 @@ def test_db_check_first_visit_has_no_new_problems_box(client: TestClient, db_con
     shown: the lists themselves are the review."""
     _no_calorie_food(db_conn)
     assert 'id="new-problems"' not in client.get("/food/cache/db-check").text
+
+
+def test_recipe_edit_fills_blank_total_weight_with_ingredient_sum(client: TestClient, cached_food, db_conn) -> None:
+    """With every ingredient's weight known and no stated total weight, Edit
+    Recipe fills Total yield weight with their sum; saved unchanged it stays
+    unstored (so it follows the ingredients), while a changed figure is kept."""
+    rid = _make_recipe(client, "Sum Stew", 2, cached_food["fdcId"], cached_food["name"], "300 g")
+    page = client.get(f"/recipe/{rid}/edit").text
+    assert 'id="total_weight"\n                     value="300.0"' in page
+    assert 'name="total_weight_default" value="300.0"' in page
+    form = {"name": "Sum Stew", "servings": 2, "total_weight_unit": "g", "total_weight_default": "300.0"}
+    client.post(f"/recipe/{rid}/edit", data={**form, "total_weight": "300.0"})
+    assert db_conn.execute("SELECT total_weight FROM recipes WHERE id = ?", (rid,)).fetchone()[0] is None
+    client.post(f"/recipe/{rid}/edit", data={**form, "total_weight": "250"})
+    assert db_conn.execute("SELECT total_weight FROM recipes WHERE id = ?", (rid,)).fetchone()[0] == 250
+    page = client.get(f"/recipe/{rid}/edit").text
+    assert 'value="250.0"' in page and 'name="total_weight_default"' not in page
 
 
 def test_recipe_edit_links_servings_and_yield_effects(client: TestClient, cached_food) -> None:

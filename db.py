@@ -2954,6 +2954,35 @@ def meal_replace_food(conn: sqlite3.Connection, item_id: int, meal_id: int,
     )
 
 
+def meals_recent(conn: sqlite3.Connection, limit: int = 60, exclude_id: int | None = None) -> list[sqlite3.Row]:
+    """The most recent meals, latest first (by date, then when created),
+    each with its item count ("n_items"); `exclude_id` left out. For a meal
+    page's Move to meal / Copy to meal list."""
+    return conn.execute(
+        "SELECT m.id, m.name, m.meal_date, (SELECT COUNT(*) FROM meal_items i WHERE i.meal_id = m.id) AS n_items "
+        "FROM meals m WHERE m.id IS NOT ? ORDER BY m.meal_date DESC, m.created_at DESC, m.id DESC LIMIT ?",
+        (exclude_id, limit)).fetchall()
+
+
+def meal_item_to_meal(conn: sqlite3.Connection, item_id: int, meal_id: int, target_meal_id: int,
+                      copy: bool = False) -> int | None:
+    """Move one item of meal `meal_id` to meal `target_meal_id` (the same
+    row, so its id and anything keyed on it stay), or with `copy` add a
+    copy of it there (every column but its id and meal). Returns the item's
+    id in the target meal, or None if the item or the target isn't there."""
+    if target_meal_id == meal_id or not conn.execute("SELECT 1 FROM meals WHERE id = ?", (target_meal_id,)).fetchone():
+        return None
+    if not conn.execute("SELECT 1 FROM meal_items WHERE id = ? AND meal_id = ?", (item_id, meal_id)).fetchone():
+        return None
+    if not copy:
+        conn.execute("UPDATE meal_items SET meal_id = ? WHERE id = ?", (target_meal_id, item_id))
+        return item_id
+    cols = [r[1] for r in conn.execute("PRAGMA table_info(meal_items)") if r[1] not in ("id", "meal_id")]
+    cur = conn.execute(f"INSERT INTO meal_items (meal_id, {', '.join(cols)}) "
+                       f"SELECT ?, {', '.join(cols)} FROM meal_items WHERE id = ?", (target_meal_id, item_id))
+    return cur.lastrowid
+
+
 def meal_remove_item(conn: sqlite3.Connection, item_id: int, meal_id: int) -> bool:
     cur = conn.execute(
         "DELETE FROM meal_items WHERE id = ? AND meal_id = ?", (item_id, meal_id)
