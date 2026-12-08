@@ -1,6 +1,6 @@
 # NutriMagnus User Manual
 
-*Updated 2026-12-07:1614* / Reading time: 9 hours, 11 minutes
+*Updated 2026-12-08:0904* / Reading time: 9 hours, 12 minutes
 
 *Last full audit: 2026-12-02* / [Disclaimer](/disclaimer)
 
@@ -6634,9 +6634,13 @@ DETAILS:
 * On Edit Recipe, an ingredient's up and down arrows now save the move in the background and swap the rows in place, instead of reloading the page (which jumped to the Ingredients section and back); nothing scrolls, and the clicked arrow keeps the focus.
 * Each row of a meal's Items list, in every view, has Move to meal and Copy to meal (a row standing for several logged items moves or copies them all), opening a list of recent meals, latest first, six showing and the rest by scrolling; a move takes the item to that meal, a copy adds one there at the same amount and note while this meal keeps its own, and the page says which, linking the other meal.
 * On a meal's page, when the day has other meals, the Contents sidebar now opens with the day's DCP (the Full Day page's figure, the day's foods pooled), linking that page.
+* An amount entered as a clean fraction of a cup, tablespoon or teaspoon now shows in that unit: 1/4 c had come out as 3 T + 3 t, because a quarter cup worked out in milliliters fell a hair under where cups begin.
+* An amount entered in grams no longer gets a note like (3.46 125g) when the food's only saved portion is just a weight from its label (such as an Open Food Facts serving size); the note now appears only when it adds a kitchen measure, such as (1.83 cup).
 
 **Every change in this release, newest first:**
 
+- **14.** An amount entered in grams no longer gets a note like (3.46 125g) when the food's only saved portion is just a weight from its label; the note in parentheses appears only when it adds a kitchen measure, such as (1.83 cup). [learn more...](#recipe-ingredients)
+- **13.** An amount entered as a clean fraction of a cup, tablespoon or teaspoon shows in that unit: **1/4 c** stays 1/4 c, instead of 3 T + 3 t. [learn more...](#recipe-ingredients)
 - **12.** On a meal's page, when the day has other meals, the Contents sidebar opens with the day's DCP, linking the Full Day page. [learn more...](#meal-detail)
 - **11.** Each item in a meal's Items list has **Move to meal** and **Copy to meal**, which list your recent meals, latest first, to move or copy it to. [learn more...](#meal-to-meal)
 - **10.** On Edit Recipe, an ingredient's ↑ and ↓ arrows move it without reloading the page, so the page no longer jumps, and the arrow you clicked keeps the focus.

@@ -108,3 +108,32 @@ def test_recipe_amount_weight_through_serving_grams() -> None:
 def test_recipe_amount_refusals_say_why(typed, serving_g, serving_size, needle) -> None:
     with pytest.raises(EntryError, match=needle):
         parse_recipe_amount(typed, dict(_MARINARA, serving_size=serving_size), serving_g)
+
+
+@pytest.mark.parametrize("stored, shown", [
+    ("0.25 c", "1/4 c"),   # 59.147 ml once sat just under the cup cutoff: "3 T + 3 t"
+    ("0.5 T", "1/2 T"),
+    ("2.5 t", "2 1/2 t"),
+    ("0.75 c", "3/4 c"),
+])
+def test_ing_amount_display_keeps_the_typed_unit_for_a_clean_fraction(stored, shown) -> None:
+    assert _ing_amount_display(stored, 10.0, "Curry powder") == shown
+
+
+def test_volume_label_quarter_cup_in_either_cup_size() -> None:
+    from numa_app.services.portions import _volume_label
+    assert _volume_label(0.25 * 236.588) == "1/4 c"
+    assert _volume_label(0.25 * 236.6) == "1/4 c"
+
+
+
+@pytest.mark.parametrize("desc", ["125g", "125 g"])
+def test_a_portion_named_only_by_its_weight_adds_no_amount_hint(desc) -> None:
+    # 432 g of canned corn whose only portion is the label's "125g" once
+    # showed "(3.46 125g)": grams restated as grams, which says nothing.
+    from numa_app.services.portions import portion_amount_note, portion_scaled_display
+    portions = [{"description": desc, "gram_weight": 125.0}]
+    assert portion_scaled_display(432.0, portions) is None
+    assert portion_amount_note(432.0, portions, 123) is None
+    portions.append({"description": "1 cup", "gram_weight": 240.0})
+    assert portion_scaled_display(432.0, portions) == "1 4/5 cup"

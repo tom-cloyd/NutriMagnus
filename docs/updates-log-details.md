@@ -8,6 +8,42 @@ Newest first. Entries made after a release are at the top, above the first "Rele
 
 <!-- Insert new updates below here -->
 
+#### December 7 updates
+
+**PROGRAM: NO "SERVINGS" HINT ON AN AMOUNT ENTERED IN GRAMS**
+
+An amount entered in grams no longer gets a confusing note in parentheses, such as 432 g (3.46 125g), when the food's only saved portion is just a weight copied from its label. The note appears only when it adds a kitchen measure, such as 439 g (1.83 cup). [learn more...](#recipe-ingredients)
+
+<!--
+```
+numa_app/services/portions.py: portion_scaled_display skips a portion whose
+description is only a weight ("125g", "125 g", "250 ml"; _WEIGHT_ONLY_DESC_RE),
+usually an Open Food Facts serving size. _split_portion_description needs a
+space after the number, so "125g" had been taken whole as the unit:
+"3.46 125g". portion_amount_note returns None when the food's only portions are
+such weights, rather than "No portion/weight data exists" (there is data; it
+just adds nothing). Every caller already treats a missing note as none.
+Tests: tests/test_portions.py.
+```
+-->
+
+**PROGRAM: A QUARTER CUP SHOWS AS 1/4 C, NOT 3 TBSP + 3 TSP**
+
+An amount entered as a clean fraction of a cup, tablespoon or teaspoon now shows in that unit: 1/4 c stays 1/4 c, where it had come out as 3 T + 3 t. [learn more...](#recipe-ingredients)
+
+<!--
+```
+numa_app/services/portions.py: _normalize_unit_display rewrote every decimal
+volume ("0.25 c", how a typed "1/4 c" can be stored) through _volume_label in
+ml. 0.25 c = 59.147 ml (236.588 ml cup), under _volume_label's cup cutoff of
+59.15 (a 236.6 ml cup), so it fell to spoons. Now a decimal that makes a clean
+fraction keeps its own unit ("0.5 T" -> "1/2 T"); only an awkward one
+("1.56147 c") is still rewritten in compound units. The cup cutoff is also
+59.1 ml, so a quarter cup worked out with either cup size counts.
+Tests: tests/test_portions.py.
+```
+-->
+
 #### December 6 updates
 
 **PROGRAM: A MEAL PAGE'S SIDEBAR OPENS WITH THE DAY'S DCP**

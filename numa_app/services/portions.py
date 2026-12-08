@@ -97,6 +97,12 @@ def _normalize_unit_display(label: str) -> str:
     def _replace_vol(m: re.Match) -> str:
         num = float(m.group(1))
         unit = m.group(2)
+        # Keep the unit that was typed when the number makes a clean fraction:
+        # "0.25 c" is "1/4 c", not a spoon count. Only an awkward decimal
+        # ("1.56147 c") is rewritten in compound units.
+        nice = _nice_fraction(num)
+        if '.' not in nice:
+            return f"{nice} {unit}"
         return _volume_label(num * _ML_PER[unit])
 
     def _replace_bare(m: re.Match) -> str:
@@ -137,8 +143,9 @@ def _volume_label(ml: float) -> str:
     def _nice(s: str) -> bool:
         return '.' not in s
 
-    # cups territory (>= 1/4 cup)
-    if ml >= 59.15:
+    # cups territory (>= 1/4 cup; a hair under, so a quarter cup worked out
+    # with any cup size, 236.588 or 236.6 ml, still counts)
+    if ml >= 59.1:
         s = _nice_fraction(ml / 236.6)
         if _nice(s):
             return f"{s} c"
@@ -205,6 +212,10 @@ def _split_portion_description(desc: str) -> tuple[float, str]:
     return (val if val > 0 else 1.0), rest
 
 
+_WEIGHT_ONLY_DESC_RE = re.compile(
+    r'^(\d[\d.,]*)\s*(g|gr|grams?|ml|mL|oz)\.?$', re.IGNORECASE)
+
+
 def portion_scaled_display(grams: float, portions: list[dict]) -> str | None:
     """Express *grams* as a multiple of one of this food's own USDA/user-set
     portions (e.g. p1 = "1 cup" = 104 g), scaling that known fact to the
@@ -218,6 +229,10 @@ def portion_scaled_display(grams: float, portions: list[dict]) -> str | None:
         gw = p.get("gram_weight")
         desc = (p.get("description") or "").strip()
         if not gw or gw <= 0 or not desc:
+            continue
+        if _WEIGHT_ONLY_DESC_RE.match(desc):
+            # A portion named only by its weight ("125g", a package's serving
+            # size) turns grams into nothing a cook measures with: skip it.
             continue
         per_unit_num, unit_desc = _split_portion_description(desc)
         total_units = grams / gw * per_unit_num
@@ -234,7 +249,7 @@ def portion_scaled_display(grams: float, portions: list[dict]) -> str | None:
     return best
 
 
-def portion_amount_note(grams: float, portions: list[dict] | None, fdc_id: int | None) -> str:
+def portion_amount_note(grams: float, portions: list[dict] | None, fdc_id: int | None) -> str | None:
     """Human-readable amount hint for *grams*, computed only from this food's
     own known portions (never a generic density guess — see
     portion_scaled_display). When no usable portion data exists, prompts the
@@ -244,6 +259,11 @@ def portion_amount_note(grams: float, portions: list[dict] | None, fdc_id: int |
     display = portion_scaled_display(grams, portions or [])
     if display:
         return display
+    if any(_WEIGHT_ONLY_DESC_RE.match((p.get("description") or "").strip())
+           and (p.get("gram_weight") or 0) > 0 for p in portions or []):
+        # The food's only portions are bare weights: the amount is already in
+        # grams, so there is nothing to add, and nothing missing to ask for.
+        return None
     if fdc_id:
         from markupsafe import Markup
         return Markup(
