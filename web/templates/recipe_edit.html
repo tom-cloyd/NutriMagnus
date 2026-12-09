@@ -17,7 +17,8 @@
    A click opens its section (and the one holding it) if collapsed. ── #}
 {% block sidebar_nav %}
 <aside class="analysis-sidebar no-print" id="recipe-edit-toc">
-  <a class="sb-page-title" href="#analysis-content">{{ recipe.name }}</a>
+  {#- With a serving count, the DCP of one serving follows the name, as a meal's DCP does on its page. #}
+  <a class="sb-page-title" href="#analysis-content">{{ recipe.name }}{% if recipe.servings and nutrition_summary and nutrition_summary.dcp_per_srv is not none %} <span class="sb-page-dcp" title="Digestible complete protein in one serving ({{ '%g'|format(recipe.servings) }} serving{{ 's' if recipe.servings != 1 }} in this recipe)">&mdash; {{ nutrition_summary.dcp_per_srv }}&thinsp;g DCP (1&nbsp;srvg)</span>{% endif %}</a>
   <div class="sb-title">Contents</div>
   <ul class="sb-list">
     <li class="sb-item"><a class="sb-toggle" href="#sec-details">Recipe details</a>

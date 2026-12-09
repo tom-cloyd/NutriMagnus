@@ -1192,6 +1192,24 @@ def test_recipe_print_defaults_to_all_available_sections(client: TestClient, cac
     assert "Ingredients" in resp3.text
 
 
+def test_recipe_print_exports_html_and_markdown(client: TestClient, cached_food, db_conn) -> None:
+    """The recipe printout downloads as HTML or Markdown, with the sections
+    checked and without the page's controls."""
+    recipe_id = _create_recipe_with_ingredient(client, cached_food)
+    page = client.get(f"/recipe/{recipe_id}/print").text
+    assert 'value="html"' in page and 'value="md"' in page
+    params = {"sections": ["ingredients"], "sections_submitted": "1"}
+    html = client.get(f"/recipe/{recipe_id}/print", params={**params, "export": "html"})
+    assert html.headers["content-disposition"] == 'attachment; filename="Chicken_Bowl.html"'
+    assert "<h1>Chicken Bowl</h1>" in html.text and "Ingredients" in html.text
+    assert "Nutrient Table" not in html.text and "Update selection" not in html.text
+    md = client.get(f"/recipe/{recipe_id}/print", params={**params, "export": "md"})
+    assert md.headers["content-disposition"] == 'attachment; filename="Chicken_Bowl.md"'
+    assert md.text.startswith("# Chicken Bowl\n")
+    assert "## Ingredients" in md.text and cached_food["name"] in md.text
+    assert "<" not in md.text.replace("<br>", "")
+
+
 def _create_recipe_with_ingredient(client: TestClient, cached_food: dict) -> int:
     resp = client.post("/recipe/new", data={"name": "Chicken Bowl", "servings": 2}, follow_redirects=False)
     recipe_id = int(resp.headers["location"].split("/recipe/")[1].split("/")[0])
@@ -2009,7 +2027,7 @@ def test_first_meal_of_a_day_gets_daily_start_items(client: TestClient, cached_f
     page = client.get(loc).text
     assert "First meal of the day: added your daily starting items:" in page
     import re
-    notice = re.sub(r"<[^>]+>", "", page.split('id="daily-start-added"', 1)[1].split("</strong>", 1)[0])
+    notice = re.sub(r"<[^>]+>", "", page.split('id="daily-start-added"', 1)[1].split("</ul>", 1)[0])
     assert cached_food["name"] in notice and "Morning Mix" in notice
     assert "&mdash; 50 g;" in notice and "&mdash; 2 servings." in notice
     assert 'name="name" value="your daily starting items"' in page

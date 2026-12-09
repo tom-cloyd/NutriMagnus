@@ -2,7 +2,7 @@
 
 A nutritional analysis web app written in Python (FastAPI). Analyzes individual food portions, recipes, and complete meals using data pooled from six nutrition databases — USDA FoodData Central, Open Food Facts, the Canadian Nutrient File, and the UK CoFID, Australian AFCD, and French CIQUAL static datasets. The program presents itself to users as **NutriMagnus ("nutrition wizard")**.
 
-UPDATED: 2026-12-08:0904
+UPDATED: 2026-12-08:2309
 
 Last monthly accuracy check: 2026-12-02 (README and full manual audit; the manual audit change-driven: every behavior changed since 2026-11-10 checked across the whole manual, plus menu paths, interface labels and shortcuts checked mechanically, not a line-by-line read).
 
@@ -213,6 +213,8 @@ numa/
       portions.py                    — _parse_portion_input() — portion-string parsing
       print_sections.py              — shared vocabulary/prefs resolution for printable
                                       nutritional-analysis "what to include" checkboxes
+      html_to_markdown.py            — a printout's HTML as Markdown (recipe print page's
+                                      "Export as Markdown"); standard library only
       rda_status.py                  — shared RDA/limit percent-of-target classification: rda_status()
       recipe_csv.py                  — Recipe CSV export/import (recipes.csv + foods.csv pair,
                                       including sub-recipes and ingredient nutrient/portion data)
@@ -1796,6 +1798,8 @@ Line-plot view of a chosen nutrient's day-by-day totals over a date range (`numa
 
 Shared printable-page template used by the various `.../print` routes (food, meal, day, recipe, nutrient plot) — driven by `numa_app/services/print_sections.py`'s "what to include" checkbox vocabulary.
 
+The recipe printout also offers **Export as HTML** and **Export as Markdown**: the same route with `export=html` or `export=md` renders the page with `exporting` set (its controls left out) and sends it as a download, as is or converted by `numa_app/services/html_to_markdown.py`.
+
 #### Recipe translation for printing
 
 A recipe's "Translate for printing" button (`web/backend.py` routes under `/recipe/{id}/translate*`, logic in `numa_app/services/recipe_translate.py`) offers a manual-paste translation workflow — deliberately not a live translation API call, so there's no API key to manage, no per-use cost, and no new network dependency; the trade-off is one extra copy/paste round trip through an AI chat tool the user already has.
@@ -1880,7 +1884,7 @@ Paths shown are Linux; `platform_utils.py` maps them to `%LOCALAPPDATA%\numa` (d
 
 ## Test Suite
 
-**3,003 tests**, all passing (2,930 in the default run plus 73 browser-level end-to-end tests, which are excluded from it — see "Browser-level end-to-end tests" below).
+**3,007 tests**, all passing (2,934 in the default run plus 73 browser-level end-to-end tests, which are excluded from it — see "Browser-level end-to-end tests" below).
 
 `tests/test_packaging_spec.py` keeps the file table below honest (every test file has a row, no row for a deleted file). It does not check the count above — update that by hand at each monthly check (`pytest --collect-only -q` for the default run, `-m e2e` for the browser tests).
 
@@ -1908,6 +1912,7 @@ Run with: `pytest` (uses `pytest.ini` which sets `testpaths = tests` and `python
 | `tests/test_protein_per_meal.py` | `numa_app/services/protein_per_meal.py`: per-meal amount by age/weight (adult g/kg, 65+ PROT-AGE, no-profile general), DCP preferred over raw protein, a large meal never flagged; meal page line and day page per-meal table |
 | `tests/test_gl_swaps.py` | `top_contributors.rank_contributors_by_gl()` (sums to the meal GL, merges a food reached twice, names no-GI foods, coverage) and `numa_app/services/gl_swaps.py` (shared-name-words ordering, carbohydrate-similarity and minimum-GI-drop filters, archived foods excluded); meal and recipe pages' "rank by glycemic load" view, swap links that open a working What-if (this meal and last 30 days; recipe); the swap notes' count of foods with a GI and link to Foods → 9's no-GI list; `data_quality.missing_gi_in_use()` and its "not needed" (GI "don't prompt me") save; `data_quality.gi_not_needed()` and the section's "Also list foods for which the GI is marked 'not needed'" button (retitled section, remembered, undo by unticking); impaired-tolerance GI values marked on the food, Annotate and meal pages and in swaps; Compare's glycemic table (GI, GL per 100 g, lowest complete GL highlighted, "≥" with coverage for a recipe missing a GI); Recent Days' Day GL column; links from every impaired-tolerance mark to `#gi-impaired`; the daily GL target (Settings save keeps the active profile's name; day page line, Recent Days color, trend days-over, blank turns it off; Settings' "Help me choose" panel and its manual link) |
 | `tests/test_glycemic_load.py` | `numa_app/services/glycemic_load.py`: food/recipe line items, recipe GL worked out live through sub-recipes (cycles, deleted sub-recipes), partial totals with gaps and their reasons (no GI / "don't prompt" / no data), the 1 g negligible-carbohydrate floor, impaired-tolerance GI values named (`impaired`), carbohydrate coverage (`coverage_pct`, summed by `combine_gl()`), daily GL target suggestions (`gl_target_options()`), `gl_for_leaves()` matching `gl_for_items()`, available carbohydrate by source (`available_carbs_100g()`), the estimated mixture GI (weighting, 10 g floor, coverage, band closeness, day combination) and uncooked recipe ingredients (`looks_uncooked()`, `recipes.gi_as_eaten`, per-recipe scope), serving-vs-day band boundaries, day totals and multi-day averaging; multi-item accumulation, items after each blocker kind, and `meal_line_items()` shape (from the 2026-09-30 mutation run) |
+| `tests/test_html_to_markdown.py` | `numa_app/services/html_to_markdown.py`: headings, paragraphs, line breaks, bold and italic; the page controls (`no-print`, buttons) and `<head>` left out; tables as pipe tables (escaped `\|`, a leading `*` kept literal); text typed with its own line breaks keeps them, with list-like line starts escaped |
 | `tests/test_meal_bcp.py` | `numa_app/services/meal_bcp.py`: `recipe_dcp_fallback()` sums precomputed recipe `dcp_g` when ingredient-level AA data is unavailable |
 | `tests/test_rda_status.py` | `numa_app/services/rda_status.py`: `rda_status()` tier boundaries for minimum/target and limit-type nutrients; `limit_warning()` 90%/100% thresholds |
 | `tests/test_food_import.py` | `numa_app/services/food_import.py`: `VALID_NUTRIENT_KEYS` completeness, `convert_per_serving()` scaling/validation, `validate_and_strip()` key/type filtering |

@@ -155,13 +155,15 @@ def _release_summary() -> str | None:
             if text:
                 return text
             # "SUMMARY:" alone on its line: the "* " bullets that follow it
-            # (blank lines allowed) up to the first other line.
+            # (blank lines allowed) up to the first other line. A note for
+            # the manual's readers may come before the first bullet; it isn't
+            # part of the release notes.
             bullets = []
             for follow in pending[i + 1:]:
                 s = follow.strip()
                 if s.startswith("* "):
                     bullets.append(s)
-                elif s or bullets:
+                elif bullets or s.startswith(("#", "**Every change", "DETAILS:")):
                     break
             return "\n".join(bullets) or None
     return None
@@ -290,8 +292,8 @@ def main() -> int:
     tag = _tag_for(version_str)
     body = _release_notes()
     if not body:
-        print("ERROR: no SUMMARY in the manual's What's new section. Copy version.py's "
-              "NEW_VERSION_NOTE into it as the Version overview (docs/claude/changelog.md), "
+        print("ERROR: no SUMMARY in the manual's What's new section. Add the Version "
+              "overview, the same SUMMARY as version.py's NEW_VERSION_NOTE (docs/claude/changelog.md), "
               "then try again.", file=sys.stderr)
         return 1
     payload = json.dumps({

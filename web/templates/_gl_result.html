@@ -7,7 +7,7 @@
 
 {% macro gl_gaps(gl, links=True) %}
 <ul class="list-unstyled ms-2">
-  {% for g in gl.gaps %}<li><small>&#9888; {{ g.name }}{{ food_id_tag(g.fdc_id, recipe_id=g.recipe_id) }} &mdash;
+  {% for g in gl.gaps %}<li><small>&#9888; {{ g.name }} {{ food_id_tag(g.fdc_id, recipe_id=g.recipe_id) }} &mdash;
     {% if g.reason == "no_gi" %}no GI recorded yet{% if links and g.fdc_id %} &middot; <a href="/food/annotate/{{ g.fdc_id }}">add a GI</a>{% endif %}
     {% elif g.reason == "not_wanted" %}no GI (marked &ldquo;don&rsquo;t prompt me&rdquo;){% if links and g.fdc_id %} &middot; <a href="/food/annotate/{{ g.fdc_id }}">add one anyway</a>{% endif %}
     {% elif g.reason == "no_data" %}this food has no nutrient data
@@ -73,7 +73,7 @@ If that describes you, {{ "these are the right values" if plural else "it's the 
 {% endif %}
 {% if gl.uncooked and (gl.gi is not none or gl.gi_too_little_carb) %}
 <p class="muted mb-1"><small>&#9888; {% if gl.uncooked | length == 1 %}This ingredient&rsquo;s GI may not be for the form it&rsquo;s eaten in{% else %}These ingredients&rsquo; GIs may not be for the form they&rsquo;re eaten in{% endif %}:
-  {% for u in gl.uncooked %}{{ u.name }}{{ food_id_tag(u.fdc_id) }}{% if not recipe or u.recipe_id != recipe.id %} (in {% if links %}<a href="/recipe/{{ u.recipe_id }}#sec-glycemic">{{ u.recipe }}</a>{% else %}{{ u.recipe }}{% endif %}{{ food_id_tag(None, recipe_id=u.recipe_id) }}){% endif %}{{ ", " if not loop.last else "." }}{% endfor %}
+  {% for u in gl.uncooked %}{{ u.name }} {{ food_id_tag(u.fdc_id) }}{% if not recipe or u.recipe_id != recipe.id %} (in {% if links %}<a href="/recipe/{{ u.recipe_id }}#sec-glycemic">{{ u.recipe }}</a>{% else %}{{ u.recipe }}{% endif %} {{ food_id_tag(None, recipe_id=u.recipe_id) }}){% endif %}{{ ", " if not loop.last else "." }}{% endfor %}
   Cooking, baking and grinding change how fast starch is digested &mdash; flour, water and yeast don&rsquo;t have the GI of bread &mdash; so the estimate may be off.{% if links and not recipe %} If a recipe&rsquo;s ingredients really are eaten as listed, you can say so on its page.{% endif %}</small></p>
 {% endif %}
 {% if links and recipe %}

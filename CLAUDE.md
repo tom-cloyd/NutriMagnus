@@ -51,16 +51,17 @@ pytest tests/test_web.py -k foo  # run one test
 
 ## Ending a session that changed behavior
 
-1. `python3 scripts/bump_version.py` (never hand-edit `VERSION`); describe the change in
-   `NEW_VERSION_NOTE` by hand, as `SUMMARY: … DETAILS: …`, and re-check that the summary
-   is still correct against the details. Keep the SUMMARY brief and to the point: it alone
-   is the GitHub release page users read before downloading. Don't touch `RELEASE_VERSION`'s `-rc.N`.
+1. `python3 scripts/bump_version.py` (never hand-edit `VERSION`). `NEW_VERSION_NOTE` is the
+   manual's Version overview SUMMARY, copied exactly (numbered `* **N.**` bullets, then a line
+   pointing to the manual): edit both together, and re-check each bullet against the manual's
+   full entry with that number. Keep the SUMMARY brief and to the point: it alone is the
+   GitHub release page users read before downloading. Don't touch `RELEASE_VERSION`'s `-rc.N`.
 2. Edited `user-manual.md` or the README? Update its header stamp by hand.
 3. User-facing change? Add a dated entry to `docs/updates-log-details.md` and a numbered
-   summary bullet to the manual's What's new section: `docs/claude/changelog.md`.
+   bullet describing it to the manual's What's new section: `docs/claude/changelog.md`.
 4. Edited the manual? Run `python3 scripts/build_manual.py`.
-5. Committing? Copy `NEW_VERSION_NOTE` into What's new as the `Version overview:` block
-   (three paragraphs: that label, SUMMARY, DETAILS; see `docs/claude/changelog.md`).
+5. Committing? Check that the manual's SUMMARY and `NEW_VERSION_NOTE`'s still match
+   (`docs/claude/changelog.md`).
 
 ---
 

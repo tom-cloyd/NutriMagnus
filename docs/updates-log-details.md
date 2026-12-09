@@ -8,6 +8,70 @@ Newest first. Entries made after a release are at the top, above the first "Rele
 
 <!-- Insert new updates below here -->
 
+#### December 8 updates
+
+**MANUAL: WHAT'S NEW: SUMMARY NUMBERED TO MATCH THE FULL LIST, DETAILS MERGED INTO IT**
+
+The Version overview's summary items now carry the number of their change in the full list below them, where each change is described once, in full; the separate list of details is gone. [learn more...](#updates-log)
+
+<!--
+```
+user-manual.md What's new: the running overview keeps only SUMMARY, with an
+italic note under it; its bullets are "* **N.** ...", N = the change's number
+in "Every change in this release". The DETAILS list was merged into those
+change bullets. version.py: NEW_VERSION_NOTE is now that SUMMARY copied
+exactly plus a pointer line; no DETAILS part. scripts/create_release.py
+skips lines between "SUMMARY:" and its first bullet. Rules:
+docs/claude/changelog.md, CLAUDE.md steps 1, 3 and 5.
+```
+-->
+
+**PROGRAM: EXPORT A RECIPE PRINTOUT AS HTML OR MARKDOWN**
+
+A recipe's print page has Export as HTML and Export as Markdown, which save the printout, with the sections you've ticked, as a web page or a plain-text Markdown file. A translated recipe's print page has them too. On the printout, a food's code now has a space before it. [learn more...](#recipes-menu-web)
+
+<!--
+```
+web/backend.py: recipe_print and recipe_translation_print take export=html|md;
+the page renders with exporting set (print.html leaves out its .no-print
+controls) and _printout_download() sends it as an attachment named after the
+recipe, as is or through numa_app/services/html_to_markdown.py (new; standard
+library HTMLParser: headings, paragraphs, breaks, bold/italic, pipe tables,
+lists; pre-wrap text keeps its lines; Markdown markers escaped). The buttons
+submit the sections form (name="export"), so unsaved ticks apply. print.html
+and _gl_result.html: a space before food_id_tag() (it is inline there; on
+screen pages it is display:block, so the space doesn't show).
+Tests: tests/test_html_to_markdown.py, test_web.py
+test_recipe_print_exports_html_and_markdown, test_create_release_notes.py.
+```
+-->
+
+**PROGRAM: A RECIPE'S SIDEBAR SHOWS THE DCP OF ONE SERVING**
+
+On a recipe's page and its Edit page, the Contents sidebar shows the DCP of one serving after the recipe's name, such as 28.7 g DCP (1 srvg). [learn more...](#recipes-menu-web)
+
+<!--
+```
+recipe_detail.html: diaas.dcp_g / servings (the page's servings box), as the
+Protein Summary works it out. recipe_edit.html: nutrition_summary.dcp_per_srv,
+the Running totals figure. Both use .sb-page-dcp, as the meal and day pages.
+```
+-->
+
+**PROGRAM: DAILY STARTING ITEMS NOTE: ONE ITEM PER LINE**
+
+The note on a day's first meal listing the daily starting items just added now shows one item per line, each with its code and amount together. The note after moving or copying an item to another meal keeps the item's code on the same line, after a space. [learn more...](#daily-start)
+
+<!--
+```
+meal.html #daily-start-added: heading, Undo and Settings link in the flex
+row, items in a <ul> below; a space before food_id_tag(). style.css:
+.food-id-tag is display:inline inside #daily-start-added and #just-to-meal
+(it is display:block elsewhere, under a name), which had split each item
+into three lines.
+```
+-->
+
 #### December 7 updates
 
 **PROGRAM: NO "SERVINGS" HINT ON AN AMOUNT ENTERED IN GRAMS**

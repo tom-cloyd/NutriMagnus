@@ -389,10 +389,7 @@
   <div class="mb-1" id="daily-start-added">
     {%- if _start_ids %}
     <div class="d-flex flex-wrap align-items-center gap-2">
-      <strong class="text-success">&check; First meal of the day: added your daily starting items:
-        {% for i in _start_ids %}{% set _it = items_by_id[i] %}{{ _it.food_name }}{{ food_id_tag(_it.fdc_id, _it.recipe_id) }} &mdash;
-        {%- if _it.item_type == "recipe" %} {{ "%g"|format(_it.amount) }} serving{{ "s" if _it.amount != 1 }}
-        {%- else %} {{ _it.amount_display or ("%g g"|format(_it.amount)) }}{% endif %}{{ "; " if not loop.last }}{% endfor %}.</strong>
+      <strong class="text-success">&check; First meal of the day: added your daily starting items:</strong>
       <form method="post" action="/meal/{{ meal.id }}/remove-items" style="margin:0">
         <input type="hidden" name="item_ids" value="{{ _start_ids | join(',') }}">
         <input type="hidden" name="name" value="your daily starting items">
@@ -401,6 +398,13 @@
       </form>
       <a href="/settings#daily-start" class="muted"><small>Change them in Settings &rarr; 10</small></a>
     </div>
+    <ul class="text-success fw-bold mb-1">
+      {%- for i in _start_ids %}{% set _it = items_by_id[i] %}
+      <li>{{ _it.food_name }} {{ food_id_tag(_it.fdc_id, _it.recipe_id) }} &mdash;
+        {%- if _it.item_type == "recipe" %} {{ "%g"|format(_it.amount) }} serving{{ "s" if _it.amount != 1 }}
+        {%- else %} {{ _it.amount_display or ("%g g"|format(_it.amount)) }}{% endif %}{{ ";" if not loop.last else "." }}</li>
+      {%- endfor %}
+    </ul>
     {%- endif %}
     {%- for p in _start_problems %}
     <p class="numa-error mb-1">Daily starting item not added: {{ p }} <a href="/settings#daily-start">Settings &rarr; 10</a></p>
@@ -412,7 +416,7 @@
   {%- if _to.isdigit() %}{% set _tm = other_meals | selectattr("id", "equalto", _to | int) | first %}
   <p class="text-success mb-1" id="just-to-meal"><strong>&check; {{ "Copied" if request.query_params.get("to_meal_mode") == "copy" else "Moved" }}
     {%- set _tf = request.query_params.get("to_meal_fdc", "") %}{% set _tr = request.query_params.get("to_meal_recipe", "") %}
-    {{ request.query_params.get("to_meal_item") }}{{ food_id_tag(_tf | int if _tf.lstrip("-").isdigit() else None, _tr | int if _tr.isdigit() else None) }} to <a href="/meal/{{ _to }}">{% if _tm %}{{ _tm.name }}, {{ _tm.meal_date }}{% else %}the other meal{% endif %}</a>.</strong></p>
+    {{ request.query_params.get("to_meal_item") }} {{ food_id_tag(_tf | int if _tf.lstrip("-").isdigit() else None, _tr | int if _tr.isdigit() else None) }} to <a href="/meal/{{ _to }}">{% if _tm %}{{ _tm.name }}, {{ _tm.meal_date }}{% else %}the other meal{% endif %}</a>.</strong></p>
   {%- endif %}
   {% if request.query_params.get("removed") %}<p class="text-success mb-1" id="just-removed"><strong>&check; Removed {{ request.query_params.get("removed") }} from this meal.</strong></p>{% endif %}
   {% include "_food_quality_note.html" %}

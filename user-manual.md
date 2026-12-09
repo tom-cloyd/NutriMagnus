@@ -1,6 +1,6 @@
 # NutriMagnus User Manual
 
-*Updated 2026-12-08:0904* / Reading time: 9 hours, 12 minutes
+*Updated 2026-12-08:2309* / Reading time: 9 hours, 11 minutes
 
 *Last full audit: 2026-12-02* / [Disclaimer](/disclaimer)
 
@@ -743,7 +743,7 @@ A few other things worth a look, once you've got the basics down:
 
 ## Part 4 — Menu by menu {: #part-3-using-numa}
 
-*(Reading time: 2 hours, 44 minutes)*
+*(Reading time: 2 hours, 45 minutes)*
 
 
 
@@ -1906,12 +1906,12 @@ The list isn't saved: it resets when you leave or reload the page. Available on 
 
 The **Recipes** page lists every recipe; its columns are explained in the [Recipes List Table](#recipes) below. Each row has **Edit**, **Copy**, **Archive/Restore** and **Delete**, and a **Compare** checkbox ([Compare selected](#compare-checkboxes)). A recipe used in a meal or another recipe can't be deleted, only archived ([why](#delete-recipe-elsewhere)).
 
-Changing a recipe's ingredients or servings recalculates its [DCP](#gloss-dcp), and that of every recipe using it ([how](#recipe-dcp-cascade)). **Recompute [DCP](#gloss-dcp) for all recipes** is only needed after a bulk import, or if you suspect old figures.
+Changing a recipe's ingredients or servings recalculates its [DCP](#gloss-dcp), and that of every recipe using it ([how](#recipe-dcp-cascade)). On a recipe's page and its Edit page, the **Contents** sidebar shows the DCP of one serving after the recipe's name, as in *Pancakes — 28.7 g DCP (1 srvg)*. **Recompute [DCP](#gloss-dcp) for all recipes** is only needed after a bulk import, or if you suspect old figures.
 
 - **New recipe** — a short form (name, description, servings, total yield) that opens the recipe for editing.
 - **Edit** — the recipe's details, with one **Save recipe details** button, and its ingredients. Details include an **Introduction** (where the recipe came from, why you like it, serving notes) and, below Instructions, **Notes and documentation** (sources, substitutions tried, changes for next time), which print at the bottom of the recipe's analysis and go into its [CSV](#gloss-csv) export and [AI](#gloss-artificial-intelligence) translation. Add an ingredient by searching (the [usual results table](#food-search)) and typing an amount (`150 g`, `1/2 cup`, `p1`). NuMa saves it as grams at that moment, so later changes to the food's portions don't alter it ([why](#food-edit-consequences)). Reorder ingredients with the arrows, or edit or remove one in place. A **Running totals** card shows calories, protein and DCP for the whole recipe and per serving as you go.
 - **Detail** — like a food's page: Introduction, Protein Summary, Ingredients, Instructions, Nutritional Analysis, [Complete Protein Analysis](#meal-diaas) per ingredient, Missing [AA](#gloss-aa) Profiles, Complement Suggestions, [Glycemic Load](#glycemic) and Anti-nutrients, with a servings box to analyze a different batch size.
-- **Print / save recipe** opens a print-friendly version (**Back to recipe** returns). Tick what to include (Introduction is one choice), and choose **Print layout** (Full sheet, or Half sheet, which is more compact) and **Paper size** (US Letter or A4, for your browser's Print / Save as [PDF](#gloss-pdf)); both choices are remembered. Food, meal and day pages have the same printable version.
+- **Print / save recipe** opens a print-friendly version (**Back to recipe** returns). Tick what to include (Introduction is one choice), and choose **Print layout** (Full sheet, or Half sheet, which is more compact) and **Paper size** (US Letter or A4, for your browser's Print / Save as [PDF](#gloss-pdf)); both choices are remembered. **Export as HTML** and **Export as Markdown** save the same content, with the sections you've ticked, as a file instead: a web page in HTML (HyperText Markup Language, what web pages are written in; an .html file) or a plain-text Markdown file (.md), handy for pasting into notes or sending to someone. Food, meal and day pages have the same printable version (without the two export buttons).
 
 #### Recipes List Table {: #recipes}
 
@@ -6602,57 +6602,42 @@ Version overview:
 
 SUMMARY:
 
-* Alt+/ opens the command palette too, as in cmgr and wmgr, and the palette now shows this page's commands and everything else under two headings
-* Values you copy into a food from another food, amino acids included, now count as your edits: a USDA refresh keeps them unless you choose USDA's
-* Calories or water copied from another food are no longer called estimated, or recalculated on the next save
-* The Top Contributors table is now called Top contributions by nutritional element
-* The New since your last check box shows each food's recipe and meal count, with Delete for a food used nowhere
-* On Edit Recipe, a blank Total yield weight shows the ingredients' weights added up, and keeps following them if saved unchanged
-* The New since your last check box links each food's own page, where all its problems and their fixes are together
-* When filling in a food from Compare, each nutrient group can choose the highest value among the other foods for every nutrient the food is missing
-* Compare's fill mode shows each food's GI and DIAAS, so they can be copied across too
-* Moving an ingredient up or down on Edit Recipe no longer makes the page jump
-* Each item in a meal's Items list can be moved or copied to another meal, chosen from a list of recent meals
-* A meal page's sidebar opens with the day's DCP when the day has other meals
+*Only the most important changes are listed here. Each one's number is its number in the full list below, where every change is described.*
 
-DETAILS:
-
-* Alt+/ opens the command palette (as do Alt+Shift+K and Ctrl+K), and pressing it again closes it; like Ctrl+K it works with the Alt+Shift shortcuts turned off.
-* The palette's list now comes in two parts under headings: On this page (the page's own shortcuts, which used to be marked "This page:") and Everywhere (menu pages, the manual's keyboard section, the Disclaimer and Quit). cmgr and wmgr have the same palette, keys and headings.
-* Values copied into a food from another food (Fill in nutrients from another food, or picked in Compare) now count as your own edits, as if typed, scaled amino acids included; they used to be marked estimated, so a USDA refresh ticked its figures over them and a meal's Refresh from USDA replaced copied amino acids without asking.
-* Now both keep them, the food's Refresh offering USDA's differing figures unticked.
-* Copied calories or water had been described on the food's page as calculated from protein, carbs and fat, and the next save of the food would have recalculated them (copied raisin calories of 299 kcal would have become about 333).
-* "Estimated" now means only what NuMa works out from a food's own protein, carbs and fat: calories, and a drink's water.
-* A one-time step at startup takes the old marks off foods copied into before.
-* The table that ranks which foods supply a nutrient is now called Top contributions by nutritional element, with its Rank by and Show menus on the line below the title; the manual and page text use the new name.
-* The footer's Page ID has a Copy button.
-* Foods → 9's New since your last check box shows how many recipes and meals each food is used in (and pantry, if there), linked to the list of them, and a Delete button for a food used nowhere, which comes back to the box; one in use has the button grayed out.
-* On Edit Recipe, a blank Total yield weight is filled in with the ingredients' weights added up when every ingredient has one, with a note; saved unchanged it isn't stored, so it keeps following the ingredients (the figure NuMa already used for a recipe with no stated weight), while a different figure, such as the weighed cooked dish, is kept.
-* Each food in the New since your last check box also has On its page, opening the food's page at Everything to check on this food, where all its problems are listed with their fixes; the link to its place in the full list stays beneath it.
-* In Compare's fill mode, each nutrient group's heading has Choose the highest for its missing values: for each nutrient in the group the food has no value for (a stored 0 counts as a value), it chooses the highest among the other foods, to review before Fill in the chosen values; the page's note no longer says copied values are marked as estimates.
-* The fill-mode table also ends with a GI and DIAAS group, for the foods that have them: a pick is saved as the food's own GI or DIAAS figure, its source naming the food copied from; DIAAS is shown as NuMa uses it (own amino acids, else the saved figure, else the table), and can't be picked for a food whose DIAAS comes from its own amino acids.
-* On Edit Recipe, an ingredient's up and down arrows now save the move in the background and swap the rows in place, instead of reloading the page (which jumped to the Ingredients section and back); nothing scrolls, and the clicked arrow keeps the focus.
-* Each row of a meal's Items list, in every view, has Move to meal and Copy to meal (a row standing for several logged items moves or copies them all), opening a list of recent meals, latest first, six showing and the rest by scrolling; a move takes the item to that meal, a copy adds one there at the same amount and note while this meal keeps its own, and the page says which, linking the other meal.
-* On a meal's page, when the day has other meals, the Contents sidebar now opens with the day's DCP (the Full Day page's figure, the day's foods pooled), linking that page.
-* An amount entered as a clean fraction of a cup, tablespoon or teaspoon now shows in that unit: 1/4 c had come out as 3 T + 3 t, because a quarter cup worked out in milliliters fell a hair under where cups begin.
-* An amount entered in grams no longer gets a note like (3.46 125g) when the food's only saved portion is just a weight from its label (such as an Open Food Facts serving size); the note now appears only when it adds a kitchen measure, such as (1.83 cup).
+* **17.** A recipe's printout can be saved as an HTML web page or a Markdown text file, with the sections you choose
+* **16.** A recipe's page and its Edit page show the DCP of one serving at the top of the Contents sidebar
+* **12.** A meal page's sidebar opens with the day's DCP when the day has other meals
+* **11.** Each item in a meal's Items list can be moved or copied to another meal, chosen from a list of recent meals
+* **10.** Moving an ingredient up or down on Edit Recipe no longer makes the page jump
+* **9.** Compare's fill mode shows each food's GI and DIAAS, so they can be copied across too
+* **8.** When filling in a food from Compare, each nutrient group can choose the highest value among the other foods for every nutrient the food is missing
+* **7.** The New since your last check box links each food's own page, where all its problems and their fixes are together
+* **6.** On Edit Recipe, a blank Total yield weight shows the ingredients' weights added up, and keeps following them if saved unchanged
+* **5.** The New since your last check box shows each food's recipe and meal count, with Delete for a food used nowhere
+* **4.** Values you copy into a food from another food, amino acids included, now count as your edits: a USDA refresh keeps them unless you choose USDA's; calories or water copied from another food are no longer called estimated, or recalculated on the next save
+* **3.** The Top Contributors table is now called Top contributions by nutritional element
+* **1.** Alt+/ opens the command palette too, as in cmgr and wmgr, and the palette now shows this page's commands and everything else under two headings
 
 **Every change in this release, newest first:**
 
-- **14.** An amount entered in grams no longer gets a note like (3.46 125g) when the food's only saved portion is just a weight from its label; the note in parentheses appears only when it adds a kitchen measure, such as (1.83 cup). [learn more...](#recipe-ingredients)
-- **13.** An amount entered as a clean fraction of a cup, tablespoon or teaspoon shows in that unit: **1/4 c** stays 1/4 c, instead of 3 T + 3 t. [learn more...](#recipe-ingredients)
-- **12.** On a meal's page, when the day has other meals, the Contents sidebar opens with the day's DCP, linking the Full Day page. [learn more...](#meal-detail)
-- **11.** Each item in a meal's Items list has **Move to meal** and **Copy to meal**, which list your recent meals, latest first, to move or copy it to. [learn more...](#meal-to-meal)
-- **10.** On Edit Recipe, an ingredient's ↑ and ↓ arrows move it without reloading the page, so the page no longer jumps, and the arrow you clicked keeps the focus.
-- **9.** In Compare, when filling in a food, the nutrient table also shows each food's **GI and DIAAS**, so they can be copied across like any nutrient. [learn more...](#review-incoming)
-- **8.** In Compare, when filling in a food, each nutrient group has **Choose the highest for its missing values**, which picks the highest value among the other foods for each nutrient the food has none for. [learn more...](#review-incoming)
-- **7.** In Foods → 9's **New since your last check** box, **On its page** opens each food's page at **Everything to check on this food**, where all its problems and their fixes are in one place. [learn more...](#new-problems)
-- **6.** On Edit Recipe, a blank **Total yield weight** shows the ingredients' weights added up, when every ingredient has one; saved unchanged, it keeps following the ingredients. [learn more...](#servings-yield-effects)
-- **5.** Foods → 9's **New since your last check** box shows how many recipes and meals each food is used in, and a **Delete** button for a food used nowhere. [learn more...](#new-problems)
-- **4.** Values you copy into a food from another food, scaled [amino acids](#gloss-amino-acid) included, now count as your own edits: a **Refresh from USDA** keeps them unless you tick USDA's figure. Copied calories or water are no longer called estimated, or recalculated when the food is next saved. [learn more...](#review-incoming)
-- **3.** The Top Contributors table is now called **Top contributions by nutritional element**, with its menus on the line below the title. [learn more...](#top-contributors)
+- **18.** MANUAL: What's new is simpler: the Version overview's summary items carry the number of their change in the full list below, where each change is now described once, in full; the separate list of details is gone.
+- **17.** A recipe's print page has **Export as HTML** and **Export as Markdown**, which save the printout, with the sections you've ticked, as a web page or a plain-text Markdown file (handy for notes or for sending to someone). A translated recipe's print page has them too. On the printout, a food's code, such as (U173647), now has a space before it. [learn more...](#recipes-menu-web)
+- **16.** On a recipe's page and its Edit page, the **Contents** sidebar shows the DCP of one serving after the recipe's name, such as *28.7 g DCP (1 srvg)*. [learn more...](#recipes-menu-web)
+- **15.** The note on a day's first meal listing the [daily starting items](#daily-start) just added now shows one item per line, each with its code and amount together, under the line with **Undo**. The note after moving or copying an item to another meal also keeps the item's code on the same line, after a space. [learn more...](#daily-start)
+- **14.** An amount entered in grams no longer gets a note like (3.46 125g) when the food's only saved portion is just a weight from its label (such as an Open Food Facts serving size); the note in parentheses now appears only when it adds a kitchen measure, such as (1.83 cup). [learn more...](#recipe-ingredients)
+- **13.** An amount entered as a clean fraction of a cup, tablespoon or teaspoon shows in that unit: **1/4 c** stays 1/4 c. It had come out as 3 T + 3 t, because a quarter cup worked out in milliliters fell a hair under where cups begin. [learn more...](#recipe-ingredients)
+- **12.** On a meal's page, when the day has other meals, the Contents sidebar opens with the day's DCP (the Full Day page's figure, with the day's foods pooled), linking the Full Day page. [learn more...](#meal-detail)
+- **11.** Each item in a meal's Items list, in every view, has **Move to meal** and **Copy to meal**, which list your recent meals, latest first (six showing, the rest by scrolling). A move takes the item to that meal; a copy adds one there at the same amount and note, while this meal keeps its own. The page says which it did, linking the other meal. A row standing for several logged items moves or copies them all. [learn more...](#meal-to-meal)
+- **10.** On Edit Recipe, an ingredient's ↑ and ↓ arrows move it without reloading the page, so the page no longer jumps to the Ingredients section and back; nothing scrolls, and the arrow you clicked keeps the focus.
+- **9.** In Compare, when filling in a food, the nutrient table also ends with a **GI and DIAAS** group, for the foods that have them, so they can be copied across like any nutrient. A pick is saved as the food's own GI or DIAAS figure, its source naming the food copied from. DIAAS is shown as NuMa uses it (from the food's own amino acids, else its saved figure, else the table), and can't be picked for a food whose DIAAS comes from its own amino acids. [learn more...](#review-incoming)
+- **8.** In Compare, when filling in a food, each nutrient group's heading has **Choose the highest for its missing values**: for each nutrient in the group the food has no value for (a stored 0 counts as a value), it chooses the highest among the other foods, for you to review before **Fill in the chosen values**. [learn more...](#review-incoming)
+- **7.** In Foods → 9's **New since your last check** box, **On its page** opens each food's page at **Everything to check on this food**, where all its problems and their fixes are in one place; the link to the food's place in the full list stays beneath it. [learn more...](#new-problems)
+- **6.** On Edit Recipe, a blank **Total yield weight** shows the ingredients' weights added up, with a note, when every ingredient has a weight. Saved unchanged, it isn't stored, so it keeps following the ingredients (the figure NuMa already used for a recipe with no stated weight); a different figure, such as the weighed cooked dish, is kept. [learn more...](#servings-yield-effects)
+- **5.** Foods → 9's **New since your last check** box shows how many recipes and meals each food is used in (and the pantry, if it's there), linked to the list of them. A food used nowhere gets a **Delete** button, which brings you back to the box; for a food in use the button is grayed out. [learn more...](#new-problems)
+- **4.** Values you copy into a food from another food (with **Fill in nutrients from another food**, or picked in Compare), scaled [amino acids](#gloss-amino-acid) included, now count as your own edits, as if typed. They used to be marked as estimates, so a USDA refresh put its figures over them, and a meal's **Refresh from USDA** replaced copied amino acids without asking; now both keep them, and the food's refresh offers USDA's differing figures unticked. Copied calories or water are no longer called estimated, or recalculated when the food is next saved (copied raisin calories of 299 kcal would have become about 333): "estimated" now means only what NuMa works out from a food's own protein, carbs and fat, which is calories, and a drink's water. Foods you copied into before were corrected automatically at startup. [learn more...](#review-incoming)
+- **3.** The table that ranks which foods supply a nutrient, called Top Contributors until now, is now **Top contributions by nutritional element**, with its **Rank by** and **Show** menus on the line below the title. [learn more...](#top-contributors)
 - **2.** The Page ID at the foot of every page has a **Copy** button.
-- **1.** **Alt+/** opens the [command palette](#command-palette) too (as in cmgr and wmgr), and closes it again; it works with shortcuts off, like `Ctrl+K`. The palette's list now has two headed parts: **On this page**, then **Everywhere**.
+- **1.** **Alt+/** opens the [command palette](#command-palette) too (as do Alt+Shift+K and `Ctrl+K`), and pressing it again closes it; like `Ctrl+K`, it works with the Alt+Shift shortcuts turned off. The palette's list now has two headed parts: **On this page** (the page's own shortcuts, which used to be marked "This page:"), then **Everywhere** (menu pages, the manual's keyboard section, the Disclaimer and Quit). cmgr and wmgr have the same palette, keys and headings.
 
 #### Release v2026-12-03-1346 summary
 

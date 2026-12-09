@@ -52,6 +52,12 @@ def test_notes_are_just_the_summary_and_the_pointer(tmp_path, monkeypatch) -> No
     assert create_release._release_notes() == (
         "* First item.\n* Second item.\n\n"
         "See full list of changes in the User Manual's 'What's New' section")
+    # A note for the manual's readers before the bullets is left out.
+    manual.write_text(_MANUAL.replace(
+        "SUMMARY: Short summary.", "SUMMARY:\n\n*Only the most important.*\n\n* **2.** Newer change."))
+    assert create_release._release_notes() == (
+        "* **2.** Newer change.\n\n"
+        "See full list of changes in the User Manual's 'What's New' section")
 
 
 def test_one_line_overview_still_read_and_no_summary_stops_the_release(tmp_path, monkeypatch) -> None:

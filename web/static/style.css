@@ -615,6 +615,11 @@ table td.sticky-col, table th.sticky-col {
   display: block;
   white-space: nowrap;
 }
+/* In a one-line notice the tag stays on the line, after the name. */
+#daily-start-added .food-id-tag,
+#just-to-meal .food-id-tag {
+  display: inline;
+}
 /* "edited" beside a code: a user-edited food (see _EDITED_MARK in backend.py). */
 .code-edited {
   font-size: 0.72rem;

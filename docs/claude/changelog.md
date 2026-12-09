@@ -4,7 +4,7 @@ Moved from `CLAUDE.md` (2026-11-12) so it loads only when a task needs it; `CLAU
 
 ## Version stamp (from CLAUDE.md's Key Invariants)
 
-- **Bump `version.py`'s `VERSION` stamp before ending any session that changed application behavior** (bug fixes, features, refactors — not pure docs/comments). Run `python3 scripts/bump_version.py` — it sets `VERSION` to the current timestamp; never hand-edit that line. `NEW_VERSION_NOTE` still needs a manual edit to describe the change. Write it in two parts, with both labels in capitals: `SUMMARY:` followed by a short bulleted list of the most important changes, one `* ` bullet per line (adopted 2026-11-23), then `DETAILS: <full note>` on one line. Each time the details change, review the summary for correctness against them: every claim must still be true, and none may overstate the details (adopted 2026-11-15). If `user-manual.md` or `README-numa-documentation.md` were also edited, update their header stamps by hand the same way (see each file's top few lines for the exact format). `RELEASE_VERSION`'s `-rc.N` counter is separate and deliberately NOT bumped on every session (decided 2026-09-21) — it advances only when an actual release is cut, so it stays a meaningful release count rather than a session count.
+- **Bump `version.py`'s `VERSION` stamp before ending any session that changed application behavior** (bug fixes, features, refactors — not pure docs/comments). Run `python3 scripts/bump_version.py` — it sets `VERSION` to the current timestamp; never hand-edit that line. `NEW_VERSION_NOTE` still needs a manual edit: it is the manual's Version overview SUMMARY, copied exactly — `SUMMARY:`, then the numbered `* **N.** …` bullets, newest on top — followed by one line pointing to the manual's What's new section for the details (adopted 2026-12-08; until then the note had its own unnumbered SUMMARY and a one-line `DETAILS:` part, now dropped). Edit the two together. Each time a change is added, review every SUMMARY bullet against the manual's full entry with its number: every claim must still be true, and none may overstate it (adopted 2026-11-15). If `user-manual.md` or `README-numa-documentation.md` were also edited, update their header stamps by hand the same way (see each file's top few lines for the exact format). `RELEASE_VERSION`'s `-rc.N` counter is separate and deliberately NOT bumped on every session (decided 2026-09-21) — it advances only when an actual release is cut, so it stays a meaningful release count rather than a session count.
 
 ## Changelog: two files (since 2026-11-14)
 
@@ -16,7 +16,7 @@ knows about those) ends with **two** additions, plus the `version.py`/manual tim
    `<!-- Insert new updates below here -->` marker, newest on top, under today's
    `#### Month Day updates` heading (create it if today has none). Every entry title starts
    with `MANUAL: ` or `PROGRAM: ` (e.g. `**PROGRAM: ALL-CAPS TITLE**`). Format below.
-2. **A one-line, numbered summary bullet in `user-manual.md`'s What's new section**
+2. **A numbered bullet, the full plain account of the change, in `user-manual.md`'s What's new section**
    (`## What's new {: #updates-log}`, after the Appendices), under the
    `#### Next release summary to this point` heading that sits right after that section's
    own `<!-- Insert new updates below here -->` marker. Newest on top. Prefix a bullet with
@@ -27,24 +27,18 @@ knows about those) ends with **two** additions, plus the `version.py`/manual tim
 (Until 2026-11-14 both lived in the manual, as Part 11 "Recent program updates log"; earlier
 Appendix A, and before 2026-08-05 Appendix K.)
 
-**Each summary bullet is numbered** (adopted 2026-10-07, so the reader can see how
+**Each change's bullet is numbered** (adopted 2026-10-07, so the reader can see how
 many updates are pending): oldest is 1, newest highest, newest on top — e.g.
 `- **13.** New item.` above `- **12.** ...`. A new bullet takes the next number up;
 nothing else is renumbered. The number is written into a plain bullet because a
 Markdown ordered list can only count upward. Don't put a count in the heading — it
-would go stale. Numbering restarts at 1 after each release. **The list has a label** (adopted 2026-11-23, so a reader knows what it is): `**Every change in this release, newest first:**` on its own line, after the Version overview's DETAILS and before bullet 1; the first bullet after a release puts it back. It stays when the release is cut.
+would go stale. Numbering restarts at 1 after each release. **The list has a label** (adopted 2026-11-23, so a reader knows what it is): `**Every change in this release, newest first:**` on its own line, after the Version overview's SUMMARY and before the bullets; the first bullet after a release puts it back. It stays when the release is cut.
 
-**Version overview at every commit** (adopted 2026-10-17): when making a commit, copy
-`version.py`'s `NEW_VERSION_NOTE` into the What's new section, first thing under
-`#### Next release summary to this point`, above the numbered bullets — replacing the
-previous overview if there is one, so there's only ever one. **Split it into three
-paragraphs** (adopted 2026-11-15; one long line was unreadable): `Version overview:` alone
-on its line, then the `SUMMARY: …` part, then the `DETAILS: …` part, each separated by a
-blank line. **The SUMMARY part is a bulleted list too** (adopted 2026-11-23): `SUMMARY:`
-alone on its line, a blank line, then the note's `* ` bullets as they are. **The DETAILS part is a bulleted list** (adopted 2026-11-15; a paragraph of
-details was unreadable): `DETAILS:` alone on its line, a blank line, then each detail as its
-own `* ` bullet (asterisk, so it can't be mistaken for the numbered `- **N.**` bullets).
-In `version.py` the DETAILS stay one line; only the manual's copy is split into bullets.
+**This list is the full account of each change** (adopted 2026-12-08, replacing the overview's DETAILS in the manual, which repeated it): a bullet says everything a user needs about its change, plainly, with its `[learn more...](#anchor)` link. It is still one bullet per change, written for the manual's readers; implementation detail goes in the dated entry in `docs/updates-log-details.md`.
+
+**Version overview** (adopted 2026-10-17; since 2026-12-08 kept up with each change, not only at commits): first thing under `#### Next release summary to this point`, above the numbered bullets, and only one: `Version overview:` alone on its line, a blank line, `SUMMARY:` alone on its line, a blank line, the note below, a blank line, and the SUMMARY's bullets. `version.py`'s `NEW_VERSION_NOTE` holds the same bullets; when committing, check that the two match.
+
+**SUMMARY items carry their change's number** (adopted 2026-12-08), as `* **N.** …` (asterisk, so they can't be mistaken for the `- **N.**` change bullets), highest (newest) on top: N is the number of the change's bullet in the full list, where a reader finds the rest. The SUMMARY lists only the changes that earn a place (see "When a release is cut"), so its numbers skip the smaller ones. Under `SUMMARY:`, before the bullets, goes this note, in italics: `*Only the most important changes are listed here. Each one's number is its number in the full list below, where every change is described.*` `create_release.py` leaves it out of the release page, which shows the numbered bullets.
 
 **The layout to end up with in the manual**, reading down from the marker:
 
@@ -57,17 +51,14 @@ Version overview:
 
 SUMMARY:
 
-* Most important change.
-* Next one.
+*Only the most important changes are listed here. Each one's number is its number in the full list below, where every change is described.*
 
-DETAILS:
-
-* One detail.
-* Another detail.
+* **13.** Newest summary item: change 13.
+* **11.** An older one (change 12 didn't earn a summary item).
 
 **Every change in this release, newest first:**
 
-- **13.** Newest bullet.    <- your new one-line summary goes on top, next number up
+- **13.** Newest bullet.    <- your new change goes on top, next number up
 - **12.** Older bullet.
 
 #### Release v<tag> summary <- the previous release; never add to it

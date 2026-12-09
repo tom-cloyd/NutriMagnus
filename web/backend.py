@@ -12006,6 +12006,7 @@ def recipe_print(
     layout: str = Query(default=""),
     paper: str = Query(default=""),
     layout_submitted: bool = Query(default=False),
+    export: str = Query(default=""),
 ):
     ctx = _recipe_detail_context(recipe_id, servings, [], [])
     if ctx is None:
@@ -12019,7 +12020,9 @@ def recipe_print(
     if sections_submitted or save_update:
         _save_prefs_file({**_print_sections.save_sections("recipe", enabled, prefs), **save_update})
 
-    return templates.TemplateResponse(request, "print.html", {
+    page = templates.TemplateResponse(request, "print.html", {
+        "exporting":          export in ("html", "md"),
+        "export_formats":     True,
         "title":              ctx["recipe"]["name"],
         "subtitle":           f"#{recipe_id} / {ctx['servings']} serving{'s' if ctx['servings'] != 1 else ''} analyzed"
                               f"{' · ' + str(ctx['recipe']['servings']) + ' servings per recipe' if ctx['recipe'].get('servings') else ''}"
@@ -12035,6 +12038,23 @@ def recipe_print(
         **layout_ctx,
         **{k: v for k, v in ctx.items() if k != "oxalate"},
     })
+    if export not in ("html", "md"):
+        return page
+    return _printout_download(page.body.decode("utf-8"), ctx["recipe"]["name"], export)
+
+
+def _printout_download(html: str, name: str, fmt: str) -> Response:
+    """A printout page (its controls left out) saved as a file: the HTML
+    itself, or the same content as Markdown."""
+    from numa_app.services.html_to_markdown import html_to_markdown
+    safe_name = re.sub(r"[^\w\s-]", "", name).strip()
+    safe_name = re.sub(r"\s+", "_", safe_name)[:60] or "recipe"
+    if fmt == "md":
+        content, media, ext = html_to_markdown(html), "text/markdown; charset=utf-8", "md"
+    else:
+        content, media, ext = html, "text/html; charset=utf-8", "html"
+    return Response(content=content.encode("utf-8"), media_type=media,
+                    headers={"Content-Disposition": f'attachment; filename="{safe_name}.{ext}"'})
 
 
 # ---------------------------------------------------------------------------
@@ -12344,6 +12364,7 @@ def recipe_translation_print(
     layout: str = Query(default=""),
     paper: str = Query(default=""),
     layout_submitted: bool = Query(default=False),
+    export: str = Query(default=""),
 ):
     ctx = _recipe_detail_context(recipe_id, None, [], [])
     if ctx is None:
@@ -12365,7 +12386,9 @@ def recipe_translation_print(
     if sections_submitted or save_update:
         _save_prefs_file({**_print_sections.save_sections("recipe", enabled, prefs), **save_update})
 
-    return templates.TemplateResponse(request, "print.html", {
+    page = templates.TemplateResponse(request, "print.html", {
+        "exporting":          export in ("html", "md"),
+        "export_formats":     True,
         "title":              ctx["recipe"]["name"],
         "subtitle":           f"{row['language']} translation",
         "back_url":           f"/recipe/{recipe_id}",
@@ -12379,6 +12402,9 @@ def recipe_translation_print(
         **layout_ctx,
         **{k: v for k, v in ctx.items() if k != "oxalate"},
     })
+    if export not in ("html", "md"):
+        return page
+    return _printout_download(page.body.decode("utf-8"), f"{ctx['recipe']['name']} {row['language']}", export)
 
 
 @app.post("/recipe/{recipe_id}/translation/{translation_id}/delete", response_class=RedirectResponse)
