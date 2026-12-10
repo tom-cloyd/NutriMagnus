@@ -134,8 +134,73 @@
   {% if recipe.archived %}<span class="badge bg-secondary">Archived</span>{% endif %}
   <small class="text-muted">{{ recipe.servings }} serving{% if recipe.servings != 1 %}s{% endif %} defined{{ _sn.note(recipe.serving_size) }}</small>
 </div>
+{% if recipe.description %}
+<p class="mb-2"><strong>Description:</strong> {{ recipe.description }}</p>
+{% endif %}
+{# ── Actions ──────────────────────────────────────────────────────────── #}
+{% if just_archived %}
+<div class="alert alert-success">
+  Archived — hidden from default lists and search.
+  {% if still_used %}<span class="muted">It's still used as a sub-recipe or in a logged meal — those keep working as before.</span>{% endif %}
+</div>
+{% elif just_restored %}
+<div class="alert alert-success">Restored.</div>
+{% endif %}
+{# align-items-start: without it, a flex row's default stretch makes a bare
+   <a class="btn"> child fill the row's full height, while a <button> nested
+   inside a <form> child absorbs that same stretch invisibly on the form
+   instead — same button height, different rendered height depending on
+   markup shape. flex-start makes every child size to its own content. #}
+<div class="d-flex flex-wrap align-items-start gap-2 mb-3">
+  <a href="/recipe/{{ recipe.id }}/edit" class="btn btn-sm btn-outline-primary">Edit recipe</a>
+  <a href="/recipe/{{ recipe.id }}/print" class="btn btn-sm btn-outline-secondary">Print / save recipe</a>
+  <a href="/recipe/{{ recipe.id }}/export.csv" class="btn btn-sm btn-outline-secondary"
+     title="Download this recipe as a CSV bundle — includes every sub-recipe and food ingredient's full data, ready to hand to someone else">Export CSV</a>
+  <a href="/recipe/{{ recipe.id }}/translate" class="btn btn-sm btn-outline-secondary"
+     title="Make a printable copy of this recipe in another language — NuMa builds a prompt you paste into an AI chat tool, then you paste the reply back here. Useful for sharing a recipe with someone who reads a different language. Only the text is translated; amounts and nutrient data stay unchanged, and your original recipe is not altered">Translate for printing</a>
+  <form method="post" action="/recipe/{{ recipe.id }}/copy" style="margin:0">
+    <button type="submit" class="btn btn-sm btn-outline-secondary"
+            title="Create a new recipe named &quot;Copy of …&quot; with the same ingredients, servings, and text, then open it for editing. Useful for trying a variation (different ingredients or amounts) without changing the original">Copy recipe</button>
+  </form>
+  {# Archive/Restore toggle; lands back here with a notice (recipe_archive's flags). #}
+  <form method="post" action="/recipe/{{ recipe.id }}/archive" style="margin:0">
+    <input type="hidden" name="next" value="/recipe/{{ recipe.id }}">
+    <button type="submit" class="btn btn-sm btn-outline-secondary"
+            title="{% if recipe.archived %}Restore to normal use{% else %}Hide from default lists and search, without losing it — logged meals and recipes that use it keep working{% endif %}">{% if recipe.archived %}Restore recipe{% else %}Archive recipe{% endif %}</button>
+  </form>
+  {# delete_warning: _recipe_delete_warning() — None for a recipe still in
+     use, whose delete is refused with an offer to archive instead.
+     Single-quoted attribute: |tojson escapes ' but not ". #}
+  <form method="post" action="/recipe/{{ recipe.id }}/delete" style="margin:0"
+        {% if delete_warning %}data-confirm="{{ delete_warning }}"{% endif %}>
+    <button type="submit" class="btn btn-sm btn-outline-danger">Delete recipe</button>
+  </form>
+</div>
+
+{% if translations %}
+<p class="muted mb-3">
+  Translations:
+  {% for t in translations %}
+  <span data-row>{{ t.language }}
+  (<a href="/recipe/{{ recipe.id }}/translation/{{ t.id }}/print">Print</a>,
+  <form method="post" action="/recipe/{{ recipe.id }}/translation/{{ t.id }}/delete"
+        class="d-inline js-row-remove" data-confirm="Remove this translation?">
+    <button type="submit" class="btn btn-outline-danger btn-sm py-0 align-baseline">Remove</button>
+  </form>){% if not loop.last %}, {% endif %}</span>
+  {% endfor %}
+</p>
+{% endif %}
+<hr class="my-2" style="border-top:2px solid #000;opacity:1">
+{# "Used in …" and the sub-recipe warning share one line. #}
+<div class="d-flex flex-wrap align-items-baseline column-gap-3" id="recipe-uses">
 {% set used_in_url = "/analysis/used-in?recipe=%s" % recipe.id %}{% include "_used_in_count.html" %}
-{% import "_drink_toggle.html" as _drink %}{{ _drink.toggle("/recipe/%s/drink" % recipe.id, recipe.is_drink, "recipe") }}
+{% if referencing_recipes %}
+<p class="text-warning small mb-2">
+  &#9888; Used as a sub-recipe in:
+  {% for r in referencing_recipes %}<a href="/recipe/{{ r.id }}">{{ r.name }}</a>{{ food_id_tag(None, r.id) }}{% if not loop.last %}, {% endif %}{% endfor %}
+</p>
+{% endif %}
+</div>
 <form method="post" action="/recipe/{{ recipe.id }}/on-hand" class="mb-2" id="pantry-toggle">
   <div class="form-check">
     <input class="form-check-input" type="checkbox" name="on_hand" value="1" id="on_hand"
@@ -152,6 +217,8 @@
   {% endif %}
   <noscript><button type="submit" class="btn btn-sm btn-outline-secondary mt-1">Save the pantry setting</button></noscript>
 </form>
+{% if track_water() %}<hr class="my-2" style="border-top-width:2px">{% endif %}
+{% import "_drink_toggle.html" as _drink %}{{ _drink.toggle("/recipe/%s/drink" % recipe.id, recipe.is_drink, "recipe") }}
 {% if drink_water %}
 <div class="alert alert-info py-2 small" id="drink-water-note" role="note">
   <strong>Water from drink ingredients counts as water from food here.</strong>
@@ -198,96 +265,36 @@
 </div>
 {% endif %}
 
-{% if diaas and diaas.dcp_g is not none and diaas.total_protein_g %}
-<p class="mb-1">{{ servings }} serving{% if servings != 1 %}s{% endif %} analyzed{{ _sn.note(recipe.serving_size) }} &rArr;
-  <strong>{{ diaas.dcp_g }}&thinsp;g digestible complete protein (DCP)</strong> &mdash; {{ (100 * diaas.dcp_g / diaas.total_protein_g) | round | int }}% of {{ diaas.total_protein_g }}&thinsp;g raw protein</p>
-{% set unusable_g = (diaas.total_protein_g - diaas.dcp_g) | round(1) %}
-{% if unusable_g > 0 %}
-<p class="muted mb-1"><small>{{ unusable_g }}&thinsp;g ({{ (100 * unusable_g / diaas.total_protein_g) | round | int }}%) of that protein cannot be built into tissue &mdash; it will be broken down and converted to energy or excreted instead. {{ manual_link("unusable-protein-fate", "Learn more") }}</small></p>
-{% endif %}
-{% endif %}
-
-{% if recipe.description or recipe.introduction %}
+{% if recipe.introduction %}
 <hr class="my-3" style="border-top:2px solid #000;opacity:1">
-{% endif %}
-
-{% if recipe.description %}
-<p class="mb-2" style="font-size:1.15rem;font-weight:bold">{{ recipe.description }}</p>
 {% endif %}
 
 {% if recipe.introduction %}
 <p class="mb-2" style="white-space:pre-wrap;line-height:1.6">{{ recipe.introduction }}</p>
 {% endif %}
 
-{# ── Actions ──────────────────────────────────────────────────────────── #}
-{% if just_archived %}
-<div class="alert alert-success">
-  Archived — hidden from default lists and search.
-  {% if still_used %}<span class="muted">It's still used as a sub-recipe or in a logged meal — those keep working as before.</span>{% endif %}
-</div>
-{% elif just_restored %}
-<div class="alert alert-success">Restored.</div>
-{% endif %}
-{# align-items-start: without it, a flex row's default stretch makes a bare
-   <a class="btn"> child fill the row's full height, while a <button> nested
-   inside a <form> child absorbs that same stretch invisibly on the form
-   instead — same button height, different rendered height depending on
-   markup shape. flex-start makes every child size to its own content. #}
-<div class="d-flex flex-wrap align-items-start gap-2 mb-3">
-  <a href="/recipe/{{ recipe.id }}/edit" class="btn btn-sm btn-outline-primary">Edit recipe</a>
-  <a href="/recipe/{{ recipe.id }}/print" class="btn btn-sm btn-outline-secondary">Print / save recipe</a>
-  <a href="/recipe/{{ recipe.id }}/export.csv" class="btn btn-sm btn-outline-secondary"
-     title="Download this recipe as a CSV bundle — includes every sub-recipe and food ingredient's full data, ready to hand to someone else">Export CSV</a>
-  <a href="/recipe/{{ recipe.id }}/translate" class="btn btn-sm btn-outline-secondary"
-     title="Make a printable copy of this recipe in another language — NuMa builds a prompt you paste into an AI chat tool, then you paste the reply back here. Useful for sharing a recipe with someone who reads a different language. Only the text is translated; amounts and nutrient data stay unchanged, and your original recipe is not altered">Translate for printing</a>
-  <form method="post" action="/recipe/{{ recipe.id }}/copy" style="margin:0">
-    <button type="submit" class="btn btn-sm btn-outline-secondary"
-            title="Create a new recipe named &quot;Copy of …&quot; with the same ingredients, servings, and text, then open it for editing. Useful for trying a variation (different ingredients or amounts) without changing the original">Copy recipe</button>
-  </form>
-  {# Archive/Restore toggle; lands back here with a notice (recipe_archive's flags). #}
-  <form method="post" action="/recipe/{{ recipe.id }}/archive" style="margin:0">
-    <input type="hidden" name="next" value="/recipe/{{ recipe.id }}">
-    <button type="submit" class="btn btn-sm btn-outline-secondary"
-            title="{% if recipe.archived %}Restore to normal use{% else %}Hide from default lists and search, without losing it — logged meals and recipes that use it keep working{% endif %}">{% if recipe.archived %}Restore recipe{% else %}Archive recipe{% endif %}</button>
-  </form>
-  {# delete_warning: _recipe_delete_warning() — None for a recipe still in
-     use, whose delete is refused with an offer to archive instead.
-     Single-quoted attribute: |tojson escapes ' but not ". #}
-  <form method="post" action="/recipe/{{ recipe.id }}/delete" style="margin:0"
-        {% if delete_warning %}data-confirm="{{ delete_warning }}"{% endif %}>
-    <button type="submit" class="btn btn-sm btn-outline-danger">Delete recipe</button>
-  </form>
-</div>
-
-{% if referencing_recipes %}
-<p class="text-warning">
-  &#9888; Used as a sub-recipe in:
-  {% for r in referencing_recipes %}<a href="/recipe/{{ r.id }}">{{ r.name }}</a>{{ food_id_tag(None, r.id) }}{% if not loop.last %}, {% endif %}{% endfor %}
-</p>
-{% endif %}
-
-{% if translations %}
-<p class="muted mb-3">
-  Translations:
-  {% for t in translations %}
-  <span data-row>{{ t.language }}
-  (<a href="/recipe/{{ recipe.id }}/translation/{{ t.id }}/print">Print</a>,
-  <form method="post" action="/recipe/{{ recipe.id }}/translation/{{ t.id }}/delete"
-        class="d-inline js-row-remove" data-confirm="Remove this translation?">
-    <button type="submit" class="btn btn-outline-danger btn-sm py-0 align-baseline">Remove</button>
-  </form>){% if not loop.last %}, {% endif %}</span>
-  {% endfor %}
-</p>
-{% endif %}
 
 {# ── Servings selector ────────────────────────────────────────────────── #}
-<form method="get" action="/recipe/{{ recipe.id }}" class="d-flex align-items-center gap-2 mb-3">
+<hr class="my-2" style="border-top-width:2px">
+{# One type size throughout: the Analyze row ends with the DCP figure; the
+   note on the protein that isn't usable goes on the line below. #}
+{% set show_dcp = diaas and diaas.dcp_g is not none and diaas.total_protein_g %}
+<form method="get" action="/recipe/{{ recipe.id }}" class="d-flex flex-wrap align-items-center gap-2 mb-{{ 1 if show_dcp else 3 }}" id="analyze-servings">
   <label class="form-label mb-0">Analyze</label>
   <input type="number" name="servings" value="{{ servings }}" min="0.1" step="0.1"
          class="form-control form-control-sm" style="width:6rem" aria-label="Servings to analyze">
-  <span class="form-text mb-0">serving{% if servings != 1 %}s{% endif %}{{ _sn.note(recipe.serving_size) }}</span>
+  <span>serving{% if servings != 1 %}s{% endif %}{{ _sn.note(recipe.serving_size) }}</span>
   <button type="submit" class="btn btn-sm btn-primary">Re-analyze</button>
+  {% if show_dcp %}
+  <span>&rArr; <strong>{{ diaas.dcp_g }}&thinsp;g digestible complete protein (DCP)</strong>,
+    {{ (100 * diaas.dcp_g / diaas.total_protein_g) | round | int }}% of {{ diaas.total_protein_g }}&thinsp;g raw protein.</span>
+  {% endif %}
 </form>
+{% if show_dcp %}
+{% set unusable_g = (diaas.total_protein_g - diaas.dcp_g) | round(1) %}
+{% if unusable_g > 0 %}<p class="muted mb-3">The other {{ unusable_g }}&thinsp;g can&rsquo;t be built into tissue; it&rsquo;s burned for energy or excreted. {{ manual_link("unusable-protein-fate", "Learn more") }}</p>
+{% else %}<div class="mb-3"></div>{% endif %}
+{% endif %}
 
 {# ── Protein Summary ──────────────────────────────────────────────────── #}
 {% if diaas %}

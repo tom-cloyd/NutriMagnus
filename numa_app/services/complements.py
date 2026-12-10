@@ -212,10 +212,12 @@ def two_step_combo(
     combined = _usda.sum_nutrients(
         base_nutrients, _usda.scale_nutrients(comp_nutrients, gc_grams)
     )
+    # Step 2 must be a different food: more of Step 1's food (e.g. when a
+    # per-meal limit capped Step 1) is not a combination.
     sub = _usda.suggest_complements(
         combined, pantry_candidates, diet_pref=diet_pref,
         base_digestibility=gc_diaas, max_improver_grams=max_improver_grams,
-        exclude_names=exclude_names,
+        exclude_names=set(exclude_names or ()) | {gc_name},
         recipe_candidates=recipe_candidates,
     )
     qualifying = [

@@ -150,6 +150,28 @@ class TestTwoStepCombo:
         )
         assert combo is None
 
+    def test_step2_is_never_the_step1_food(self, monkeypatch):
+        # A per-meal limit can cap Step 1's food below its closing amount;
+        # the same food then looked like the best Step 2 booster, so the
+        # "combination" was one food twice. Step 1's food must be excluded
+        # from the Step 2 search (alongside the caller's own exclusions).
+        seen = {}
+
+        def fake_suggest(combined, pantry, **kw):
+            seen["exclude"] = set(kw.get("exclude_names") or ())
+            return {"diaas_improvers": [], "pantry": [], "general": []}
+
+        monkeypatch.setattr(_complements._usda, "suggest_complements", fake_suggest)
+        gc = {"name": "Lentils, cooked", "grams": 40, "protein_added": 4.0,
+              "predicted_diaas": 0.8, "comp_nutrients": {"protein_g": 9.0}}
+        _complements.two_step_combo(
+            gc, SAMPLE_NUTRIENTS, base_protein=20.0, base_digestible=16.0,
+            pantry_candidates=[], diet_pref="all",
+            gaps=[("aa_lysine_g", 0.9, 2.0)], max_improver_grams=120,
+            exclude_names={"Tofu"},
+        )
+        assert seen["exclude"] == {"Lentils, cooked", "Tofu"}
+
     def test_step1_fields_match_gc_and_dcp_fallback_formula(self):
         # This was the ONLY test for two_step_combo() before a mutation-testing
         # pass (TESTING-ROADMAP.md item #5) — and it only exercised the early

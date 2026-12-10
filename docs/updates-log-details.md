@@ -10,6 +10,23 @@ Newest first. Entries made after a release are at the top, above the first "Rele
 
 #### December 10 updates
 
+**PROGRAM: TWO-STEP COMBINATIONS: STEP 2 IS ANOTHER FOOD**
+
+In Two-Step Combinations, Step 2 is always a different food from Step 1; a gap-closer with no other food to follow it isn't shown as a combination. [learn more...](#comb)
+
+<!--
+```
+numa_app/services/complements.py: two_step_combo() adds Step 1's own name to
+exclude_names for the Step 2 suggest_complements() call. With Step 1 capped by
+a per-meal limit, the capped food's remaining capacity to raise the pooled
+DIAAS made it the top diaas_improver (or sub-call gap-closer) for its own
+pool, so recipe 81's combination showed one food in both steps. With it
+excluded, step2 can be None, and build_complement_display() already drops
+such combos. Test: TestTwoStepCombo::test_step2_is_never_the_step1_food.
+Manual #comb: the "program says so" sentence was wrong (it was always omitted).
+```
+-->
+
 **PROGRAM: NEW SINCE YOUR LAST CHECK: REMOVE FIXED**
 
 Foods → 9's New since your last check box has a Remove fixed button beside Done with these, shown once any of its rows is marked fixed: it takes those rows out of the box (a deleted food's problems count as fixed) and keeps the rest. [learn more...](#new-problems)

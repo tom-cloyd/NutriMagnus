@@ -11152,6 +11152,33 @@ def test_a_pantry_note_can_be_changed_from_the_list(client: TestClient) -> None:
     assert "5 lb bag" in client.get("/pantry").text
 
 
+def test_recipe_page_header_order(client: TestClient, db_conn) -> None:
+    """A recipe's page opens with its title, then **Description:** and its
+    text, then the row of buttons, then a solid rule, then "Used in …" and the sub-recipe warning
+    on one line, then the My Pantry checkbox before the drink one."""
+    db_conn.execute("INSERT INTO recipes (name, servings, description) VALUES ('Bean soup', 4, 'A hearty soup')")
+    db_conn.execute("INSERT INTO recipes (name, servings) VALUES ('French toast', 2)")
+    db_conn.commit()
+    soup = db_conn.execute("SELECT id FROM recipes WHERE name = 'Bean soup'").fetchone()["id"]
+    toast = db_conn.execute("SELECT id FROM recipes WHERE name = 'French toast'").fetchone()["id"]
+    db_conn.execute(
+        "INSERT INTO recipe_ingredients (recipe_id, fdc_id, food_name, amount, unit, ref_recipe_id)"
+        " VALUES (?, 0, 'Bean soup', 1, 'serving', ?)", (toast, soup))
+    db_conn.commit()
+
+    page = client.get(f"/recipe/{soup}").text
+    body = page.split("<h2", 1)[1]
+    desc = body.index("<strong>Description:</strong> A hearty soup")
+    rule = body.index('border-top:2px solid #000', desc)
+    assert desc < body.index(">Edit recipe</a>") < rule
+    uses = body.split('id="recipe-uses"')[1].split("</div>")[0]
+    assert "Used in" in uses and "Used as a sub-recipe in:" in uses and "French toast" in uses
+    assert rule < body.index('id="recipe-uses"') < body.index('id="pantry-toggle"')
+    if 'id="drink-toggle"' in body:
+        assert body.index('id="pantry-toggle"') < body.index('id="drink-toggle"')
+    assert "font-size:1.15rem;font-weight:bold" not in page
+
+
 def test_recipe_in_pantry_from_its_page_list_and_pantry(client: TestClient, db_conn) -> None:
     """A made batch of a recipe is food on hand: it can be put in My Pantry
     from the recipe's page, the Recipes list's row button and My Pantry's

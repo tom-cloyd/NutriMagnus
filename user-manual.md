@@ -1,6 +1,6 @@
 # NutriMagnus User Manual
 
-*Updated 2026-12-10:0955* / Reading time: 9 hours, 13 minutes
+*Updated 2026-12-10:1119* / Reading time: 9 hours, 14 minutes
 
 *Last full audit: 2026-12-02* / [Disclaimer](/disclaimer)
 
@@ -4316,7 +4316,9 @@ Each combination shows:
   - Step 2: the smallest practical serving of the best booster for that pool, and the further [DCP](#gloss-dcp) gain
   - Net [DCP](#gloss-dcp) gain from base to end of Step 2
 
-If no [DIAAS](#gloss-diaas)-booster can improve on the post-Step-1 pool (because the gap-closer already raised the pool's digestibility above what any available booster can match), the program says so rather than showing a misleading suggestion.
+Step 2 is always a different food from Step 1. More of the Step 1 food is not offered as its booster, even when a [per-meal limit](#comp-threshold) kept Step 1 to a smaller amount.
+
+If no other food can improve on the post-Step-1 pool (because the gap-closer already raised the pool's digestibility above what any available booster can match), that combination is left out, since it would only repeat the gap-closer already shown above.
 
 See also [complement suggestions](#comp) for the full complement suggestion system.
 
@@ -6621,6 +6623,7 @@ SUMMARY:
 
 **Every change in this release, newest first:**
 
+- **23.** In **Two-Step Combinations**, Step 2 is always a different food from Step 1. When a per-meal limit capped the Step 1 food, more of that same food could be offered as its Step 2 booster; now it never is, and a gap-closer with no other food to follow it isn't shown as a combination. [learn more...](#comb)
 - **22.** In Foods → 9's **New since your last check** box, a **Remove fixed** button beside **Done with these** takes out the rows marked **fixed ✓** in the **Problem** column, a deleted food's included, and keeps the rest. [learn more...](#new-problems)
 - **21.** A page that opens at a particular place on it, such as a food's page coming back to its **Everything to check on this food** box after you click one of its buttons, now goes straight there instead of scrolling there, which could make the page jerk up and down while it loaded. [learn more...](#problems-by-food)
 - **20.** Settings → 17, **Recipe Export Folder**, sets the folder a recipe printout's **Export as HTML** and **Export as Markdown** save into. Until you've set one, the first export asks for it on the print page (its full path; NuMa creates the folder if it isn't there), then exports there and saves it as your setting, telling you so, so it works the same in an installed copy of NuMa as in one run from its program folder. [learn more...](#recipes-menu-web)
