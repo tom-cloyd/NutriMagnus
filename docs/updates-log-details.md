@@ -8,6 +8,45 @@ Newest first. Entries made after a release are at the top, above the first "Rele
 
 <!-- Insert new updates below here -->
 
+#### December 9 updates
+
+**PROGRAM: CHOOSE THE FOLDER RECIPE EXPORTS GO IN**
+
+Settings → 17, Recipe Export Folder, sets where a recipe printout's Export as HTML and Export as Markdown save their files. With none set, the first export asks for a folder on the print page, then exports there, saves that folder as the setting and says so. [learn more...](#recipes-menu-web)
+
+<!--
+```
+web/backend.py: _recipe_output_dir() now returns the prefs.json
+recipe_output_dir (_configured_recipe_output_dir()) or None, replacing the
+fixed recipe-output/ (project folder; data folder when frozen).
+_set_recipe_output_dir() checks a path (full path only, ~ expanded, created if
+missing) and saves it. _export_printout(), shared by recipe_print and
+recipe_translation_print (new output_dir query param): with no folder, renders
+the printout with ask_output_dir instead of saving; print.html shows a field
+(form="print-sections-form") and a "Save folder and export" button resending
+the same export; the Saved notice then says the setting was saved
+(output_dir_saved). POST /settings/recipe-output (empty clears); settings.html
+section 17 (Alt+Shift+X, Contents entry). Tests:
+test_recipe_export_asks_for_a_folder_when_none_is_set,
+test_settings_recipe_export_folder_saves_clears_and_refuses_relative; the two
+Settings section-list tests now expect 17.
+```
+-->
+
+**PROGRAM: RECIPE PRINTOUT'S PROTEIN SUMMARY NAMES ITS SERVINGS, DROPS THE DAILY TARGET**
+
+On a recipe's printout, the Protein Summary says how many servings its figures describe and how many the recipe makes, such as "For 1 serving (recipe makes 7)", and leaves out the % of daily target line. Meal and day printouts keep that line. [learn more...](#recipes-menu-web)
+
+<!--
+```
+web/backend.py: _protein_servings_note(); recipe_print and
+recipe_translation_print pass it to print.html as protein_servings_note.
+web/templates/print.html: the DIAAS Protein Summary shows the note under its
+heading and skips the protein_adequacy line when the note is set.
+Test: test_recipe_print_protein_summary_says_servings_not_daily_target.
+```
+-->
+
 #### December 8 updates
 
 **MANUAL: WHAT'S NEW: SUMMARY NUMBERED TO MATCH THE FULL LIST, DETAILS MERGED INTO IT**
@@ -28,14 +67,16 @@ docs/claude/changelog.md, CLAUDE.md steps 1, 3 and 5.
 
 **PROGRAM: EXPORT A RECIPE PRINTOUT AS HTML OR MARKDOWN**
 
-A recipe's print page has Export as HTML and Export as Markdown, which save the printout, with the sections you've ticked, as a web page or a plain-text Markdown file. A translated recipe's print page has them too. On the printout, a food's code now has a space before it. [learn more...](#recipes-menu-web)
+A recipe's print page has Export as HTML and Export as Markdown, which save the printout, with the sections you've ticked, as a web page or a plain-text Markdown file, in the recipe-output folder in NuMa's program folder, and the print page then says where the file was saved. A translated recipe's print page has them too. On the printout, a food's code now has a space before it. [learn more...](#recipes-menu-web)
 
 <!--
 ```
 web/backend.py: recipe_print and recipe_translation_print take export=html|md;
 the page renders with exporting set (print.html leaves out its .no-print
-controls) and _printout_download() sends it as an attachment named after the
-recipe, as is or through numa_app/services/html_to_markdown.py (new; standard
+controls) and _printout_save() writes it, named after the recipe, to
+recipe-output/ (_recipe_output_dir(): the project folder, gitignored; the data
+folder when frozen; replaced if it exists), then the page re-renders with an
+export_saved notice giving the path. Content is the page as is or through numa_app/services/html_to_markdown.py (new; standard
 library HTMLParser: headings, paragraphs, breaks, bold/italic, pipe tables,
 lists; pre-wrap text keeps its lines; Markdown markers escaped). The buttons
 submit the sections form (name="export"), so unsaved ticks apply. print.html

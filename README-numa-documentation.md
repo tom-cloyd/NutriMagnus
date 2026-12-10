@@ -2,7 +2,7 @@
 
 A nutritional analysis web app written in Python (FastAPI). Analyzes individual food portions, recipes, and complete meals using data pooled from six nutrition databases — USDA FoodData Central, Open Food Facts, the Canadian Nutrient File, and the UK CoFID, Australian AFCD, and French CIQUAL static datasets. The program presents itself to users as **NutriMagnus ("nutrition wizard")**.
 
-UPDATED: 2026-12-08:2309
+UPDATED: 2026-12-09:1451
 
 Last monthly accuracy check: 2026-12-02 (README and full manual audit; the manual audit change-driven: every behavior changed since 2026-11-10 checked across the whole manual, plus menu paths, interface labels and shortcuts checked mechanically, not a line-by-line read).
 
@@ -1798,7 +1798,7 @@ Line-plot view of a chosen nutrient's day-by-day totals over a date range (`numa
 
 Shared printable-page template used by the various `.../print` routes (food, meal, day, recipe, nutrient plot) — driven by `numa_app/services/print_sections.py`'s "what to include" checkbox vocabulary.
 
-The recipe printout also offers **Export as HTML** and **Export as Markdown**: the same route with `export=html` or `export=md` renders the page with `exporting` set (its controls left out) and sends it as a download, as is or converted by `numa_app/services/html_to_markdown.py`.
+The recipe printout also offers **Export as HTML** and **Export as Markdown**: the same route with `export=html` or `export=md` renders the page with `exporting` set (its controls left out), saves it with `_printout_save()` to the user's recipe export folder (`_recipe_output_dir()`: prefs.json `recipe_output_dir`, set in Settings → 17 via `POST /settings/recipe-output`, or asked for on the print page by `_export_printout()` when none is set, the `output_dir` param then saving it through `_set_recipe_output_dir()`: full path only, created if missing; a `recipe-output/` folder in the project folder stays gitignored, excluded from the Windows build's source copy, and never bundled: `test_recipe_output_exports_are_never_part_of_a_release`), as is or converted by `numa_app/services/html_to_markdown.py`, then shows the printout again with a notice giving the saved file's path. A file of the same name is replaced.
 
 #### Recipe translation for printing
 
@@ -1884,7 +1884,7 @@ Paths shown are Linux; `platform_utils.py` maps them to `%LOCALAPPDATA%\numa` (d
 
 ## Test Suite
 
-**3,007 tests**, all passing (2,934 in the default run plus 73 browser-level end-to-end tests, which are excluded from it — see "Browser-level end-to-end tests" below).
+**3,011 tests**, all passing (2,938 in the default run plus 73 browser-level end-to-end tests, which are excluded from it — see "Browser-level end-to-end tests" below).
 
 `tests/test_packaging_spec.py` keeps the file table below honest (every test file has a row, no row for a deleted file). It does not check the count above — update that by hand at each monthly check (`pytest --collect-only -q` for the default run, `-m e2e` for the browser tests).
 

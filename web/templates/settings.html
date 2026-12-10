@@ -29,6 +29,7 @@
       ("data-check-reminder", "14. Data Quality Reminder"),
       ("keyboard-shortcuts", "15. Keyboard Shortcuts"),
       ("system-issues", "16. System Issues"),
+      ("recipe-output", "17. Recipe Export Folder"),
     ] %}
     <li class="sb-item"><a class="sb-toggle" href="#{{ id }}">{{ label }}</a></li>
     {%- endfor %}
@@ -1254,6 +1255,31 @@
     </tbody>
   </table>
   {% endif %}
+</details>
+
+{# ── 17. Recipe export folder (Alt+Shift+X) ────────────────────────────── #}
+<details id="recipe-output" {% if saved in ('recipe-output', 'recipe-output-cleared') or output_dir_error %}open{% endif %}>
+  <summary data-ak="x">17. <strong>Recipe E<u class="ak">x</u>port Folder</strong>
+    <span class="muted"> — where a recipe printout's Export as HTML / Markdown saves its file</span>
+  </summary>
+  <p class="mt-2" style="max-width:48rem">A recipe's print page can export the printout as a web page (.html) or a
+  Markdown text file (.md). Each export is saved in this folder, named after the recipe. With no folder set, the
+  first export asks for one. {{ manual_link("recipes-menu-web") }}</p>
+  {% if saved == 'recipe-output' %}
+  <p class="status-met mt-2"><strong>&#10003; Export folder saved.</strong></p>
+  {% elif saved == 'recipe-output-cleared' %}
+  <p class="status-met mt-2"><strong>&#10003; Export folder cleared; the next export will ask for one.</strong></p>
+  {% endif %}
+  {% if output_dir_error %}
+  <p class="status-gap mt-2"><strong>{{ output_dir_error }}</strong></p>
+  {% endif %}
+  <form method="post" action="/settings/recipe-output" class="mt-2">
+    <label for="recipe-output-dir">Folder (full path):</label>
+    <input type="text" class="form-control form-control-sm" style="max-width:40rem" id="recipe-output-dir"
+           name="recipe_output_dir" value="{{ recipe_output_dir }}" placeholder="not set — the next export will ask">
+    <p class="muted mt-1"><small>The folder is created if it isn't there yet. Leave the box empty and save to clear it.</small></p>
+    <button type="submit" class="btn btn-primary btn-sm mt-1">Save folder</button>
+  </form>
 </details>
 
 <script>

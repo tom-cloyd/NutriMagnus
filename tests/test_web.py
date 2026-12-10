@@ -1140,6 +1140,30 @@ def test_print_names_the_limiting_amino_acid_in_plain_words(client: TestClient, 
     assert "&middot; Lysine" not in print_html
 
 
+def test_recipe_print_protein_summary_says_servings_not_daily_target(client: TestClient, db_conn) -> None:
+    """A recipe printout's Protein Summary says how many servings its figures
+    describe and how many the recipe makes, and leaves out the % of daily
+    target line, which a printed recipe has no use for."""
+    db_conn.execute(
+        "INSERT INTO foods (fdc_id, name, data_type, nutrients_json, portions_json) VALUES (?,?,?,?,?)",
+        (777002, "Plain Grain", "SR Legacy", json.dumps(SAMPLE_NUTRIENTS), "[]"),
+    )
+    db_conn.commit()
+    resp = client.post("/recipe/new", data={"name": "Pot", "servings": 7}, follow_redirects=False)
+    recipe_id = int(resp.headers["location"].split("/recipe/")[1].split("/")[0])
+    client.post(
+        f"/recipe/{recipe_id}/ingredient/add",
+        data={"fdc_id": 777002, "food_name": "Plain Grain", "portion_str": "700 g"},
+        follow_redirects=False,
+    )
+
+    body = client.get(f"/recipe/{recipe_id}/print").text.split("</form>")[-1]
+    i = body.index("<h2>Protein Summary</h2>")
+    section = body[i:body.index("<h2>", i + 1)]
+    assert "For 1 serving (recipe makes 7)" in section
+    assert "of daily target" not in section
+
+
 def test_recipe_notes_print_last_and_can_be_unchecked(client: TestClient, cached_food) -> None:
     """Notes and documentation is an optional print section like the others,
     and prints at the very bottom — after the nutritional analysis — matching
@@ -1192,22 +1216,79 @@ def test_recipe_print_defaults_to_all_available_sections(client: TestClient, cac
     assert "Ingredients" in resp3.text
 
 
-def test_recipe_print_exports_html_and_markdown(client: TestClient, cached_food, db_conn) -> None:
-    """The recipe printout downloads as HTML or Markdown, with the sections
-    checked and without the page's controls."""
+def test_recipe_print_exports_html_and_markdown(client: TestClient, cached_food, db_conn, tmp_path) -> None:
+    """A recipe printout's export saves an HTML or Markdown file, with the
+    sections checked and without the page's controls, in recipe-output/, and
+    the printout page comes back saying where the file went."""
     recipe_id = _create_recipe_with_ingredient(client, cached_food)
     page = client.get(f"/recipe/{recipe_id}/print").text
     assert 'value="html"' in page and 'value="md"' in page
     params = {"sections": ["ingredients"], "sections_submitted": "1"}
-    html = client.get(f"/recipe/{recipe_id}/print", params={**params, "export": "html"})
-    assert html.headers["content-disposition"] == 'attachment; filename="Chicken_Bowl.html"'
-    assert "<h1>Chicken Bowl</h1>" in html.text and "Ingredients" in html.text
-    assert "Nutrient Table" not in html.text and "Update selection" not in html.text
-    md = client.get(f"/recipe/{recipe_id}/print", params={**params, "export": "md"})
-    assert md.headers["content-disposition"] == 'attachment; filename="Chicken_Bowl.md"'
-    assert md.text.startswith("# Chicken Bowl\n")
-    assert "## Ingredients" in md.text and cached_food["name"] in md.text
-    assert "<" not in md.text.replace("<br>", "")
+    out = tmp_path / "recipe-output"
+
+    resp = client.get(f"/recipe/{recipe_id}/print", params={**params, "export": "html"})
+    saved = out / "Chicken_Bowl.html"
+    assert str(saved) in resp.text and "Update selection" in resp.text
+    html = saved.read_text()
+    assert "<h1>Chicken Bowl</h1>" in html and "Ingredients" in html
+    assert "Nutrient Table" not in html and "Update selection" not in html
+
+    resp = client.get(f"/recipe/{recipe_id}/print", params={**params, "export": "md"})
+    saved = out / "Chicken_Bowl.md"
+    assert str(saved) in resp.text
+    md = saved.read_text()
+    assert md.startswith("# Chicken Bowl\n")
+    assert "## Ingredients" in md and cached_food["name"] in md
+    assert "<" not in md.replace("<br>", "")
+
+
+def test_recipe_export_asks_for_a_folder_when_none_is_set(client: TestClient, cached_food, monkeypatch, tmp_path) -> None:
+    """With no export folder set (Settings → 17), an export saves nothing and
+    the printout asks for one; a relative path is refused; a full path is
+    saved as the setting (created if missing), the export goes ahead, and the
+    notice says the setting was saved (only that once)."""
+    import web.backend as backend
+    monkeypatch.setattr(backend, "_recipe_output_dir", backend._configured_recipe_output_dir)
+    recipe_id = _create_recipe_with_ingredient(client, cached_food)
+    params = {"sections": ["ingredients"], "sections_submitted": "1", "export": "md"}
+
+    page = client.get(f"/recipe/{recipe_id}/print", params=params).text
+    assert "Where should NuMa save exported recipes?" in page and 'name="output_dir"' in page
+    assert 'name="export" value="md"' in page and "Saved:" not in page
+
+    page = client.get(f"/recipe/{recipe_id}/print", params={**params, "output_dir": "relative/dir"}).text
+    assert "full path" in page and "Saved:" not in page
+    assert backend._configured_recipe_output_dir() is None
+
+    out = tmp_path / "my exports"
+    page = client.get(f"/recipe/{recipe_id}/print", params={**params, "output_dir": str(out)}).text
+    assert str(out / "Chicken_Bowl.md") in page
+    assert "Setting saved:" in page and "Settings &rarr; 17, Recipe Export Folder" in page
+    assert (out / "Chicken_Bowl.md").read_text().startswith("# Chicken Bowl\n")
+    assert backend._configured_recipe_output_dir() == out
+
+    # Later exports just use the saved folder.
+    page = client.get(f"/recipe/{recipe_id}/print", params={**params, "export": "html"}).text
+    assert str(out / "Chicken_Bowl.html") in page and "Where should NuMa" not in page
+    assert "Setting saved:" not in page
+
+
+def test_settings_recipe_export_folder_saves_clears_and_refuses_relative(client: TestClient, tmp_path) -> None:
+    """Settings → 17 saves the export folder (creating it), refuses a relative
+    path without saving it, and clears it when left empty."""
+    import web.backend as backend
+    out = tmp_path / "exports"
+    resp = client.post("/settings/recipe-output", data={"recipe_output_dir": str(out)}, follow_redirects=False)
+    assert resp.headers["location"] == "/settings?saved=recipe-output#recipe-output"
+    assert out.is_dir() and backend._configured_recipe_output_dir() == out
+    assert f'value="{out}"' in client.get("/settings?saved=recipe-output").text
+
+    resp = client.post("/settings/recipe-output", data={"recipe_output_dir": "not/absolute"})
+    assert "full path" in resp.text and 'value="not/absolute"' in resp.text
+    assert backend._configured_recipe_output_dir() == out
+
+    client.post("/settings/recipe-output", data={"recipe_output_dir": ""})
+    assert backend._configured_recipe_output_dir() is None
 
 
 def _create_recipe_with_ingredient(client: TestClient, cached_food: dict) -> int:
@@ -1917,8 +1998,8 @@ def test_system_issues_alert_shows_on_every_page_until_dismissed(client: TestCli
 
 
 def test_settings_sections_order_and_shortcut_keys(client: TestClient) -> None:
-    """The sixteen Settings sections, in order, each with its Alt+Shift key:
-    digits for 1-10 (0 = 10), a letter of its name for 11-16."""
+    """The seventeen Settings sections, in order, each with its Alt+Shift key:
+    digits for 1-10 (0 = 10), a letter of its name for 11-17."""
     import re
     text = client.get("/settings").text
     found = [(k, re.sub(r"<[^>]+>", "", t).strip())
@@ -1932,7 +2013,7 @@ def test_settings_sections_order_and_shortcut_keys(client: TestClient) -> None:
         ("l", "Meals &amp; Log columns"),
         ("t", "Starter Data"), ("b", "Browser to Launch"),
         ("d", "Data Quality Reminder"), ("e", "Keyboard Shortcuts"),
-        ("y", "System Issues"),
+        ("y", "System Issues"), ("x", "Recipe Export Folder"),
     ]
     # No letter may collide with a main-nav shortcut.
     nav_keys = {"f", "r", "c", "m", "n", "s", "a", "k"}
@@ -1946,7 +2027,7 @@ def test_settings_contents_sidebar_lists_every_section(client: TestClient) -> No
     text = client.get("/settings").text
     toc = text.split('id="settings-toc"', 1)[1].split("</aside>", 1)[0]
     entries = re.findall(r'<a class="sb-toggle" href="#([\w-]+)">(\d+)\. ', toc)
-    assert [int(n) for _, n in entries] == list(range(1, 17))
+    assert [int(n) for _, n in entries] == list(range(1, 18))
     for anchor, _n in entries:
         assert re.search(r'<details[^>]*\bid="' + anchor + '"', text), anchor
     assert "el.tagName === 'DETAILS') el.open = true" in text

@@ -1,6 +1,6 @@
 # NutriMagnus User Manual
 
-*Updated 2026-12-08:2309* / Reading time: 9 hours, 11 minutes
+*Updated 2026-12-09:1457* / Reading time: 9 hours, 13 minutes
 
 *Last full audit: 2026-12-02* / [Disclaimer](/disclaimer)
 
@@ -1911,7 +1911,7 @@ Changing a recipe's ingredients or servings recalculates its [DCP](#gloss-dcp), 
 - **New recipe** — a short form (name, description, servings, total yield) that opens the recipe for editing.
 - **Edit** — the recipe's details, with one **Save recipe details** button, and its ingredients. Details include an **Introduction** (where the recipe came from, why you like it, serving notes) and, below Instructions, **Notes and documentation** (sources, substitutions tried, changes for next time), which print at the bottom of the recipe's analysis and go into its [CSV](#gloss-csv) export and [AI](#gloss-artificial-intelligence) translation. Add an ingredient by searching (the [usual results table](#food-search)) and typing an amount (`150 g`, `1/2 cup`, `p1`). NuMa saves it as grams at that moment, so later changes to the food's portions don't alter it ([why](#food-edit-consequences)). Reorder ingredients with the arrows, or edit or remove one in place. A **Running totals** card shows calories, protein and DCP for the whole recipe and per serving as you go.
 - **Detail** — like a food's page: Introduction, Protein Summary, Ingredients, Instructions, Nutritional Analysis, [Complete Protein Analysis](#meal-diaas) per ingredient, Missing [AA](#gloss-aa) Profiles, Complement Suggestions, [Glycemic Load](#glycemic) and Anti-nutrients, with a servings box to analyze a different batch size.
-- **Print / save recipe** opens a print-friendly version (**Back to recipe** returns). Tick what to include (Introduction is one choice), and choose **Print layout** (Full sheet, or Half sheet, which is more compact) and **Paper size** (US Letter or A4, for your browser's Print / Save as [PDF](#gloss-pdf)); both choices are remembered. **Export as HTML** and **Export as Markdown** save the same content, with the sections you've ticked, as a file instead: a web page in HTML (HyperText Markup Language, what web pages are written in; an .html file) or a plain-text Markdown file (.md), handy for pasting into notes or sending to someone. Food, meal and day pages have the same printable version (without the two export buttons).
+- **Print / save recipe** opens a print-friendly version (**Back to recipe** returns). Tick what to include (Introduction is one choice), and choose **Print layout** (Full sheet, or Half sheet, which is more compact) and **Paper size** (US Letter or A4, for your browser's Print / Save as [PDF](#gloss-pdf)); both choices are remembered. **Export as HTML** and **Export as Markdown** save the same content, with the sections you've ticked, as a file instead: a web page in HTML (HyperText Markup Language, what web pages are written in; an .html file) or a plain-text Markdown file (.md), handy for pasting into notes or sending to someone. The file goes in your recipe export folder (Settings → 17, **Recipe Export Folder**), named after the recipe, and the print page says where it was saved. The first time, before you've chosen a folder, the print page asks for one instead (its full path; NuMa creates it if needed), then exports there, saves that folder as your setting and tells you so; exporting the same recipe again in the same format replaces its file. On a recipe's printout, the Protein Summary says how many servings it describes (and how many the recipe makes), with no daily-target line. Food, meal and day pages have the same printable version (without the two export buttons).
 
 #### Recipes List Table {: #recipes}
 
@@ -2627,7 +2627,7 @@ Recipes are listed by name, with archived ones marked. Meals are listed newest f
 
 *Search terms: options, configuration, setup.*
 
-Settings has sixteen numbered sections, each opening and closing. The **Contents** sidebar on the left lists them all: click one to open it and go straight to it.
+Settings has seventeen numbered sections, each opening and closing. The **Contents** sidebar on the left lists them all: click one to open it and go straight to it.
 
 - **1. [Your Profile](#profile-setup)** — age, sex, weight, height, activity level (this drives all your daily nutrient targets), plus a checkbox enabling [oxalate](#oxalate) lookup, your [glucose tolerance](#gi-impaired) (the [GI](#gloss-gi) lookup default, and which advice [GI](#gloss-gi) notes give you), and an optional [daily glycemic load target](#gl-target).
 - **2. Computed Daily Targets** — see [Computed Daily Targets (Settings → 2)](#daily-nutrient-targets).
@@ -2645,6 +2645,7 @@ Settings has sixteen numbered sections, each opening and closing. The **Contents
 - **14. Data Quality Reminder** — the Home page note about new data problems (see [Checking your data](#data-check-reminder)).
 - **15. Keyboard Shortcuts** — see [Finding your way around](#web-shortcuts).
 - **16. System Issues** — see [below](#system-issues-howto).
+- **17. Recipe Export Folder** — the folder a recipe printout's **Export as HTML** (HyperText Markup Language: a web page) and **Export as Markdown** save into (see [Using the Recipes menu](#recipes-menu-web)). Leave it empty and save to clear it; the next export then asks for a folder.
 
 #### Your Profile {: #profile-setup}
 
@@ -6620,8 +6621,10 @@ SUMMARY:
 
 **Every change in this release, newest first:**
 
+- **20.** Settings → 17, **Recipe Export Folder**, sets the folder a recipe printout's **Export as HTML** and **Export as Markdown** save into. Until you've set one, the first export asks for it on the print page (its full path; NuMa creates the folder if it isn't there) saves it as your setting, telling you so, so it works the same in an installed copy of NuMa as in one run from its program folder. [learn more...](#recipes-menu-web)
+- **19.** On a recipe's printout, the Protein Summary says how many servings its figures describe, and how many the recipe makes when that's set, such as *For 1 serving (recipe makes 7)*. The line giving those figures as a % of your daily target is left out there; meal and day printouts keep it. [learn more...](#recipes-menu-web)
 - **18.** MANUAL: What's new is simpler: the Version overview's summary items carry the number of their change in the full list below, where each change is now described once, in full; the separate list of details is gone.
-- **17.** A recipe's print page has **Export as HTML** and **Export as Markdown**, which save the printout, with the sections you've ticked, as a web page or a plain-text Markdown file (handy for notes or for sending to someone). A translated recipe's print page has them too. On the printout, a food's code, such as (U173647), now has a space before it. [learn more...](#recipes-menu-web)
+- **17.** A recipe's print page has **Export as HTML** and **Export as Markdown**, which save the printout, with the sections you've ticked, as a web page or a plain-text Markdown file (handy for notes or for sending to someone), in your recipe export folder (see change 20); the print page then says where the file was saved. A translated recipe's print page has them too. On the printout, a food's code, such as (U173647), now has a space before it. [learn more...](#recipes-menu-web)
 - **16.** On a recipe's page and its Edit page, the **Contents** sidebar shows the DCP of one serving after the recipe's name, such as *28.7 g DCP (1 srvg)*. [learn more...](#recipes-menu-web)
 - **15.** The note on a day's first meal listing the [daily starting items](#daily-start) just added now shows one item per line, each with its code and amount together, under the line with **Undo**. The note after moving or copying an item to another meal also keeps the item's code on the same line, after a space. [learn more...](#daily-start)
 - **14.** An amount entered in grams no longer gets a note like (3.46 125g) when the food's only saved portion is just a weight from its label (such as an Open Food Facts serving size); the note in parentheses now appears only when it adds a kitchen measure, such as (1.83 cup). [learn more...](#recipe-ingredients)

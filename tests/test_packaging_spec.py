@@ -169,6 +169,18 @@ def test_the_locally_built_gi_table_is_never_bundled():
     )
 
 
+def test_recipe_output_exports_are_never_part_of_a_release():
+    """recipe-output/ holds the user's own recipe printout exports (Export as
+    HTML / Markdown). They are personal output, never release content: not in
+    the spec's bundle, not in the source the Windows build copies, not in git."""
+    spec = (_PROJECT_ROOT / "nutrimagnus.spec").read_text(encoding="utf-8")
+    assert "recipe-output" not in spec
+    build = (_PROJECT_ROOT / "scripts" / "build-windows.sh").read_text(encoding="utf-8")
+    assert "--exclude='recipe-output'" in build
+    gitignore = (_PROJECT_ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
+    assert "recipe-output/" in gitignore
+
+
 def test_every_backend_root_file_is_bundled_in_the_spec():
     used = _root_relative_files_used_by_backend()
     assert used, "sanity check: backend.py should reference at least one _PROJECT_ROOT file"

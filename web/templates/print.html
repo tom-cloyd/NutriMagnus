@@ -77,12 +77,40 @@
     {% if page_css_size %}
     @page { size: {{ page_css_size }}; margin: {{ page_css_margin }}; }
     {% endif %}
-  </style>
+    .export-saved { background:#e8f5e9; border:1px solid #81c784; border-radius:4px; padding:0.5rem 0.75rem; }
+    .export-ask { background:#fff8e1; border:1px solid #ffb74d; border-radius:4px; padding:0.5rem 0.75rem; margin-bottom:0.5rem; }
+</style>
 </head>
 <body class="layout-{{ layout or 'full' }}">
 
 {% if not exporting %}
 <div class="no-print">
+  {% if export_saved %}
+  <p class="export-saved" role="status"><strong>Saved:</strong> <code>{{ export_saved }}</code><br>
+    {% if output_dir_saved %}
+    <strong>&#10003; Setting saved:</strong> this folder is now your recipe export folder, and every export goes
+    here from now on. To change it, see <a href="/settings#recipe-output">Settings &rarr; 17, Recipe Export Folder</a>.<br>
+    <small class="muted">Exporting the same recipe again replaces its file.</small></p>
+    {% else %}
+    <small class="muted">Exports go in this folder; exporting the same recipe again replaces its file.
+    To use another folder, see <a href="/settings#recipe-output">Settings &rarr; 17</a>.</small></p>
+    {% endif %}
+  {% endif %}
+  {% if ask_output_dir %}
+  {#- No export folder set yet (Settings → 17): ask for one here. The field
+      belongs to the sections form, so the export it resends keeps the
+      sections ticked; the folder is saved for every later export. #}
+  <div class="export-ask" id="export-ask" role="alert">
+    <p><strong>Where should NuMa save exported recipes?</strong><br>
+    <small class="muted">Choose a folder once; every export goes there from then on. You can change it in
+    <a href="/settings#recipe-output">Settings &rarr; 17</a>.</small></p>
+    {% if output_dir_error %}<p class="status-gap"><strong>{{ output_dir_error }}</strong></p>{% endif %}
+    <label for="export-output-dir">Folder (full path):</label>
+    <input type="text" id="export-output-dir" name="output_dir" form="print-sections-form" size="60" autofocus
+           value="{{ output_dir_value or '' }}" placeholder="for example {{ output_dir_example }}">
+    <button type="submit" form="print-sections-form" name="export" value="{{ ask_output_dir }}" class="btn-print">Save folder and export</button>
+  </div>
+  {% endif %}
   <form method="get" action="{{ request.url.path }}" class="section-form" id="print-sections-form">
     {% for key, url_val in fixed_params.items() %}<input type="hidden" name="{{ key }}" value="{{ url_val }}">{% endfor %}
     <input type="hidden" name="sections_submitted" value="1">
@@ -344,6 +372,7 @@ most of all). Canned beans are already safe.</p>
 
 {% if "protein_summary" in enabled and diaas %}
 <h2>Protein Summary</h2>
+{% if protein_servings_note %}<p class="muted">{{ protein_servings_note }}</p>{% endif %}
 {% if diaas.dcp_g is not none %}
 <p>
   <strong>Digestible Complete Protein (DCP): {{ diaas.dcp_g }}&thinsp;g</strong><br>
@@ -353,7 +382,7 @@ most of all). Canned beans are already safe.</p>
   <span class="status-gap">&#9888; {% if diaas.limiting_label %}(limited by {{ diaas.limiting_label }}){% else %}Incomplete{% endif %}</span>
   {% endif %}
 </p>
-{% if protein_adequacy and not protein_adequacy.no_profile %}
+{% if protein_adequacy and not protein_adequacy.no_profile and not protein_servings_note %}
 <p class="muted">{{ protein_adequacy.pct | int }}% of daily target ({{ protein_adequacy.target }}&thinsp;g{% if protein_adequacy.personal %}, personal profile{% else %}, standard adult reference{% endif %})</p>
 {% endif %}
 {% elif diaas.score is not none %}

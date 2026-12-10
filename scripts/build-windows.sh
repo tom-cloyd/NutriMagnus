@@ -155,7 +155,8 @@ ok "SSH ready"
 # need to route it through PowerShell's $input at all.
 info "Syncing project source to VM..."
 ssh $SSH_OPTS "$VM_USER@$VM_IP" 'New-Item -Force -ItemType Directory $env:USERPROFILE\numa-build | Out-Null'
-# Pack the project (excluding .venv, dist, .git, tests, __pycache__, and the
+# Pack the project (excluding .venv, dist, .git, tests, __pycache__, recipe
+# printout exports (recipe-output/, never part of a release), and the
 # live user databases -- but NOT oxalate.db, a static bundled reference
 # database the spec packages, or nutrimagnus.spec itself, both of which
 # vm-build.ps1 needs to reproduce the same bundle the Linux build makes)
@@ -169,6 +170,7 @@ tar -czf - \
     --exclude='numa.db' \
     --exclude='numa_data.db' \
     --exclude='tests' \
+    --exclude='recipe-output' \
     -C "$PROJECT_DIR" . \
   | ssh $SSH_OPTS "$VM_USER@$VM_IP" 'tar -xzf - -C $env:USERPROFILE\numa-build'
 ok "Source synced to VM:~/$WIN_BUILD_DIR"

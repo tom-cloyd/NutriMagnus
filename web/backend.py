@@ -10120,7 +10120,8 @@ def meal_day_profile_override(meal_id: int, profile_name: str = Form(...)):
 def settings_get(request: Request, saved: str = "", recompute_retry: str = "", kept: int = 0,
                        gi_build_error: str = "", kept_recipes: int = 0, kept_edited: int = 0,
                        target_error: str = "", applied: int = 0, apply_error: int = 0,
-                       start_error: str = "", start_draft: str = ""):
+                       start_error: str = "", start_draft: str = "",
+                       output_dir_error: str = "", output_dir_draft: str = ""):
     profile = _profile.load_profile()
     diet_pref = _current_diet_pref()
     rda = _profile.compute_rda(profile, diet_pref=diet_pref) if profile else None
@@ -10198,6 +10199,8 @@ def settings_get(request: Request, saved: str = "", recompute_retry: str = "", k
         "profile_applied": applied,
         "profile_apply_error": bool(apply_error),
         "data_check_reminder":  _data_check_reminder_prefs(),
+        "recipe_output_dir":    output_dir_draft if output_dir_error else str(_configured_recipe_output_dir() or ""),
+        "output_dir_error":     output_dir_error,
         "gl_target_options":    gl_target_options,
         "profile":              profile,
         "rda_rows":             rda_rows,
@@ -10473,6 +10476,20 @@ def settings_data_check_reminder_post(enabled: list[str] = Form(default=[]), wee
         w = 0
     _save_prefs_file({"data_check_reminder": "1" in enabled, "data_check_reminder_weeks": w})
     return RedirectResponse("/settings?saved=data-check-reminder#data-check-reminder", status_code=303)
+
+
+@app.post("/settings/recipe-output", response_class=RedirectResponse)
+def settings_recipe_output_post(recipe_output_dir: str = Form("")):
+    """Settings → 17: the folder recipe printouts' Export as HTML / Markdown
+    save into. Left empty, it's cleared, and the next export asks again."""
+    if not recipe_output_dir.strip():
+        _save_prefs_file({"recipe_output_dir": ""})
+        return RedirectResponse("/settings?saved=recipe-output-cleared#recipe-output", status_code=303)
+    error = _set_recipe_output_dir(recipe_output_dir)
+    if error:
+        return RedirectResponse("/settings?" + urlencode({"output_dir_error": error, "output_dir_draft": recipe_output_dir})
+                                + "#recipe-output", status_code=303)
+    return RedirectResponse("/settings?saved=recipe-output#recipe-output", status_code=303)
 
 
 @app.post("/settings/browser", response_class=RedirectResponse)
@@ -12007,6 +12024,7 @@ def recipe_print(
     paper: str = Query(default=""),
     layout_submitted: bool = Query(default=False),
     export: str = Query(default=""),
+    output_dir: str = Query(default=""),
 ):
     ctx = _recipe_detail_context(recipe_id, servings, [], [])
     if ctx is None:
@@ -12020,7 +12038,7 @@ def recipe_print(
     if sections_submitted or save_update:
         _save_prefs_file({**_print_sections.save_sections("recipe", enabled, prefs), **save_update})
 
-    page = templates.TemplateResponse(request, "print.html", {
+    print_ctx = {
         "exporting":          export in ("html", "md"),
         "export_formats":     True,
         "title":              ctx["recipe"]["name"],
@@ -12035,26 +12053,91 @@ def recipe_print(
         "enabled":            enabled,
         "portion_label":      f"{ctx['servings']} serving{'s' if ctx['servings'] != 1 else ''}",
         "oxalate_agg":        ctx["oxalate"],
+        "protein_servings_note": _protein_servings_note(ctx["servings"], ctx["recipe"].get("servings")),
         **layout_ctx,
         **{k: v for k, v in ctx.items() if k != "oxalate"},
-    })
+    }
+    page = templates.TemplateResponse(request, "print.html", print_ctx)
     if export not in ("html", "md"):
         return page
-    return _printout_download(page.body.decode("utf-8"), ctx["recipe"]["name"], export)
+    return _export_printout(request, print_ctx, page, ctx["recipe"]["name"], export, output_dir)
 
 
-def _printout_download(html: str, name: str, fmt: str) -> Response:
-    """A printout page (its controls left out) saved as a file: the HTML
-    itself, or the same content as Markdown."""
+def _protein_servings_note(servings: float, recipe_servings) -> str:
+    """The recipe printout's Protein Summary line saying how many servings
+    its figures describe, and how many the recipe makes when that's set:
+    "For 1 serving (recipe makes 7)". Its presence also drops the daily
+    target line there (print.html), which a recipe has no use for."""
+    note = f"For {float(servings):g} serving{'s' if float(servings) != 1 else ''}"
+    if recipe_servings:
+        note += f" (recipe makes {float(recipe_servings):g})"
+    return note
+
+
+def _configured_recipe_output_dir() -> Path | None:
+    """The folder the user chose for recipe exports (Settings → 17, or asked
+    for on the print page at the first export), or None if none is set yet."""
+    raw = (_load_prefs_file().get("recipe_output_dir") or "").strip()
+    return Path(raw) if raw else None
+
+
+def _recipe_output_dir() -> Path | None:
+    """Where a recipe printout's Export as HTML / Markdown saves its file.
+    None means the user hasn't chosen a folder: the print page asks for one
+    instead of exporting (_export_printout())."""
+    return _configured_recipe_output_dir()
+
+
+def _set_recipe_output_dir(raw: str) -> str:
+    """Check and save the recipe export folder; returns an error message to
+    show (nothing saved), or "" once saved. The folder is created if it isn't
+    there yet; a relative path is refused, since it would depend on where NuMa
+    happened to be started from."""
+    raw = raw.strip().strip('"').strip("'")
+    if not raw:
+        return "Enter the folder to save exported recipes in."
+    path = Path(raw).expanduser()
+    if not path.is_absolute():
+        return f"Give the folder's full path, starting from the top (for example {Path.home() / 'Documents' / 'NuMa recipes'})."
+    try:
+        path.mkdir(parents=True, exist_ok=True)
+    except OSError as e:
+        return f"NuMa can't use {path} as a folder: {e.strerror or e}."
+    _save_prefs_file({"recipe_output_dir": str(path)})
+    return ""
+
+
+def _export_printout(request: Request, print_ctx: dict, page, name: str, fmt: str, output_dir: str):
+    """A recipe printout's Export: save it and show the printout again saying
+    where it went, or, with no export folder set yet, show the printout
+    asking for one (output_dir, sent back with the same export, sets it,
+    and the notice then tells the user the setting was saved)."""
+    error = _set_recipe_output_dir(output_dir) if output_dir.strip() else ""
+    print_ctx["exporting"] = False
+    if error or _recipe_output_dir() is None:
+        print_ctx.update(ask_output_dir=fmt, output_dir_error=error, output_dir_value=output_dir,
+                         output_dir_example=str(Path.home() / "Documents" / "NuMa recipes"))
+    else:
+        print_ctx["export_saved"] = str(_printout_save(page.body.decode("utf-8"), name, fmt))
+        # A folder just given here was saved as the setting: say so.
+        print_ctx["output_dir_saved"] = bool(output_dir.strip())
+    return templates.TemplateResponse(request, "print.html", print_ctx)
+
+
+def _printout_save(html: str, name: str, fmt: str) -> Path:
+    """Save a printout page (its controls left out) to _recipe_output_dir()
+    (the caller has made sure one is set):
+    the HTML itself, or the same content as Markdown. A file of the same
+    name is replaced, so re-exporting a recipe updates its file."""
     from numa_app.services.html_to_markdown import html_to_markdown
     safe_name = re.sub(r"[^\w\s-]", "", name).strip()
     safe_name = re.sub(r"\s+", "_", safe_name)[:60] or "recipe"
-    if fmt == "md":
-        content, media, ext = html_to_markdown(html), "text/markdown; charset=utf-8", "md"
-    else:
-        content, media, ext = html, "text/html; charset=utf-8", "html"
-    return Response(content=content.encode("utf-8"), media_type=media,
-                    headers={"Content-Disposition": f'attachment; filename="{safe_name}.{ext}"'})
+    content = html_to_markdown(html) if fmt == "md" else html
+    folder = _recipe_output_dir()
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{safe_name}.{fmt}"
+    path.write_text(content, encoding="utf-8")
+    return path
 
 
 # ---------------------------------------------------------------------------
@@ -12365,6 +12448,7 @@ def recipe_translation_print(
     paper: str = Query(default=""),
     layout_submitted: bool = Query(default=False),
     export: str = Query(default=""),
+    output_dir: str = Query(default=""),
 ):
     ctx = _recipe_detail_context(recipe_id, None, [], [])
     if ctx is None:
@@ -12386,7 +12470,7 @@ def recipe_translation_print(
     if sections_submitted or save_update:
         _save_prefs_file({**_print_sections.save_sections("recipe", enabled, prefs), **save_update})
 
-    page = templates.TemplateResponse(request, "print.html", {
+    print_ctx = {
         "exporting":          export in ("html", "md"),
         "export_formats":     True,
         "title":              ctx["recipe"]["name"],
@@ -12399,12 +12483,14 @@ def recipe_translation_print(
         "enabled":            enabled,
         "portion_label":      f"{ctx['servings']} serving{'s' if ctx['servings'] != 1 else ''}",
         "oxalate_agg":        ctx["oxalate"],
+        "protein_servings_note": _protein_servings_note(ctx["servings"], ctx["recipe"].get("servings")),
         **layout_ctx,
         **{k: v for k, v in ctx.items() if k != "oxalate"},
-    })
+    }
+    page = templates.TemplateResponse(request, "print.html", print_ctx)
     if export not in ("html", "md"):
         return page
-    return _printout_download(page.body.decode("utf-8"), f"{ctx['recipe']['name']} {row['language']}", export)
+    return _export_printout(request, print_ctx, page, f"{ctx['recipe']['name']} {row['language']}", export, output_dir)
 
 
 @app.post("/recipe/{recipe_id}/translation/{translation_id}/delete", response_class=RedirectResponse)

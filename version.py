@@ -1,4 +1,4 @@
-VERSION = "2026-12-08:2309"
+VERSION = "2026-12-10:0940"
 
 # RELEASE_VERSION is the human-facing SemVer identifier (MAJOR.MINOR.PATCH,
 # optionally with a -rc.N/-beta.N/-alpha.N pre-release suffix) shown to users
