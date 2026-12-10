@@ -5093,6 +5093,32 @@ def food_cache_db_check_new_done():
     return RedirectResponse("/food/cache/db-check", status_code=303)
 
 
+def _new_problem_fdc_id(row: dict) -> int | None:
+    """The food a New since your last check row is about, or None. Rows saved
+    before fdc_id was kept carry it only in their /food/ url."""
+    fid = row.get("fdc_id")
+    if fid is None and (m := re.fullmatch(r"/food/(-?\d+)", row.get("url") or "")):
+        fid = int(m.group(1))
+    return fid
+
+
+@app.post("/food/cache/db-check/new-remove-fixed", response_class=RedirectResponse)
+def food_cache_db_check_new_remove_fixed():
+    """"Remove fixed" on Foods → 9's New since your last check box: drops the
+    rows marked fixed (none of their problems is found any more, which
+    includes a deleted food's), keeping the rest. An emptied box is cleared
+    as Done with these clears it."""
+    rows = _load_prefs_file().get("data_check_new") or []
+    with _db.get_db() as conn:
+        current = _data_quality.scan(conn)["keys"]
+    kept = [r for r in rows if set(r.get("keys", [])) & current]
+    if kept:
+        _save_prefs_file({"data_check_new": kept})
+        return RedirectResponse("/food/cache/db-check#new-problems", status_code=303)
+    _save_prefs_file({"data_check_new": [], "data_check_new_since": None})
+    return RedirectResponse("/food/cache/db-check", status_code=303)
+
+
 @app.get("/food/cache/db-check", response_class=HTMLResponse)
 def food_cache_db_check_get(request: Request, repaired: int = 0, saved: int = 0, zeroed: int = 0,
                                   amounts_fixed: int = 0,
@@ -5221,14 +5247,11 @@ def food_cache_db_check_get(request: Request, repaired: int = 0, saved: int = 0,
     new_problems = [dict(r, fixed=not (set(r.get("keys", [])) & quality["keys"])) for r in new_rows]
     # Each food's use (recipes, meals, pantry), so one used nowhere can be
     # deleted from the box; "gone" once it's no longer in the Food Cache.
-    # Rows saved before fdc_id was kept carry it only in their /food/ url.
     with _db.get_db() as conn:
         usage = _data_quality.usage_counts(conn)
         cached = {r[0] for r in conn.execute("SELECT fdc_id FROM foods")}
     for r in new_problems:
-        fid = r.get("fdc_id")
-        if fid is None and (m := re.fullmatch(r"/food/(-?\d+)", r.get("url") or "")):
-            fid = r["fdc_id"] = int(m.group(1))
+        fid = r["fdc_id"] = _new_problem_fdc_id(r)
         if fid is not None:
             r["use"] = usage.get(fid, {"recipes": 0, "meals": 0, "pantry": 0, "total": 0})
             r["gone"] = fid not in cached

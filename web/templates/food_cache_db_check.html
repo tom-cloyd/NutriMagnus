@@ -106,10 +106,19 @@
     {%- endfor %}
     </tbody>
   </table>
+  <div class="d-flex flex-wrap gap-2">
   <form method="post" action="/food/cache/db-check/new-done" class="m-0">
     <button type="submit" class="btn btn-sm btn-outline-secondary"
             title="Clear this box. Problems still open stay in their lists below.">Done with these</button>
   </form>
+  {%- set _n_fixed = new_problems | selectattr("fixed") | list | length %}
+  {%- if _n_fixed %}
+  <form method="post" action="/food/cache/db-check/new-remove-fixed" class="m-0">
+    <button type="submit" class="btn btn-sm btn-outline-secondary"
+            title="Take the {{ _n_fixed }} row{{ 's' if _n_fixed != 1 }} marked fixed in the Problem column out of this box. The rest stay.">Remove fixed ({{ _n_fixed }})</button>
+  </form>
+  {%- endif %}
+  </div>
 </div>
 {% endif %}
 

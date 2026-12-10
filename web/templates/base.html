@@ -13,6 +13,13 @@
     }
     // Shown inside another NuMa page's panel (recipe Edit's food details).
     if (window.self !== window.top) document.documentElement.classList.add('numa-embedded');
+    // No smooth scrolling while the page loads (style.css's .numa-loading):
+    // a reload at a #fragment (every fix button in a food's "Everything to
+    // check" box returns to #food-problems) would otherwise animate from the
+    // top while the page is still changing height, and the load-time
+    // fragment scroll below would start a second animation against it, so
+    // the page jerked up and down. Removed once loading is done.
+    document.documentElement.classList.add('numa-loading');
     // Reached a menu page from the keyboard (a menu shortcut or the command
     // palette)? Then a page that remembers its state for the tab starts
     // fresh; a mouse click keeps it (Food Cache's ticks and warnings). A
@@ -2401,9 +2408,16 @@
         var fragSummary = fragTarget.querySelector(':scope > summary');
         if (fragSummary) fragSummary.focus({ preventScroll: true });
       }
-      fragTarget.scrollIntoView({ block: 'start' });
+      fragTarget.scrollIntoView({ block: 'start', behavior: 'instant' });
     });
   }
+  // Smooth scrolling back on (see numa-loading in <head>), a frame after
+  // load so every load-time scroll, the one above included, has landed.
+  window.addEventListener('load', function () {
+    requestAnimationFrame(function () {
+      document.documentElement.classList.remove('numa-loading');
+    });
+  });
   </script>
   <script>
   // "Compare nutrition of selected" with nothing ticked in the Compare column

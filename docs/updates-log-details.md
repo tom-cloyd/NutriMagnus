@@ -8,6 +8,43 @@ Newest first. Entries made after a release are at the top, above the first "Rele
 
 <!-- Insert new updates below here -->
 
+#### December 10 updates
+
+**PROGRAM: NEW SINCE YOUR LAST CHECK: REMOVE FIXED**
+
+Foods → 9's New since your last check box has a Remove fixed button beside Done with these, shown once any of its rows is marked fixed: it takes those rows out of the box (a deleted food's problems count as fixed) and keeps the rest. [learn more...](#new-problems)
+
+<!--
+```
+web/backend.py: POST /food/cache/db-check/new-remove-fixed keeps the prefs
+data_check_new rows with a key still in data_quality.scan()'s keys (the page's
+own test for "fixed"), returning to #new-problems; none left clears
+data_check_new_since too, as new-done does. food_cache_db_check_get's
+fdc_id-from-url lookup moved to _new_problem_fdc_id(). food_cache_db_check.html:
+the button, with the count of fixed rows, beside Done with these. Test:
+test_db_check_new_problems_remove_fixed_keeps_the_rest.
+```
+-->
+
+**PROGRAM: NO JERKING WHEN A PAGE OPENS AT A PLACE ON IT**
+
+A page that opens at a particular place on it, such as a food's page returning to its Everything to check on this food box after one of its buttons, goes straight there rather than scrolling there, which made the page jerk up and down while it loaded. [learn more...](#problems-by-food)
+
+<!--
+```
+Bootstrap's :root { scroll-behavior: smooth } animated the browser's own
+load-time #fragment jump from the top while the page still changed height
+(fitWideTables, sidebar section restores, the problems box closing), and
+base.html's load-time fragment reassertion (scrollIntoView) started a second
+smooth scroll against it. base.html's <head> script now adds
+html.numa-loading (style.css: scroll-behavior: auto !important), the
+fragment scrollIntoView uses behavior 'instant', and a load listener removes
+the class a frame later, so in-page link clicks still scroll smoothly.
+Checked with Playwright on /food/-2742132914#food-problems: Chromium went
+0 -> 312 over 17 frames before, in one step after.
+```
+-->
+
 #### December 9 updates
 
 **PROGRAM: CHOOSE THE FOLDER RECIPE EXPORTS GO IN**

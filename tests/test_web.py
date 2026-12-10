@@ -11341,6 +11341,33 @@ def test_db_check_lists_problems_new_since_last_check(client: TestClient, db_con
     assert 'id="new-problems"' not in client.get("/food/cache/db-check").text
 
 
+def test_db_check_new_problems_remove_fixed_keeps_the_rest(client: TestClient, db_conn) -> None:
+    """Remove fixed, beside Done with these, shown only while a row is marked
+    fixed, takes just those rows out of the box (a deleted food's included:
+    its problems are fixed); once none are left, the box goes as Done with
+    these would clear it."""
+    import web.backend as backend
+    backend._save_prefs_file({"data_check_seen": [], "data_check_last_seen": "2026-11-19"})
+    gone = _no_calorie_food(db_conn)
+    kept = _no_calorie_food(db_conn, -987002, "Mystery meal test")
+    box = client.get("/food/cache/db-check").text.split('id="new-problems"', 1)[1].split("</div>", 1)[0]
+    assert "Remove fixed" not in box
+    client.post("/food/cache/delete", data={"fdc_id": gone, "return_to": "/food/cache/db-check"})
+    box = client.get("/food/cache/db-check").text.split('id="new-problems"', 1)[1]
+    box = box.split('action="/food/cache/db-check/new-remove-fixed"', 1)[1]
+    assert "Remove fixed (2)" in box  # its calories row and its no-data row
+    resp = client.post("/food/cache/db-check/new-remove-fixed", follow_redirects=False)
+    assert resp.headers["location"] == "/food/cache/db-check#new-problems"
+    box = client.get("/food/cache/db-check").text.split('id="new-problems"', 1)[1].split("Done with these", 1)[0]
+    assert "Mystery meal test" in box and "Mystery flour test" not in box
+    assert "fixed &check;" not in box and "New since your last check (2026-11-19)" in box
+    client.post("/food/cache/delete", data={"fdc_id": kept, "return_to": "/food/cache/db-check"})
+    resp = client.post("/food/cache/db-check/new-remove-fixed", follow_redirects=False)
+    assert resp.headers["location"] == "/food/cache/db-check"
+    assert 'id="new-problems"' not in client.get("/food/cache/db-check").text
+    assert backend._load_prefs_file().get("data_check_new_since") is None
+
+
 def test_db_check_first_visit_has_no_new_problems_box(client: TestClient, db_conn) -> None:
     """With no earlier check, every problem would be "new", so the box isn't
     shown: the lists themselves are the review."""

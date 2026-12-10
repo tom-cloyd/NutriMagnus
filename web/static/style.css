@@ -97,6 +97,13 @@ html {
   scroll-padding-top: var(--nav-height);
 }
 
+/* Set by base.html until the page has loaded: Bootstrap's smooth scrolling
+   would animate a load-time #fragment jump while the page still changes
+   height, and the page jerks up and down. */
+html.numa-loading {
+  scroll-behavior: auto !important;
+}
+
 /* ── Navbar links ────────────────────────────────────────────────────── */
 
 .navbar .nav-link,
