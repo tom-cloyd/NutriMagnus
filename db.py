@@ -1385,6 +1385,19 @@ _OR_FALLBACK_STOPWORDS = {
 }
 
 
+def _found_unnegated(fragment: str, name_lower: str) -> bool:
+    """True if `fragment` (lowercase) occurs in `name_lower` at least once
+    not right after a word-opening "un" or "non"/"non-", which make it its
+    opposite: "sweetened" found only in "Unsweetened", "fat" only in
+    "Nonfat". Reported 2026-12-10: filling in "Cranberries, dried,
+    sweetened" listed a drafted "Pea Protein Powder (isolate), Unsweetened"
+    first, matched on "sweetened" alone."""
+    for m in _re.finditer(_re.escape(fragment), name_lower):
+        if not _re.search(r"(?<![a-z0-9])(?:un|non-?)$", name_lower[:m.start()]):
+            return True
+    return False
+
+
 def _singular_variant(word: str) -> str | None:
     """Return a plausible singular form of `word`, or None if not plural-looking."""
     lw = word.lower()
@@ -1446,6 +1459,10 @@ def search_cached_foods(conn: sqlite3.Connection, query: str, *, include_archive
     or_rows = conn.execute(
         f"{select} WHERE user_drafted = 1 AND ({or_cond}) {archived_clause} ORDER BY name", or_params
     ).fetchall()
+    # A word matched only in its opposite ("sweetened" in "Unsweetened") is no match.
+    or_rows = [r for r in or_rows
+               if any(_found_unnegated(v.lower(), r["name"].lower())
+                      for variants in or_word_variants for v in variants)]
     seen = {r["fdc_id"] for r in and_rows}
     return list(and_rows) + [r for r in or_rows if r["fdc_id"] not in seen]
 

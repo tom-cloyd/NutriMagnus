@@ -10,6 +10,25 @@ Newest first. Entries made after a release are at the top, above the first "Rele
 
 #### December 10 updates
 
+**PROGRAM: SEARCH: "UNSWEETENED" IS NOT A MATCH FOR "SWEETENED"**
+
+A search no longer lists one of your custom foods for a word its name has only with "un" or "non" before it, such as "sweetened" in "Unsweetened" or "fat" in "Nonfat". [learn more...](#search-ranking)
+
+<!--
+```
+db.py: search_cached_foods()' any-word fallback for user-drafted foods matched
+with LIKE '%word%', so "sweetened" hit "Unsweetened". Filling in U171723
+(Cranberries, dried, sweetened) listed drafted U2477360 (Pea Protein Powder
+(isolate), Unsweetened) first: it was the only local row left (the food itself
+is excluded as its own source), and _cap_results_preserving_local() leads with
+all local rows when none matches every word. New _found_unnegated() drops an
+OR-fallback row whose every hit follows a word-opening "un"/"non"/"non-".
+Moving zero-word local matches below online results was not done: it would
+bury the "vitamins daily" -> "Complete multivitamin" case that grouping exists
+for. Test: test_search_cached_foods_or_fallback_skips_negated_word.
+```
+-->
+
 **PROGRAM: TWO-STEP COMBINATIONS: STEP 2 IS ANOTHER FOOD**
 
 In Two-Step Combinations, Step 2 is always a different food from Step 1; a gap-closer with no other food to follow it isn't shown as a combination. [learn more...](#comb)

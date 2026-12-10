@@ -212,6 +212,30 @@ class TestFoodCache:
         names = {r["name"] for r in results}
         assert "D3 50 mcg" in names
 
+    def test_search_cached_foods_or_fallback_skips_negated_word(self):
+        """"sweetened" found only in "Unsweetened" (or "fat" only in "Nonfat")
+        is its opposite, not a match — reported 2026-12-10, a drafted
+        unsweetened pea protein leading a search for sweetened dried
+        cranberries. A fragment inside another word still counts otherwise
+        ("vitamin" in "multivitamin")."""
+        with _db.get_db() as conn:
+            _db.cache_food(conn, 1, "Pea Protein Powder (isolate), Unsweetened", "Branded", None,
+                           100.0, "g", {}, user_drafted=True)
+            _db.cache_food(conn, 2, "Nonfat dry milk", "Branded", None,
+                           100.0, "g", {}, user_drafted=True)
+            _db.cache_food(conn, 3, "Complete multivitamin", "Branded", None,
+                           100.0, "g", {}, user_drafted=True)
+            _db.cache_food(conn, 4, "Sweetened condensed milk, unsweetened cocoa", "Branded", None,
+                           100.0, "g", {}, user_drafted=True)
+
+        with _db.get_db() as conn:
+            sweet = {r["name"] for r in _db.search_cached_foods(conn, "Cranberries, dried, sweetened")}
+            fat = {r["name"] for r in _db.search_cached_foods(conn, "fat cheese")}
+            vit = {r["name"] for r in _db.search_cached_foods(conn, "vitamins daily")}
+        assert sweet == {"Sweetened condensed milk, unsweetened cocoa"}
+        assert "Nonfat dry milk" not in fat
+        assert vit == {"Complete multivitamin"}
+
 
 # ---------------------------------------------------------------------------
 # Recipes

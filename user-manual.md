@@ -1,6 +1,6 @@
 # NutriMagnus User Manual
 
-*Updated 2026-12-10:1119* / Reading time: 9 hours, 14 minutes
+*Updated 2026-12-10:1519* / Reading time: 9 hours, 14 minutes
 
 *Last full audit: 2026-12-02* / [Disclaimer](/disclaimer)
 
@@ -6623,6 +6623,7 @@ SUMMARY:
 
 **Every change in this release, newest first:**
 
+- **24.** A search no longer lists one of your custom foods for a word its name has only with "un" or "non" before it: searching for sweetened dried cranberries no longer puts an unsweetened protein powder at the top, nor "fat" a nonfat milk. [learn more...](#search-ranking)
 - **23.** In **Two-Step Combinations**, Step 2 is always a different food from Step 1. When a per-meal limit capped the Step 1 food, more of that same food could be offered as its Step 2 booster; now it never is, and a gap-closer with no other food to follow it isn't shown as a combination. [learn more...](#comb)
 - **22.** In Foods → 9's **New since your last check** box, a **Remove fixed** button beside **Done with these** takes out the rows marked **fixed ✓** in the **Problem** column, a deleted food's included, and keeps the rest. [learn more...](#new-problems)
 - **21.** A page that opens at a particular place on it, such as a food's page coming back to its **Everything to check on this food** box after you click one of its buttons, now goes straight there instead of scrolling there, which could make the page jerk up and down while it loaded. [learn more...](#problems-by-food)
