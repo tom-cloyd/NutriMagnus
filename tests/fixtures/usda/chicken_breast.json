@@ -1,6 +1,7 @@
 {
   "detail": {
     "brand": "Giant Eagle, Inc.",
+    "category": "Poultry, Chicken & Turkey",
     "dataType": "Branded",
     "fdcId": 2187885,
     "householdServing": "1 CHICKEN BREAST",
@@ -12,7 +13,7 @@
       "fat_g": 8.1,
       "fiber_g": 0.0,
       "iron_mg": 0.38,
-      "protein_g": 20.4,
+      "protein_g": 20.42,
       "saturated_fat_g": 4.58,
       "sodium_mg": 433.0,
       "vitamin_c_mg": 1.7
@@ -285,7 +286,7 @@
     "modifiedDate": "2021-10-23",
     "packageWeight": "10 oz/284 g",
     "publishedDate": "2021-12-01",
-    "score": 1212.2079,
+    "score": 1212.3762,
     "servingSize": 284.0,
     "servingSizeUnit": "g",
     "tradeChannels": [

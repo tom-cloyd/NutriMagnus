@@ -172,6 +172,28 @@ class TestTwoStepCombo:
         )
         assert seen["exclude"] == {"Lentils, cooked", "Tofu"}
 
+    def test_step2_search_keeps_the_callers_improver_cap(self, monkeypatch):
+        # Without it Step 2 falls back to suggest_complements()'s 300 g
+        # (recipe) cap, so a meal or food page could be offered a booster
+        # well past its own 120 g. Mutation round 2026-12-10.
+        seen = {}
+
+        def fake_suggest(combined, pantry, **kw):
+            seen.update(kw)
+            return {"diaas_improvers": [], "pantry": [], "general": []}
+
+        monkeypatch.setattr(_complements._usda, "suggest_complements", fake_suggest)
+        gc = {"name": "Lentils, cooked", "grams": 40, "protein_added": 4.0,
+              "predicted_diaas": 0.8, "comp_nutrients": {"protein_g": 9.0}}
+        _complements.two_step_combo(
+            gc, SAMPLE_NUTRIENTS, base_protein=20.0, base_digestible=16.0,
+            pantry_candidates=[], diet_pref="vegetarian",
+            gaps=[("aa_lysine_g", 0.9, 2.0)], max_improver_grams=77,
+        )
+        assert seen["max_improver_grams"] == 77
+        assert seen["base_digestibility"] == 0.8
+        assert seen["diet_pref"] == "vegetarian"
+
     def test_step1_fields_match_gc_and_dcp_fallback_formula(self):
         # This was the ONLY test for two_step_combo() before a mutation-testing
         # pass (TESTING-ROADMAP.md item #5) — and it only exercised the early
@@ -1289,6 +1311,87 @@ class TestNearGapBoosters:
         result = _complements.build_complement_display(
             _NEAR_GAP_BUCKWHEAT, [], digestibility=1.0, boost_near_gaps=True)
         assert result == {"no_gaps": True}
+
+    # Mutation round 2026-12-10 (usda_nutrients.py churn check).
+
+    def test_boost_only_offers_nothing_when_nothing_is_under_1(self):
+        # At the digestibility given (1.0) every score is at least 1.0, so
+        # there is no near gap: nothing is offered, even though the table's
+        # digestibility for the name (0.79) would leave the pool short.
+        result = _usda.suggest_complements(
+            _NEAR_GAP_BUCKWHEAT, [], base_digestibility=1.0, base_food_name=_BUCKWHEAT_NAME,
+            max_improver_grams=120, boost_only=True)
+        assert all(result[k] == [] for k in ("pantry", "general", "pairs", "diaas_improvers"))
+
+    def test_plain_mode_offers_no_improvers_at_or_above_0_90(self):
+        # Leucine at 0.92 is a real gap (under 0.95), so gap-closers are
+        # offered; but the pool already meets the ordinary improver target
+        # of 0.90, so no DIAAS improvers.
+        (_, score, _), = _usda.get_aa_gaps(_NEAR_GAP_BUCKWHEAT, 0.79, threshold=1.0)
+        d = 0.79 * 0.92 / score
+        assert _usda.get_aa_gaps(_NEAR_GAP_BUCKWHEAT, d)[0][1] == pytest.approx(0.92)
+        result = _usda.suggest_complements(_NEAR_GAP_BUCKWHEAT, [], base_digestibility=d,
+                                           max_improver_grams=120)
+        assert result["general"]
+        assert result["diaas_improvers"] == []
+
+    def test_plain_mode_improver_must_raise_diaas_by_0_03(self):
+        # At 0.65 some curated foods raise the pool by only 0.01 (Oats,
+        # 0.82 -> 0.83): too little to list. Both figures are rounded to two
+        # places, so a kept improver shows a gain of at least 0.025.
+        result = _usda.suggest_complements(_NEAR_GAP_BUCKWHEAT, [], base_digestibility=0.65,
+                                           max_improver_grams=120)
+        assert result["diaas_improvers"]
+        for s in result["diaas_improvers"]:
+            assert s["new_diaas"] - s["current_diaas"] >= 0.025, s["name"]
+
+    def test_display_with_the_flag_whole_dict(self):
+        # Every field of the booster result, for both rankings and with and
+        # without an estimated booster (a pantry egg with no amino acid data,
+        # filled in from the curated profile).
+        kw = dict(digestibility=0.79, base_food_name=_BUCKWHEAT_NAME, boost_near_gaps=True)
+        plain = _complements.build_complement_display(_NEAR_GAP_BUCKWHEAT, [], **kw)
+        assert set(plain) == {"no_gaps", "near_gaps", "gaps", "base_dcp", "diaas_ranking_note",
+                              "diaas_sort", "diaas_improvers", "has_estimate_or_generic",
+                              "estimate_note"}
+        assert plain["base_dcp"] == 2.7  # 3.38 g × 0.79 = 2.67, to one decimal
+        assert plain["diaas_sort"] == "effect"
+        assert plain["diaas_ranking_note"] == \
+            "Ranked by greatest effect: highest resulting DIAAS score first."
+        assert plain["has_estimate_or_generic"] is False
+        assert plain["estimate_note"] is None
+        by_grams = _complements.build_complement_display(_NEAR_GAP_BUCKWHEAT, [], diaas_sort="grams", **kw)
+        assert by_grams["diaas_sort"] == "grams"
+        assert by_grams["diaas_ranking_note"] == "Ranked by smallest addition: fewest grams needed."
+        egg = [{"name": "Egg, whole, cooked", "nutrients": {"protein_g": 13.0}, "diaas": None}]
+        est = _complements.build_complement_display(_NEAR_GAP_BUCKWHEAT, egg, **kw)
+        assert any(s.get("estimated") for s in est["diaas_improvers"])
+        assert est["has_estimate_or_generic"] is True
+        assert est["estimate_note"] == _complements.ESTIMATE_NOTE
+
+    def test_boost_only_builds_no_pairs(self):
+        # Lysine and methionine both just short of 1.0. A barely-lysine-rich
+        # food with no methionine closes lysine only by diluting methionine
+        # below 0.95, which a methionine-rich food would then close: a pair,
+        # in ordinary mode. Booster mode offers boosters only.
+        from diaas import FAO_REFERENCE
+
+        def food(protein, scale, over):
+            n = {"protein_g": protein}
+            for k, mg in FAO_REFERENCE.items():
+                n[k] = mg / 1000 * protein * over.get(k, scale)
+            return n
+
+        base = food(10, 1.05, {"aa_methionine_g": 0.97, "aa_lysine_g": 0.955})
+        pantry = [
+            {"name": "Lysine-rich test food", "diaas": 0.9,
+             "nutrients": food(100, 1.2, {"aa_lysine_g": 1.05, "aa_methionine_g": 0.0})},
+            {"name": "Methionine-rich test food", "diaas": 0.9,
+             "nutrients": food(100, 1.2, {"aa_methionine_g": 3.0})},
+        ]
+        result = _usda.suggest_complements(base, pantry, boost_only=True)
+        assert result["diaas_improvers"]
+        assert result["pairs"] == []
 
 
 class TestSingleFoodDcpCountsOnlyAbsorbed:

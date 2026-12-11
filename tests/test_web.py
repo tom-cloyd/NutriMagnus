@@ -6775,6 +6775,35 @@ def test_meal_and_day_sidebar_titles_show_the_running_dcp(client: TestClient, db
     assert float(m_line.group(2)) > float(m.group(1))
 
 
+def test_recipe_sidebar_title_shows_the_dcp_of_one_serving(db_conn, client: TestClient):
+    """A recipe's page and its Edit page show one serving's DCP after the
+    name in the Contents sidebar ("— 7.2 g DCP (1 srvg)"), whatever the
+    page's servings box says, and the two pages agree."""
+    import json as _json
+    fdc_id = 999007
+    db_conn.execute(
+        "INSERT INTO foods (fdc_id, name, data_type, brand, serving_size, serving_unit, nutrients_json, portions_json) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        (fdc_id, "Chicken, broilers or fryers, breast, meat only, raw", "SR Legacy", None, 100.0, "g",
+         _json.dumps(dict(SAMPLE_NUTRIENTS)), "[]"),
+    )
+    db_conn.commit()
+    with _db.get_db() as conn:
+        rid = _db.recipe_create(conn, "Sidebar DCP stew", "", 4, "Cook.")
+        _db.recipe_add_ingredient(conn, rid, fdc_id, "Chicken breast", 400.0, "g")
+    pattern = (r'sb-page-title[^>]*>Sidebar DCP stew\s*<span class="sb-page-dcp"[^>]*>'
+               r'&mdash; ([\d.]+)&thinsp;g DCP \(1&nbsp;srvg\)</span>')
+    one = re.search(pattern, client.get(f"/recipe/{rid}").text)
+    assert one is not None
+    per_srv = float(one.group(1))
+    # 100 g of chicken a serving: some, but not all, of its 31 g protein.
+    assert 0 < per_srv < 31.0
+    two = re.search(pattern, client.get(f"/recipe/{rid}?servings=2").text)
+    assert two is not None and float(two.group(1)) == per_srv
+    edit = re.search(pattern, client.get(f"/recipe/{rid}/edit").text)
+    assert edit is not None and float(edit.group(1)) == per_srv
+
+
 def test_food_detail_explains_missing_dcp_without_aa_data(client: TestClient, db_conn):
     """A food with protein but no amino acid data has no DCP row; the
     Macronutrients table must say why rather than just leave it out — and

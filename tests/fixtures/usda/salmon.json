@@ -1,6 +1,7 @@
 {
   "detail": {
     "brand": "High Liner Foods (USA) Incorporated",
+    "category": "Frozen Fish & Seafood",
     "dataType": "Branded",
     "fdcId": 2016166,
     "householdServing": "5.4 ONZ",
@@ -12,7 +13,7 @@
       "fat_g": 7.95,
       "fiber_g": 0.7,
       "iron_mg": 0.48,
-      "protein_g": 15.2,
+      "protein_g": 15.23,
       "saturated_fat_g": 1.32,
       "sodium_mg": 331.0,
       "vitamin_c_mg": 0.8
@@ -285,7 +286,7 @@
     "microbes": [],
     "modifiedDate": "2018-01-08",
     "publishedDate": "2021-10-28",
-    "score": 1148.1404,
+    "score": 1148.2274,
     "servingSize": 151.0,
     "servingSizeUnit": "g",
     "tradeChannels": [

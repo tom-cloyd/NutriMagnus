@@ -1,6 +1,6 @@
 # NutriMagnus User Manual
 
-*Updated 2026-12-10:1519* / Reading time: 9 hours, 14 minutes
+*Updated 2026-12-10:1615* / Reading time: 9 hours, 15 minutes
 
 *Last full audit: 2026-12-02* / [Disclaimer](/disclaimer)
 
@@ -1362,7 +1362,7 @@ Your estimates are used wherever the food is: the Food Cache list, and food, rec
 
 #### Checking your data {: #checking-your-data}
 
-*Search terms: data checks, data quality, problems in data, find errors, since last time.*
+*Search terms: data checks, data quality, problems in data, find errors, since last time, remove fixed, delete unused food.*
 
 Every result NuMa gives you is only as good as the food data underneath it. A food with no calorie value quietly adds nothing to every calorie total it's part of; a wrong cup weight is worse still: NuMa works out the food's density from it, and uses that density for *every* volume measure of the food — tablespoons, teaspoons, fluid ounces, any fraction or multiple of a cup — so every such amount you enter for that food, in any recipe or meal, comes out wrong. (Correcting the cup weight fixes amounts entered afterwards; those already entered are listed under [Amounts that no longer match](#stale-amounts).) NuMa checks your data in three places:
 
@@ -1619,7 +1619,7 @@ A nutrient with a custom [max limit](#maxlimits) is highlighted (orange, then re
 
 #### Top contributions by nutritional element {: #top-contributors}
 
-*Search terms: biggest sources, main sources, ranking foods.*
+*Search terms: biggest sources, main sources, ranking foods, top contributors, where a nutrient comes from.*
 
 On meal and recipe pages, just above the Nutrient Analysis Table. Pick a nutrient under **Rank by** to see which foods supply most of it. NuMa remembers your **Rank by** and **Show** choices, separately for meal pages, recipe pages and the Daily Summary, so the table stays as you set it when you add a food, change something else on the page, or open another meal. A nutrient a page doesn't offer (nothing there has it) falls back to protein there, and your choice still applies where it's offered.
 
@@ -1902,7 +1902,7 @@ The list isn't saved: it resets when you leave or reload the page. Available on 
 
 ### E. The Recipes menu {: #recipes-menu-web}
 
-*Search terms: recipe list, edit recipe, copy recipe, archive recipe.*
+*Search terms: recipe list, edit recipe, copy recipe, archive recipe, export recipe, save recipe as file, HTML, Markdown.*
 
 The **Recipes** page lists every recipe; its columns are explained in the [Recipes List Table](#recipes) below. Each row has **Edit**, **Copy**, **Archive/Restore** and **Delete**, and a **Compare** checkbox ([Compare selected](#compare-checkboxes)). A recipe used in a meal or another recipe can't be deleted, only archived ([why](#delete-recipe-elsewhere)).
 
@@ -2160,7 +2160,7 @@ The same columns appear on the Daily Summary's Recent Days table, added up per d
 
 #### Meal Items Table {: #meal-detail}
 
-*Search terms: foods in a meal, edit meal, comment, memo, timestamp, when eaten, break down, recipes whole, mistake, wrong amount, take back.*
+*Search terms: foods in a meal, edit meal, comment, memo, timestamp, when eaten, break down, recipes whole, mistake, wrong amount, take back, wrong meal, move item, copy item.*
 
 Shows the foods and recipes logged in a single meal.
 
@@ -2625,7 +2625,7 @@ Recipes are listed by name, with archived ones marked. Meals are listed newest f
 
 ### I. The Settings menu {: #settings}
 
-*Search terms: options, configuration, setup.*
+*Search terms: options, configuration, setup, export folder.*
 
 Settings has seventeen numbered sections, each opening and closing. The **Contents** sidebar on the left lists them all: click one to open it and go straight to it.
 
@@ -3022,7 +3022,7 @@ There's no general count unit (`2 pc`, `2 pieces`), since NuMa can't know what a
 
 #### Recipes: servings instead of `pN` {: #portions-vs-servings}
 
-*Search terms: recipe servings, servings not pN, sub-recipe amount.*
+*Search terms: recipe servings, servings not pN, sub-recipe amount, yield weight, cooked weight.*
 
 Recipes have no `p1`, `p2`… list, and don't need one: `pN` saves weighing a food, but a recipe is already measured in **servings**, so `1 serving` (or `1 srv`) says it directly.
 
@@ -3320,7 +3320,7 @@ A [CSV](#gloss-csv) file (a plain spreadsheet file) carries foods, a recipe, or 
 
 #### Several foods and recipes in one file {: #csv-share}
 
-*Search terms: bundle, send several recipes, group of foods, share starter foods, merge, combine, update from a friend.*
+*Search terms: bundle, send several recipes, group of foods, share starter foods, merge, combine, update from a friend, share GI, share DIAAS.*
 
 **To share,** open **Recipes → 4. Share foods & recipes** (also a button on the Food Cache and Recipes pages). Tick the foods and recipes you want, from both lists. The filter box narrows the lists by name, and **Starter items only** shows only names starting with `*`. Then click **Download the ticked items as one file**. A recipe takes with it every food and recipe it is made from, so you don't need to tick those too. Each food and recipe carries the same information as in the two sections above.
 
@@ -3351,7 +3351,7 @@ Then click **Bring them in**. Every recipe that uses a changed food is recalcula
 
 ## Part 6 — Help and troubleshooting {: #feedback}
 
-*(Reading time: 12 minutes)*
+*(Reading time: 13 minutes)*
 
 
 
@@ -3377,7 +3377,7 @@ If NuMa crashes or freezes, nothing you saved is lost: every action is saved at 
 
 **A yellow "NuMa has been updated — please restart it" bar** means the program was updated while running (after **Update Now**), and some pages won't work until you quit NuMa (Ctrl+Q) and start it again. Running from source, the bar has **Restart NuMa now**, and the page reloads by itself where you were. If NuMa doesn't come back after **Restart NuMa now**, start it again the way you usually do; `numa-restart.log` in its data folder says what the restart reported, which helps when [reporting a problem](#error-log).
 
-**Every error is written down.**{: #error-log} When a page fails with "Internal Server Error", NuMa records the details in `numa-errors.log` in its data folder (`%LOCALAPPDATA%\numa` on Windows, `~/.local/share/numa` on Linux). Send that file with a problem report. It stays small.
+**Every error is written down.**{: #error-log} When a page fails with "Internal Server Error", NuMa records the details in `numa-errors.log` in its data folder (`%LOCALAPPDATA%\numa` on Windows, `~/.local/share/numa` on Linux). Send that file with a [problem report](#problem-report). It stays small.
 
 If a page seems frozen or won't load, refresh it; if that fails, restart NuMa.
 
@@ -3598,13 +3598,17 @@ Two ways to avoid this:
 
 ### H. Getting more help {: #quickhelp}
 
-*Search terms: contact, support.*
+*Search terms: contact, support, report a problem, bug report, page ID.*
 
 This is extremely easy, and we want you to do it. When you're having a problem the cause is NOT necessarily you! Regardless of the nature of your problem, contacting us gives us essential information needed to make things better for you and also for every other user. We very much want to hear from you if you have a problem.
 
 1. Text Tom at 435-272-3332. Plainly state that you are having a problem with the program. A brief statement of the problem is all I need. With your phone number I can call you back and get complete details of what I need to know to resolve your problem. I will generally call you back immediately. If you prefer a different time, let me know.
 
 2. For non-urgent problems - which generally are improvements you'd like to see - you can also email me at [tomcloydmsma@gmail.com](mailto:tomcloydmsma@gmail.com). Provide screenshots, if you think that would help. ALWAYS TEXT ME IF YOU SEND AN EMAIL, as I do not check my email daily, and yours easily can get lost in the 100s I get every day.
+
+**The easiest way to report a problem with a page**{: #problem-report} is the **Create a problem report** button at the foot of every page. Click it while you're on the page that went wrong. It copies a report describing that page, ready to paste into an email, and, if the page shows any foods or recipes, saves a file of them with all their values (nothing else: no meals and no profile) where your browser puts downloads. It then lists the steps for sending both: start an email, paste the report, say in a sentence or two what went wrong and what you expected, attach the file, send it, and text Tom that it's on its way. A copy of both is also kept on your computer, in NuMa's data folder.
+
+**The Page [ID](#gloss-id)**, just under that button, names the exact page you're looking at. Its **Copy** button copies it, so you can paste it into a message when you want to ask about one particular page.
 
 
 **What to offer as "feedback":** First, ANY thoughts you wish to share are welcome. If in doubt, just do it! We'll be grateful. Of particular interest to us are these topics:
@@ -4181,7 +4185,7 @@ Until then such ingredients are left out and named. NuMa never goes online by it
 
 #### Protein Complement Suggestions {: #comp}
 
-*Search terms: complements, protein combining, combine foods, pairing proteins, complementary proteins, protein pairing.*
+*Search terms: complements, protein combining, combine foods, pairing proteins, complementary proteins, protein pairing, DIAAS boosters, poorly digested protein.*
 
 When a food, recipe, meal or day has an [amino acid](#gloss-amino-acid) gap, NuMa suggests foods that would improve its protein quality, in up to three tiers, each worked out differently.
 
@@ -5168,7 +5172,7 @@ Nutrients without a Dietary Reference Intake ([phytonutrients](#gloss-phytonutri
 
 #### Daily Nutrient Goals {: #goals}
 
-*Search terms: targets.*
+*Search terms: targets, sex other.*
 
 NuMa works out your daily goals from your profile (Settings → 1). Each goal is one of three types:
 
@@ -5976,7 +5980,7 @@ The water a food or drink contains, measured as its moisture. NuMa adds it up fr
 
 ###### Fat-Soluble
 
-- **Vitamin A**{: #key-vitamin-a} — Supports vision, immune function, and cell growth. NuMa's figure is already expressed in mcg RAE (Retinol Activity Equivalents) — [USDA](#gloss-usda)'s own standardized unit that converts provitamin-A carotenoids (see Beta-carotene and Alpha-carotene under Phytonutrients below) into vitamin-A-equivalent amounts using their own conversion factors, not a simple sum. For more, see *Vitamin A* from the Linus Pauling Institute[^33].
+- **Vitamin A**{: #key-vitamin-a} — Supports vision, immune function, and cell growth. NuMa's figure is already expressed in mcg [RAE](#gloss-rae) (Retinol Activity Equivalents) — [USDA](#gloss-usda)'s own standardized unit that converts provitamin-A carotenoids (see Beta-carotene and Alpha-carotene under Phytonutrients below) into vitamin-A-equivalent amounts using their own conversion factors, not a simple sum. For more, see *Vitamin A* from the Linus Pauling Institute[^33].
     - **Where to find it:** the [six data sources](#key-sources) NuMa uses, tried in the order listed, with a caution: the Canadian and French figures in NuMa count only retinol, the animal form, so for a plant food they understate it, often to zero. For a plant food prefer USDA, the UK or the Australian database.
     - Has a built-in Tolerable Upper Intake Level (UL) — see [Maximum Nutrient Limits](#maxlimits)[^9] (that UL applies to preformed vitamin A specifically, a narrower figure than the mcg RAE total NuMa tracks — see the note there; [NIH](#gloss-nih) notes there's no established UL for beta-carotene and other provitamin-A carotenoids).
     - Risk of excess: getting too much preformed vitamin A (usually from supplements, liver, or certain medicines, rarely from food alone) can cause headache, blurred vision, nausea, dizziness, and coordination problems; long-term excess is also linked to reduced bone strength and, in pregnancy, to birth defects[^54].
@@ -6449,6 +6453,8 @@ Abbreviations and key terms used in NuMa output and this manual.
 
 **PROT-AGE**{: #gloss-prot-age}  —  The PROT-AGE Study Group: an international group of experts in geriatrics and nutrition whose 2013 position paper set out protein recommendations for people over 65 — at least 1.0–1.2 g per kg of body weight a day, and a higher amount per meal than younger adults need. NuMa uses its daily and per-meal figures for profiles aged 65 and over. See [Protein per meal](#protein-per-meal).
 
+**RAE**{: #gloss-rae}  —  Retinol Activity Equivalents. The unit NuMa uses for vitamin A, shown as **mcg RAE**. Vitamin A comes ready-made in animal foods (retinol) and as plant pigments such as beta-carotene that the body only partly turns into vitamin A; RAE counts each form by how much vitamin A it actually provides, so a carrot and a piece of liver can be added up fairly. It is [USDA](#gloss-usda)'s own unit, so NuMa's figures need no conversion. See [Vitamin A](#key-vitamin-a).
+
 **RDA**{: #gloss-rda}  —  Recommended Dietary Allowance. The average daily intake sufficient to meet the needs of most healthy adults in a given age and sex group. See [RDA](#rda).
 
 **Reference value**{: #gloss-reference-value}  —  Short for [FAO](#gloss-fao) reference value: how many mg of one specific [essential amino acid](#gloss-essential-amino-acid) a person needs per gram of dietary protein, established independently for each of the nine [EAAs](#gloss-eaa). Dividing a food's own mg-of-that-amino-acid-per-gram-of-protein by its reference value produces that [amino acid](#gloss-amino-acid)'s [DIAAS](#gloss-diaas)-basis score. See [FAO reference values](#fao).
@@ -6623,6 +6629,7 @@ SUMMARY:
 
 **Every change in this release, newest first:**
 
+- **25.** MANUAL: Part 6's *Getting more help* now describes the **Create a problem report** button at the foot of every page, and the **Page ID** under it with its **Copy** button. Searching the manual for everyday words such as *top contributors*, *wrong meal*, *export recipe*, *yield weight* or *DIAAS boosters* now finds the right sections. The Glossary explains [RAE](#gloss-rae), the unit vitamin A is shown in. [learn more...](#problem-report)
 - **24.** A search no longer lists one of your custom foods for a word its name has only with "un" or "non" before it: searching for sweetened dried cranberries no longer puts an unsweetened protein powder at the top, nor "fat" a nonfat milk. [learn more...](#search-ranking)
 - **23.** In **Two-Step Combinations**, Step 2 is always a different food from Step 1. When a per-meal limit capped the Step 1 food, more of that same food could be offered as its Step 2 booster; now it never is, and a gap-closer with no other food to follow it isn't shown as a combination. [learn more...](#comb)
 - **22.** In Foods → 9's **New since your last check** box, a **Remove fixed** button beside **Done with these** takes out the rows marked **fixed ✓** in the **Problem** column, a deleted food's included, and keeps the rest. [learn more...](#new-problems)
@@ -6645,7 +6652,7 @@ SUMMARY:
 - **5.** Foods → 9's **New since your last check** box shows how many recipes and meals each food is used in (and the pantry, if it's there), linked to the list of them. A food used nowhere gets a **Delete** button, which brings you back to the box; for a food in use the button is grayed out. [learn more...](#new-problems)
 - **4.** Values you copy into a food from another food (with **Fill in nutrients from another food**, or picked in Compare), scaled [amino acids](#gloss-amino-acid) included, now count as your own edits, as if typed. They used to be marked as estimates, so a USDA refresh put its figures over them, and a meal's **Refresh from USDA** replaced copied amino acids without asking; now both keep them, and the food's refresh offers USDA's differing figures unticked. Copied calories or water are no longer called estimated, or recalculated when the food is next saved (copied raisin calories of 299 kcal would have become about 333): "estimated" now means only what NuMa works out from a food's own protein, carbs and fat, which is calories, and a drink's water. Foods you copied into before were corrected automatically at startup. [learn more...](#review-incoming)
 - **3.** The table that ranks which foods supply a nutrient, called Top Contributors until now, is now **Top contributions by nutritional element**, with its **Rank by** and **Show** menus on the line below the title. [learn more...](#top-contributors)
-- **2.** The Page ID at the foot of every page has a **Copy** button.
+- **2.** The Page ID at the foot of every page has a **Copy** button. [learn more...](#problem-report)
 - **1.** **Alt+/** opens the [command palette](#command-palette) too (as do Alt+Shift+K and `Ctrl+K`), and pressing it again closes it; like `Ctrl+K`, it works with the Alt+Shift shortcuts turned off. The palette's list now has two headed parts: **On this page** (the page's own shortcuts, which used to be marked "This page:"), then **Everywhere** (menu pages, the manual's keyboard section, the Disclaimer and Quit). cmgr and wmgr have the same palette, keys and headings.
 
 #### Release v2026-12-03-1346 summary
