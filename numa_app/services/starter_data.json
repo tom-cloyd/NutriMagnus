@@ -1,7 +1,123 @@
 {
   "format": 1,
-  "stamp": "2026-12-02:2251",
+  "stamp": "2026-12-10:1627",
   "foods": [
+    {
+      "fdc_id": -5495636461,
+      "name": "* Buckwheat groats, cooked in water, no added salt",
+      "data_type": "AFCD",
+      "nutrients": {
+        "calories": 69.31166347992351,
+        "water_g": 81.9,
+        "protein_g": 2.7,
+        "fat_g": 0.7,
+        "fiber_g": 1.1,
+        "sugar_g": 0.3,
+        "carbs_g": 12.3,
+        "calcium_mg": 4.0,
+        "iodine_mcg": 0.7,
+        "iron_mg": 0.64,
+        "magnesium_mg": 43.0,
+        "phosphorus_mg": 67.0,
+        "potassium_mg": 123.0,
+        "selenium_mcg": 0.0,
+        "sodium_mg": 2.0,
+        "zinc_mg": 0.62,
+        "beta_carotene_mcg": 0.0,
+        "vitamin_a_mcg": 0.0,
+        "thiamin_mg": 0.097,
+        "riboflavin_mg": 0.006,
+        "niacin_mg": 0.84,
+        "b6_mg": 0.04,
+        "b12_mcg": 0.0,
+        "folate_mcg": 8.0,
+        "vitamin_c_mg": 0.0,
+        "vitamin_d_mcg": 0.0,
+        "vitamin_e_mg": 0.04,
+        "saturated_fat_g": 0.12,
+        "mono_fat_g": 0.24,
+        "omega6_la_mg": 180.0,
+        "omega3_ala_mg": 10.0,
+        "omega3_epa_mg": 0.0,
+        "omega3_dha_mg": 0.0,
+        "poly_fat_g": 0.19,
+        "aa_tryptophan_g": 0.039,
+        "vitamin_k_mcg": 1.9,
+        "alpha_carotene_mcg": 0.0,
+        "lycopene_mcg": 0.0,
+        "lutein_zeaxanthin_mcg": 60.0,
+        "choline_mg": 20.1,
+        "aa_threonine_g": 0.103,
+        "aa_isoleucine_g": 0.1014,
+        "aa_leucine_g": 0.1693,
+        "aa_lysine_g": 0.1374,
+        "aa_methionine_g": 0.0351,
+        "aa_cystine_g": 0.0463,
+        "aa_phenylalanine_g": 0.1062,
+        "aa_tyrosine_g": 0.0495,
+        "aa_valine_g": 0.1382,
+        "aa_histidine_g": 0.0631
+      },
+      "portions": null
+    },
+    {
+      "fdc_id": -2628079506,
+      "name": "* coconut milk unsweetened",
+      "data_type": "Open Food Facts",
+      "nutrients": {
+        "calories": 150.0,
+        "protein_g": 1.25,
+        "fat_g": 16.25,
+        "carbs_g": 1.25,
+        "fiber_g": 0.2,
+        "sugar_g": 1.25,
+        "saturated_fat_g": 13.75,
+        "sodium_mg": 18.75,
+        "calcium_mg": 4.40925,
+        "iron_mg": 0.5,
+        "potassium_mg": 75.0,
+        "mono_fat_g": 0.1,
+        "poly_fat_g": 0.1,
+        "water_g": 67.62,
+        "omega3_ala_mg": 0.0,
+        "omega3_epa_mg": 0.0,
+        "omega3_dha_mg": 0.0,
+        "omega6_la_mg": 261.0,
+        "vitamin_a_mcg": 0.0,
+        "vitamin_c_mg": 2.8,
+        "vitamin_d_mcg": 0.0,
+        "vitamin_e_mg": 0.15,
+        "vitamin_k_mcg": 0.1,
+        "thiamin_mg": 0.026,
+        "riboflavin_mg": 0.0,
+        "niacin_mg": 0.76,
+        "b6_mg": 0.033,
+        "folate_mcg": 16.0,
+        "b12_mcg": 0.0,
+        "beta_carotene_mcg": 0.0,
+        "alpha_carotene_mcg": 0.0,
+        "lycopene_mcg": 0.0,
+        "lutein_zeaxanthin_mcg": 0.0,
+        "choline_mg": 8.5,
+        "beta_sitosterol_mg": 10.0,
+        "isoflavones_mg": 0.0,
+        "aa_tryptophan_g": 0.027,
+        "aa_threonine_g": 0.083,
+        "aa_isoleucine_g": 0.09,
+        "aa_leucine_g": 0.17,
+        "aa_lysine_g": 0.101,
+        "aa_methionine_g": 0.043,
+        "aa_cystine_g": 0.045,
+        "aa_phenylalanine_g": 0.116,
+        "aa_tyrosine_g": 0.07,
+        "aa_valine_g": 0.139,
+        "aa_histidine_g": 0.053
+      },
+      "portions": null,
+      "ignores": [
+        "portions"
+      ]
+    },
     {
       "fdc_id": -2619937325,
       "name": "* Organic Diced Tomatoes",
@@ -29,6 +145,55 @@
         "portions",
         "vitamins"
       ]
+    },
+    {
+      "fdc_id": -2371012645,
+      "name": "* Organic Tofu (Costco)",
+      "data_type": "Open Food Facts",
+      "nutrients": {
+        "calories": 82.3529411764706,
+        "protein_g": 9.68858131487889,
+        "fat_g": 5.5363321799308,
+        "fiber_g": 1.38408304498269,
+        "sugar_g": 0.0,
+        "saturated_fat_g": 0.692041522491349,
+        "mono_fat_g": 1.38408304498269,
+        "poly_fat_g": 3.46020761245675,
+        "sodium_mg": 13.8408304498269,
+        "calcium_mg": 193.771626297578,
+        "iron_mg": 1.52941176470588,
+        "magnesium_mg": 30.0,
+        "potassium_mg": 179.930795847751,
+        "zinc_mg": 1.57,
+        "vitamin_c_mg": 0.2,
+        "carbs_g": 2.7681660899654,
+        "water_g": 84.6,
+        "omega6_la_mg": 2380.0,
+        "phosphorus_mg": 97.0,
+        "vitamin_e_mg": 0.01,
+        "vitamin_k_mcg": 2.4,
+        "choline_mg": 28.8,
+        "selenium_mcg": 17.4,
+        "thiamin_mg": 0.158,
+        "riboflavin_mg": 0.102,
+        "niacin_mg": 0.381,
+        "b6_mg": 0.092,
+        "folate_mcg": 29.0,
+        "vitamin_a_mcg": 1.0,
+        "beta_carotene_mcg": 16.0,
+        "aa_tryptophan_g": 0.1439,
+        "aa_threonine_g": 0.482,
+        "aa_isoleucine_g": 0.5216,
+        "aa_leucine_g": 0.8549,
+        "aa_lysine_g": 0.542,
+        "aa_methionine_g": 0.1295,
+        "aa_cystine_g": 0.0348,
+        "aa_phenylalanine_g": 0.5132,
+        "aa_tyrosine_g": 0.4305,
+        "aa_valine_g": 0.5348,
+        "aa_histidine_g": 0.265
+      },
+      "portions": null
     },
     {
       "fdc_id": -2183005267,
@@ -134,6 +299,114 @@
         {
           "description": "1 cup",
           "gram_weight": 240.0
+        }
+      ]
+    },
+    {
+      "fdc_id": -2001110602,
+      "name": "* Garbanzo Beans",
+      "data_type": "Open Food Facts",
+      "nutrients": {
+        "calories": 92.3076923076923,
+        "protein_g": 5.38461538461539,
+        "fat_g": 1.53846153846154,
+        "carbs_g": 15.3846153846154,
+        "fiber_g": 3.07692307692308,
+        "sugar_g": 2.30769230769231,
+        "sodium_mg": 65.3846153846154,
+        "calcium_mg": 30.7692307692308,
+        "iron_mg": 1.07692307692308,
+        "potassium_mg": 176.923076923077,
+        "saturated_fat_g": 0.269,
+        "mono_fat_g": 0.583,
+        "poly_fat_g": 1.156,
+        "water_g": 60.2,
+        "magnesium_mg": 48.0,
+        "phosphorus_mg": 168.0,
+        "zinc_mg": 1.53,
+        "vitamin_a_mcg": 1.0,
+        "vitamin_c_mg": 1.3,
+        "vitamin_e_mg": 0.35,
+        "vitamin_k_mcg": 4.0,
+        "thiamin_mg": 0.116,
+        "riboflavin_mg": 0.063,
+        "niacin_mg": 0.526,
+        "b6_mg": 0.139,
+        "folate_mcg": 172.0,
+        "beta_carotene_mcg": 16.0,
+        "choline_mg": 42.8,
+        "aa_tryptophan_g": 0.0517,
+        "aa_threonine_g": 0.1999,
+        "aa_isoleucine_g": 0.2309,
+        "aa_leucine_g": 0.3835,
+        "aa_lysine_g": 0.3604,
+        "aa_methionine_g": 0.0705,
+        "aa_cystine_g": 0.0723,
+        "aa_phenylalanine_g": 0.2887,
+        "aa_tyrosine_g": 0.1337,
+        "aa_valine_g": 0.2261,
+        "aa_histidine_g": 0.1483,
+        "selenium_mcg": 3.1
+      },
+      "portions": [
+        {
+          "description": "1 cup",
+          "gram_weight": 260.0
+        }
+      ]
+    },
+    {
+      "fdc_id": -2000163022,
+      "name": "* Whole Kernel Corn",
+      "data_type": "Open Food Facts",
+      "nutrients": {
+        "calories": 48.0,
+        "protein_g": 0.8,
+        "fat_g": 0.8,
+        "fiber_g": 1.6,
+        "sugar_g": 5.6,
+        "saturated_fat_g": 0.245,
+        "sodium_mg": 204.0,
+        "calcium_mg": 8.0,
+        "iron_mg": 0.376,
+        "magnesium_mg": 13.0,
+        "potassium_mg": 143.75,
+        "zinc_mg": 0.0,
+        "vitamin_c_mg": 0.32,
+        "carbs_g": 10.4,
+        "mono_fat_g": 0.374,
+        "poly_fat_g": 0.519,
+        "water_g": 81.4,
+        "omega3_ala_mg": 18.0,
+        "omega6_la_mg": 483.0,
+        "choline_mg": 17.8,
+        "phosphorus_mg": 46.0,
+        "vitamin_a_mcg": 2.0,
+        "vitamin_e_mg": 0.09,
+        "thiamin_mg": 0.039,
+        "riboflavin_mg": 0.089,
+        "niacin_mg": 1.0,
+        "b6_mg": 0.037,
+        "folate_mcg": 39.0,
+        "beta_carotene_mcg": 14.0,
+        "alpha_carotene_mcg": 6.0,
+        "lutein_zeaxanthin_mcg": 695.0,
+        "aa_tryptophan_g": 0.0073,
+        "aa_threonine_g": 0.0241,
+        "aa_isoleucine_g": 0.0252,
+        "aa_leucine_g": 0.0996,
+        "aa_lysine_g": 0.0751,
+        "aa_methionine_g": 0.0185,
+        "aa_cystine_g": 0.0122,
+        "aa_phenylalanine_g": 0.037,
+        "aa_tyrosine_g": 0.0307,
+        "aa_valine_g": 0.0377,
+        "aa_histidine_g": 0.0217
+      },
+      "portions": [
+        {
+          "description": "125g",
+          "gram_weight": 125.0
         }
       ]
     },
@@ -741,43 +1014,7 @@
       "portions": [
         {
           "description": "cup, chopped",
-          "gram_weight": 160.0
-        },
-        {
-          "description": "slice, medium (1/8\" thick)",
-          "gram_weight": 14.0
-        },
-        {
-          "description": "medium (2-1/2\" dia)",
-          "gram_weight": 110.0
-        },
-        {
-          "description": "large",
-          "gram_weight": 150.0
-        },
-        {
-          "description": "10 rings",
-          "gram_weight": 60.0
-        },
-        {
-          "description": "tbsp chopped",
-          "gram_weight": 10.0
-        },
-        {
-          "description": "cup, sliced",
-          "gram_weight": 115.0
-        },
-        {
-          "description": "slice, thin",
-          "gram_weight": 9.0
-        },
-        {
-          "description": "small",
-          "gram_weight": 70.0
-        },
-        {
-          "description": "slice, large (1/4\" thick)",
-          "gram_weight": 38.0
+          "gram_weight": 122.0
         }
       ]
     },
@@ -1532,6 +1769,69 @@
       ]
     },
     {
+      "fdc_id": 174278,
+      "name": "* Soy sauce made from soy (tamari)",
+      "data_type": "SR Legacy",
+      "nutrients": {
+        "calories": 60.0,
+        "protein_g": 10.51,
+        "fat_g": 0.1,
+        "carbs_g": 5.57,
+        "fiber_g": 0.8,
+        "calcium_mg": 20.0,
+        "iron_mg": 2.38,
+        "magnesium_mg": 40.0,
+        "phosphorus_mg": 130.0,
+        "potassium_mg": 212.0,
+        "sodium_mg": 5586.0,
+        "zinc_mg": 0.43,
+        "vitamin_c_mg": 0.0,
+        "thiamin_mg": 0.059,
+        "riboflavin_mg": 0.152,
+        "niacin_mg": 3.951,
+        "b6_mg": 0.2,
+        "folate_mcg": 18.0,
+        "choline_mg": 38.4,
+        "b12_mcg": 0.0,
+        "vitamin_a_mcg": 0.0,
+        "beta_carotene_mcg": 0.0,
+        "alpha_carotene_mcg": 0.0,
+        "lycopene_mcg": 0.0,
+        "lutein_zeaxanthin_mcg": 0.0,
+        "vitamin_e_mg": 0.0,
+        "vitamin_d_mcg": 0.0,
+        "saturated_fat_g": 0.011,
+        "mono_fat_g": 0.017,
+        "poly_fat_g": 0.044,
+        "omega6_la_mg": 39.0,
+        "omega3_epa_mg": 0.0,
+        "omega3_dha_mg": 0.0,
+        "aa_tryptophan_g": 0.181,
+        "aa_threonine_g": 0.407,
+        "aa_isoleucine_g": 0.487,
+        "aa_leucine_g": 0.735,
+        "aa_lysine_g": 0.731,
+        "aa_methionine_g": 0.167,
+        "aa_cystine_g": 0.107,
+        "aa_phenylalanine_g": 0.534,
+        "aa_tyrosine_g": 0.342,
+        "aa_valine_g": 0.524,
+        "aa_histidine_g": 0.215,
+        "water_g": 66.0,
+        "vitamin_k_mcg": 0.0
+      },
+      "portions": [
+        {
+          "description": "tsp",
+          "gram_weight": 6.0
+        },
+        {
+          "description": "tbsp",
+          "gram_weight": 18.0
+        }
+      ]
+    },
+    {
       "fdc_id": 174833,
       "name": "* Alcoholic Beverage, wine, table, red, Cabernet Sauvignon",
       "data_type": "SR Legacy",
@@ -1668,6 +1968,67 @@
       }
     },
     {
+      "fdc_id": 175201,
+      "name": "* Beans, pinto, mature seeds, canned, solids and liquids",
+      "data_type": "SR Legacy",
+      "nutrients": {
+        "saturated_fat_g": 0.123,
+        "choline_mg": 20.8,
+        "calories": 82.0,
+        "vitamin_e_mg": 0.55,
+        "omega3_dha_mg": 0.0,
+        "omega3_epa_mg": 0.0,
+        "vitamin_k_mcg": 2.1,
+        "protein_g": 4.6,
+        "aa_tryptophan_g": 0.051,
+        "aa_threonine_g": 0.176,
+        "aa_methionine_g": 0.056,
+        "aa_phenylalanine_g": 0.237,
+        "aa_tyrosine_g": 0.093,
+        "iron_mg": 1.47,
+        "magnesium_mg": 33.0,
+        "sodium_mg": 268.0,
+        "vitamin_c_mg": 0.7,
+        "thiamin_mg": 0.052,
+        "riboflavin_mg": 0.016,
+        "folate_mcg": 24.0,
+        "water_g": 78.2,
+        "fat_g": 0.56,
+        "carbs_g": 15.2,
+        "niacin_mg": 0.268,
+        "calcium_mg": 47.0,
+        "potassium_mg": 276.0,
+        "zinc_mg": 0.56,
+        "aa_isoleucine_g": 0.189,
+        "aa_leucine_g": 0.338,
+        "aa_lysine_g": 0.294,
+        "aa_cystine_g": 0.04,
+        "aa_valine_g": 0.216,
+        "aa_histidine_g": 0.12,
+        "fiber_g": 4.6,
+        "vitamin_a_mcg": 0.0,
+        "beta_carotene_mcg": 0.0,
+        "alpha_carotene_mcg": 0.0,
+        "omega6_la_mg": 86.0,
+        "mono_fat_g": 0.114,
+        "poly_fat_g": 0.203,
+        "vitamin_d_mcg": 0.0,
+        "b12_mcg": 0.0,
+        "phosphorus_mg": 92.0,
+        "b6_mg": 0.074
+      },
+      "portions": [
+        {
+          "description": "cup",
+          "gram_weight": 240.0
+        },
+        {
+          "description": "can",
+          "gram_weight": 442.0
+        }
+      ]
+    },
+    {
       "fdc_id": 175237,
       "name": "* Beans, black, mature seeds, cooked, boiled, with salt",
       "data_type": "SR Legacy",
@@ -1778,6 +2139,32 @@
         {
           "description": "cup",
           "gram_weight": 198.0
+        }
+      ]
+    },
+    {
+      "fdc_id": 333281,
+      "name": "* Tomatoes, canned, red, ripe, diced",
+      "data_type": "Foundation",
+      "nutrients": {
+        "calories": 18.0,
+        "protein_g": 0.84,
+        "fat_g": 0.5,
+        "carbs_g": 3.32,
+        "sugar_g": 2.99,
+        "calcium_mg": 30.0,
+        "iron_mg": 0.57,
+        "magnesium_mg": 9.8,
+        "phosphorus_mg": 18.0,
+        "potassium_mg": 198.0,
+        "sodium_mg": 125.0,
+        "zinc_mg": 0.12,
+        "water_g": 94.6
+      },
+      "portions": [
+        {
+          "description": "1 cup",
+          "gram_weight": 245.0
         }
       ]
     },
@@ -1959,7 +2346,7 @@
     },
     {
       "fdc_id": 790085,
-      "name": "* Whole Wheat Flour, unenriched",
+      "name": "* Whole Wheat (red) Flour, unenriched",
       "data_type": "SR Legacy",
       "nutrients": {
         "calories": 340.0,
@@ -2199,7 +2586,7 @@
       "portions": [
         {
           "description": "1 cup",
-          "gram_weight": 110.0
+          "gram_weight": 97.0
         }
       ],
       "ignores": [
@@ -3119,7 +3506,7 @@
         "niacin_mg": 0.6529,
         "b6_mg": 0.2336,
         "water_g": 15.6,
-        "calories": 332.7,
+        "calories": 299.0,
         "protein_g": 3.3,
         "carbs_g": 79.32,
         "fat_g": 0.25,
@@ -3186,6 +3573,186 @@
       },
       "portions": null,
       "ignores": [
+        "water"
+      ]
+    },
+    {
+      "fdc_id": 170924,
+      "name": "* Spices, curry powder",
+      "data_type": "SR Legacy",
+      "nutrients": {
+        "calories": 325.0,
+        "sodium_mg": 52.0,
+        "b12_mcg": 0.0,
+        "lutein_zeaxanthin_mcg": 0.0,
+        "vitamin_k_mcg": 99.8,
+        "alpha_carotene_mcg": 0.0,
+        "lycopene_mcg": 0.0,
+        "choline_mg": 64.2,
+        "omega3_ala_mg": 255.0,
+        "omega3_epa_mg": 0.0,
+        "saturated_fat_g": 1.65,
+        "omega3_dha_mg": 0.0,
+        "fiber_g": 53.2,
+        "iron_mg": 19.1,
+        "magnesium_mg": 255.0,
+        "phosphorus_mg": 367.0,
+        "protein_g": 14.3,
+        "thiamin_mg": 0.176,
+        "riboflavin_mg": 0.2,
+        "folate_mcg": 56.0,
+        "vitamin_c_mg": 0.7,
+        "vitamin_a_mcg": 1.0,
+        "beta_carotene_mcg": 11.0,
+        "water_g": 8.8,
+        "fat_g": 14.0,
+        "carbs_g": 55.8,
+        "niacin_mg": 3.26,
+        "b6_mg": 0.105,
+        "calcium_mg": 525.0,
+        "potassium_mg": 1170.0,
+        "zinc_mg": 4.7,
+        "selenium_mcg": 40.3,
+        "vitamin_e_mg": 25.2,
+        "omega6_la_mg": 2790.0,
+        "mono_fat_g": 8.78,
+        "poly_fat_g": 3.06,
+        "aa_tryptophan_g": 0.11,
+        "aa_threonine_g": 0.35,
+        "aa_methionine_g": 0.19,
+        "aa_phenylalanine_g": 0.58,
+        "aa_tyrosine_g": 0.4,
+        "aa_isoleucine_g": 0.63,
+        "aa_leucine_g": 0.89,
+        "aa_lysine_g": 0.7,
+        "aa_cystine_g": 0.2,
+        "aa_valine_g": 0.75,
+        "aa_histidine_g": 0.29,
+        "vitamin_d_mcg": 0.0
+      },
+      "portions": [
+        {
+          "description": "tsp",
+          "gram_weight": 2.0
+        },
+        {
+          "description": "tbsp",
+          "gram_weight": 6.3
+        }
+      ]
+    },
+    {
+      "fdc_id": 173647,
+      "name": "* Water, tap, drinking",
+      "data_type": "SR Legacy",
+      "nutrients": {
+        "calories": 0.0,
+        "protein_g": 0.0,
+        "fat_g": 0.0,
+        "carbs_g": 0.0,
+        "fiber_g": 0.0,
+        "calcium_mg": 3.0,
+        "iron_mg": 0.0,
+        "magnesium_mg": 1.0,
+        "phosphorus_mg": 0.0,
+        "potassium_mg": 0.0,
+        "sodium_mg": 4.0,
+        "zinc_mg": 0.01,
+        "vitamin_c_mg": 0.0,
+        "thiamin_mg": 0.0,
+        "riboflavin_mg": 0.0,
+        "niacin_mg": 0.0,
+        "b6_mg": 0.0,
+        "folate_mcg": 0.0,
+        "choline_mg": 0.0,
+        "b12_mcg": 0.0,
+        "vitamin_a_mcg": 0.0,
+        "beta_carotene_mcg": 0.0,
+        "alpha_carotene_mcg": 0.0,
+        "lycopene_mcg": 0.0,
+        "lutein_zeaxanthin_mcg": 0.0,
+        "vitamin_e_mg": 0.0,
+        "vitamin_d_mcg": 0.0,
+        "saturated_fat_g": 0.0,
+        "mono_fat_g": 0.0,
+        "poly_fat_g": 0.0,
+        "selenium_mcg": 0.0,
+        "omega6_la_mg": 0.0,
+        "omega3_epa_mg": 0.0,
+        "omega3_dha_mg": 0.0,
+        "water_g": 99.9,
+        "vitamin_k_mcg": 0.0
+      },
+      "portions": [
+        {
+          "description": "liter",
+          "gram_weight": 1000.0
+        },
+        {
+          "description": "serving 8 fl oz",
+          "gram_weight": 237.0
+        },
+        {
+          "description": "fl oz",
+          "gram_weight": 29.6
+        }
+      ]
+    },
+    {
+      "fdc_id": 2542417,
+      "name": "* ITALIAN HERB BLEND, ITALIAN",
+      "data_type": "Branded",
+      "nutrients": {
+        "protein_g": 0.0,
+        "sodium_mg": 0.0,
+        "calories": 0.0,
+        "carbs_g": 0.0,
+        "fat_g": 0.0
+      },
+      "portions": [
+        {
+          "description": "1/4 tsp",
+          "gram_weight": 0.5
+        }
+      ],
+      "ignores": [
+        "vitamins",
+        "water"
+      ]
+    },
+    {
+      "fdc_id": -2742132914,
+      "name": "* Red Pepper Flakes",
+      "data_type": "Open Food Facts",
+      "nutrients": {},
+      "portions": null,
+      "ignores": [
+        "macros",
+        "minerals",
+        "portions",
+        "vitamins",
+        "water"
+      ]
+    },
+    {
+      "fdc_id": 1864862,
+      "name": "* TRADER JOE'S, DIJON MUSTARD WITH WHITE WINE",
+      "data_type": "Branded",
+      "nutrients": {
+        "protein_g": 0.0,
+        "carbs_g": 0.0,
+        "fat_g": 10.0,
+        "sodium_mg": 2300.0,
+        "calories": 100.0
+      },
+      "portions": [
+        {
+          "description": "1 tsp",
+          "gram_weight": 5.0
+        }
+      ],
+      "ignores": [
+        "vitamins",
         "water"
       ]
     },
@@ -3700,63 +4267,6 @@
       "ignores": [
         "portions",
         "vitamins"
-      ]
-    },
-    {
-      "fdc_id": 173647,
-      "name": "* Water, tap, drinking",
-      "data_type": "SR Legacy",
-      "nutrients": {
-        "calories": 0.0,
-        "protein_g": 0.0,
-        "fat_g": 0.0,
-        "carbs_g": 0.0,
-        "fiber_g": 0.0,
-        "calcium_mg": 3.0,
-        "iron_mg": 0.0,
-        "magnesium_mg": 1.0,
-        "phosphorus_mg": 0.0,
-        "potassium_mg": 0.0,
-        "sodium_mg": 4.0,
-        "zinc_mg": 0.01,
-        "vitamin_c_mg": 0.0,
-        "thiamin_mg": 0.0,
-        "riboflavin_mg": 0.0,
-        "niacin_mg": 0.0,
-        "b6_mg": 0.0,
-        "folate_mcg": 0.0,
-        "choline_mg": 0.0,
-        "b12_mcg": 0.0,
-        "vitamin_a_mcg": 0.0,
-        "beta_carotene_mcg": 0.0,
-        "alpha_carotene_mcg": 0.0,
-        "lycopene_mcg": 0.0,
-        "lutein_zeaxanthin_mcg": 0.0,
-        "vitamin_e_mg": 0.0,
-        "vitamin_d_mcg": 0.0,
-        "saturated_fat_g": 0.0,
-        "mono_fat_g": 0.0,
-        "poly_fat_g": 0.0,
-        "selenium_mcg": 0.0,
-        "omega6_la_mg": 0.0,
-        "omega3_epa_mg": 0.0,
-        "omega3_dha_mg": 0.0,
-        "water_g": 99.9,
-        "vitamin_k_mcg": 0.0
-      },
-      "portions": [
-        {
-          "description": "liter",
-          "gram_weight": 1000.0
-        },
-        {
-          "description": "serving 8 fl oz",
-          "gram_weight": 237.0
-        },
-        {
-          "description": "fl oz",
-          "gram_weight": 29.6
-        }
       ]
     },
     {
@@ -4374,69 +4884,6 @@
       ]
     },
     {
-      "fdc_id": 174278,
-      "name": "* Soy sauce made from soy (tamari)",
-      "data_type": "SR Legacy",
-      "nutrients": {
-        "calories": 60.0,
-        "protein_g": 10.51,
-        "fat_g": 0.1,
-        "carbs_g": 5.57,
-        "fiber_g": 0.8,
-        "calcium_mg": 20.0,
-        "iron_mg": 2.38,
-        "magnesium_mg": 40.0,
-        "phosphorus_mg": 130.0,
-        "potassium_mg": 212.0,
-        "sodium_mg": 5586.0,
-        "zinc_mg": 0.43,
-        "vitamin_c_mg": 0.0,
-        "thiamin_mg": 0.059,
-        "riboflavin_mg": 0.152,
-        "niacin_mg": 3.951,
-        "b6_mg": 0.2,
-        "folate_mcg": 18.0,
-        "choline_mg": 38.4,
-        "b12_mcg": 0.0,
-        "vitamin_a_mcg": 0.0,
-        "beta_carotene_mcg": 0.0,
-        "alpha_carotene_mcg": 0.0,
-        "lycopene_mcg": 0.0,
-        "lutein_zeaxanthin_mcg": 0.0,
-        "vitamin_e_mg": 0.0,
-        "vitamin_d_mcg": 0.0,
-        "saturated_fat_g": 0.011,
-        "mono_fat_g": 0.017,
-        "poly_fat_g": 0.044,
-        "omega6_la_mg": 39.0,
-        "omega3_epa_mg": 0.0,
-        "omega3_dha_mg": 0.0,
-        "aa_tryptophan_g": 0.181,
-        "aa_threonine_g": 0.407,
-        "aa_isoleucine_g": 0.487,
-        "aa_leucine_g": 0.735,
-        "aa_lysine_g": 0.731,
-        "aa_methionine_g": 0.167,
-        "aa_cystine_g": 0.107,
-        "aa_phenylalanine_g": 0.534,
-        "aa_tyrosine_g": 0.342,
-        "aa_valine_g": 0.524,
-        "aa_histidine_g": 0.215,
-        "water_g": 66.0,
-        "vitamin_k_mcg": 0.0
-      },
-      "portions": [
-        {
-          "description": "tsp",
-          "gram_weight": 6.0
-        },
-        {
-          "description": "tbsp",
-          "gram_weight": 18.0
-        }
-      ]
-    },
-    {
       "fdc_id": 174276,
       "name": "* Soy protein isolate powder",
       "data_type": "SR Legacy",
@@ -4518,6 +4965,99 @@
   "pantry": [],
   "recipes": [
     {
+      "uid": "f9f06d974d874acba651dd031eba108f",
+      "name": "* Bean soup, curry- vegetable",
+      "description": "",
+      "servings": 7,
+      "instructions": "Makes about seven 2-cup servings. No liquid is drained from any of the cans. Use any beans you have on hand. Garbanzos have the most protein, but the difference between most of the beans is small.\r\n\r\n1. Put can of coconut milk into warm water (makes it easier to pour).\r\n2. Chop onion, saute in oi, in bottom of soup pot. (I like to caramelize them a bit.) When done, stir in curry powder and cook briefly.\r\n3. Quickly add canned tomatoes, then rest of canned ingredients. Stir well to de-glaze the pan. Turn up heat to bring to a simmer.\r\n4. Mix ground flax seed into 3/4 c of the water; stir into heating vegetables. Stir frequently for the next 3 minutes or so.\r\n5. After flax is added, add rest of ingredients and stir in well. If mustard is thick, dilute with a some of the water.\r\n6. Heat until almost boiling. Turn off heat and allow flavors to mingle for 15 minutes or so. Serve. Can be stored in fridge for at least 5 days, and freezer for much longer.\r\n\r\nIt's very tasty right away, but it will always taste better the day after it's made.",
+      "ingredients": [
+        [
+          "* Oil, olive, extra virgin",
+          26.85,
+          "2 T",
+          "food"
+        ],
+        [
+          "* Onions, raw",
+          244.00000000000003,
+          "2 c",
+          "food"
+        ],
+        [
+          "* Spices, curry powder",
+          24.14,
+          "0.25 c",
+          "food"
+        ],
+        [
+          "* Tomatoes, canned, red, ripe, diced",
+          411.07,
+          "14.5 oz",
+          "food"
+        ],
+        [
+          "* Flax Seeds, ground",
+          48.5,
+          "0.5 c",
+          "food"
+        ],
+        [
+          "* Garbanzo Beans",
+          850.0,
+          "850 g",
+          "food"
+        ],
+        [
+          "* Whole Kernel Corn",
+          432.0,
+          "432 g",
+          "food"
+        ],
+        [
+          "* Beans, pinto, mature seeds, canned, solids and liquids",
+          439.0,
+          "439 g",
+          "food"
+        ],
+        [
+          "* Soy sauce made from soy (tamari)",
+          108.73,
+          "6 T",
+          "food"
+        ],
+        [
+          "* Water, tap, drinking",
+          473.2,
+          "2 c",
+          "food"
+        ],
+        [
+          "* ITALIAN HERB BLEND, ITALIAN",
+          12.08,
+          "2 T",
+          "food"
+        ],
+        [
+          "* Red Pepper Flakes",
+          1.72,
+          "1 t",
+          "food"
+        ],
+        [
+          "* TRADER JOE'S, DIJON MUSTARD WITH WHITE WINE",
+          30.2,
+          "2 T",
+          "food"
+        ],
+        [
+          "* coconut milk unsweetened",
+          406.16,
+          "1.66667 c",
+          "food"
+        ]
+      ]
+    },
+    {
       "uid": "397ca66c0a544efb9c4ebd2719dfb027",
       "name": "* Marinara pasta sauce - Tom's quick",
       "description": "quick to make, far tastier than bottled sauces",
@@ -4532,8 +5072,8 @@
         ],
         [
           "* Onions, raw",
-          240.0,
-          "1.5 c (\u2248 240 g)",
+          183.0,
+          "1.5 c",
           "food"
         ],
         [
@@ -4742,7 +5282,7 @@
     {
       "uid": "04b6df71ff0e4304a9151c24b774ef68",
       "name": "* Refried beans, Tom's",
-      "description": "Far better than any that come in a can! One serving = 295 g.",
+      "description": "One serving = 295 g. Far better than any that come in a can!",
       "servings": 8.25,
       "instructions": "1. Chop and saute onions in oil, in 12\" skillet; set aside.2. Place half of bean in food processor, with jalopeno peppers, and all other ingredients except the salsa and the garlic. You may optionally hold out the chopped cilantro. Add enough of the bean cooking water to be able to process the mix until fairly smooth. Pour into skillet.3. Process the rest of the beans and half the salsa until no more than coarsely chopped. Place into skillet with rest of salsa.4. Bring quickly to a simmer. Simmer, occasional stirring for 10-15 minutes.5. Approximately 10 cups will result. Freeze some, refrigerate the rest.",
       "ingredients": [
@@ -4816,7 +5356,7 @@
           "food"
         ],
         [
-          "* Whole Wheat Flour, unenriched",
+          "* Whole Wheat (red) Flour, unenriched",
           228.0,
           "228 g",
           "food"
@@ -4988,7 +5528,7 @@
         ],
         [
           "* Flax Seeds, ground",
-          13.76,
+          12.135249366018598,
           "2 T",
           "food"
         ],
